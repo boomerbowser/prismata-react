@@ -41,6 +41,16 @@ for (const path of [...files(join(ROOT, 'app')), ...files(join(ROOT, 'lib'))]) {
 for (const category of catalogue.categories) for (const entry of category.components) {
   for (const id of entry.surface) if (!surfaceIds.has(id)) failures.push(`catalogue ${entry.id}: surface "${id}" is not in the vocabulary`);
 }
+/* A family groups a sub-element onto its parent's page (lib/families.json).
+   Both have to be entries the catalogue publishes, or the page and its search
+   entries point at nothing. */
+const entryIds = new Set(catalogue.categories.flatMap((c) => c.components.map((e) => e.id)));
+const { families } = JSON.parse(readFileSync(join(ROOT, 'lib/families.json'), 'utf8'));
+for (const [parent, family] of Object.entries(families)) {
+  for (const id of [parent, ...family.members]) {
+    if (!entryIds.has(id)) failures.push(`lib/families.json: "${id}" is not in the catalogue`);
+  }
+}
 
 console.log(JSON.stringify({ suite: 'names the installed core publishes', core: catalogue.version, classes: published.size, surfaces: surfaceIds.size, failures }, null, 2));
 if (failures.length) process.exit(1);

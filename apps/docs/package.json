@@ -5,9 +5,10 @@
   "type": "module",
   "description": "Prismata React's documentation website. Next.js brings its own bundler (R-30); the library is consumed through the workspace.",
   "scripts": {
-    "dev": "next dev",
+    "icons": "node scripts/build-icons.mjs",
+    "dev": "node scripts/build-icons.mjs && next dev",
     "check": "node scripts/check-names.mjs",
-    "build": "node scripts/check-names.mjs && next build",
+    "build": "node scripts/build-icons.mjs && node scripts/check-names.mjs && next build && node scripts/check-parity.mjs",
     "start": "next start"
   },
   "dependencies": {
