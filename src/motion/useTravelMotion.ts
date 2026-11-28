@@ -24,8 +24,8 @@
  *     narrower than `useChangeMotion`, which plays for any change of value,
  *     and it is R-A8's acceptance: a pill crossing a strip is the largest
  *     movement a strip makes, and it should answer a hand, not a server.
- *   - A resize, a font arriving or a label changing length re-places the pill
- *     without moving it.
+ *   - A resize, a font arriving, a label changing length or the text direction
+ *     changing re-places the pill without moving it.
  *   - Reduced motion places it at once.
  *
  * The selection is read from the DOM, not from React state, because React Aria
@@ -262,6 +262,28 @@ export function useTravelMotion(recipe: 'selection-travel', selected: string): T
     for (const child of plane.querySelectorAll<HTMLElement>(':scope > *, :scope > * > *')) observer.observe(child);
     return () => observer.disconnect();
   }, [plane, selected, place]);
+
+  /* The text direction changing under a mounted strip. The segments swap ends
+     of the plane and nothing changes size, so the resize observer never hears
+     of it, and the pill stayed behind the segment's old place (282px off in a
+     docs page whose environment turned to right-to-left, measured in Chromium
+     on 27 November 2026). A provider writes the direction as `dir` on its own
+     element, anywhere above the strip, so the whole document is watched for
+     that one attribute, and the plane's computed direction decides whether
+     anything moved. */
+  useEffect(() => {
+    if (!plane || typeof MutationObserver === 'undefined') return undefined;
+    let direction = getComputedStyle(plane).direction;
+    const observer = new MutationObserver(() => {
+      const now = getComputedStyle(plane).direction;
+      if (now === direction) return;
+      direction = now;
+      if (running.current.length === 0) place(false);
+      else stale.current = true;
+    });
+    observer.observe(plane.ownerDocument.documentElement, { subtree: true, attributes: true, attributeFilter: ['dir'] });
+    return () => observer.disconnect();
+  }, [plane, place]);
 
   return { planeRef };
 }
