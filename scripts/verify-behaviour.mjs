@@ -1506,6 +1506,25 @@ for (const id of ['navigation-rails-and-bars--rail']) {
     `${new Set(quietSamples.map((x) => x.toFixed(1))).size} positions seen; ${at(routed)}`,
   );
 
+  /* The direction changing under a mounted strip, as a product's language
+     switch or a docs page's environment does. The tabs swap ends and nothing
+     changes size, so only a hook that watches the direction re-places the pill.
+     A load in each direction (above) never sees this. */
+  await page.goto(`${ORIGIN}/iframe.html?id=navigation-tabs-and-breadcrumbs--tab-strip&viewMode=story&globals=direction:ltr`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(400);
+  const turned = await page.evaluate(() => {
+    const scope = document.querySelector('#storybook-root [role=tablist]')?.closest('[dir]');
+    scope?.setAttribute('dir', 'rtl');
+    return scope !== null && scope !== undefined;
+  });
+  await page.waitForTimeout(400);
+  const flipped = await measure('[role=tablist]', '[role=tab][aria-selected=true]');
+  record(
+    'the tabs\' pill when the direction changes after mounting: re-placed under the selected tab, not travelled',
+    turned && !flipped.missing && flipped.off < 0.5 && flipped.state === 'instant',
+    turned ? at(flipped) : 'no element above the strip carries `dir`',
+  );
+
   /* Reduced motion removes the travel and keeps the change. */
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(`${ORIGIN}/iframe.html?id=navigation-tabs-and-breadcrumbs--tab-strip&viewMode=story`, { waitUntil: 'networkidle' });
