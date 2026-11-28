@@ -32,17 +32,17 @@ const meta = {
           + 'documented exception and keeps the content radius. Press and hover motion bind to '
           + 'press state instead of click, so a keyboard user gets the same feedback a pointer '
           + 'user does.\n\n'
-          + 'Only `primary` is tinted, which is what makes it read as primary. It paints its '
+          + 'Only `primary` and `secondary` are tinted. `primary` paints its '
           + 'Haze reading fill in `--pr-primary` with `--pr-on-primary` as the ink, inside the '
           + 'same glass rim every other control has. The colour is in the fill and not the '
           + 'perimeter, because a fill painted on the button itself sits behind the inset Haze '
           + 'layer and shows only as a ring. '
           + '`resin` is the default: the base surface with the neutral reading pad. `quiet` is '
           + 'the same shell with no pad at all, so the label sits directly on the material.\n\n'
-          + 'There is no `secondary`. It named a second action colour, and Prismata defines only '
-          + 'one: the palettes publish a single action pair, and the companion and glow hues are '
-          + 'expressive paint that is never assumed to be text-safe. Its old meaning is the '
-          + 'default.',
+          + '`secondary` paints the same fill in `--pr-secondary` with `--pr-on-secondary`: the '
+          + 'palette\'s companion given tested tones (Prismata 3.1). It marks an action of the '
+          + 'same kind as the primary and lower rank, such as "Save draft" beside "Publish"; a '
+          + 'view still has one primary.',
       },
     },
   },
@@ -61,6 +61,13 @@ export const Resin: Story = {
  *  across all six palettes and both modes. */
 export const Primary: Story = {
   args: { variant: 'primary' },
+};
+
+/** The same opaque fill in `--pr-secondary`, with `--pr-on-secondary` as the ink:
+ *  the companion's tested pair, at least 4.5:1 in every palette and mode. For an
+ *  action of lower rank beside the one primary. */
+export const Secondary: Story = {
+  args: { variant: 'secondary', children: 'Save draft' },
 };
 
 
@@ -86,6 +93,7 @@ export const AllVariants: Story = {
   render: () => (
     <div style={{ display: 'flex', gap: 'var(--pr-space)', flexWrap: 'wrap', alignItems: 'center' }}>
       <Button variant="primary">Primary</Button>
+      <Button variant="secondary">Secondary</Button>
       <Button variant="resin">Resin</Button>
       <Button variant="quiet">Quiet</Button>
       <Button shape="card">Card shaped</Button>

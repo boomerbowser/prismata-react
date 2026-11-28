@@ -77,6 +77,33 @@ describe('Button', () => {
     expect(classOf()).toMatch(/card/);
   });
 
+  /* Core paints the variants from its own class names; a hashed module class
+     cannot satisfy `.pr-button.secondary`, so the literal name must be emitted. */
+  it('wears core\'s literal class for the secondary variant, and only for it', () => {
+    const { rerenderWithPrismata } = renderWithPrismata(<Button variant="secondary">Save draft</Button>);
+    const button = () => screen.getByRole('button', { name: 'Save draft' });
+    expect(button()).toHaveClass('pr-button', 'secondary');
+    expect(button()).not.toHaveClass('primary');
+    rerenderWithPrismata(<Button variant="primary">Save draft</Button>);
+    expect(button()).toHaveClass('primary');
+    expect(button()).not.toHaveClass('secondary');
+  });
+
+  it('resolves the secondary pair for every authored palette', () => {
+    for (const palette of ['prism', 'fuchsia', 'cobalt', 'ion', 'amethyst', 'harbor'] as const) {
+      const { unmount } = renderWithPrismata(<Button variant="secondary">B</Button>, { theme: { palette } });
+      const scope = screen.getByRole('button').closest('[data-prismata-palette]') as HTMLElement;
+      expect(scope.style.getPropertyValue('--pr-secondary'), palette).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(scope.style.getPropertyValue('--pr-on-secondary'), palette).toMatch(/^#[0-9a-f]{6}$/i);
+      unmount();
+    }
+  });
+
+  it('has no accessibility violations as a secondary action', async () => {
+    const { container } = renderWithPrismata(<Button variant="secondary">Save draft</Button>);
+    await expectNoAxeViolations(container);
+  });
+
   it('passes an unknown recipe name up as an error rather than failing silently', () => {
     /* Recipes come from @prismata/core. A typo must not degrade to "no animation",
        because that cannot be told apart from a working component. */

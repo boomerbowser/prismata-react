@@ -9,11 +9,11 @@
  */
 import { usePrismataTheme } from './PrismataProvider.js';
 import type {
-  PrismataDensity, PrismataDirection, PrismataEffects, PrismataMode, PrismataPalette,
+  PrismataCustomPalette, PrismataDensity, PrismataDirection, PrismataEffects, PrismataMode, PrismataPalette,
 } from './types.js';
 
 /** Palette and light/dark mode together, since almost nothing needs only one. */
-export function useColorScheme(): { palette: PrismataPalette; mode: PrismataMode } {
+export function useColorScheme(): { palette: PrismataPalette | PrismataCustomPalette; mode: PrismataMode } {
   const { palette, mode } = usePrismataTheme();
   return { palette, mode };
 }
