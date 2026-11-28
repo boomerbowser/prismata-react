@@ -1,6 +1,6 @@
 'use client';
 
-/* The fourteen environment axes, and the two scopes they apply to.
+/* The seventeen environment axes, and the two scopes they apply to.
  *
  * Every range, choice and default is Prismata's own: `prismataRanges` and
  * `prismataChoices` from the library's provider, and `default` from core's flat
@@ -10,9 +10,10 @@
  * demo follows it. A DEMO can be detached and given its own environment in the
  * sidebar, which is how a dark demo sits on a light page.
  *
- * Brand colour, atmosphere style and fidelity arrive with @prismata/core 3.1. */
+ * Brand colour, atmosphere style and fidelity are @prismata/core 3.1's: a brand
+ * colour generates the whole palette, with every contrast pair checked. */
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
-import { PrismataProvider, prismataRanges, prismataChoices } from '@prismata/react';
+import { PrismataProvider, prismataRanges, prismataChoices, generatePalette, type GeneratedPalette } from '@prismata/react';
 import flat from '@prismata/core/flat';
 
 const core = flat as unknown as {
@@ -28,6 +29,9 @@ export interface Env {
   palette: string; mode: string; atmosphere: number; translucency: number; elevation: number; radius: number;
   density: string; font: string; motionSpeed: number; reduceMotion: boolean;
   effects: 'full' | 'opaque'; reduceTransparency: boolean; direction: 'ltr' | 'rtl'; ground: 'plastic' | 'canvas';
+  /* A brand colour ('' for none) that generates the palette, where Plastic's
+     light falls, and how much of the GPU the materials may use. */
+  brand: string; atmosphereStyle: 'aurora' | 'horizon' | 'spotlight' | 'mesh' | 'still'; fidelity: 'baseline' | 'full' | 'lite' | 'auto';
 }
 
 export const DEFAULT_ENV: Env = {
@@ -37,18 +41,21 @@ export const DEFAULT_ENV: Env = {
   density: String(core.default['density']), font: String(core.default['font']),
   motionSpeed: Number(core.default['motionSpeed']), reduceMotion: Boolean(core.default['reduceMotion']),
   effects: 'full', reduceTransparency: false, direction: 'ltr', ground: 'plastic',
+  brand: '', atmosphereStyle: 'aurora', fidelity: 'baseline',
 };
 
 export type Axis =
   | { key: keyof Env; label: string; kind: 'palette'; help?: string }
+  | { key: keyof Env; label: string; kind: 'brand'; help?: string }
   | { key: keyof Env; label: string; kind: 'choice'; options: string[]; help?: string }
   | { key: keyof Env; label: string; kind: 'range'; min: number; max: number; step: number; unit?: string; help?: string }
   | { key: keyof Env; label: string; kind: 'switch'; help?: string };
 
-/* Grouped so the sidebar reads as four short sections, not fourteen rows. */
+/* Grouped so the sidebar reads as four short sections, not seventeen rows. */
 export const AXIS_GROUPS: { id: string; label: string; axes: Axis[] }[] = [
   { id: 'theme', label: 'Theme', axes: [
     { key: 'palette', label: 'Product palette', kind: 'palette' },
+    { key: 'brand', label: 'Or your brand colour', kind: 'brand', help: 'Generates both modes from one colour, every contrast pair checked.' },
     { key: 'mode', label: 'Appearance', kind: 'choice', options: CHOICES.mode },
   ] },
   { id: 'material', label: 'Material', axes: [
@@ -59,6 +66,8 @@ export const AXIS_GROUPS: { id: string; label: string; axes: Axis[] }[] = [
     { key: 'effects', label: 'Optical effects (product)', kind: 'choice', options: ['full', 'opaque'] },
     { key: 'reduceTransparency', label: 'Reduce transparency (viewer)', kind: 'switch', help: 'The system preference. It overrides the product’s choice.' },
     { key: 'ground', label: 'Demo ground', kind: 'choice', options: ['plastic', 'canvas'], help: 'Canvas is flat and hides the material hierarchy.' },
+    { key: 'atmosphereStyle', label: 'Atmosphere style', kind: 'choice', options: ['aurora', 'horizon', 'spotlight', 'mesh', 'still'], help: 'Where the palette’s light falls on Plastic.' },
+    { key: 'fidelity', label: 'Fidelity', kind: 'choice', options: ['baseline', 'full', 'lite', 'auto'], help: 'Full lenses Resin’s rim; lite drops live blur for weak devices.' },
   ] },
   { id: 'layout', label: 'Layout and type', axes: [
     { key: 'density', label: 'Content density', kind: 'choice', options: CHOICES.density, help: 'Never tightens a hit target.' },
@@ -125,15 +134,29 @@ export const useSiteEnv = () => {
   return v;
 };
 
+/* The palette a brand colour generates, or null when there is none or it
+   cannot be made legible. Cached per colour, because every demo frame asks. */
+const brandCache = new Map<string, GeneratedPalette | null>();
+export function brandPalette(hex: string): GeneratedPalette | null {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return null;
+  if (!brandCache.has(hex)) {
+    try { brandCache.set(hex, generatePalette({ seed: hex, name: 'Brand' })); } catch { brandCache.set(hex, null); }
+  }
+  return brandCache.get(hex)!;
+}
+
 /* A Prismata scope wearing an environment. Used for the site root and for
    every demo stage, so the two are configured by one code path. */
 export function EnvScope({ env, children, className, style, ground = true }: {
   env: Env; children: ReactNode; className?: string; style?: CSSProperties; ground?: boolean;
 }) {
   const onPlastic = ground && env.ground !== 'canvas';
+  const brand = useMemo(() => brandPalette(env.brand), [env.brand]);
   return (
     <PrismataProvider
-      palette={env.palette as never}
+      palette={(brand ?? env.palette) as never}
+      atmosphereStyle={env.atmosphereStyle}
+      fidelity={env.fidelity}
       mode={env.mode as never}
       density={env.density as never}
       direction={env.direction}

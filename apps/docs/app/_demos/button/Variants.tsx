@@ -5,7 +5,8 @@ export default function Variants() {
   return (
     <Group gap="sm" align="center" wrap>
       <Button variant="primary">Publish</Button>
-      <Button>Save draft</Button>
+      <Button variant="secondary">Save draft</Button>
+      <Button>Duplicate</Button>
       <Button variant="quiet">Preview</Button>
       <Button variant="danger">Delete</Button>
     </Group>

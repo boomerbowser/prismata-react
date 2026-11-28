@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-/* Stylesheet order is Prismata's rule: core theme, core materials, the
-   library, then the site's own layout. */
+/* Stylesheet order is Prismata's rule: core theme, core materials and the
+   fidelity tiers, the library, then the site's own layout. */
 import '@prismata/core/theme';
 import '@prismata/core/css';
+import '@prismata/core/fidelity';
 import '@prismata/react/styles.css';
 import './site.css';
 import { SiteFrame } from './_site/SiteFrame';

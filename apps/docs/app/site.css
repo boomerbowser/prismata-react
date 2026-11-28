@@ -147,6 +147,16 @@ html[data-env-pending] .site-root { visibility: hidden; }
 .swatch[aria-checked="true"] { border-color: var(--pr-text); }
 .env-controls [role="radiogroup"] { max-inline-size: 100%; }
 
+/* The brand colour: the native colour picker, sized as a control. Its focus
+   ring is core's. */
+.brand-colour { display: grid; gap: var(--pr-spacing-xs); }
+.brand-row { display: flex; align-items: center; gap: var(--pr-spacing-sm); flex-wrap: wrap; }
+.brand-input { inline-size: 44px; block-size: 44px; padding: 0; border: 1px solid var(--pr-outline); border-radius: 999px; background: none; cursor: pointer; overflow: hidden; }
+.brand-input::-webkit-color-swatch-wrapper { padding: var(--pr-spacing-2xs); }
+.brand-input::-webkit-color-swatch { border: 0; border-radius: 999px; }
+.brand-input::-moz-color-swatch { border: 0; border-radius: 999px; }
+.brand-hex { font-variant-numeric: tabular-nums; font-weight: 650; color: var(--pr-text); direction: ltr; unicode-bidi: isolate; }
+
 /* ------------------------------------------------------------------- footer */
 .site-footer {
   margin: 72px calc(-1 * var(--pr-spacing-2xl)) 0; padding: var(--pr-spacing-xl) var(--pr-spacing-2xl) 40px;

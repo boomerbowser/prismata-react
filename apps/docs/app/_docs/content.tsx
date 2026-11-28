@@ -44,7 +44,7 @@ export const DOCS: Record<string, DocModule> = {
     playground: true,
     examples: [
       { id: 'variants', title: 'Variants', file: 'button/Variants.tsx',
-        body: <>Only <code className="inline">primary</code> is tinted, with the palette’s tested pair; a view has one primary. <code className="inline">resin</code> is the default.</> },
+        body: <><code className="inline">primary</code> and <code className="inline">secondary</code> are tinted, each with its palette’s tested pair. A view has one primary; secondary marks an action of the same kind and lower rank beside it, and is never more saturated than the primary. <code className="inline">resin</code> is the default.</> },
       { id: 'card-shaped', title: 'Card-shaped', file: 'button/CardShape.tsx',
         body: <>The one exception to pills. It keeps the content radius, for a choice that reads as a surface rather than an action.</> },
       { id: 'toggle', title: 'Toggle', file: 'button/Toggle.tsx',
