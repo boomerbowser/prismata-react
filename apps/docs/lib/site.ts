@@ -13,6 +13,8 @@ import catalogue from '@prismata/core/catalogue';
 import surfaceRecipes from '@prismata/core/surface-recipes';
 import libraryRegistry from '@prismata/core/libraries';
 import families from './families.json';
+import exportsList from './exports.generated.json';
+import propsGenerated from './props.generated.json';
 
 export interface Entry {
   id: string;
@@ -158,3 +160,22 @@ export function searchIndex(): SearchEntry[] {
   out.push({ id: 'platforms', label: 'Platforms', section: 'Get started', to: '/platforms', description: platformLibraries.map((l) => l.framework).join(', ') });
   return out;
 }
+
+/* ------------------------------------------------------------ component pages
+   Server-side helpers for the component templates. */
+
+export const surfaceName = new Map(surfaces.map((s) => [s.id, s.name]));
+export const componentPages = pages.filter((p) => p.section === 'components');
+export const pageFor = (id: string): Page | undefined =>
+  pageById.get(id) ?? pageById.get(memberOf.get(id) ?? '');
+
+/* The export a catalogue name refers to, matched against what the library
+   really exports (lib/exports.generated.json, from scripts/extract-props.mjs).
+   No match, no import line: a guessed name is worse than none. */
+const norm = (s: string) => s.toLowerCase().replace(/colour/g, 'color').replace(/centre/g, 'center').replace(/[\s-]/g, '');
+const exportByName = new Map((exportsList as string[]).map((e) => [norm(e), e]));
+export const exportFor = (name: string): string | undefined => exportByName.get(norm(name));
+
+export interface PropsMember { name: string; type: string; required: boolean; doc: string; default: string | null }
+export interface PropsEntry { name: string; extends: string | null; file?: string; members?: PropsMember[] }
+export const propsFor = (key: string): PropsEntry[] => (propsGenerated as unknown as Record<string, PropsEntry[]>)[key] ?? [];
