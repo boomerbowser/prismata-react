@@ -10,7 +10,7 @@ function Probe() {
 const scope = () => screen.getByTestId('p').closest('[data-prismata-scope]') as HTMLElement;
 
 describe('custom palettes and atmosphere styles', () => {
-  const lagoon = generatePalette({ seed: '#00C2A8', name: 'Lagoon' });
+  const lagoon = generatePalette({ seed: '#00C2A8', name: 'Lagoon' }); /* prismata-allow-literal: a brand colour is the generator's input */
 
   it('takes a generated palette and publishes its roles, secondary included', () => {
     render(<PrismataProvider palette={lagoon} mode="dark"><Probe /></PrismataProvider>);
