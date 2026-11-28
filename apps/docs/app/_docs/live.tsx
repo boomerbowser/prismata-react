@@ -20,6 +20,9 @@ import RadioBasic from '../_demos/radio-group/Basic';
 import RadioHorizontal from '../_demos/radio-group/Horizontal';
 import RadioInvalid from '../_demos/radio-group/Invalid';
 import Workspace from '../_demos/home/Workspace';
+import BlockAuth from '../_demos/blocks/Auth';
+import BlockPricing from '../_demos/blocks/Pricing';
+import BlockSettings from '../_demos/blocks/Settings';
 
 /* Every demo, by its file under app/_demos/. */
 const DEMOS: Record<string, ComponentType> = {
@@ -34,6 +37,9 @@ const DEMOS: Record<string, ComponentType> = {
   'radio-group/Horizontal.tsx': RadioHorizontal,
   'radio-group/Invalid.tsx': RadioInvalid,
   'home/Workspace.tsx': Workspace,
+  'blocks/Auth.tsx': BlockAuth,
+  'blocks/Pricing.tsx': BlockPricing,
+  'blocks/Settings.tsx': BlockSettings,
 };
 
 export function Demo({ file }: { file: string }) {

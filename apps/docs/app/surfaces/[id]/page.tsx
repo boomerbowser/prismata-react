@@ -1,17 +1,22 @@
+/* A surface's page. The rule that removes the proposal's redundancy: a
+ * recipe's values appear once, here. A variant lists only what it changes from
+ * the base. Component pages link here and never restate the recipe; this page
+ * links back to them as a compact list, not a second description of each. */
 import type { Metadata } from 'next';
-import { Prose } from '@prismata/react';
-import { withCode } from '../../../lib/text';
-import { MODES, classesOf, describeBranch, madeOf, surface, surfaces, type Recipe } from '../../../lib/prismata';
+import NextLink from 'next/link';
+import { CopyButton } from '@prismata/react';
+import { MODES, describeBranch, surface, surfaces, type Recipe } from '../../../lib/prismata';
+import { componentCategories, wornBy } from '../../../lib/site';
+import { Breadcrumb, md } from '../../../lib/page-parts';
+import { SurfaceSpecimen } from '../../_surfaces/SurfaceSpecimen';
 
 export const dynamicParams = false;
-
 export function generateStaticParams() {
-  return surfaces.map((s) => ({ id: s.id }));
+  return surfaces.filter((s) => s.id !== 'none').map((s) => ({ id: s.id }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const { id } = await params;
-  return { title: surface(id).recipe.name };
+  return { title: surface((await params).id).recipe.name };
 }
 
 const FIELDS: [keyof Recipe, string][] = [
@@ -19,86 +24,103 @@ const FIELDS: [keyof Recipe, string][] = [
   ['shadow', 'Shadow'], ['radius', 'Radius'], ['padding', 'Padding'], ['feather', 'Feather'],
 ];
 
-function RecipeTable({ recipe }: { recipe: Recipe }) {
-  const rows = FIELDS.filter(([key]) => recipe[key] !== null && recipe[key] !== undefined);
-  return (
-    <div className="table-scroll">
-      <table className="recipe">
-        <tbody>
-          {rows.map(([key, label]) => (
-            <tr key={key}><th scope="row">{label}</th><td><code>{String(recipe[key])}</code></td></tr>
-          ))}
-          {recipe.haze ? (
-            <tr><th scope="row">Reading fill</th><td><code>{`${recipe.haze.layer}: ${recipe.haze.fill}, inset ${recipe.haze.inset}, feather ${recipe.haze.feather}`}</code></td></tr>
-          ) : null}
-          {MODES.map(({ key, label }) => (
-            <tr key={key}><th scope="row">{label}</th><td><code>{describeBranch(recipe.fallbacks?.[key])}</code></td></tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
+type WithExtras = Recipe & { extras?: Record<string, string> };
+
+/* What a variant changes from the base, and nothing else. */
+function diff(base: WithExtras, variant: WithExtras): [string, string][] {
+  const out: [string, string][] = [];
+  for (const [k, label] of FIELDS) if (variant[k] !== base[k]) out.push([label, variant[k] == null ? 'none' : String(variant[k])]);
+  const ex = variant.extras ?? {};
+  const bx = base.extras ?? {};
+  for (const k of Object.keys(ex)) if (ex[k] !== bx[k]) out.push([k, ex[k]!]);
+  if (JSON.stringify(variant.layers ?? {}) !== JSON.stringify(base.layers ?? {})) out.push(['Layers', Object.keys(variant.layers ?? {}).join(', ') || 'none']);
+  return out;
 }
 
 export default async function SurfacePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { recipe, vocabulary } = surface(id);
-  const components = madeOf(id);
-  const variants = Object.entries(recipe.also ?? {});
-  const wearable = [recipe.selector, ...variants.map(([selector]) => selector)]
-    .map((selector) => [selector, classesOf(selector)] as const)
-    .filter((pair): pair is readonly [string, string] => pair[1] !== null);
+  const variants = Object.entries(recipe.also ?? {}) as [string, WithExtras][];
+  const worn = wornBy(id);
+  const rows = FIELDS.filter(([k]) => recipe[k] != null);
+  const hasFor = variants.some(([sel]) => vocabulary.partial?.[sel]);
+
   return (
-    <>
-      <Prose>
-        <h1>{recipe.name}</h1>
-        <p>{withCode(vocabulary.use)}</p>
-        <p>Materials: {recipe.materials.join(', ') || 'none'}. Worn as <code>{recipe.selector}</code>.</p>
-      </Prose>
+    <article className="page">
+      <Breadcrumb items={[['Surfaces', '/surfaces'], [recipe.name]]} />
+      <h1 className="page-title">{recipe.name}</h1>
+      <p className="lead">{md(vocabulary.use.split('. ').slice(0, 2).join('. ').replace(/\.?$/, '.'))}</p>
+      <dl className="facts">
+        <dt>Class</dt>
+        <dd>{recipe.selector ? <><code className="import-line pr-haze flat sunken">{recipe.selector}</code><CopyButton value={recipe.selector} label="Copy the selector" /></> : '–'}</dd>
+        <dt>Materials</dt>
+        <dd>{recipe.materials.join(', ') || 'None'}</dd>
+        <dt>Worn by</dt>
+        <dd>{worn.length} {worn.length === 1 ? 'component' : 'components'}</dd>
+      </dl>
 
-      {wearable.length ? (
-        <div className="specimen-stage" aria-label={`${recipe.name}, worn`}>
-          {wearable.map(([selector, classes]) => (
-            <div key={selector} className={`specimen ${classes}`}>{selector}</div>
-          ))}
-        </div>
-      ) : null}
+      <SurfaceSpecimen name={recipe.name} base={recipe.selector} variants={variants.map(([s]) => s)} />
 
-      <Prose><h2>The recipe</h2></Prose>
-      {recipe.alternatives ? (
-        Object.entries(recipe.alternatives).map(([element, alternative]) => (
-          <section key={element} aria-label={element}>
-            <Prose><h3><code>{element}</code></h3></Prose>
-            <RecipeTable recipe={alternative} />
-          </section>
-        ))
-      ) : <RecipeTable recipe={recipe} />}
+      <h2 id="recipe">Recipe</h2>
+      <div className="table-shell pr-haze">
+        <table className="props-table recipe-table">
+          <tbody>
+            {rows.map(([k, label]) => <tr key={k}><th scope="row">{label}</th><td className="type">{String(recipe[k])}</td></tr>)}
+            {recipe.haze ? <tr><th scope="row">Reading fill</th><td className="type">{`${recipe.haze.layer}: ${recipe.haze.fill}, inset ${recipe.haze.inset}, feather ${recipe.haze.feather}`}</td></tr> : null}
+          </tbody>
+        </table>
+      </div>
 
       {variants.length ? (
         <>
-          <Prose><h2>Variants</h2></Prose>
-          {variants.map(([selector, variant]) => (
-            <section key={selector} aria-label={selector}>
-              <Prose>
-                <h3><code>{selector}</code></h3>
-                {vocabulary.partial?.[selector] ? <p>{withCode(vocabulary.partial[selector])}</p> : null}
-              </Prose>
-              <RecipeTable recipe={variant} />
-            </section>
-          ))}
+          <h2 id="variants">Variants</h2>
+          <p className="section-intro">Only what each variant changes from the recipe above.</p>
+          <div className="table-shell pr-haze">
+            <table className="props-table">
+              <thead><tr><th scope="col">Selector</th><th scope="col">Changes</th>{hasFor ? <th scope="col">For</th> : null}</tr></thead>
+              <tbody>
+                {variants.map(([sel, v]) => {
+                  const d = diff(recipe as WithExtras, v);
+                  const why = vocabulary.partial?.[sel];
+                  return (
+                    <tr key={sel}>
+                      <td>{sel.replace(recipe.selector ?? '', '') || sel}</td>
+                      <td className="type">{d.length ? d.map(([k, val]) => <div key={k}><span className="muted">{k}</span> {val}</div>) : 'Selector only'}</td>
+                      {hasFor ? <td className="doc">{why ? md(why.split('. ')[0]!) : '–'}</td> : null}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </>
       ) : null}
 
-      <Prose>
-        <h2>Made of it</h2>
-        {components.length ? (
-          <ul>
-            {components.map((entry) => (
-              <li key={entry.id}><strong>{entry.name}</strong> ({entry.category}): {withCode(entry.material)}</li>
-            ))}
-          </ul>
-        ) : <p>No catalogue entry names this surface.</p>}
-      </Prose>
-    </>
+      <h2 id="fallbacks">Fallbacks</h2>
+      <div className="table-shell pr-haze">
+        <table className="props-table">
+          <tbody>
+            {MODES.map(({ key, label }) => <tr key={key}><th scope="row">{label}</th><td className="type">{describeBranch(recipe.fallbacks?.[key])}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="worn-by">Worn by</h2>
+      {componentCategories.map((c) => {
+        const here = worn.filter((p) => p.category === c.id);
+        return here.length ? (
+          <div key={c.id} className="worn-row">
+            <span className="worn-cat">{c.name}</span>
+            <span className="worn-list">{here.map((p) => <NextLink key={p.id} href={`/components/${p.id}`} className="chip-link">{p.name}</NextLink>)}</span>
+          </div>
+        ) : null;
+      })}
+      {worn.some((p) => p.section === 'blocks') ? (
+        <div className="worn-row">
+          <span className="worn-cat">Blocks</span>
+          <span className="worn-list">{worn.filter((p) => p.section === 'blocks').map((p) => <NextLink key={p.id} href={`/blocks/${p.id}`} className="chip-link">{p.name}</NextLink>)}</span>
+        </div>
+      ) : null}
+    </article>
   );
 }

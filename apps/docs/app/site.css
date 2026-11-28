@@ -394,23 +394,50 @@ code.inline { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size:
 }
 code.inline, .import-line, .type-token { direction: ltr; unicode-bidi: isolate; }
 
-/* -------------------------------------------- pages built before the shell
-   The Surfaces and Libraries pages, until slices 3 and 4 replace them. */
-.surface-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--pr-space); padding: 0; list-style: none; }
-.surface-card { display: grid; gap: 6px; padding: 20px; color: var(--pr-text); text-decoration: none; }
-.surface-card strong { font-size: 16px; }
-.surface-card code, .surface-card span { color: var(--pr-muted); font-size: var(--pr-text-caption-size); }
-.specimen-stage {
-  position: relative; isolation: isolate; overflow: hidden; display: flex; flex-wrap: wrap; gap: var(--pr-space);
-  padding: 28px; border-radius: var(--pr-radius); background: var(--pr-canvas); margin-block: var(--pr-space);
+/* ------------------------------------------------------------------ blocks */
+.wide-page { max-inline-size: 1100px; }
+.measure { max-inline-size: 640px; }
+.wide-cards { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.tool-link.pr-bare, a.tool-link {
+  display: inline-flex; align-items: center; gap: var(--pr-spacing-xs); padding: var(--pr-spacing-xs) var(--pr-spacing-sm); border-radius: 999px;
+  font: inherit; font-size: var(--pr-text-caption-size); font-weight: 600; text-decoration: none; color: var(--pr-text); cursor: pointer;
 }
-.specimen-stage::before {
-  content: ''; position: absolute; z-index: -1; inset: 30% -10% auto -10%; block-size: 140px; rotate: -12deg;
-  border-radius: 999px; background: linear-gradient(45deg, var(--pr-decorative), var(--pr-companion));
-}
-.specimen { display: grid; place-items: center; min-inline-size: 140px; min-block-size: 72px; padding: 16px 20px; font-size: var(--pr-text-caption-size); font-weight: 700; color: var(--pr-text); }
+.tool-link:hover { background: color-mix(in srgb, var(--pr-surface) 70%, transparent); }
+.block-stage { display: grid; justify-items: center; padding: var(--pr-spacing-md); border-block-start: 1px solid color-mix(in srgb, var(--pr-outline) 45%, transparent); overflow-x: auto; }
+.block-stage iframe { border: 0; border-radius: calc(var(--pr-radius) - 4px); background: transparent; max-inline-size: 100%; box-shadow: 0 0 0 1px color-mix(in srgb, var(--pr-outline) 50%, transparent); }
+.block-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--pr-spacing-md); margin-block-start: var(--pr-spacing-lg); }
+.block-card { display: grid; grid-template-rows: auto 1fr; border-radius: calc(var(--pr-radius) + 2px); overflow: hidden; text-decoration: none; color: var(--pr-text); }
+.block-card-text { display: grid; gap: var(--pr-spacing-2xs); padding: var(--pr-spacing-md); }
+.block-card-text .desc { font-size: var(--pr-text-caption-size); color: var(--pr-muted); line-height: 1.45; }
+.thumb { aspect-ratio: 16 / 10; overflow: hidden; position: relative; border-block-end: 1px solid color-mix(in srgb, var(--pr-outline) 45%, transparent); }
+.thumb iframe { position: absolute; inset: 0 auto auto 0; border: 0; transform-origin: 0 0; pointer-events: none; }
+.block-frame { min-block-size: 100vh; padding: var(--pr-spacing-lg); display: grid; place-items: start center; }
+.block-frame-inner { inline-size: 100%; max-inline-size: 1100px; }
+
+/* ---------------------------------------------------------------- surfaces */
+.surface-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--pr-spacing-sm); margin-block-start: var(--pr-spacing-lg); }
+.surface-card { display: grid; border-radius: calc(var(--pr-radius) + 2px); overflow: hidden; text-decoration: none; color: var(--pr-text); }
+.surface-thumb { position: relative; block-size: 120px; display: grid; place-items: center; overflow: hidden; isolation: isolate; }
+.surface-text { display: grid; gap: 2px; padding: var(--pr-spacing-sm) var(--pr-spacing-md) var(--pr-spacing-md); font-size: var(--pr-text-caption-size); }
+.surface-text strong { font-size: 15px; }
+/* The band behind a specimen is the palette's own action and companion
+   colours, so translucent surfaces have something to diffuse. */
+.specimen-band { position: absolute; inset: 38% -10% auto -10%; block-size: 34%; rotate: -12deg; background: linear-gradient(90deg, var(--pr-primary), var(--pr-companion, var(--pr-primary))); z-index: -1; }
+.mini { inline-size: 58%; block-size: 52%; min-block-size: 0; }
+.mini.pr-button, .mini.pr-status, .mini.pr-indicator { inline-size: 46%; block-size: 34%; }
+.mini-text { font: 12px ui-monospace, monospace; color: var(--pr-muted); padding: var(--pr-spacing-xs); text-align: center; }
+.specimen-stage { position: relative; display: grid; place-items: center; min-block-size: 260px; padding: 40px; overflow: hidden; isolation: isolate; border-block-start: 1px solid color-mix(in srgb, var(--pr-outline) 45%, transparent); }
+.specimen { display: grid; place-items: center; min-inline-size: 260px; min-block-size: 140px; padding: var(--pr-spacing-lg) 28px; font: 13px ui-monospace, monospace; color: var(--pr-text); }
+.specimen-note { max-inline-size: 420px; text-align: center; }
+.recipe-table th, .props-table tbody th { inline-size: 180px; text-align: start; font-size: 13.5px; color: var(--pr-text); font-weight: 700; vertical-align: top; padding: var(--pr-spacing-sm); border-block-start: 1px solid color-mix(in srgb, var(--pr-outline) 45%, transparent); white-space: nowrap; }
+.worn-row { display: grid; grid-template-columns: 150px 1fr; gap: var(--pr-spacing-sm); padding-block: var(--pr-spacing-xs); border-block-start: 1px solid color-mix(in srgb, var(--pr-outline) 40%, transparent); }
+.worn-cat { font-size: var(--pr-text-caption-size); font-weight: 700; color: var(--pr-muted); padding-block-start: var(--pr-spacing-2xs); }
+.worn-list { display: flex; flex-wrap: wrap; gap: var(--pr-spacing-xs); }
+@media (max-width: 720px) { .worn-row { grid-template-columns: 1fr; } }
+@media (forced-colors: active) { .specimen-band { display: none; } }
+
+/* ------------------------------------------- the Libraries page, until slice 4 */
 .table-scroll { overflow-x: auto; }
 .recipe { inline-size: 100%; border-collapse: collapse; font-size: var(--pr-text-caption-size); }
-.recipe th, .recipe td { text-align: start; vertical-align: top; padding: 8px 12px; border-block-end: 1px solid var(--pr-edge); }
+.recipe th, .recipe td { text-align: start; vertical-align: top; padding: var(--pr-spacing-xs) var(--pr-spacing-sm); border-block-end: 1px solid var(--pr-edge); }
 .recipe td code { overflow-wrap: anywhere; }
-@media (forced-colors: active) { .specimen-stage::before { display: none; } }

@@ -1,0 +1,22 @@
+/* One block alone, for the preview iframes on /blocks. The shell is left out
+   for /frame/ paths (app/_site/SiteFrame.tsx), and these pages are not in the
+   navigation or search, and ask not to be indexed. */
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { pageById } from '../../../../lib/site';
+import { BLOCK_DOCS } from '../../../_blocks/content';
+import { BlockFrame } from '../../../_blocks/BlockLive';
+
+export const metadata: Metadata = { title: 'Block preview', robots: { index: false, follow: false } };
+
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return Object.keys(BLOCK_DOCS).map((id) => ({ id }));
+}
+
+export default async function Frame({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const doc = BLOCK_DOCS[id];
+  if (!doc) notFound();
+  return <BlockFrame file={doc.demo} title={pageById.get(id)?.name ?? doc.exportName} />;
+}
