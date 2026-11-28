@@ -31,6 +31,10 @@ import type {
   PrismataTheme, PrismataThemeInput, PrismataThemeValues, PrismataDirection, PrismataMode,
 } from './types.js';
 import { usePreferredMode, usePrefersReducedTransparency, useForcedColors, usePrefersReducedMotion } from './usePreferredScheme.js';
+import {
+  PrismataFidelityContext, useFidelityResolution, useFidelityRuntime,
+  type FidelityRequest, type FidelityRule,
+} from './fidelity.js';
 
 const core = preferences;
 
@@ -98,7 +102,8 @@ function resolveTheme(
      can ask for less movement than the system, never for more. */
   const reduceMotion = system.reducedMotion || normalised.reduceMotion;
 
-  const values: PrismataThemeValues = { ...normalised, reduceMotion, direction, effects };
+  const atmosphereStyle = (normalised as { atmosphereStyle?: PrismataThemeValues['atmosphereStyle'] }).atmosphereStyle ?? 'aurora';
+  const values: PrismataThemeValues = { ...normalised, atmosphereStyle, reduceMotion, direction, effects };
 
   return {
     ...values,
@@ -173,6 +178,35 @@ export interface PrismataProviderProps extends PrismataThemeInput {
    * right-to-left as well as the CSS.
    */
   locale?: string;
+  /**
+   * How much of the GPU Prismata's materials may use in this scope.
+   *
+   * - `baseline` (the default): the approved appearance.
+   * - `full`: for desktops with a hardware GPU, integrated included. Resin
+   *   gains Liquid Glass edge lensing with rim dispersion (Chromium) and a
+   *   specular highlight that follows the pointer while it is over a control.
+   * - `lite`: for devices that cannot afford live backdrop blur. Frost and
+   *   free-standing Resin are painted from a frozen copy of Plastic's
+   *   atmosphere, controls drop their blur, Mirage uses its opaque scrim.
+   * - `auto`: `full`, or `lite` on a device with a software renderer, the data
+   *   saver on, 2GB of memory or less, or a phone with four cores or fewer.
+   *
+   * Needs `@prismata/core/fidelity` imported beside `@prismata/core/css`.
+   * Reduced transparency, forced colours and `effects="opaque"` always render
+   * baseline. Inherited by nested providers.
+   */
+  fidelity?: FidelityRequest;
+  /**
+   * Per-device overrides, first match wins, applied to every request except
+   * `baseline`:
+   *
+   *     [{ name: 'Pixel 6', when: { platform: 'Android', model: '/^Pixel 6/' }, tier: 'lite' },
+   *      { when: { gpu: '/Intel.*UHD Graphics 6/i' }, tier: 'lite' }]
+   *
+   * Match on `platform`, `model` (Chromium on Android only), `mobile`, `gpu`
+   * (the WebGL renderer), `brand`, and memory and core bounds. Inherited.
+   */
+  fidelityRules?: readonly FidelityRule[];
   children?: ReactNode;
   /** Rendered element for the scope. Defaults to a `div`. */
   as?: 'div' | 'section' | 'main' | 'body';
@@ -249,7 +283,10 @@ function useThemedPortal(
 }
 
 export function PrismataProvider(props: PrismataProviderProps): JSX.Element {
-  const { children, as: Element = 'div', className, style, locale, ...input } = props;
+  const {
+    children, as: Element = 'div', className, style, locale,
+    fidelity: fidelityRequest, fidelityRules, ...input
+  } = props;
   const inherited = useContext(PrismataThemeContext);
   /* A stable id per provider, so nested scopes are distinguishable in the DOM
      and in a screenshot diff without relying on render order. */
@@ -266,7 +303,7 @@ export function PrismataProvider(props: PrismataProviderProps): JSX.Element {
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
-      input.palette, input.mode, input.density, input.direction, input.effects,
+      input.palette, input.atmosphereStyle, input.mode, input.density, input.direction, input.effects,
       input.atmosphere, input.translucency, input.elevation, input.radius,
       input.motionSpeed, input.reduceMotion, inherited,
       systemMode, reducedTransparency, forcedColors, reducedMotion,
@@ -274,19 +311,35 @@ export function PrismataProvider(props: PrismataProviderProps): JSX.Element {
   );
 
   const resolved = scopeStyle(theme);
+  const fidelity = useFidelityResolution(fidelityRequest, fidelityRules, theme.effects);
   const scopeAttributes = useMemo(() => ({
     'data-prismata-scope': scopeId,
-    'data-prismata-palette': theme.palette,
+    /* A generated palette is named by its own name, as a slug. */
+    'data-prismata-palette': typeof theme.palette === 'string' ? theme.palette
+      : `custom-${String(theme.palette.name).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+    'data-prismata-atmosphere': theme.atmosphereStyle === 'aurora' ? undefined : theme.atmosphereStyle,
     'data-prismata-mode': theme.mode,
     'data-prismata-density': theme.density,
     'data-effects': theme.effects === 'opaque' ? 'opaque' : undefined,
+    'data-prismata-fidelity': fidelity.tier === 'baseline' ? undefined : fidelity.tier,
     dir: theme.direction,
-  }), [scopeId, theme.palette, theme.mode, theme.density, theme.effects, theme.direction]);
+  }), [scopeId, theme.palette, theme.atmosphereStyle, theme.mode, theme.density, theme.effects, theme.direction, fidelity.tier]);
 
   const overlayContainer = useThemedPortal(scopeAttributes, resolved);
+  /* The tier's runtime runs on the scope and on its overlay container, so a
+     popover's Resin is lensed (full) or aligned (lite) like the page's. */
+  const [scopeElement, setScopeElement] = useState<HTMLElement | null>(null);
+  useFidelityRuntime(scopeElement, fidelity.tier);
+  useFidelityRuntime(overlayContainer, fidelity.tier);
+  const fidelityValue = useMemo(
+    () => fidelity,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [fidelity.requested, fidelity.tier, fidelity.reason, fidelity.rules],
+  );
 
   return (
     <PrismataThemeContext.Provider value={theme}>
+      <PrismataFidelityContext.Provider value={fidelityValue}>
       {/* React Aria needs the direction too, or its own components lay out
           left-to-right inside a right-to-left scope. A JavaScript layout
           calculation does not read a `dir` attribute. */}
@@ -297,6 +350,7 @@ export function PrismataProvider(props: PrismataProviderProps): JSX.Element {
       <UNSAFE_PortalProvider getContainer={() => overlayContainer}>
       <Element
         {...scopeAttributes}
+        ref={setScopeElement as never}
         className={className}
         style={{ ...resolved, ...style }}
       >
@@ -304,6 +358,7 @@ export function PrismataProvider(props: PrismataProviderProps): JSX.Element {
       </Element>
       </UNSAFE_PortalProvider>
       </I18nProvider>
+      </PrismataFidelityContext.Provider>
     </PrismataThemeContext.Provider>
   );
 }

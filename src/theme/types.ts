@@ -6,8 +6,19 @@
  * rendering Prismata". These types catch the same mistake at compile time.
  */
 
+import type { GeneratedPalette } from '@prismata/core/core/palette';
+
 /** The six brand palettes. Status colours are independent of all of them. */
 export type PrismataPalette = 'prism' | 'fuchsia' | 'cobalt' | 'ion' | 'amethyst' | 'harbor';
+
+/** A palette generated from a product's own brand colours by
+ *  `generatePalette` (re-exported here from `@prismata/core/core/palette`).
+ *  Every pair in it is contrast-checked, and it adds a secondary action pair. */
+export type PrismataCustomPalette = GeneratedPalette;
+
+/** Where Plastic's light falls. `aurora` is the approved recipe and the
+ *  default; `still` is the flat foundation with no atmosphere. */
+export type PrismataAtmosphereStyle = 'aurora' | 'horizon' | 'spotlight' | 'mesh' | 'still';
 
 export type PrismataMode = 'light' | 'dark';
 
@@ -46,7 +57,10 @@ export type PrismataTypeface = 'manrope' | 'system';
 export type PrismataEffects = 'full' | 'opaque';
 
 export interface PrismataThemeValues {
-  palette: PrismataPalette;
+  /** A named palette, or one generated from the product's own brand. */
+  palette: PrismataPalette | PrismataCustomPalette;
+  /** Plastic's atmosphere recipe. */
+  atmosphereStyle: PrismataAtmosphereStyle;
   mode: PrismataMode;
   density: PrismataDensity;
   direction: PrismataDirection;
