@@ -2,7 +2,8 @@
 
 /* ThemeIcon: a filled container around a 24px icon.
  *
- * "Primary-soft or surface-alt fill": both are flat fills, not materials. An
+ * "Primary-soft or surface-alt fill", and from Prismata 3.1 secondary-soft: all
+ * are flat fills, not materials. An
  * anchor is a small accent in a layout, and a Resin cap beside a heading would
  * out-rank the heading.
  *
@@ -27,6 +28,7 @@
 }
 
 .primary { background: var(--pr-primary-soft); color: var(--pr-on-primary-soft); }
+.secondary { background: var(--pr-secondary-soft); color: var(--pr-on-secondary-soft); }
 .surface { background: var(--pr-surface-alt); color: var(--pr-text); }
 
 .circle { border-radius: 50%; }

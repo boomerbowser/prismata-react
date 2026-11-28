@@ -23,11 +23,12 @@ import styles from './Button.module.scss';
  * A variant sets the fill, never the geometry. A button is a pill in every
  * variant.
  *
- * There is no `secondary`. It named a second action colour, and Prismata defines
- * only one: the palettes publish a single action pair, and the companion and
- * glow hues are expressive paint that `colors.md` says is never assumed to be
- * text-safe. Meridian withdrew it on 22 September 2026, and `prismata.css` has
- * no `.secondary` rule either. Its old meaning is `resin`, which is the default.
+ * `secondary` is the palette's second action pair, the companion given tested
+ * tones (`colors.md`, "The secondary colour"). It follows `.pr-button.secondary`,
+ * which Prismata 3.1 restored after Meridian's ruling of 28 November 2026, once
+ * every palette carried the pair. It marks an action of the same kind as the
+ * primary and lower rank; a view still has one `primary`. Withdrawn on 22
+ * September 2026, its meaning then was the neutral control, which is `resin`.
  *
  * `danger` follows `.pr-button.danger`, which Prismata 2.1.0 restored as an
  * independent boundary instead of a fill. A destructive action keeps the
@@ -36,7 +37,7 @@ import styles from './Button.module.scss';
  * the palettes may not redefine. When Prismata and a library diverge, the
  * library adopts.
  */
-export type ButtonVariant = 'primary' | 'quiet' | 'danger' | 'resin';
+export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger' | 'resin';
 
 /**
  * Shape.
@@ -71,13 +72,15 @@ export interface ButtonProps extends Omit<AriaButtonProps, 'className' | 'style'
 
 /* Prismata's own variant class names, as literals instead of module classes.
  *
- * `.pr-button.primary`, `.pr-button.quiet::before` and `.pr-button.danger` are
- * core's rules, and a hashed module class cannot satisfy them. Emitting the
+ * `.pr-button.primary`, `.pr-button.secondary`, `.pr-button.quiet::before` and
+ * `.pr-button.danger` are core's rules, and a hashed module class cannot satisfy them. Emitting the
  * plain names lets Prismata paint the variants, so this library does not
  * describe them again. */
 const VARIANT_CLASS: Record<ButtonVariant, string | undefined> = {
   /* The reading pad in the action colour, with the palette's tested ink pair. */
   primary: 'primary',
+  /* The reading pad in the secondary colour, with its tested ink pair. */
+  secondary: 'secondary',
   /* No pad at all: the label sits directly on the Resin shell. */
   quiet: 'quiet',
   /* An independent boundary instead of a fill, so the label's contrast never

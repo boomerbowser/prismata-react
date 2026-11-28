@@ -25,6 +25,14 @@ describe('ThemeIcon', () => {
     expect(screen.getByRole('img', { name: 'Archived' })).not.toHaveAttribute('tabindex');
   });
 
+  it('takes the secondary soft pair when asked', async () => {
+    const { container } = renderWithPrismata(
+      <ThemeIcon label="Draft" variant="secondary" data-testid="icon"><svg /></ThemeIcon>,
+    );
+    expect(screen.getByTestId('icon').className).toMatch(/secondary/);
+    await expectNoAxeViolations(container);
+  });
+
   it('has no accessibility violations', async () => {
     const { container } = renderWithPrismata(
       <ThemeIcon label="Archived" shape="circle" variant="surface"><svg /></ThemeIcon>,

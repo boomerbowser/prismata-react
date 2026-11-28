@@ -33,12 +33,14 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/** Both fills, in both shapes. */
+/** Every fill, in both shapes. */
 export const FillsAndShapes: Story = {
   render: (args) => (
     <div style={{ display: 'flex', gap: 'var(--pr-space)', alignItems: 'center' }}>
       <ThemeIcon {...only(args)} variant="primary" shape="content" />
       <ThemeIcon {...only(args)} variant="primary" shape="circle" />
+      <ThemeIcon {...only(args)} variant="secondary" shape="content" />
+      <ThemeIcon {...only(args)} variant="secondary" shape="circle" />
       <ThemeIcon {...only(args)} variant="surface" shape="content" />
       <ThemeIcon {...only(args)} variant="surface" shape="circle" />
     </div>
