@@ -292,6 +292,7 @@ export function Shell({ children, nav, search, version, componentPages }: {
           <ul>
             <li><a href="https://github.com/boomerbowser/prismata-react" target="_blank" rel="noreferrer">GitHub</a></li>
             <li><a href="https://www.npmjs.com/package/@prismata/react" target="_blank" rel="noreferrer">npm</a></li>
+            <li><a href="/llms.txt">llms.txt</a></li>
             <li><a href="https://github.com/boomerbowser/prismata-preview" target="_blank" rel="noreferrer">Prismata design system</a></li>
           </ul>
         </footer>

@@ -436,8 +436,51 @@ code.inline, .import-line, .type-token { direction: ltr; unicode-bidi: isolate; 
 @media (max-width: 720px) { .worn-row { grid-template-columns: 1fr; } }
 @media (forced-colors: active) { .specimen-band { display: none; } }
 
-/* ------------------------------------------- the Libraries page, until slice 4 */
-.table-scroll { overflow-x: auto; }
-.recipe { inline-size: 100%; border-collapse: collapse; font-size: var(--pr-text-caption-size); }
-.recipe th, .recipe td { text-align: start; vertical-align: top; padding: var(--pr-spacing-xs) var(--pr-spacing-sm); border-block-end: 1px solid var(--pr-edge); }
-.recipe td code { overflow-wrap: anywhere; }
+/* ------------------------------------------------------------------ motion guide */
+.motion-controls { display: grid; grid-template-columns: 1fr auto; gap: var(--pr-spacing-xs) var(--pr-spacing-lg); align-items: end; padding: var(--pr-spacing-md) var(--pr-spacing-lg); border-radius: var(--pr-radius); margin-block-start: var(--pr-spacing-lg); }
+.motion-controls .env-help { grid-column: 1 / -1; }
+.shader-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pr-spacing-sm); }
+.shader-tile { border-radius: calc(var(--pr-radius) + 2px); overflow: hidden; display: grid; }
+.shader-stage { position: relative; display: grid; place-items: center; block-size: 190px; overflow: hidden; isolation: isolate; }
+.shader-surface { display: grid; place-items: center; inline-size: 68%; block-size: 58%; border-radius: 999px; cursor: pointer; user-select: none; font-size: 15px; }
+.shader-surface.pr-frost, .shader-surface.pr-haze { border-radius: calc(var(--pr-radius) + 6px); }
+.shader-text { display: flex; gap: var(--pr-spacing-sm); align-items: center; justify-content: space-between; padding: var(--pr-spacing-sm) var(--pr-spacing-md); }
+.shader-text > button, .shader-text > .pr-button { flex: none; white-space: nowrap; }
+.shader-text p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--pr-muted); }
+.scroll-x { max-inline-size: 100%; overflow-x: auto; scrollbar-width: none; }
+.recipe-list { list-style: none; margin: var(--pr-spacing-md) 0 0; padding: 0; display: grid; gap: var(--pr-spacing-xs); }
+.recipe-row { display: grid; grid-template-columns: 112px minmax(0, 1fr) 92px auto; gap: var(--pr-spacing-md); align-items: center; padding: var(--pr-spacing-xs) var(--pr-spacing-sm) var(--pr-spacing-xs) var(--pr-spacing-xs); border-radius: var(--pr-radius); background: color-mix(in srgb, var(--pr-surface) 45%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pr-outline) 45%, transparent); }
+.recipe-stage { display: grid; place-items: center; block-size: 64px; border-radius: calc(var(--pr-radius) - 8px); overflow: hidden; perspective: 600px; }
+.recipe-specimen { display: grid; place-items: center; padding: var(--pr-spacing-xs) var(--pr-spacing-sm); border-radius: 999px; font-size: 12px; font-weight: 700; }
+.recipe-text { display: grid; gap: 2px; font-size: 13.5px; line-height: 1.45; }
+.recipe-text code { justify-self: start; font-size: 12px; }
+.recipe-note { font-size: 12.5px; color: var(--pr-text); font-weight: 600; }
+.recipe-figs { display: grid; font-size: 12.5px; text-align: end; }
+@media (max-width: 720px) {
+  .shader-grid { grid-template-columns: 1fr; }
+  .recipe-row { grid-template-columns: 80px minmax(0, 1fr); }
+  .recipe-figs { text-align: start; }
+  .motion-controls { grid-template-columns: 1fr; }
+}
+
+/* ---------------------------------------------------------------- platforms */
+.libraries-page { max-inline-size: 1200px; margin-inline: auto; padding: var(--pr-spacing-2xl) var(--pr-spacing-xl) 0; }
+.libraries-head { max-inline-size: 720px; margin-block-end: 28px; }
+.library-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pr-spacing-md); }
+.library-card { display: grid; grid-template-rows: auto 1fr; padding: 0 !important; overflow: hidden; block-size: 100%; }
+.library-body { display: grid; gap: var(--pr-spacing-xs); align-content: start; padding: var(--pr-spacing-lg); }
+.library-body h2 { margin: 0; font-size: var(--pr-text-heading-size); }
+.library-body p { margin: 0 0 var(--pr-spacing-xs); font-size: 14.5px; line-height: 1.55; color: var(--pr-muted); }
+.library-body button { justify-self: start; }
+.library-platform { font-size: var(--pr-text-caption-size); font-weight: 650; color: var(--pr-muted); }
+.lib-preview { position: relative; aspect-ratio: 16 / 10; display: grid; place-items: center; overflow: hidden; isolation: isolate; }
+.lib-device { inline-size: 34%; aspect-ratio: 9 / 18; display: grid; align-content: start; gap: var(--pr-spacing-xs); padding: var(--pr-spacing-sm); border-radius: 22px !important; }
+.tablet .lib-device { inline-size: 56%; aspect-ratio: 4 / 3; }
+.desktop .lib-device { inline-size: 66%; aspect-ratio: 16 / 10; border-radius: 12px !important; }
+.lib-bar { block-size: 14px; border-radius: 999px; }
+.lib-row { block-size: 28px; border-radius: 10px; }
+.lib-row.short { inline-size: 70%; }
+.lib-pill { block-size: 22px; inline-size: 60%; justify-self: end; border-radius: 999px; margin-block-start: var(--pr-spacing-xs); }
+.libraries-foot { margin-block-start: 28px; font-size: 14px; }
+@media (max-width: 1000px) { .library-grid { grid-template-columns: 1fr; max-inline-size: 520px; } }
+@media (max-width: 720px) { .libraries-page { padding-inline: var(--pr-spacing-md); } }
