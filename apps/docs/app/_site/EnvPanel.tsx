@@ -5,11 +5,11 @@
  * One collapsible, scrollable sidebar on the right edge holds every axis
  * (Meridian's answer to open question 1). It has a target: the whole site, or
  * one demo. A demo's "Environment" button retargets it, which is how every demo
- * offers all fourteen controls without showing any until asked. Below 1280px it
+ * offers all seventeen controls without showing any until asked. Below 1280px it
  * overlays the page. */
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { Button, Collapse, IconButton, SegmentedControl, Select, Slider, Switch } from '@prismata/react';
-import { AXIS_COUNT, AXIS_GROUPS, DEFAULT_ENV, PALETTES, changedAxes, useSiteEnv, type Env } from './env';
+import { AXIS_COUNT, AXIS_GROUPS, DEFAULT_ENV, PALETTES, brandPalette, changedAxes, useSiteEnv, type Env } from './env';
 import { Icon } from './Icon';
 
 type Target = { kind: 'site' } | { kind: 'demo'; id: string; label: string };
@@ -72,6 +72,26 @@ function Swatches({ value, onChange }: { value: string; onChange: (v: string) =>
   );
 }
 
+/* A brand colour that generates the palette. It says what the generator
+   checked, so a reader sees the claim tested rather than asserted. */
+function BrandColour({ value, onChange, label, help }: { value: string; onChange: (v: string) => void; label: string; help?: string | undefined }) {
+  const palette = brandPalette(value);
+  const checks = palette?.checks.length ?? 0;
+  return (
+    <div className="brand-colour">
+      <label className="env-label" htmlFor="env-brand">{label}</label>
+      <div className="brand-row">
+        <input id="env-brand" type="color" className="brand-input" value={value || PALETTES['prism']?.seed || '#7338ef'} onChange={(e) => onChange(e.target.value)} />
+        <span className="brand-hex">{value ? value.toUpperCase() : 'None'}</span>
+        {value ? <Button variant="quiet" onPress={() => onChange('')}>Use the palette</Button> : null}
+      </div>
+      {value && palette ? <p className="env-help">{checks} contrast pairs checked in both modes. All pass.</p> : null}
+      {value && !palette ? <p className="env-help">This colour could not be made legible; the named palette is shown.</p> : null}
+      {!value && help ? <p className="env-help">{help}</p> : null}
+    </div>
+  );
+}
+
 const optionLabel = (o: string) => (o === 'ltr' ? 'LTR' : o === 'rtl' ? 'RTL' : o[0]!.toUpperCase() + o.slice(1));
 
 export function EnvControls({ env, onChange, compact = false, only }: {
@@ -108,7 +128,13 @@ export function EnvControls({ env, onChange, compact = false, only }: {
                   if (a.kind === 'palette') return (
                     <div key={a.key} className="env-axis">
                       <span className="env-label">{a.label}</span>
-                      <Swatches value={String(env.palette)} onChange={(v) => onChange({ palette: v })} />
+                      {/* A brand colour replaces the named palette, so no swatch is selected while one is set. */}
+                      <Swatches value={env.brand ? '' : String(env.palette)} onChange={(v) => onChange({ palette: v, brand: '' })} />
+                    </div>
+                  );
+                  if (a.kind === 'brand') return (
+                    <div key={a.key} className="env-axis">
+                      <BrandColour value={env.brand} onChange={(v) => onChange({ brand: v })} help={compact ? undefined : a.help} label={a.label} />
                     </div>
                   );
                   /* More than three options do not fit a segmented control in a

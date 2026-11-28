@@ -6,7 +6,7 @@
  * page is identical without it. */
 import { useEffect, useRef } from 'react';
 import { Button, SegmentedControl, Slider } from '@prismata/react';
-import { EnvScope, PALETTES, RANGES, useSiteEnv, type Env } from '../_site/env';
+import { AXIS_COUNT, EnvScope, PALETTES, RANGES, useSiteEnv, type Env } from '../_site/env';
 import { useDemoEnv, useEnvPanel } from '../_site/EnvPanel';
 import { Icon } from '../_site/Icon';
 import { contactOf, play } from '../_site/shaders';
@@ -49,9 +49,9 @@ function QuickEnv({ env, onChange }: { env: Env; onChange: (p: Partial<Env>) => 
         <span className="env-label">Palette</span>
         <div className="swatches" role="radiogroup" aria-label="Product palette">
           {Object.entries(PALETTES).map(([id, p]) => (
-            <button key={id} type="button" role="radio" aria-checked={env.palette === id} aria-label={p.name} title={p.name}
+            <button key={id} type="button" role="radio" aria-checked={!env.brand && env.palette === id} aria-label={p.name} title={p.name}
               className="swatch pr-bare" style={{ ['--a' as string]: p.seed, ['--b' as string]: p.companion, ['--c' as string]: p.glow }}
-              onClick={() => onChange({ palette: id })} />
+              onClick={() => onChange({ palette: id, brand: '' })} />
           ))}
         </div>
       </div>
@@ -64,7 +64,7 @@ function QuickEnv({ env, onChange }: { env: Env; onChange: (p: Partial<Env>) => 
       <SegmentedControl label="Direction" value={env.direction} onChange={(v) => onChange({ direction: v as Env['direction'] })}
         options={[{ value: 'ltr', label: 'LTR' }, { value: 'rtl', label: 'RTL' }]} />
       <Button variant="quiet" onPress={() => openFor({ kind: 'demo', id: DEMO_ID, label: 'Home workspace' })}>
-        <Icon name="sliders" size={16} /> All 14 controls
+        <Icon name="sliders" size={16} /> All {AXIS_COUNT} controls
       </Button>
     </div>
   );

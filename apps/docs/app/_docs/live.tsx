@@ -69,7 +69,7 @@ function ButtonPlayground() {
       configurator={(
         <>
           <Select label="variant" selectedKey={variant} onSelectionChange={(k) => setVariant(String(k))}
-            options={['resin', 'primary', 'quiet', 'danger'].map((v) => ({ value: v, label: v }))} />
+            options={['resin', 'primary', 'secondary', 'quiet', 'danger'].map((v) => ({ value: v, label: v }))} />
           <SegmentedControl label="shape" value={shape} onChange={setShape}
             options={['pill', 'card'].map((v) => ({ value: v, label: v }))} />
           <TextInput label="children" value={label} onChange={setLabel} />
