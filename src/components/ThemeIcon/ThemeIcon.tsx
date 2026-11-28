@@ -16,8 +16,11 @@ import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { cx } from '../../styles/cx.js';
 import styles from './ThemeIcon.module.scss';
 
-/** Which fill the container takes. */
-export type ThemeIconVariant = 'primary' | 'surface';
+/** Which fill the container takes: the primary or secondary soft pair, or the
+ *  alternate surface. `secondary` reads the palette's `secondarySoft` pair
+ *  (Prismata 3.1). Where a palette's two soft tones sit close together, as in
+ *  Cobalt light, the anchor should not be the only thing that tells them apart. */
+export type ThemeIconVariant = 'primary' | 'secondary' | 'surface';
 
 /** Content radius, or a circle. */
 export type ThemeIconShape = 'content' | 'circle';

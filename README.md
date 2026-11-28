@@ -84,6 +84,39 @@ TipTap packages are optional peer dependencies, installed only if you import it;
 engine-agnostic `RichTextSurface` and the format vocabulary stay in the main entry.
 See `docs/proposals/2026-10-02-media-text-and-recipe-parity.md`.
 
+## Making it your own
+
+Prismata is one design system, not one look. Everything below needs
+`@prismata/core` 3.1 and keeps every contrast floor and accessibility route.
+
+```tsx
+import '@prismata/core/fidelity'; // beside '@prismata/core/css'
+import { PrismataProvider, generatePalette } from '@prismata/react';
+
+const brand = generatePalette({ seed: '#00C2A8', companion: '#3D45E5', tint: 0.4, name: 'Lagoon' });
+
+<PrismataProvider
+  palette={brand}                 // or 'prism', 'cobalt', …
+  atmosphereStyle="horizon"       // aurora (default), horizon, spotlight, mesh, still
+  fidelity="auto"                 // baseline (default), full, lite, auto
+  fidelityRules={[{ when: { platform: 'Android', model: '/^Pixel 6/' }, tier: 'lite' }]}
+>
+```
+
+- **`generatePalette`** builds both modes from any brand colour, with a tested
+  secondary pair (`--pr-secondary`, `--pr-on-secondary` and the soft forms). It
+  throws rather than return a palette that fails a contrast floor. The six
+  authored palettes carry the same tested pair from Prismata 3.1.
+- **`<Button variant="secondary">`** and **`<ThemeIcon variant="secondary">`**
+  use that pair, for an action of lower rank beside the one primary.
+- **`atmosphereStyle`** chooses where Plastic's light falls.
+- **`fidelity`** spends a desktop GPU on Liquid Glass rim lensing and a pointer
+  highlight (`full`), or removes live blur for weak devices (`lite`). Read the
+  result with `usePrismataFidelity()`.
+
+The specification is `@prismata/core/docs/colors.md` ("Generated palettes") and
+`materials.md` ("Atmosphere styles", "Fidelity tiers").
+
 ## How it consumes Prismata
 
 `@prismata/core` is a dependency, installed from npm at `^2.4.0`.
