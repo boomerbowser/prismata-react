@@ -83,6 +83,7 @@ export const componentCategories = ORDER.map((id) => {
   return { id, name: SHORT[id] ?? cat.name, description: cat.description, pages: pages.filter((p) => p.category === id) };
 });
 export const blocks = pages.filter((p) => p.section === 'blocks');
+export const blockCategoryDescription = categories.find((c) => c.id === 'blocks')?.description ?? '';
 
 export const counts = {
   components: pages.filter((p) => p.section === 'components').reduce((n, p) => n + 1 + p.members.length, 0),
@@ -179,3 +180,7 @@ export const exportFor = (name: string): string | undefined => exportByName.get(
 export interface PropsMember { name: string; type: string; required: boolean; doc: string; default: string | null }
 export interface PropsEntry { name: string; extends: string | null; file?: string; members?: PropsMember[] }
 export const propsFor = (key: string): PropsEntry[] => (propsGenerated as unknown as Record<string, PropsEntry[]>)[key] ?? [];
+
+/* Components and blocks made of a surface, members included. */
+export const wornBy = (surfaceId: string) =>
+  pages.filter((p) => p.surface.includes(surfaceId) || p.members.some((m) => m.surface.includes(surfaceId)));

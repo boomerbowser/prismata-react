@@ -12,3 +12,11 @@ export function demoSource(file: string): string {
   if (!/^[\w-]+\/\w+\.tsx$/.test(file)) throw new Error(`Not a demo file: ${file}`);
   return forReader(readFileSync(join(DEMOS, file), 'utf8'));
 }
+
+/* A file from this repository's own library source, for a block's "Fork the
+   source" tab: the complete component, as the package builds it. */
+const LIBRARY = join(process.cwd(), '../../src');
+export function librarySource(file: string): string {
+  if (!/^components\/\w+\/\w+\.tsx$/.test(file)) throw new Error(`Not a library component file: ${file}`);
+  return readFileSync(join(LIBRARY, file), 'utf8').trimEnd();
+}
