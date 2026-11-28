@@ -243,22 +243,26 @@ a.chip-link:hover { box-shadow: inset 0 0 0 1px var(--pr-primary); }
 .row { display: flex; flex-wrap: wrap; gap: var(--pr-spacing-sm); align-items: center; }
 
 /* ------------------------------------------------------------------- code
-   Token colours are core's status inks and primary, mixed with the text ink. */
+   Syntax colour uses neutral and action roles only: text for identifiers,
+   muted for comments and punctuation, primary for keywords and tags, and
+   weight or italics for the rest. The status inks carry meaning in Prismata
+   (success, attention, danger, info), so a keyword in danger ink would read
+   as an error. */
 .code { border-radius: var(--pr-radius); overflow: clip; }
 .code-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--pr-spacing-2xs); padding: var(--pr-spacing-2xs) var(--pr-spacing-2xs) var(--pr-spacing-2xs) var(--pr-spacing-md); font-size: 12.5px; color: var(--pr-muted); }
 .code-file { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
 .code-actions { display: flex; gap: 2px; align-items: center; }
-.code-pre { margin: 0; padding: var(--pr-spacing-2xs) var(--pr-spacing-md) var(--pr-spacing-md); font: 13px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow: auto; tab-size: 2; }
+.code-pre { margin: 0; padding: var(--pr-spacing-2xs) var(--pr-spacing-md) var(--pr-spacing-md); font: 13px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--pr-text); overflow: auto; tab-size: 2; }
 .code-pre[data-collapsed="true"] { max-block-size: calc(var(--rows) * 1.6em + 4px); overflow: hidden;
   mask-image: linear-gradient(to bottom, currentColor 60%, transparent); -webkit-mask-image: linear-gradient(to bottom, currentColor 60%, transparent); }
 .tk-c { color: var(--pr-muted); font-style: italic; }
-.tk-s { color: color-mix(in srgb, var(--pr-success-ink) 85%, var(--pr-text)); }
-.tk-t { color: var(--pr-primary); font-weight: 600; }
-.tk-h { color: color-mix(in srgb, var(--pr-info-ink) 80%, var(--pr-text)); }
-.tk-k { color: color-mix(in srgb, var(--pr-danger-ink) 70%, var(--pr-primary)); font-weight: 600; }
-.tk-n { color: var(--pr-attention-ink); }
-.tk-a { color: color-mix(in srgb, var(--pr-info-ink) 60%, var(--pr-primary)); }
 .tk-p { color: var(--pr-muted); }
+.tk-k { color: var(--pr-primary); font-weight: 700; }
+.tk-t { color: var(--pr-primary); font-weight: 600; }
+.tk-h { color: var(--pr-primary); }
+.tk-s { color: var(--pr-text); font-style: italic; }
+.tk-n { color: var(--pr-text); font-weight: 600; }
+.tk-a { color: var(--pr-text); font-weight: 600; }
 code.inline { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .88em; padding: 1px var(--pr-spacing-2xs); border-radius: 6px; background: color-mix(in srgb, var(--pr-surface) 70%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pr-outline) 50%, transparent); }
 
 /* ----------------------------------------------------------------- tables */

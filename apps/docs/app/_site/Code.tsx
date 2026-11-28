@@ -4,7 +4,7 @@
  *
  * The source shown is the demo file itself, read from disk by the page that
  * renders it, so it cannot drift. Prismata's CodeBlock has no syntax
- * colouring; this adds a small TSX tokenizer, coloured with core's inks, so a
+ * colouring; this adds a small TSX tokenizer, coloured with core's text, muted and primary roles only, so a
  * reader can scan it. Shiki at build time remains an option (HANDOFF §11.3);
  * it would be a new dependency. */
 import { useId, useState, type ReactNode } from 'react';
