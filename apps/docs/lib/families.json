@@ -1,0 +1,42 @@
+{
+  "$description": "Compound sub-elements that share their parent's page. Only parts that cannot be used, or mean nothing, outside the parent are grouped. Read by lib/site.ts; scripts/check-names.mjs fails on a member the catalogue does not publish.",
+  "families": {
+    "radio-group": {
+      "members": [
+        "radio"
+      ],
+      "reason": "A radio has no meaning outside its group: the group owns the value, the label and arrow-key movement."
+    },
+    "menu": {
+      "members": [
+        "submenu"
+      ],
+      "reason": "A submenu only exists as an item of a menu."
+    },
+    "popover": {
+      "members": [
+        "overlay-arrow"
+      ],
+      "reason": "The arrow is part of a popover or tooltip and is not placed on its own."
+    },
+    "chart-surface": {
+      "members": [
+        "chart-legend",
+        "chart-tooltip"
+      ],
+      "reason": "Legend and tooltip are parts every chart composes inside its chart surface."
+    },
+    "prose": {
+      "members": [
+        "prose-list"
+      ],
+      "reason": "Prose list is the list styling of Prose and is only correct inside it."
+    },
+    "drag-handle": {
+      "members": [
+        "drop-indicator"
+      ],
+      "reason": "The indicator marks where a dragged item will land; it is half of the same interaction."
+    }
+  }
+}

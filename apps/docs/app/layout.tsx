@@ -1,32 +1,38 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+/* Stylesheet order is Prismata's rule: core theme, core materials, the
+   library, then the site's own layout. */
 import '@prismata/core/theme';
 import '@prismata/core/css';
 import '@prismata/react/styles.css';
 import './site.css';
-import { PrismataProvider } from '@prismata/react';
-import { coreVersion } from '../lib/prismata';
+import { SiteFrame } from './_site/SiteFrame';
+import { counts, navModel, searchIndex } from '../lib/site';
+import reactPackage from '@prismata/react/package.json';
 
 export const metadata: Metadata = {
   title: { default: 'Prismata React', template: '%s · Prismata React' },
-  description: 'The Prismata Design System for React: components, surfaces and the code that runs.',
+  description: 'The Prismata Design System for React: components, blocks, surfaces and the code that runs.',
 };
+
+/* Before first paint: if the reader saved an environment, hide the page until
+   the client has applied it, so Prismata's defaults never flash (a light page
+   before a dark one). The client shows it again once the saved environment is
+   in place, and the timeout shows it regardless if scripts fail after this
+   one ran. Without scripting nothing is hidden. Keep the key in step with
+   STORAGE_KEY in app/_site/env.tsx. */
+const PRE_PAINT = `try{if(localStorage.getItem('prismata-docs-env')){var d=document.documentElement;d.setAttribute('data-env-pending','');setTimeout(function(){d.removeAttribute('data-env-pending')},1500)}}catch(e){}`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: PRE_PAINT }} />
+      </head>
       <body>
-        <PrismataProvider palette="prism" mode="system" className="pr-plastic site">
-          <header className="site-header">
-            <a href="/" className="site-name">Prismata React</a>
-            <nav aria-label="Site">
-              <a className="pr-nav-item" href="/surfaces/">Surfaces</a>
-              <a className="pr-nav-item" href="/libraries/">Libraries</a>
-            </nav>
-          </header>
-          <main id="main" className="site-main">{children}</main>
-          <footer className="site-footer">Built against @prismata/core {coreVersion}.</footer>
-        </PrismataProvider>
+        <SiteFrame nav={navModel} search={searchIndex()} version={(reactPackage as { version: string }).version} componentPages={counts.componentPages}>
+          {children}
+        </SiteFrame>
       </body>
     </html>
   );
