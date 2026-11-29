@@ -60,6 +60,9 @@ export interface AccordionItem {
 export interface AccordionProps
   extends Omit<DisclosureGroupProps, 'children' | 'className' | 'style'> {
   items: readonly AccordionItem[];
+  /** The level of each row's heading, so the rows fit the page's outline. A
+      row is a section of whatever heading the accordion sits under. */
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
   className?: string;
 }
 
@@ -89,11 +92,12 @@ function Content({ isExpanded, children }: { isExpanded: boolean; children: Reac
   );
 }
 
-function Row({ item }: { item: AccordionItem }): ReactNode {
+function Row({ item, headingLevel }: { item: AccordionItem; headingLevel: 2 | 3 | 4 | 5 | 6 }): ReactNode {
   /* The scope is on the chevron. `icon-turn` is a rotate-and-scale torsion, and
      on the button it would turn the title with it, leaving the final keyframe
      applied there afterwards. */
   const [chevron, turn] = useMotion();
+  const Heading = `h${headingLevel}` as 'h3';
 
   return (
     <Disclosure
@@ -103,7 +107,7 @@ function Row({ item }: { item: AccordionItem }): ReactNode {
     >
       {({ isExpanded }) => (
         <>
-          <h3 className={styles['heading']}>
+          <Heading className={styles['heading']}>
             <AriaButton
               slot="trigger"
               className={cx(styles['trigger'], 'pr-bare')}
@@ -124,7 +128,7 @@ function Row({ item }: { item: AccordionItem }): ReactNode {
                 <path d="m8 10 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </AriaButton>
-          </h3>
+          </Heading>
           <DisclosurePanel className={cx(styles['panel'])}>
             <Content isExpanded={isExpanded}>{item.children}</Content>
           </DisclosurePanel>
@@ -134,10 +138,10 @@ function Row({ item }: { item: AccordionItem }): ReactNode {
   );
 }
 
-export function Accordion({ items, className, ...props }: AccordionProps): ReactNode {
+export function Accordion({ items, headingLevel = 3, className, ...props }: AccordionProps): ReactNode {
   return (
     <DisclosureGroup {...props} className={cx(styles['accordion'], className)}>
-      {items.map((item) => <Row key={item.id} item={item} />)}
+      {items.map((item) => <Row key={item.id} item={item} headingLevel={headingLevel} />)}
     </DisclosureGroup>
   );
 }
