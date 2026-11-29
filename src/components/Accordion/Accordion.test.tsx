@@ -73,4 +73,14 @@ describe('Accordion', () => {
     const { container } = renderWithPrismata(<Accordion items={items} defaultExpandedKeys={['shipping']} />);
     await expectNoAxeViolations(container);
   });
+
+  /* Found by the documentation site's axe check: an accordion directly under a
+     page's h1 skipped a level with its fixed h3s. */
+  it('sets its rows at the heading level it is given, h3 by default', () => {
+    const { unmount } = renderWithPrismata(<Accordion items={items} />);
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(items.length);
+    unmount();
+    renderWithPrismata(<Accordion items={items} headingLevel={2} />);
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(items.length);
+  });
 });
