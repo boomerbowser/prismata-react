@@ -1,3 +1,4 @@
+'use client';
 /* Demo: PricingBlock with a recommended plan. */
 import { PricingBlock, type PricingPlan } from '@prismata/react/blocks';
 

@@ -1,3 +1,4 @@
+'use client';
 /* Demo: SettingsBlock with deferred save. Change a switch to see the save bar. */
 import { useState } from 'react';
 import { Switch } from '@prismata/react';

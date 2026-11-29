@@ -1,5 +1,4 @@
-/* The blocks written out in full so far: the demo that previews each one, and
- * the library file a reader forks. Read on the server. A block without an
+/* Every block: the demo that previews it, and the library file a reader forks. Read on the server. A block without an
  * entry gets the generated page, never an empty preview box. */
 export interface BlockDoc {
   /** Under app/_demos/. */
@@ -10,6 +9,8 @@ export interface BlockDoc {
   /** The preview frame's height at desktop width. */
   height: number;
   lead: string;
+  /** The block renders its own main (a shell), so its frame must not add one. */
+  ownsMain?: boolean;
 }
 
 export const BLOCK_DOCS: Record<string, BlockDoc> = {
@@ -19,6 +20,40 @@ export const BLOCK_DOCS: Record<string, BlockDoc> = {
     lead: 'Plan comparison where the recommended plan is stated in words, not only styled.' },
   'settings-block': { demo: 'blocks/Settings.tsx', source: 'components/SettingsBlock/SettingsBlock.tsx', exportName: 'SettingsBlock', height: 520,
     lead: 'Grouped preferences that save immediately or behind a save bar, and announce unsaved changes.' },
+  'dashboard-shell': { demo: 'blocks/Dashboard.tsx', source: 'components/DashboardShell/DashboardShell.tsx', exportName: 'DashboardShell', height: 640, ownsMain: true,
+    lead: 'An application shell laid out for a dashboard: header, sidebar and a grid of panels.' },
+  'metrics-row': { demo: 'blocks/Metrics.tsx', source: 'components/MetricsRow/MetricsRow.tsx', exportName: 'MetricsRow', height: 260,
+    lead: 'A named row of headline figures that wraps evenly and holds its shape while loading.' },
+  'analytics-panel': { demo: 'blocks/Analytics.tsx', source: 'components/AnalyticsPanel/AnalyticsPanel.tsx', exportName: 'AnalyticsPanel', height: 460,
+    lead: 'A titled panel for one chart and its controls, with its loading, empty and error states.' },
+  'data-table-block': { demo: 'blocks/Orders.tsx', source: 'components/DataTableBlock/DataTableBlock.tsx', exportName: 'DataTableBlock', height: 620,
+    lead: 'A data table with its title, filters, bulk actions for a selection, and pages.' },
+  'crud-form-block': { demo: 'blocks/CrudForm.tsx', source: 'components/CrudFormBlock/CrudFormBlock.tsx', exportName: 'CrudFormBlock', height: 640,
+    lead: 'A create-or-edit form in sections, with an error summary and its saving states.' },
+  'profile-block': { demo: 'blocks/Profile.tsx', source: 'components/ProfileBlock/ProfileBlock.tsx', exportName: 'ProfileBlock', height: 420,
+    lead: 'A person’s profile: name, details and actions, editable in place.' },
+  'activity-feed': { demo: 'blocks/Activity.tsx', source: 'components/ActivityFeed/ActivityFeed.tsx', exportName: 'ActivityFeed', height: 400,
+    lead: 'Who did what, and when, newest first, announcing new events politely when live.' },
+  'notification-centre': { demo: 'blocks/Notifications.tsx', source: 'components/NotificationCentre/NotificationCentre.tsx', exportName: 'NotificationCentre', height: 520,
+    lead: 'Notifications grouped by day, marked read or unread one at a time or all together.' },
+  'player-shell': { demo: 'blocks/Player.tsx', source: 'components/PlayerShell/PlayerShell.tsx', exportName: 'PlayerShell', height: 640,
+    lead: 'A video or audio player with its title, description and a reorderable queue.' },
+  'playlist-block': { demo: 'blocks/Playlist.tsx', source: 'components/PlaylistBlock/PlaylistBlock.tsx', exportName: 'PlaylistBlock', height: 360,
+    lead: 'A queue of tracks, reordered by drag or keyboard, with the one playing marked.' },
+  'storefront-block': { demo: 'blocks/Storefront.tsx', source: 'components/StorefrontBlock/StorefrontBlock.tsx', exportName: 'StorefrontBlock', height: 760,
+    lead: 'A catalogue page: filters, sorting, a result count and a grid of products.' },
+  'product-detail-block': { demo: 'blocks/ProductDetail.tsx', source: 'components/ProductDetailBlock/ProductDetailBlock.tsx', exportName: 'ProductDetailBlock', height: 680,
+    lead: 'A product page: gallery, variants with their price and stock, and add to basket.' },
+  'checkout-block': { demo: 'blocks/Checkout.tsx', source: 'components/CheckoutBlock/CheckoutBlock.tsx', exportName: 'CheckoutBlock', height: 760,
+    lead: 'Address, delivery and payment as three steps, with the order summary beside them.' },
+  'cart-drawer': { demo: 'blocks/Cart.tsx', source: 'components/CartDrawer/CartDrawer.tsx', exportName: 'CartDrawer', height: 560,
+    lead: 'The basket in a drawer, with quantities, the total and checkout.' },
+  'onboarding-block': { demo: 'blocks/Onboarding.tsx', source: 'components/OnboardingBlock/OnboardingBlock.tsx', exportName: 'OnboardingBlock', height: 480,
+    lead: 'A short first-run tour that can be skipped at any step and says how it ended.' },
+  'search-block': { demo: 'blocks/Search.tsx', source: 'components/SearchBlock/SearchBlock.tsx', exportName: 'SearchBlock', height: 520,
+    lead: 'A search field with recent searches and suggestions, and the results with their count.' },
+  'editor-block': { demo: 'blocks/Editor.tsx', source: 'components/EditorBlock/EditorBlock.tsx', exportName: 'EditorBlock', height: 420,
+    lead: 'A document editor’s frame: toolbar, the editing surface and its save state.' },
 };
 
 /* "Built from", read from the block's own imports. */

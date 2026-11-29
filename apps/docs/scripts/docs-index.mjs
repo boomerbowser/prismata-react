@@ -16,8 +16,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PAGES = join(ROOT, 'app/_docs/pages');
 const DEMOS = join(ROOT, 'app/_demos');
-/* Demos that the home page, blocks and playgrounds load through live.tsx. */
-const OWNED_ELSEWHERE = new Set(['home', 'blocks']);
+/* The home page's demo, which live.tsx loads. */
+const OWNED_ELSEWHERE = new Set(['home']);
 
 const ids = readdirSync(PAGES).filter((f) => f.endsWith('.tsx')).map((f) => f.slice(0, -4)).sort();
 const ident = (s) => 'p_' + s.replace(/[^a-z0-9]/gi, '_');

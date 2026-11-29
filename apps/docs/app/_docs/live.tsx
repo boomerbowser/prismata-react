@@ -10,16 +10,10 @@ import { DemoFrame } from '../_site/DemoFrame';
 import { EnvScope, useSiteEnv } from '../_site/env';
 
 import Workspace from '../_demos/home/Workspace';
-import BlockAuth from '../_demos/blocks/Auth';
-import BlockPricing from '../_demos/blocks/Pricing';
-import BlockSettings from '../_demos/blocks/Settings';
 
-/* The home and block demos, by their file under app/_demos/. */
+/* The home page's demo, by its file under app/_demos/. */
 const DEMOS: Record<string, ComponentType> = {
   'home/Workspace.tsx': Workspace,
-  'blocks/Auth.tsx': BlockAuth,
-  'blocks/Pricing.tsx': BlockPricing,
-  'blocks/Settings.tsx': BlockSettings,
 };
 
 export function Demo({ file }: { file: string }) {
