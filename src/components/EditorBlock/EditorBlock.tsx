@@ -33,6 +33,7 @@
  * (R-T7). Wrapped in a second surface it would draw two toolbars.
  */
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useIsSSR } from 'react-aria';
 import { RichTextSurface, type FormatAction } from '../RichTextSurface/RichTextSurface.js';
 import { Button } from '../Button/Button.js';
 import { Kbd } from '../Kbd/Kbd.js';
@@ -63,6 +64,12 @@ export interface EditorBlockProps {
   className?: string;
 }
 
+/* Read only in the browser, after hydration. Node 21 and later define a
+   global `navigator` describing the server, so reading it during a server
+   render names the build machine's keys, and a page built on Linux then fails
+   to hydrate for every Mac reader (found on the documentation site's
+   production build, 29 November 2026). The server and the first client
+   render both say Ctrl; a Mac switches to ⌘ once hydrated. */
 const isMac = (): boolean => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
 export function EditorBlock({
@@ -71,7 +78,8 @@ export function EditorBlock({
 }: EditorBlockProps): React.JSX.Element {
   const frame = useRef<HTMLDivElement>(null);
   const keysId = useId();
-  const mac = isMac();
+  const isSSR = useIsSSR();
+  const mac = !isSSR && isMac();
   const words = state === 'dirty' ? unsavedLabel : state === 'saving' ? savingLabel : state === 'saved' ? savedLabel : '';
 
   /* What the polite region says: the save state as it changes, and a change to

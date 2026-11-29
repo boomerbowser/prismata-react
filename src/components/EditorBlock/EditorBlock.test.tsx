@@ -3,6 +3,8 @@ import { createRef, useState } from 'react';
 import { expectNoAxeViolations } from '../../test/axe.js';
 import { renderWithPrismata, screen, userEvent, waitFor } from '../../test/render.js';
 import { act } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
+import { PrismataProvider } from '../../theme/PrismataProvider.js';
 import { EditorBlock, type EditorState } from './EditorBlock.js';
 import { RichTextEditor, type RichTextEditorHandle } from '../../editor/RichTextEditor.js';
 
@@ -137,5 +139,16 @@ describe('EditorBlock', () => {
     await waitFor(() => { expect(screen.getAllByText('Unsaved changes').length).toBeGreaterThan(0); });
     await userEvent.click(save);
     expect(onSave).toHaveBeenCalledOnce();
+  });
+
+  /* Found on the documentation site's production build: the server named the
+     build machine's keys, so a page built on Linux failed to hydrate on a Mac.
+     The server render must not depend on the platform it runs on. */
+  it('renders the same shortcut keys on the server whatever the platform', () => {
+    const spy = vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel');
+    const html = renderToString(<PrismataProvider><EditorBlock label="Notes" onSave={() => {}} /></PrismataProvider>);
+    spy.mockRestore();
+    expect(html).toContain('Ctrl');
+    expect(html).not.toContain('⌘');
   });
 });
