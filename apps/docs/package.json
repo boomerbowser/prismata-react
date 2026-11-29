@@ -12,6 +12,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@internationalized/date": "^3.12.4",
     "@prismata/core": "^3.1.0",
     "@prismata/react": "workspace:*",
     "next": "16.4.6",

@@ -3,83 +3,183 @@ import type { DocModule } from './types';
 import p_action_bar from './pages/action-bar';
 import p_affix from './pages/affix';
 import p_anchor from './pages/anchor';
+import p_angle_slider from './pages/angle-slider';
 import p_app_bar from './pages/app-bar';
 import p_app_shell from './pages/app-shell';
 import p_aspect_ratio from './pages/aspect-ratio';
+import p_autocomplete from './pages/autocomplete';
 import p_bottom_navigation from './pages/bottom-navigation';
 import p_breadcrumbs from './pages/breadcrumbs';
 import p_burger from './pages/burger';
 import p_button from './pages/button';
 import p_button_group from './pages/button-group';
+import p_cascader from './pages/cascader';
 import p_center from './pages/center';
+import p_checkbox from './pages/checkbox';
+import p_checkbox_group from './pages/checkbox-group';
+import p_chip from './pages/chip';
 import p_close_button from './pages/close-button';
+import p_color_area from './pages/color-area';
+import p_color_input from './pages/color-input';
+import p_color_slider from './pages/color-slider';
+import p_color_swatch from './pages/color-swatch';
+import p_color_swatch_picker from './pages/color-swatch-picker';
+import p_color_wheel from './pages/color-wheel';
+import p_combobox from './pages/combobox';
 import p_command_palette from './pages/command-palette';
 import p_container from './pages/container';
 import p_copy_button from './pages/copy-button';
+import p_date_input from './pages/date-input';
+import p_date_picker from './pages/date-picker';
+import p_date_range_picker from './pages/date-range-picker';
+import p_date_time_picker from './pages/date-time-picker';
+import p_digital_clock from './pages/digital-clock';
 import p_divider from './pages/divider';
 import p_dock from './pages/dock';
+import p_dropzone from './pages/dropzone';
+import p_fieldset from './pages/fieldset';
+import p_file_input from './pages/file-input';
 import p_floating_action from './pages/floating-action';
+import p_form_field from './pages/form-field';
 import p_grid from './pages/grid';
 import p_group from './pages/group';
+import p_helper_text from './pages/helper-text';
 import p_icon_button from './pages/icon-button';
+import p_json_input from './pages/json-input';
+import p_knob from './pages/knob';
+import p_mask_input from './pages/mask-input';
 import p_masonry from './pages/masonry';
+import p_mentions from './pages/mentions';
 import p_menubar from './pages/menubar';
+import p_month_picker from './pages/month-picker';
+import p_multi_select from './pages/multi-select';
+import p_native_select from './pages/native-select';
 import p_nav_link from './pages/nav-link';
 import p_nav_rail from './pages/nav-rail';
 import p_navigation_menu from './pages/navigation-menu';
+import p_number_input from './pages/number-input';
 import p_overflow_list from './pages/overflow-list';
 import p_pagination from './pages/pagination';
+import p_password_input from './pages/password-input';
+import p_pin_input from './pages/pin-input';
 import p_radio_group from './pages/radio-group';
+import p_range_slider from './pages/range-slider';
+import p_rating from './pages/rating';
+import p_rich_text_surface from './pages/rich-text-surface';
 import p_scroll_area from './pages/scroll-area';
+import p_search_input from './pages/search-input';
+import p_segmented_control from './pages/segmented-control';
+import p_select from './pages/select';
 import p_simple_grid from './pages/simple-grid';
+import p_slider from './pages/slider';
 import p_space from './pages/space';
 import p_speed_dial from './pages/speed-dial';
 import p_split_button from './pages/split-button';
 import p_stack from './pages/stack';
 import p_stepper from './pages/stepper';
+import p_switch from './pages/switch';
 import p_table_of_contents from './pages/table-of-contents';
 import p_tabs from './pages/tabs';
+import p_tags_input from './pages/tags-input';
+import p_text_input from './pages/text-input';
+import p_textarea from './pages/textarea';
+import p_time_input from './pages/time-input';
+import p_token_field from './pages/token-field';
+import p_transfer from './pages/transfer';
 import p_tree_view from './pages/tree-view';
+import p_upload from './pages/upload';
+import p_upload_zone from './pages/upload-zone';
+import p_year_picker from './pages/year-picker';
 
 export const DOCS: Record<string, DocModule> = {
   'action-bar': p_action_bar,
   'affix': p_affix,
   'anchor': p_anchor,
+  'angle-slider': p_angle_slider,
   'app-bar': p_app_bar,
   'app-shell': p_app_shell,
   'aspect-ratio': p_aspect_ratio,
+  'autocomplete': p_autocomplete,
   'bottom-navigation': p_bottom_navigation,
   'breadcrumbs': p_breadcrumbs,
   'burger': p_burger,
   'button': p_button,
   'button-group': p_button_group,
+  'cascader': p_cascader,
   'center': p_center,
+  'checkbox': p_checkbox,
+  'checkbox-group': p_checkbox_group,
+  'chip': p_chip,
   'close-button': p_close_button,
+  'color-area': p_color_area,
+  'color-input': p_color_input,
+  'color-slider': p_color_slider,
+  'color-swatch': p_color_swatch,
+  'color-swatch-picker': p_color_swatch_picker,
+  'color-wheel': p_color_wheel,
+  'combobox': p_combobox,
   'command-palette': p_command_palette,
   'container': p_container,
   'copy-button': p_copy_button,
+  'date-input': p_date_input,
+  'date-picker': p_date_picker,
+  'date-range-picker': p_date_range_picker,
+  'date-time-picker': p_date_time_picker,
+  'digital-clock': p_digital_clock,
   'divider': p_divider,
   'dock': p_dock,
+  'dropzone': p_dropzone,
+  'fieldset': p_fieldset,
+  'file-input': p_file_input,
   'floating-action': p_floating_action,
+  'form-field': p_form_field,
   'grid': p_grid,
   'group': p_group,
+  'helper-text': p_helper_text,
   'icon-button': p_icon_button,
+  'json-input': p_json_input,
+  'knob': p_knob,
+  'mask-input': p_mask_input,
   'masonry': p_masonry,
+  'mentions': p_mentions,
   'menubar': p_menubar,
+  'month-picker': p_month_picker,
+  'multi-select': p_multi_select,
+  'native-select': p_native_select,
   'nav-link': p_nav_link,
   'nav-rail': p_nav_rail,
   'navigation-menu': p_navigation_menu,
+  'number-input': p_number_input,
   'overflow-list': p_overflow_list,
   'pagination': p_pagination,
+  'password-input': p_password_input,
+  'pin-input': p_pin_input,
   'radio-group': p_radio_group,
+  'range-slider': p_range_slider,
+  'rating': p_rating,
+  'rich-text-surface': p_rich_text_surface,
   'scroll-area': p_scroll_area,
+  'search-input': p_search_input,
+  'segmented-control': p_segmented_control,
+  'select': p_select,
   'simple-grid': p_simple_grid,
+  'slider': p_slider,
   'space': p_space,
   'speed-dial': p_speed_dial,
   'split-button': p_split_button,
   'stack': p_stack,
   'stepper': p_stepper,
+  'switch': p_switch,
   'table-of-contents': p_table_of_contents,
   'tabs': p_tabs,
+  'tags-input': p_tags_input,
+  'text-input': p_text_input,
+  'textarea': p_textarea,
+  'time-input': p_time_input,
+  'token-field': p_token_field,
+  'transfer': p_transfer,
   'tree-view': p_tree_view,
+  'upload': p_upload,
+  'upload-zone': p_upload_zone,
+  'year-picker': p_year_picker,
 };
