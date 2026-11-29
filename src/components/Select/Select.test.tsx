@@ -48,4 +48,17 @@ describe('NativeSelect', () => {
     const select = screen.getByRole('combobox', { name: 'Palette' });
     expect(select.tagName).toBe('SELECT');
   });
+
+  /* Found by the documentation site's axe check: without an id the label
+     pointed at nothing, so the select had no name. */
+  it('binds its label, description and error without being given an id', () => {
+    renderWithPrismata(
+      <NativeSelect label="Country" description="Where you are billed." errorMessage="Choose a country.">
+        <option value="pt">Portugal</option>
+      </NativeSelect>,
+    );
+    const select = screen.getByRole('combobox', { name: 'Country' });
+    expect(select).toHaveAccessibleDescription('Where you are billed. Choose a country.');
+    expect(select).toHaveAttribute('aria-invalid', 'true');
+  });
 });
