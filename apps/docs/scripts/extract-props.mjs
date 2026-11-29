@@ -42,8 +42,12 @@ function walk(dir, out = []) {
 const files = walk(resolve(REACT_LIB, 'src'));
 const sources = files.map((f) => [f, readFileSync(f, 'utf8')]);
 
-function findInterface(name) {
-  for (const [file, text] of sources) {
+function findInterface(name, hint) {
+  /* The exporting file first: two modules can declare an interface of the same
+     name (a chart's MarkProps and Highlight's), and the table must be the one
+     beside the component. */
+  const ordered = hint ? [...sources.filter(([f]) => f === hint), ...sources.filter(([f]) => f !== hint)] : sources;
+  for (const [file, text] of ordered) {
     const at = text.search(new RegExp(`(export )?interface ${name}\\b`));
     if (at < 0) continue;
     const open = text.indexOf('{', at);
@@ -124,6 +128,7 @@ function defaultsOf(component) {
   return found;
 }
 
+const HINTS = {};
 /* Every other exported component documents its own `…Props` interface, so a
    page can name any component and get its table. The hand-listed entries
    above win where they say more. */
@@ -133,6 +138,7 @@ for (const [file, text] of sources) {
     const name = m[1];
     if (DOCUMENTED[name] || !new RegExp(`interface ${name}Props\\b`).test(text)) continue;
     DOCUMENTED[name] = [`${name}Props`];
+    HINTS[name] = file;
   }
 }
 
@@ -140,7 +146,7 @@ const out = {};
 for (const [component, names] of Object.entries(DOCUMENTED)) {
   out[component] = names.map((entry) => {
     const [source, name = entry, inherits = null] = Array.isArray(entry) ? entry : [entry];
-    const found = findInterface(source);
+    const found = findInterface(source, HINTS[component]);
     if (!found) return { name, missing: true };
     const ext = found.head.match(/extends\s+(?:Omit<\s*)?([A-Za-z]+)/);
     const owner = name.replace(/Props$/, '');
