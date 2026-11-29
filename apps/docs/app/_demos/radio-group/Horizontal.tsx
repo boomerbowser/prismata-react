@@ -1,3 +1,4 @@
+'use client';
 /* Demo: a horizontal group, for two or three short options. */
 import { Radio, RadioGroup } from '@prismata/react';
 

@@ -1,3 +1,4 @@
+'use client';
 /* Demo: disabled buttons. A disabled control never animates. */
 import { Button, Group } from '@prismata/react';
 

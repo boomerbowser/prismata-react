@@ -1,3 +1,4 @@
+'use client';
 /* Demo: the card-shaped button, Prismata's one documented exception to pills. */
 import { Button, Group, Stack } from '@prismata/react';
 

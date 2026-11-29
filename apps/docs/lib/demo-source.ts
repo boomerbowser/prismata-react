@@ -6,7 +6,7 @@ import { join } from 'node:path';
 const DEMOS = join(process.cwd(), 'app/_demos');
 
 /* Demo files carry a header comment for maintainers; readers get the code. */
-export const forReader = (src: string) => src.replace(/^\/\*[\s\S]*?\*\/\s*/, '').trimEnd();
+export const forReader = (src: string) => src.replace(/^'use client';\s*/, '').replace(/^\/\*[\s\S]*?\*\/\s*/, '').trimEnd();
 
 export function demoSource(file: string): string {
   if (!/^[\w-]+\/\w+\.tsx$/.test(file)) throw new Error(`Not a demo file: ${file}`);

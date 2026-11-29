@@ -1,3 +1,4 @@
+'use client';
 /* Demo: a radio group. The group owns the value and the label. */
 import { Radio, RadioGroup } from '@prismata/react';
 

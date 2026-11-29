@@ -1,3 +1,4 @@
+'use client';
 /* Demo: a required group with its message. */
 import { Radio, RadioGroup } from '@prismata/react';
 

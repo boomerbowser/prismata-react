@@ -1,3 +1,4 @@
+'use client';
 /* Demo: a toggle button. isSelected adds aria-pressed; leave it out for an action. */
 import { useState } from 'react';
 import { Button } from '@prismata/react';

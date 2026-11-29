@@ -15,8 +15,10 @@ import { notFound } from 'next/navigation';
 import { CopyButton, Kbd, Prose, Tabs } from '@prismata/react';
 import { componentPages, exportFor, FAMILIES, pageById, propsFor, type Page } from '../../../lib/site';
 import { demoSource } from '../../../lib/demo-source';
-import { DOCS, type DocModule } from '../../_docs/content';
-import { Demo, MotionCard, Playground } from '../../_docs/live';
+import { DOCS } from '../../_docs/pages.generated';
+import type { DocModule } from '../../_docs/types';
+import { MotionCard, Playground } from '../../_docs/live';
+import { ServerDemo } from '../../_docs/ServerDemo';
 import { DemoFrame } from '../../_site/DemoFrame';
 import { Icon } from '../../_site/Icon';
 import { Breadcrumb, PropsTable, SurfaceChips } from '../../../lib/page-parts';
@@ -46,7 +48,6 @@ function Examples({ page, doc, listed }: { page: Page; doc: DocModule | undefine
       <div className="planned-note pr-haze">
         <h2 id="examples" className="flush-top">Examples</h2>
         <p>This page is generated from the catalogue. Its demos have not been written yet; each one becomes an example here, with its source, when it is added under <code className="inline">apps/docs/app/_demos/{page.id}/</code>.</p>
-        <p className="muted">Written out in full so far: <NextLink href="/components/button">Button</NextLink>, <NextLink href="/components/tabs">Tabs</NextLink> and <NextLink href="/components/radio-group">Radio group</NextLink>.</p>
       </div>
     );
   }
@@ -68,16 +69,20 @@ function Examples({ page, doc, listed }: { page: Page; doc: DocModule | undefine
             <h2 id={ex.id}>{ex.title}</h2>
             {ex.body ? <p>{ex.body}</p> : null}
           </Prose>
-          <DemoFrame id={`${page.id}-${ex.id}`} title={ex.title} source={demoSource(ex.file)} align={ex.align ?? 'center'} filename={ex.file.split('/')[1]}>
-            <Demo file={ex.file} />
+          <DemoFrame id={`${page.id}-${ex.id}`} title={ex.title} source={demoSource(ex.file)} align={ex.align ?? 'center'} minHeight={ex.minHeight} filename={ex.file.split('/')[1]}>
+            <ServerDemo file={ex.file} />
           </DemoFrame>
         </section>
       ))}
-      <Prose>
-        <h2 id="motion">Motion</h2>
-        <p>Played by the component itself. Use it; the right-hand copy runs at a quarter speed. Both follow reduced motion.</p>
-      </Prose>
-      {doc.motion.map((m) => <MotionCard key={m.recipe} recipeId={m.recipe} marks={m.marks} live={m.live} />)}
+      {doc.motion.length ? (
+        <>
+          <Prose>
+            <h2 id="motion">Motion</h2>
+            <p>Played by the component itself. Use it; the right-hand copy runs at a quarter speed. Both follow reduced motion.</p>
+          </Prose>
+          {doc.motion.map((m) => <MotionCard key={m.recipe} recipeId={m.recipe} marks={m.marks} specimen={<ServerDemo file={m.live} />} />)}
+        </>
+      ) : null}
     </>
   );
 }
@@ -119,7 +124,7 @@ export default async function ComponentPage({ params }: { params: Promise<{ id: 
   const family = FAMILIES[page.id];
   const names = doc?.imports ?? [exportFor(page.name)].filter((n): n is string => !!n);
   const importLine = names.length ? `import { ${names.join(', ')} } from '@prismata/react';` : null;
-  const propsEntries = propsFor(doc?.props ?? names[0] ?? '');
+  const propsEntries = (Array.isArray(doc?.props) ? doc.props : [doc?.props ?? names[0] ?? '']).flatMap((k) => propsFor(k));
   /* With no playground, the first example is the hero and is not repeated in
      the Examples tab. */
   const heroExample = !doc?.playground && doc ? doc.examples[0] : undefined;
@@ -173,8 +178,8 @@ export default async function ComponentPage({ params }: { params: Promise<{ id: 
       {doc?.playground ? <Playground id={page.id} /> : heroExample ? (
         <>
           {heroExample.body ? <p className="hero-note">{heroExample.body}</p> : null}
-          <DemoFrame id={`${page.id}-${heroExample.id}`} title={heroExample.title} source={demoSource(heroExample.file)} align={heroExample.align ?? 'center'} codeLines={6} filename={heroExample.file.split('/')[1]}>
-            <Demo file={heroExample.file} />
+          <DemoFrame id={`${page.id}-${heroExample.id}`} title={heroExample.title} source={demoSource(heroExample.file)} align={heroExample.align ?? 'center'} minHeight={heroExample.minHeight} codeLines={6} filename={heroExample.file.split('/')[1]}>
+            <ServerDemo file={heroExample.file} />
           </DemoFrame>
         </>
       ) : null}
