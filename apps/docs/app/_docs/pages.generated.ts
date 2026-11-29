@@ -3,6 +3,7 @@ import type { DocModule } from './types';
 import p_abbreviation from './pages/abbreviation';
 import p_accordion from './pages/accordion';
 import p_action_bar from './pages/action-bar';
+import p_address_form from './pages/address-form';
 import p_affix from './pages/affix';
 import p_alert from './pages/alert';
 import p_anchor from './pages/anchor';
@@ -12,6 +13,7 @@ import p_app_bar from './pages/app-bar';
 import p_app_shell from './pages/app-shell';
 import p_area_chart from './pages/area-chart';
 import p_aspect_ratio from './pages/aspect-ratio';
+import p_audio_player from './pages/audio-player';
 import p_authored_bubble from './pages/authored-bubble';
 import p_autocomplete from './pages/autocomplete';
 import p_avatar from './pages/avatar';
@@ -33,11 +35,14 @@ import p_candlestick_chart from './pages/candlestick-chart';
 import p_caption from './pages/caption';
 import p_card from './pages/card';
 import p_carousel from './pages/carousel';
+import p_cart_item from './pages/cart-item';
+import p_cart_summary from './pages/cart-summary';
 import p_cascader from './pages/cascader';
 import p_center from './pages/center';
 import p_chart_surface from './pages/chart-surface';
 import p_checkbox from './pages/checkbox';
 import p_checkbox_group from './pages/checkbox-group';
+import p_checkout_steps from './pages/checkout-steps';
 import p_chip from './pages/chip';
 import p_cite from './pages/cite';
 import p_click_away from './pages/click-away';
@@ -53,20 +58,24 @@ import p_color_swatch_picker from './pages/color-swatch-picker';
 import p_color_wheel from './pages/color-wheel';
 import p_combobox from './pages/combobox';
 import p_command_palette from './pages/command-palette';
+import p_compare_table from './pages/compare-table';
 import p_container from './pages/container';
 import p_context_menu from './pages/context-menu';
 import p_copy_button from './pages/copy-button';
+import p_coupon_input from './pages/coupon-input';
 import p_data_table from './pages/data-table';
 import p_data_view from './pages/data-view';
 import p_date_input from './pages/date-input';
 import p_date_picker from './pages/date-picker';
 import p_date_range_picker from './pages/date-range-picker';
 import p_date_time_picker from './pages/date-time-picker';
+import p_delivery_estimate from './pages/delivery-estimate';
 import p_delta_badge from './pages/delta-badge';
 import p_description_list from './pages/description-list';
 import p_dialog from './pages/dialog';
 import p_digital_clock from './pages/digital-clock';
 import p_direction_provider from './pages/direction-provider';
+import p_discount_badge from './pages/discount-badge';
 import p_display from './pages/display';
 import p_divider from './pages/divider';
 import p_dock from './pages/dock';
@@ -77,12 +86,14 @@ import p_dropzone from './pages/dropzone';
 import p_empty_state from './pages/empty-state';
 import p_fieldset from './pages/fieldset';
 import p_file_input from './pages/file-input';
+import p_filter_panel from './pages/filter-panel';
 import p_floating_action from './pages/floating-action';
 import p_floating_window from './pages/floating-window';
 import p_focus_trap from './pages/focus-trap';
 import p_focusable from './pages/focusable';
 import p_form_field from './pages/form-field';
 import p_funnel_chart from './pages/funnel-chart';
+import p_gallery from './pages/gallery';
 import p_gauge from './pages/gauge';
 import p_geo_map from './pages/geo-map';
 import p_global_styles from './pages/global-styles';
@@ -105,6 +116,7 @@ import p_kbd from './pages/kbd';
 import p_knob from './pages/knob';
 import p_kpi_tile from './pages/kpi-tile';
 import p_lead from './pages/lead';
+import p_lightbox from './pages/lightbox';
 import p_line_chart from './pages/line-chart';
 import p_list from './pages/list';
 import p_loader from './pages/loader';
@@ -113,6 +125,7 @@ import p_mark from './pages/mark';
 import p_marquee from './pages/marquee';
 import p_mask_input from './pages/mask-input';
 import p_masonry from './pages/masonry';
+import p_media_controls from './pages/media-controls';
 import p_mentions from './pages/mentions';
 import p_menu from './pages/menu';
 import p_menubar from './pages/menubar';
@@ -129,28 +142,38 @@ import p_no_ssr from './pages/no-ssr';
 import p_notification from './pages/notification';
 import p_number_formatter from './pages/number-formatter';
 import p_number_input from './pages/number-input';
+import p_order_summary from './pages/order-summary';
 import p_organization_chart from './pages/organization-chart';
 import p_overflow_list from './pages/overflow-list';
 import p_overlay_badge from './pages/overlay-badge';
 import p_pagination from './pages/pagination';
 import p_password_input from './pages/password-input';
+import p_payment_method from './pages/payment-method';
 import p_pie_chart from './pages/pie-chart';
 import p_pin_input from './pages/pin-input';
 import p_popconfirm from './pages/popconfirm';
 import p_popover from './pages/popover';
 import p_portal from './pages/portal';
 import p_pressable from './pages/pressable';
+import p_price from './pages/price';
+import p_price_range from './pages/price-range';
+import p_product_card from './pages/product-card';
+import p_product_gallery from './pages/product-gallery';
 import p_progress from './pages/progress';
 import p_prose from './pages/prose';
 import p_qr_code from './pages/qr-code';
+import p_quantity_stepper from './pages/quantity-stepper';
 import p_radar_chart from './pages/radar-chart';
 import p_radio_group from './pages/radio-group';
 import p_range_slider from './pages/range-slider';
 import p_rating from './pages/rating';
+import p_rating_summary from './pages/rating-summary';
+import p_recently_viewed from './pages/recently-viewed';
 import p_reduced_effects from './pages/reduced-effects';
 import p_resizable from './pages/resizable';
 import p_resizable_table from './pages/resizable-table';
 import p_result from './pages/result';
+import p_review from './pages/review';
 import p_rich_text_surface from './pages/rich-text-surface';
 import p_ring_progress from './pages/ring-progress';
 import p_rolling_number from './pages/rolling-number';
@@ -164,10 +187,12 @@ import p_segmented_control from './pages/segmented-control';
 import p_select from './pages/select';
 import p_semi_circle_progress from './pages/semi-circle-progress';
 import p_shared_element_transition from './pages/shared-element-transition';
+import p_shipping_selector from './pages/shipping-selector';
 import p_simple_grid from './pages/simple-grid';
 import p_skeleton from './pages/skeleton';
 import p_skip_link from './pages/skip-link';
 import p_slider from './pages/slider';
+import p_sort_select from './pages/sort-select';
 import p_space from './pages/space';
 import p_spark_line from './pages/spark-line';
 import p_speed_dial from './pages/speed-dial';
@@ -179,6 +204,7 @@ import p_stat_card from './pages/stat-card';
 import p_statistic from './pages/statistic';
 import p_status_badge from './pages/status-badge';
 import p_stepper from './pages/stepper';
+import p_stock_indicator from './pages/stock-indicator';
 import p_switch from './pages/switch';
 import p_table from './pages/table';
 import p_table_of_contents from './pages/table-of-contents';
@@ -206,16 +232,20 @@ import p_trend_indicator from './pages/trend-indicator';
 import p_truncate from './pages/truncate';
 import p_upload from './pages/upload';
 import p_upload_zone from './pages/upload-zone';
+import p_variant_selector from './pages/variant-selector';
+import p_video_player from './pages/video-player';
 import p_virtualizer from './pages/virtualizer';
 import p_visually_hidden from './pages/visually-hidden';
 import p_waterfall_chart from './pages/waterfall-chart';
 import p_watermark from './pages/watermark';
+import p_wishlist_button from './pages/wishlist-button';
 import p_year_picker from './pages/year-picker';
 
 export const DOCS: Record<string, DocModule> = {
   'abbreviation': p_abbreviation,
   'accordion': p_accordion,
   'action-bar': p_action_bar,
+  'address-form': p_address_form,
   'affix': p_affix,
   'alert': p_alert,
   'anchor': p_anchor,
@@ -225,6 +255,7 @@ export const DOCS: Record<string, DocModule> = {
   'app-shell': p_app_shell,
   'area-chart': p_area_chart,
   'aspect-ratio': p_aspect_ratio,
+  'audio-player': p_audio_player,
   'authored-bubble': p_authored_bubble,
   'autocomplete': p_autocomplete,
   'avatar': p_avatar,
@@ -246,11 +277,14 @@ export const DOCS: Record<string, DocModule> = {
   'caption': p_caption,
   'card': p_card,
   'carousel': p_carousel,
+  'cart-item': p_cart_item,
+  'cart-summary': p_cart_summary,
   'cascader': p_cascader,
   'center': p_center,
   'chart-surface': p_chart_surface,
   'checkbox': p_checkbox,
   'checkbox-group': p_checkbox_group,
+  'checkout-steps': p_checkout_steps,
   'chip': p_chip,
   'cite': p_cite,
   'click-away': p_click_away,
@@ -266,20 +300,24 @@ export const DOCS: Record<string, DocModule> = {
   'color-wheel': p_color_wheel,
   'combobox': p_combobox,
   'command-palette': p_command_palette,
+  'compare-table': p_compare_table,
   'container': p_container,
   'context-menu': p_context_menu,
   'copy-button': p_copy_button,
+  'coupon-input': p_coupon_input,
   'data-table': p_data_table,
   'data-view': p_data_view,
   'date-input': p_date_input,
   'date-picker': p_date_picker,
   'date-range-picker': p_date_range_picker,
   'date-time-picker': p_date_time_picker,
+  'delivery-estimate': p_delivery_estimate,
   'delta-badge': p_delta_badge,
   'description-list': p_description_list,
   'dialog': p_dialog,
   'digital-clock': p_digital_clock,
   'direction-provider': p_direction_provider,
+  'discount-badge': p_discount_badge,
   'display': p_display,
   'divider': p_divider,
   'dock': p_dock,
@@ -290,12 +328,14 @@ export const DOCS: Record<string, DocModule> = {
   'empty-state': p_empty_state,
   'fieldset': p_fieldset,
   'file-input': p_file_input,
+  'filter-panel': p_filter_panel,
   'floating-action': p_floating_action,
   'floating-window': p_floating_window,
   'focus-trap': p_focus_trap,
   'focusable': p_focusable,
   'form-field': p_form_field,
   'funnel-chart': p_funnel_chart,
+  'gallery': p_gallery,
   'gauge': p_gauge,
   'geo-map': p_geo_map,
   'global-styles': p_global_styles,
@@ -318,6 +358,7 @@ export const DOCS: Record<string, DocModule> = {
   'knob': p_knob,
   'kpi-tile': p_kpi_tile,
   'lead': p_lead,
+  'lightbox': p_lightbox,
   'line-chart': p_line_chart,
   'list': p_list,
   'loader': p_loader,
@@ -326,6 +367,7 @@ export const DOCS: Record<string, DocModule> = {
   'marquee': p_marquee,
   'mask-input': p_mask_input,
   'masonry': p_masonry,
+  'media-controls': p_media_controls,
   'mentions': p_mentions,
   'menu': p_menu,
   'menubar': p_menubar,
@@ -342,28 +384,38 @@ export const DOCS: Record<string, DocModule> = {
   'notification': p_notification,
   'number-formatter': p_number_formatter,
   'number-input': p_number_input,
+  'order-summary': p_order_summary,
   'organization-chart': p_organization_chart,
   'overflow-list': p_overflow_list,
   'overlay-badge': p_overlay_badge,
   'pagination': p_pagination,
   'password-input': p_password_input,
+  'payment-method': p_payment_method,
   'pie-chart': p_pie_chart,
   'pin-input': p_pin_input,
   'popconfirm': p_popconfirm,
   'popover': p_popover,
   'portal': p_portal,
   'pressable': p_pressable,
+  'price': p_price,
+  'price-range': p_price_range,
+  'product-card': p_product_card,
+  'product-gallery': p_product_gallery,
   'progress': p_progress,
   'prose': p_prose,
   'qr-code': p_qr_code,
+  'quantity-stepper': p_quantity_stepper,
   'radar-chart': p_radar_chart,
   'radio-group': p_radio_group,
   'range-slider': p_range_slider,
   'rating': p_rating,
+  'rating-summary': p_rating_summary,
+  'recently-viewed': p_recently_viewed,
   'reduced-effects': p_reduced_effects,
   'resizable': p_resizable,
   'resizable-table': p_resizable_table,
   'result': p_result,
+  'review': p_review,
   'rich-text-surface': p_rich_text_surface,
   'ring-progress': p_ring_progress,
   'rolling-number': p_rolling_number,
@@ -377,10 +429,12 @@ export const DOCS: Record<string, DocModule> = {
   'select': p_select,
   'semi-circle-progress': p_semi_circle_progress,
   'shared-element-transition': p_shared_element_transition,
+  'shipping-selector': p_shipping_selector,
   'simple-grid': p_simple_grid,
   'skeleton': p_skeleton,
   'skip-link': p_skip_link,
   'slider': p_slider,
+  'sort-select': p_sort_select,
   'space': p_space,
   'spark-line': p_spark_line,
   'speed-dial': p_speed_dial,
@@ -392,6 +446,7 @@ export const DOCS: Record<string, DocModule> = {
   'statistic': p_statistic,
   'status-badge': p_status_badge,
   'stepper': p_stepper,
+  'stock-indicator': p_stock_indicator,
   'switch': p_switch,
   'table': p_table,
   'table-of-contents': p_table_of_contents,
@@ -419,9 +474,12 @@ export const DOCS: Record<string, DocModule> = {
   'truncate': p_truncate,
   'upload': p_upload,
   'upload-zone': p_upload_zone,
+  'variant-selector': p_variant_selector,
+  'video-player': p_video_player,
   'virtualizer': p_virtualizer,
   'visually-hidden': p_visually_hidden,
   'waterfall-chart': p_waterfall_chart,
   'watermark': p_watermark,
+  'wishlist-button': p_wishlist_button,
   'year-picker': p_year_picker,
 };
