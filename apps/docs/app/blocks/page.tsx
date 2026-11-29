@@ -30,7 +30,7 @@ export default function BlocksIndex() {
           </NextLink>
         ))}
       </div>
-      {/* Blocks whose demo is not written yet get a plain card, never an empty preview box. */}
+      {/* A block without a demo would get a plain card, never an empty preview box. */}
       {plain.length ? (
         <>
           <h2 id="more-blocks">More blocks</h2>

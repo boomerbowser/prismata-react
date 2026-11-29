@@ -38,7 +38,6 @@ export default async function BlockPage({ params }: { params: Promise<{ id: stri
         <p className="lead">{page.anatomy}</p>
         <div className="planned-note pr-haze">
           <p className="flush-top">This block’s page is generated from the catalogue. Its preview appears when its demo is added under <code className="inline">apps/docs/app/_demos/blocks/</code>.</p>
-          <p className="muted">Written out in full so far: <NextLink href="/blocks/auth-block">Auth block</NextLink>, <NextLink href="/blocks/pricing-block">Pricing block</NextLink> and <NextLink href="/blocks/settings-block">Settings block</NextLink>.</p>
         </div>
       </article>
     );
@@ -58,7 +57,7 @@ export default async function BlockPage({ params }: { params: Promise<{ id: stri
         <dt>Import</dt>
         <dd><code className="import-line pr-haze flat sunken">{importLine}</code><CopyButton value={importLine} label="Copy the import" /></dd>
         <dt>Built from</dt>
-        <dd>{parts.map((p) => <NextLink key={p.id} href={`/components/${p.id}`} className="chip-link">{p.name}</NextLink>)}</dd>
+        <dd>{parts.map((p) => <NextLink key={p.id} href={`/${p.section}/${p.id}`} className="chip-link">{p.name}</NextLink>)}</dd>
         <dt>States</dt>
         <dd className="state-list">{page.states.join(', ')}</dd>
       </dl>

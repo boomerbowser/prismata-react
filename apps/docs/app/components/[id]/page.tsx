@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 function CardLink({ page }: { page: Page }) {
   return (
-    <NextLink href={`/components/${page.id}`} className="card-link pr-haze">
+    <NextLink href={`/${page.section}/${page.id}`} className="card-link pr-haze">
       <strong>{page.name}</strong>
       <span className="desc">{page.anatomy}</span>
     </NextLink>
@@ -48,7 +48,7 @@ function Examples({ page, doc, listed }: { page: Page; doc: DocModule | undefine
     return (
       <div className="planned-note pr-haze">
         <h2 id="examples" className="flush-top">Examples</h2>
-        <p>This page is generated from the catalogue. Its demos have not been written yet; each one becomes an example here, with its source, when it is added under <code className="inline">apps/docs/app/_demos/{page.id}/</code>.</p>
+        <p>This page is generated from the catalogue: a component added to core appears here before its demos are written. Each demo becomes an example, with its source, when it is added under <code className="inline">apps/docs/app/_demos/{page.id}/</code>.</p>
       </div>
     );
   }
@@ -60,7 +60,7 @@ function Examples({ page, doc, listed }: { page: Page; doc: DocModule | undefine
         <ul>
           {doc.choose.instead.map((i) => {
             const target = pageById.get(i.id);
-            return <li key={i.id}>Use {target ? <NextLink href={`/components/${i.id}`}>{target.name}</NextLink> : i.id} when {i.when}</li>;
+            return <li key={i.id}>Use {target ? <NextLink href={`/${target.section}/${i.id}`}>{target.name}</NextLink> : i.id} when {i.when}</li>;
           })}
         </ul>
       </Prose>
