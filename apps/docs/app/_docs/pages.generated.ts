@@ -10,6 +10,7 @@ import p_angle_slider from './pages/angle-slider';
 import p_animate_on_scroll from './pages/animate-on-scroll';
 import p_app_bar from './pages/app-bar';
 import p_app_shell from './pages/app-shell';
+import p_area_chart from './pages/area-chart';
 import p_aspect_ratio from './pages/aspect-ratio';
 import p_authored_bubble from './pages/authored-bubble';
 import p_autocomplete from './pages/autocomplete';
@@ -17,18 +18,24 @@ import p_avatar from './pages/avatar';
 import p_avatar_group from './pages/avatar-group';
 import p_badge from './pages/badge';
 import p_banner from './pages/banner';
+import p_bar_chart from './pages/bar-chart';
 import p_blockquote from './pages/blockquote';
 import p_bottom_navigation from './pages/bottom-navigation';
+import p_box_plot from './pages/box-plot';
 import p_breadcrumbs from './pages/breadcrumbs';
+import p_bullet_chart from './pages/bullet-chart';
 import p_burger from './pages/burger';
 import p_button from './pages/button';
 import p_button_group from './pages/button-group';
 import p_calendar from './pages/calendar';
+import p_calendar_heatmap from './pages/calendar-heatmap';
+import p_candlestick_chart from './pages/candlestick-chart';
 import p_caption from './pages/caption';
 import p_card from './pages/card';
 import p_carousel from './pages/carousel';
 import p_cascader from './pages/cascader';
 import p_center from './pages/center';
+import p_chart_surface from './pages/chart-surface';
 import p_checkbox from './pages/checkbox';
 import p_checkbox_group from './pages/checkbox-group';
 import p_chip from './pages/chip';
@@ -63,6 +70,7 @@ import p_direction_provider from './pages/direction-provider';
 import p_display from './pages/display';
 import p_divider from './pages/divider';
 import p_dock from './pages/dock';
+import p_donut_chart from './pages/donut-chart';
 import p_drag_handle from './pages/drag-handle';
 import p_drawer from './pages/drawer';
 import p_dropzone from './pages/dropzone';
@@ -74,13 +82,18 @@ import p_floating_window from './pages/floating-window';
 import p_focus_trap from './pages/focus-trap';
 import p_focusable from './pages/focusable';
 import p_form_field from './pages/form-field';
+import p_funnel_chart from './pages/funnel-chart';
+import p_gauge from './pages/gauge';
+import p_geo_map from './pages/geo-map';
 import p_global_styles from './pages/global-styles';
 import p_gradient_text from './pages/gradient-text';
 import p_grid from './pages/grid';
 import p_group from './pages/group';
 import p_heading from './pages/heading';
+import p_heatmap from './pages/heatmap';
 import p_helper_text from './pages/helper-text';
 import p_highlight from './pages/highlight';
+import p_histogram from './pages/histogram';
 import p_hover_card from './pages/hover-card';
 import p_icon_button from './pages/icon-button';
 import p_image from './pages/image';
@@ -92,6 +105,7 @@ import p_kbd from './pages/kbd';
 import p_knob from './pages/knob';
 import p_kpi_tile from './pages/kpi-tile';
 import p_lead from './pages/lead';
+import p_line_chart from './pages/line-chart';
 import p_list from './pages/list';
 import p_loader from './pages/loader';
 import p_loading_overlay from './pages/loading-overlay';
@@ -110,6 +124,7 @@ import p_nav_link from './pages/nav-link';
 import p_nav_rail from './pages/nav-rail';
 import p_navigation_menu from './pages/navigation-menu';
 import p_navigation_tree from './pages/navigation-tree';
+import p_network_graph from './pages/network-graph';
 import p_no_ssr from './pages/no-ssr';
 import p_notification from './pages/notification';
 import p_number_formatter from './pages/number-formatter';
@@ -119,6 +134,7 @@ import p_overflow_list from './pages/overflow-list';
 import p_overlay_badge from './pages/overlay-badge';
 import p_pagination from './pages/pagination';
 import p_password_input from './pages/password-input';
+import p_pie_chart from './pages/pie-chart';
 import p_pin_input from './pages/pin-input';
 import p_popconfirm from './pages/popconfirm';
 import p_popover from './pages/popover';
@@ -127,6 +143,7 @@ import p_pressable from './pages/pressable';
 import p_progress from './pages/progress';
 import p_prose from './pages/prose';
 import p_qr_code from './pages/qr-code';
+import p_radar_chart from './pages/radar-chart';
 import p_radio_group from './pages/radio-group';
 import p_range_slider from './pages/range-slider';
 import p_rating from './pages/rating';
@@ -138,6 +155,8 @@ import p_rich_text_surface from './pages/rich-text-surface';
 import p_ring_progress from './pages/ring-progress';
 import p_rolling_number from './pages/rolling-number';
 import p_router_provider from './pages/router-provider';
+import p_sankey from './pages/sankey';
+import p_scatter_chart from './pages/scatter-chart';
 import p_scrim from './pages/scrim';
 import p_scroll_area from './pages/scroll-area';
 import p_search_input from './pages/search-input';
@@ -150,6 +169,7 @@ import p_skeleton from './pages/skeleton';
 import p_skip_link from './pages/skip-link';
 import p_slider from './pages/slider';
 import p_space from './pages/space';
+import p_spark_line from './pages/spark-line';
 import p_speed_dial from './pages/speed-dial';
 import p_split_button from './pages/split-button';
 import p_spoiler from './pages/spoiler';
@@ -181,12 +201,14 @@ import p_tour from './pages/tour';
 import p_transfer from './pages/transfer';
 import p_transition from './pages/transition';
 import p_tree_view from './pages/tree-view';
+import p_treemap from './pages/treemap';
 import p_trend_indicator from './pages/trend-indicator';
 import p_truncate from './pages/truncate';
 import p_upload from './pages/upload';
 import p_upload_zone from './pages/upload-zone';
 import p_virtualizer from './pages/virtualizer';
 import p_visually_hidden from './pages/visually-hidden';
+import p_waterfall_chart from './pages/waterfall-chart';
 import p_watermark from './pages/watermark';
 import p_year_picker from './pages/year-picker';
 
@@ -201,6 +223,7 @@ export const DOCS: Record<string, DocModule> = {
   'animate-on-scroll': p_animate_on_scroll,
   'app-bar': p_app_bar,
   'app-shell': p_app_shell,
+  'area-chart': p_area_chart,
   'aspect-ratio': p_aspect_ratio,
   'authored-bubble': p_authored_bubble,
   'autocomplete': p_autocomplete,
@@ -208,18 +231,24 @@ export const DOCS: Record<string, DocModule> = {
   'avatar-group': p_avatar_group,
   'badge': p_badge,
   'banner': p_banner,
+  'bar-chart': p_bar_chart,
   'blockquote': p_blockquote,
   'bottom-navigation': p_bottom_navigation,
+  'box-plot': p_box_plot,
   'breadcrumbs': p_breadcrumbs,
+  'bullet-chart': p_bullet_chart,
   'burger': p_burger,
   'button': p_button,
   'button-group': p_button_group,
   'calendar': p_calendar,
+  'calendar-heatmap': p_calendar_heatmap,
+  'candlestick-chart': p_candlestick_chart,
   'caption': p_caption,
   'card': p_card,
   'carousel': p_carousel,
   'cascader': p_cascader,
   'center': p_center,
+  'chart-surface': p_chart_surface,
   'checkbox': p_checkbox,
   'checkbox-group': p_checkbox_group,
   'chip': p_chip,
@@ -254,6 +283,7 @@ export const DOCS: Record<string, DocModule> = {
   'display': p_display,
   'divider': p_divider,
   'dock': p_dock,
+  'donut-chart': p_donut_chart,
   'drag-handle': p_drag_handle,
   'drawer': p_drawer,
   'dropzone': p_dropzone,
@@ -265,13 +295,18 @@ export const DOCS: Record<string, DocModule> = {
   'focus-trap': p_focus_trap,
   'focusable': p_focusable,
   'form-field': p_form_field,
+  'funnel-chart': p_funnel_chart,
+  'gauge': p_gauge,
+  'geo-map': p_geo_map,
   'global-styles': p_global_styles,
   'gradient-text': p_gradient_text,
   'grid': p_grid,
   'group': p_group,
   'heading': p_heading,
+  'heatmap': p_heatmap,
   'helper-text': p_helper_text,
   'highlight': p_highlight,
+  'histogram': p_histogram,
   'hover-card': p_hover_card,
   'icon-button': p_icon_button,
   'image': p_image,
@@ -283,6 +318,7 @@ export const DOCS: Record<string, DocModule> = {
   'knob': p_knob,
   'kpi-tile': p_kpi_tile,
   'lead': p_lead,
+  'line-chart': p_line_chart,
   'list': p_list,
   'loader': p_loader,
   'loading-overlay': p_loading_overlay,
@@ -301,6 +337,7 @@ export const DOCS: Record<string, DocModule> = {
   'nav-rail': p_nav_rail,
   'navigation-menu': p_navigation_menu,
   'navigation-tree': p_navigation_tree,
+  'network-graph': p_network_graph,
   'no-ssr': p_no_ssr,
   'notification': p_notification,
   'number-formatter': p_number_formatter,
@@ -310,6 +347,7 @@ export const DOCS: Record<string, DocModule> = {
   'overlay-badge': p_overlay_badge,
   'pagination': p_pagination,
   'password-input': p_password_input,
+  'pie-chart': p_pie_chart,
   'pin-input': p_pin_input,
   'popconfirm': p_popconfirm,
   'popover': p_popover,
@@ -318,6 +356,7 @@ export const DOCS: Record<string, DocModule> = {
   'progress': p_progress,
   'prose': p_prose,
   'qr-code': p_qr_code,
+  'radar-chart': p_radar_chart,
   'radio-group': p_radio_group,
   'range-slider': p_range_slider,
   'rating': p_rating,
@@ -329,6 +368,8 @@ export const DOCS: Record<string, DocModule> = {
   'ring-progress': p_ring_progress,
   'rolling-number': p_rolling_number,
   'router-provider': p_router_provider,
+  'sankey': p_sankey,
+  'scatter-chart': p_scatter_chart,
   'scrim': p_scrim,
   'scroll-area': p_scroll_area,
   'search-input': p_search_input,
@@ -341,6 +382,7 @@ export const DOCS: Record<string, DocModule> = {
   'skip-link': p_skip_link,
   'slider': p_slider,
   'space': p_space,
+  'spark-line': p_spark_line,
   'speed-dial': p_speed_dial,
   'split-button': p_split_button,
   'spoiler': p_spoiler,
@@ -372,12 +414,14 @@ export const DOCS: Record<string, DocModule> = {
   'transfer': p_transfer,
   'transition': p_transition,
   'tree-view': p_tree_view,
+  'treemap': p_treemap,
   'trend-indicator': p_trend_indicator,
   'truncate': p_truncate,
   'upload': p_upload,
   'upload-zone': p_upload_zone,
   'virtualizer': p_virtualizer,
   'visually-hidden': p_visually_hidden,
+  'waterfall-chart': p_waterfall_chart,
   'watermark': p_watermark,
   'year-picker': p_year_picker,
 };
