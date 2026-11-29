@@ -97,15 +97,14 @@ export const surfaces = (surfaceRecipes as unknown as { surfaces: { id: string; 
 
 export const platformLibraries = (libraryRegistry as unknown as { libraries: { platform: string; framework: string; status: string }[] }).libraries;
 
-/* The guides. Only Motion is written; the rest are listed, marked planned,
-   with what each will hold. */
+/* The guides, all written. `holds` stays for a guide added later as planned. */
 export const GUIDES: { id: string; label: string; built: boolean; holds: string[] }[] = [
   { id: 'motion', label: 'Motion', built: true, holds: [] },
-  { id: 'theming', label: 'Theming and tokens', built: false, holds: ['PrismataProvider and its scope', 'The six palettes, light, dark and system', 'Token reference, generated from @prismata/core'] },
-  { id: 'materials', label: 'Materials', built: false, holds: ['Plastic → Frost → Resin, and Haze, Stone, Mirage', 'Choosing a surface for a new component', 'Reduced transparency and forced colours'] },
-  { id: 'accessibility', label: 'Accessibility', built: false, holds: ['Keyboard focus rings only, never on click', 'What React Aria provides, and what Prismata adds', 'Announcements: say only what a non-visual reader would miss'] },
-  { id: 'forms', label: 'Forms', built: false, holds: ['Fields, labels and help text', 'Validation on the client and from the server', 'Submission states'] },
-  { id: 'ssr', label: 'Server rendering', built: false, holds: ['SSRProvider and NoSsr', 'Streaming in the App Router', 'Stylesheet order'] },
+  { id: 'theming', label: 'Theming and tokens', built: true, holds: ['PrismataProvider and its scope', 'The six palettes, light, dark and system', 'Token reference, generated from @prismata/core'] },
+  { id: 'materials', label: 'Materials', built: true, holds: ['Plastic → Frost → Resin, and Haze, Stone, Mirage', 'Choosing a surface for a new component', 'Reduced transparency and forced colours'] },
+  { id: 'accessibility', label: 'Accessibility', built: true, holds: ['Keyboard focus rings only, never on click', 'What React Aria provides, and what Prismata adds', 'Announcements: say only what a non-visual reader would miss'] },
+  { id: 'forms', label: 'Forms', built: true, holds: ['Fields, labels and help text', 'Validation on the client and from the server', 'Submission states'] },
+  { id: 'ssr', label: 'Server rendering', built: true, holds: ['SSRProvider and NoSsr', 'Streaming in the App Router', 'Stylesheet order'] },
 ];
 
 /* ------------------------------------------------------------ client models
@@ -140,7 +139,7 @@ export const navModel: NavModel = {
     { label: 'Blocks', items: blocks.map((b) => ({ label: b.name, to: `/blocks/${b.id}` })) },
   ],
   surfaces: [
-    { label: 'Overview', items: [{ label: 'All surfaces', to: '/surfaces' }, { label: 'Materials guide', to: '/guides/materials', planned: true }] },
+    { label: 'Overview', items: [{ label: 'All surfaces', to: '/surfaces' }, { label: 'Materials guide', to: '/guides/materials' }] },
     { label: 'Surfaces', items: surfaces.map((s) => ({ label: s.name, to: `/surfaces/${s.id}` })) },
   ],
 };

@@ -1,3 +1,8 @@
+/* Hallmark · v2.0.0 · theme: custom (locked system: @prismata/core, PRODUCT.md, docs-site-redesign HANDOFF.md) · shape: three-column documentation shell · job: read and copy · hero: pitch with live material stack · nav: Frost header with section tabs, section nav, on-this-page rail · footer: links over the wordmark · signature: every demo re-themed live by the environment sidebar */
+/* critique: P4 H4 E3 S4 R4 V4. A reference that shows the real components; the guides read as prose with the values pulled from core, never retyped */
+/* Hallmark · waive 26b · every pressable element is a core or React Aria control carrying data-pressed · pressed states belong to core; the site draws no controls of its own to press */
+/* Hallmark · dismissed F7 · .section-tab, .icon-link and .swatch are controls; .import-line is a copyable code line drawn as core's code pill */
+
 /* Prismata React docs: the site's own layout.
  *
  * The site defines no tokens, materials or motion of its own. Colour, type,
@@ -494,3 +499,24 @@ code.inline, .import-line, .type-token { direction: ltr; unicode-bidi: isolate; 
 .libraries-foot { margin-block-start: 28px; font-size: 14px; }
 @media (max-width: 1000px) { .library-grid { grid-template-columns: 1fr; max-inline-size: 520px; } }
 @media (max-width: 720px) { .libraries-page { padding-inline: var(--pr-spacing-md); } }
+
+/* ----------------------------------------------------------------- guides */
+.ref-table th[scope="row"] { font-family: inherit; font-weight: 700; font-size: 14px; color: var(--pr-text); padding: var(--pr-spacing-sm); vertical-align: top; border-block-start: 1px solid color-mix(in srgb, var(--pr-outline) 45%, transparent); white-space: nowrap; }
+.ref-table td:first-child { font-family: inherit; font-weight: 400; font-size: 14px; }
+.swatch-row { display: flex; flex-wrap: wrap; gap: var(--pr-spacing-xs); }
+.swatch-chip { display: inline-flex; align-items: center; gap: var(--pr-spacing-2xs); }
+/* A palette's own colour is the content here, so it is shown as the literal
+   core publishes, and keeps it under forced colours. */
+.swatch-dot { inline-size: 12px; block-size: 12px; border-radius: 999px; box-shadow: var(--pr-shadow-contact); forced-color-adjust: none; }
+.token-groups { margin: 0; display: grid; gap: var(--pr-spacing-md); }
+.token-group dt { font-weight: 750; text-transform: none; margin-block-end: var(--pr-spacing-2xs); }
+.token-group dd { margin: 0; display: flex; flex-wrap: wrap; gap: var(--pr-spacing-2xs); }
+/* Code and tables set between prose paragraphs get the paragraph rhythm. */
+.page > :is(.code, .table-shell, .token-groups) { margin-block: var(--pr-spacing-md); }
+
+/* Keyboard focus on the site's own unpainted elements (.pr-bare) and the
+   scrollable regions it adds: core's ring, for :focus-visible only, never on a
+   click. Core already draws it on its own controls. */
+.pr-bare:focus-visible, .table-shell[tabindex]:focus-visible, .code-pre:focus-visible {
+  outline: var(--pr-focus-core-width) solid var(--pr-focus-core); outline-offset: var(--pr-focus-core-offset);
+}
