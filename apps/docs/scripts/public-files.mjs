@@ -39,3 +39,13 @@ writeFileSync(join(PUBLIC, 'component-manifest.json'), JSON.stringify(manifest, 
 const llms = readFileSync(join(DIST, 'llms.txt'), 'utf8').split('\n').filter((l) => !/\b(parity|equivalent to)\b/i.test(l)).join('\n');
 writeFileSync(join(PUBLIC, 'llms.txt'), llms);
 console.log('Published component-manifest.json and llms.txt without parity data.');
+
+/* The demos' photographs and media: the library's Storybook fixtures, copied
+   rather than duplicated in the repository (credits are in
+   .storybook/fixtures/README.md and on each page that shows one). */
+import { copyFileSync, readdirSync } from 'node:fs';
+const FIXTURES = join(HERE, '../../../.storybook/fixtures');
+const DEMO = join(PUBLIC, 'demo');
+mkdirSync(DEMO, { recursive: true });
+for (const f of readdirSync(join(FIXTURES, 'photos'))) if (f.endsWith('.jpg')) copyFileSync(join(FIXTURES, 'photos', f), join(DEMO, f));
+for (const f of ['harbour.mp4', 'harbour.en.vtt', 'harbour.fr.vtt', 'episode.m4a']) copyFileSync(join(FIXTURES, f), join(DEMO, f));
