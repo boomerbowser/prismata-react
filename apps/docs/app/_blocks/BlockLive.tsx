@@ -5,12 +5,11 @@
  * A block is previewed in an iframe, so its own breakpoints really fire at the
  * desktop, tablet and phone widths. The frame is /frame/blocks/<id>/, which
  * renders the block alone in the environment passed as `?e=`. */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { SegmentedControl } from '@prismata/react';
 import { DEFAULT_ENV, EnvScope, useSiteEnv, type Env } from '../_site/env';
 import { useDemoEnv, useEnvPanel } from '../_site/EnvPanel';
 import { Icon } from '../_site/Icon';
-import { Demo } from '../_docs/live';
 
 const VIEWPORTS = { desktop: '100%', tablet: '768px', phone: '390px' } as const;
 const frameSrc = (id: string, env: Env) => `/frame/blocks/${id}/?e=${encodeURIComponent(JSON.stringify(env))}`;
@@ -62,7 +61,7 @@ export function BlockThumb({ id, height }: { id: string; height: number }) {
 
 /* The frame's content: one block, nothing else, in the environment the parent
    passed in the URL. */
-export function BlockFrame({ file, title }: { file: string; title: string }) {
+export function BlockFrame({ title, ownsMain = false, children }: { title: string; ownsMain?: boolean; children: ReactNode }) {
   const [query, setQuery] = useState<string | null>(null);
   useEffect(() => setQuery(new URLSearchParams(location.search).get('e')), []);
   /* Opened alone, the frame is a page and needs a heading. Some blocks bring
@@ -75,10 +74,17 @@ export function BlockFrame({ file, title }: { file: string; title: string }) {
   }, [query]);
   return (
     <EnvScope env={env} className="block-frame">
-      <main ref={main} className="block-frame-inner">
-        {ownHeading ? null : <h1 className="visually-hidden">{title}</h1>}
-        <Demo file={file} />
-      </main>
+      {ownsMain ? (
+        <div ref={main as never} className="block-frame-inner">
+          {ownHeading ? null : <h1 className="visually-hidden">{title}</h1>}
+          {children}
+        </div>
+      ) : (
+        <main ref={main} className="block-frame-inner">
+          {ownHeading ? null : <h1 className="visually-hidden">{title}</h1>}
+          {children}
+        </main>
+      )}
     </EnvScope>
   );
 }

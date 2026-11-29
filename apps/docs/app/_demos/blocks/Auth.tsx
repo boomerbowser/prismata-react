@@ -1,3 +1,4 @@
+'use client';
 /* Demo: AuthBlock, switching between its four modes. */
 import { useState } from 'react';
 import { AuthBlock } from '@prismata/react/blocks';
