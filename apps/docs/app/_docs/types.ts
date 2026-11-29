@@ -10,8 +10,11 @@ import type { ReactNode } from 'react';
 
 export interface Example {
   id: string; title: string; body?: ReactNode; /** Under app/_demos/. */ file: string; align?: 'center' | 'start';
-  /** Stage height in px, for a demo whose parts float or open downwards. */
+  /** Stage height in px, for a demo whose parts float or open downwards; with
+      frame, the iframe's height. */
   minHeight?: number;
+  /** A whole screen with its own landmarks: shown in an iframe at three widths. */
+  frame?: boolean;
 }
 export interface DocModule {
   /** One sentence under the title. */

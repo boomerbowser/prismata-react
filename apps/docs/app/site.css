@@ -428,6 +428,9 @@ code.inline, .import-line, .type-token { direction: ltr; unicode-bidi: isolate; 
 .thumb iframe { position: absolute; inset: 0 auto auto 0; border: 0; transform-origin: 0 0; pointer-events: none; }
 .block-frame { min-block-size: 100vh; padding: var(--pr-spacing-lg); display: grid; place-items: start center; }
 .block-frame-inner { inline-size: 100%; max-inline-size: 1100px; }
+.demo-screen-frame { min-block-size: 100vh; }
+.screen-frame { overflow: hidden; }
+.screen-frame iframe { max-inline-size: none; }
 
 /* ---------------------------------------------------------------- surfaces */
 .surface-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--pr-spacing-sm); margin-block-start: var(--pr-spacing-lg); }

@@ -19,6 +19,7 @@ import { DOCS } from '../../_docs/pages.generated';
 import type { DocModule } from '../../_docs/types';
 import { MotionCard, Playground } from '../../_docs/live';
 import { ServerDemo } from '../../_docs/ServerDemo';
+import { FramedDemo } from '../../_docs/FramedDemo';
 import { DemoFrame } from '../../_site/DemoFrame';
 import { Icon } from '../../_site/Icon';
 import { Breadcrumb, PropsTable, SurfaceChips } from '../../../lib/page-parts';
@@ -69,9 +70,13 @@ function Examples({ page, doc, listed }: { page: Page; doc: DocModule | undefine
             <h2 id={ex.id}>{ex.title}</h2>
             {ex.body ? <p>{ex.body}</p> : null}
           </Prose>
-          <DemoFrame id={`${page.id}-${ex.id}`} title={ex.title} source={demoSource(ex.file)} align={ex.align ?? 'center'} minHeight={ex.minHeight} filename={ex.file.split('/')[1]}>
-            <ServerDemo file={ex.file} />
-          </DemoFrame>
+          {ex.frame ? (
+            <FramedDemo id={`${page.id}-${ex.id}`} title={ex.title} file={ex.file} source={demoSource(ex.file)} {...(ex.minHeight ? { height: ex.minHeight } : {})} />
+          ) : (
+            <DemoFrame id={`${page.id}-${ex.id}`} title={ex.title} source={demoSource(ex.file)} align={ex.align ?? 'center'} minHeight={ex.minHeight} filename={ex.file.split('/')[1]}>
+              <ServerDemo file={ex.file} />
+            </DemoFrame>
+          )}
         </section>
       ))}
       {doc.motion.length ? (
@@ -96,8 +101,8 @@ function Accessibility({ page, doc }: { page: Page; doc: DocModule | undefined }
       </Prose>
       {doc ? (
         <>
-          <Prose><h2 id="keyboard">Keyboard</h2></Prose>
-          <div className="table-shell pr-haze">
+          <Prose><h2 id="keyboard">Keyboard</h2>{doc.a11y.keys.length ? null : <p>It has no keyboard interaction of its own; what it contains keeps its own.</p>}</Prose>
+          {doc.a11y.keys.length ? <div className="table-shell pr-haze">
             <table className="props-table">
               <thead><tr><th scope="col">Keys</th><th scope="col">Does</th></tr></thead>
               <tbody>
@@ -106,7 +111,7 @@ function Accessibility({ page, doc }: { page: Page; doc: DocModule | undefined }
                 ))}
               </tbody>
             </table>
-          </div>
+          </div> : null}
           <Prose>
             <h2 id="notes">Behaviour</h2>
             <ul>{doc.a11y.notes.map((n) => <li key={n}>{n}</li>)}</ul>
@@ -178,9 +183,13 @@ export default async function ComponentPage({ params }: { params: Promise<{ id: 
       {doc?.playground ? <Playground id={page.id} /> : heroExample ? (
         <>
           {heroExample.body ? <p className="hero-note">{heroExample.body}</p> : null}
-          <DemoFrame id={`${page.id}-${heroExample.id}`} title={heroExample.title} source={demoSource(heroExample.file)} align={heroExample.align ?? 'center'} minHeight={heroExample.minHeight} codeLines={6} filename={heroExample.file.split('/')[1]}>
-            <ServerDemo file={heroExample.file} />
-          </DemoFrame>
+          {heroExample.frame ? (
+            <FramedDemo id={`${page.id}-${heroExample.id}`} title={heroExample.title} file={heroExample.file} source={demoSource(heroExample.file)} {...(heroExample.minHeight ? { height: heroExample.minHeight } : {})} />
+          ) : (
+            <DemoFrame id={`${page.id}-${heroExample.id}`} title={heroExample.title} source={demoSource(heroExample.file)} align={heroExample.align ?? 'center'} minHeight={heroExample.minHeight} codeLines={6} filename={heroExample.file.split('/')[1]}>
+              <ServerDemo file={heroExample.file} />
+            </DemoFrame>
+          )}
         </>
       ) : null}
 
