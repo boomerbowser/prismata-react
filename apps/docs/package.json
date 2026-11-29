@@ -17,7 +17,9 @@
     "@prismata/react": "workspace:*",
     "next": "16.4.6",
     "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react-aria-components": "^1.21.1",
+    "react-dom": "^19.3.0",
+    "react-stately": "^3.50.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
