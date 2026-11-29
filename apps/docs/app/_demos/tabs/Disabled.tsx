@@ -1,3 +1,4 @@
+'use client';
 /* Demo: a disabled tab stays in the list and is skipped by the arrow keys. */
 import { Tabs, Text } from '@prismata/react';
 

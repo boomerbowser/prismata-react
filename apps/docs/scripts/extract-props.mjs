@@ -124,6 +124,18 @@ function defaultsOf(component) {
   return found;
 }
 
+/* Every other exported component documents its own `…Props` interface, so a
+   page can name any component and get its table. The hand-listed entries
+   above win where they say more. */
+for (const [file, text] of sources) {
+  if (!/src\/(components|charts|form|overlays|feedback|commerce|theme|motion|media|editor)\//.test(file)) continue;
+  for (const m of text.matchAll(/export (?:const|function) ([A-Z]\w+)/g)) {
+    const name = m[1];
+    if (DOCUMENTED[name] || !new RegExp(`interface ${name}Props\\b`).test(text)) continue;
+    DOCUMENTED[name] = [`${name}Props`];
+  }
+}
+
 const out = {};
 for (const [component, names] of Object.entries(DOCUMENTED)) {
   out[component] = names.map((entry) => {
@@ -147,9 +159,7 @@ for (const [component, names] of Object.entries(DOCUMENTED)) {
 }
 
 writeFileSync(resolve(here, '../lib/props.generated.json'), JSON.stringify(out, null, 2) + '\n');
-for (const [c, list] of Object.entries(out)) {
-  console.log(c.padEnd(14), list.map((l) => (l.missing ? `${l.name} (MISSING)` : `${l.name}: ${l.members.length}`)).join(', '));
-}
+console.log(`props for ${Object.keys(out).length} components`);
 
 /* Every PascalCase name the library exports from its main and blocks entries,
    so generated pages show a real import line or none at all. */

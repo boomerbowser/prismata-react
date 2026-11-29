@@ -1,3 +1,4 @@
+'use client';
 /* Demo: tabs. Selection travels between tabs as one pill. */
 import { Tabs, Text } from '@prismata/react';
 

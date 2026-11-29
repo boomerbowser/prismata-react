@@ -1,3 +1,4 @@
+'use client';
 /* Demo: Button variants. Rendered on /components/button and shown as its source. */
 import { Button, Group } from '@prismata/react';
 

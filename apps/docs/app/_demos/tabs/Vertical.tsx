@@ -1,3 +1,4 @@
+'use client';
 /* Demo: vertical tabs, for settings pages with many sections. */
 import { Tabs, Text } from '@prismata/react';
 

@@ -1,41 +1,21 @@
 'use client';
 
-/* The running parts of the authored component pages: every demo, the props
- * playgrounds and the motion specimens. The pages themselves are server
- * components (app/components/[id]/page.tsx); they place these by name. */
-import { useMemo, useState, type ComponentType } from 'react';
-import { Button, Radio, RadioGroup, SegmentedControl, Select, Switch, Tabs, Text, TextInput } from '@prismata/react';
+/* The running parts the pages place by name: the home and block demos, the
+ * props playgrounds and the motion card. Component demos are not here: each
+ * page loads only its own, through app/_docs/demos.generated.ts. */
+import { useMemo, useState, type ComponentType, type ReactNode } from 'react';
+import { Button, SegmentedControl, Select, Switch, TextInput } from '@prismata/react';
 import motionRecipes from '@prismata/core/motion-recipes';
 import { DemoFrame } from '../_site/DemoFrame';
 import { EnvScope, useSiteEnv } from '../_site/env';
 
-import ButtonVariants from '../_demos/button/Variants';
-import ButtonCard from '../_demos/button/CardShape';
-import ButtonToggle from '../_demos/button/Toggle';
-import ButtonDisabled from '../_demos/button/Disabled';
-import TabsBasic from '../_demos/tabs/Basic';
-import TabsVertical from '../_demos/tabs/Vertical';
-import TabsDisabled from '../_demos/tabs/Disabled';
-import RadioBasic from '../_demos/radio-group/Basic';
-import RadioHorizontal from '../_demos/radio-group/Horizontal';
-import RadioInvalid from '../_demos/radio-group/Invalid';
 import Workspace from '../_demos/home/Workspace';
 import BlockAuth from '../_demos/blocks/Auth';
 import BlockPricing from '../_demos/blocks/Pricing';
 import BlockSettings from '../_demos/blocks/Settings';
 
-/* Every demo, by its file under app/_demos/. */
+/* The home and block demos, by their file under app/_demos/. */
 const DEMOS: Record<string, ComponentType> = {
-  'button/Variants.tsx': ButtonVariants,
-  'button/CardShape.tsx': ButtonCard,
-  'button/Toggle.tsx': ButtonToggle,
-  'button/Disabled.tsx': ButtonDisabled,
-  'tabs/Basic.tsx': TabsBasic,
-  'tabs/Vertical.tsx': TabsVertical,
-  'tabs/Disabled.tsx': TabsDisabled,
-  'radio-group/Basic.tsx': RadioBasic,
-  'radio-group/Horizontal.tsx': RadioHorizontal,
-  'radio-group/Invalid.tsx': RadioInvalid,
   'home/Workspace.tsx': Workspace,
   'blocks/Auth.tsx': BlockAuth,
   'blocks/Pricing.tsx': BlockPricing,
@@ -90,32 +70,17 @@ export function Playground({ id }: { id: string }) {
 }
 
 /* ---------------------------------------------------------------- motion */
-function PressLive() {
-  return <div className="row"><Button variant="primary">Press me</Button><Button>Or me</Button></div>;
-}
-function TabsTravel() {
-  return <Tabs label="Travel" items={['Day', 'Week', 'Month', 'Year'].map((d) => ({ id: d, label: d, content: <Text>{d} view</Text> }))} />;
-}
-function RadioLive() {
-  return (
-    <RadioGroup label="Size" orientation="horizontal" defaultValue="m">
-      <Radio value="s">Small</Radio><Radio value="m">Medium</Radio><Radio value="l">Large</Radio>
-    </RadioGroup>
-  );
-}
-const LIVE: Record<string, ComponentType> = { press: PressLive, travel: TabsTravel, radio: RadioLive };
 
 interface Recipe { id: string; label: string; duration: number; engine: string; reduced: string; spring?: { dampingRatio: number } }
 const recipes = (motionRecipes as unknown as { recipes: Recipe[] }).recipes;
 
 /* One motion recipe, played by the component itself at the reader's speed and
    at a quarter of it, both following reduced motion. */
-export function MotionCard({ recipeId, marks, live }: { recipeId: string; marks: string; live: string }) {
+export function MotionCard({ recipeId, marks, specimen }: { recipeId: string; marks: string; specimen: ReactNode }) {
   const recipe = recipes.find((r) => r.id === recipeId);
   const { env } = useSiteEnv();
   const slow = useMemo(() => ({ ...env, motionSpeed: 0.25 }), [env]);
-  const Live = LIVE[live];
-  if (!recipe || !Live) return null;
+  if (!recipe) return null;
   return (
     <div className="motion-card pr-haze">
       <div className="motion-copy">
@@ -129,11 +94,11 @@ export function MotionCard({ recipeId, marks, live }: { recipeId: string; marks:
       </div>
       <div className="motion-stages">
         <figure>
-          <EnvScope env={env} className="motion-stage"><Live /></EnvScope>
+          <EnvScope env={env} className="motion-stage">{specimen}</EnvScope>
           <figcaption>At your speed ({env.motionSpeed}×)</figcaption>
         </figure>
         <figure>
-          <EnvScope env={slow} className="motion-stage"><Live /></EnvScope>
+          <EnvScope env={slow} className="motion-stage">{specimen}</EnvScope>
           <figcaption>At 0.25×, to watch it</figcaption>
         </figure>
       </div>
