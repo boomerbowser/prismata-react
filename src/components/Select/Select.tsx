@@ -17,7 +17,7 @@
  * check mark. In Prismata a check mark means validated or informational. The
  * popover is Frost, because a transient overlay is Frost and never Resin.
  */
-import { forwardRef, type ReactNode, type SelectHTMLAttributes } from 'react';
+import { forwardRef, useId, type ReactNode, type SelectHTMLAttributes } from 'react';
 import {
   Select as AriaSelect, SelectValue, Label,  ListBox, ListBoxItem,
   Text, FieldError,
@@ -115,25 +115,38 @@ export const NativeSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(fun
   ref,
 ) {
   const invalid = Boolean(errorMessage);
+  /* The label, the description and the error are bound by id whether or not
+     the caller passes one. Without this a select with no `id` had a label
+     pointing at nothing and messages joined to nothing. */
+  const generated = useId();
+  const fieldId = id ?? generated;
+  const descriptionId = `${fieldId}-description`;
+  const errorId = `${fieldId}-error`;
+  const describedBy = [
+    props['aria-describedby'],
+    description ? descriptionId : null,
+    errorMessage ? errorId : null,
+  ].filter(Boolean).join(' ') || undefined;
 
   return (
     <div className={cx(styles['field'], className)}>
-      <label htmlFor={id} className={cx(styles['label'])}>{label}</label>
+      <label htmlFor={fieldId} className={cx(styles['label'])}>{label}</label>
       <div className={cx(styles['shell'], 'pr-field-shell block')} {...(invalid ? { 'data-invalid': true } : {})}>
         {/* `appearance: auto` keeps the platform's own disclosure, and the
             trailing padding leaves room for it so nothing is drawn over it. */}
         <select
           {...props}
-          id={id}
+          id={fieldId}
           ref={ref}
           aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
           className={cx(styles['control'], styles['native'])}
         >
           {children}
         </select>
       </div>
-      {description ? <span className={cx(styles['description'])}>{description}</span> : null}
-      {errorMessage ? <span role="alert" className={cx(styles['error'])}>{errorMessage}</span> : null}
+      {description ? <span id={descriptionId} className={cx(styles['description'])}>{description}</span> : null}
+      {errorMessage ? <span id={errorId} role="alert" className={cx(styles['error'])}>{errorMessage}</span> : null}
     </div>
   );
 });

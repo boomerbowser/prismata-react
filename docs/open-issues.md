@@ -3,7 +3,7 @@
 Things noticed while building this library that are not fixed. Each says what is
 wrong, why it matters, where it is, and what closing it would take.
 
-**No entries are open.** R-35, the three surfaces this library drew
+**One entry is open: R-38**, below. R-35, the three surfaces this library drew
 differently from the catalogue, was built to its rulings and closed on
 26 November 2026, as was R-37, the modal overlays whose material blurred
 nothing. R-28, the
@@ -61,3 +61,26 @@ Prismata. Everything this library had filed upstream (D-21, D-26, D-27, D-28 and
 D-29) was ruled on and built into 2.3.0, and is adopted here.
 
 ---
+
+## R-38 · A 12-hour time field fails to hydrate after server rendering
+
+**What.** `TimeInput`, and every date field with a time and a 12-hour cycle,
+renders its literal segments through `Intl`. Node writes U+202F (narrow
+no-break space) before AM and PM; Chrome writes U+0020. A field rendered on the
+server therefore hydrates against different text, and React throws error 418
+(text mismatch). The field still works after React recovers, but the page logs
+an error and re-renders the field on the client.
+
+**Where.** Found on 29 November 2026 by the documentation site's render check
+(`/components/time-input`, with `hourCycle={12}`). The demo there now uses a
+24-hour field, and its page names this issue.
+
+**Why it matters.** The library is server-rendered by design (`SSRProvider`,
+`NoSsr`), and a product on any server runtime with Node's ICU meets this on the
+first 12-hour field.
+
+**What closing it takes.** Normalise the literal segments' spaces (U+202F and
+U+00A0 to U+0020, or the reverse) in the field's segment rendering, so the two
+renders agree, and add a server-render-then-hydrate test for a 12-hour field.
+The cause may belong upstream in React Aria's date field; check there first.
+
