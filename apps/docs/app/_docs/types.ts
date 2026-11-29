@@ -15,6 +15,8 @@ export interface Example {
   minHeight?: number;
   /** A whole screen with its own landmarks: shown in an iframe at three widths. */
   frame?: boolean;
+  /** With frame: the demo renders its own main, so the frame must not add one. */
+  ownsMain?: boolean;
 }
 export interface DocModule {
   /** One sentence under the title. */

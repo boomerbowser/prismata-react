@@ -21,5 +21,5 @@ export default async function Frame({ params }: { params: Promise<{ dir: string;
   const { dir, name } = await params;
   const example = framed().find((e) => e.file === `${dir}/${name}.tsx`);
   if (!example) notFound();
-  return <FrameEnv title={example.title}><ServerDemo file={example.file} /></FrameEnv>;
+  return <FrameEnv title={example.title} wrapMain={!example.ownsMain}><ServerDemo file={example.file} /></FrameEnv>;
 }

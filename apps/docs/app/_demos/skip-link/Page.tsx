@@ -8,7 +8,7 @@ export default function Page() {
     <>
       <SkipLink targetId="demo-main">Skip to content</SkipLink>
       <Stack gap="lg" style={{ padding: 24 }}>
-        <Group gap="md"><Anchor href="#a">Home</Anchor><Anchor href="#b">Reports</Anchor><Anchor href="#c">Settings</Anchor></Group>
+        <nav aria-label="Site"><Group gap="md"><Anchor href="#a">Home</Anchor><Anchor href="#b">Reports</Anchor><Anchor href="#c">Settings</Anchor></Group></nav>
         <main id="demo-main" tabIndex={-1}>
           <Title level={1}>Reports</Title>
           <Text>The skip link moved focus here, past the navigation.</Text>

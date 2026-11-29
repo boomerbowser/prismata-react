@@ -57,6 +57,7 @@ import p_color_swatch from './pages/color-swatch';
 import p_color_swatch_picker from './pages/color-swatch-picker';
 import p_color_wheel from './pages/color-wheel';
 import p_combobox from './pages/combobox';
+import p_command_bar from './pages/command-bar';
 import p_command_palette from './pages/command-palette';
 import p_compare_table from './pages/compare-table';
 import p_container from './pages/container';
@@ -83,12 +84,15 @@ import p_donut_chart from './pages/donut-chart';
 import p_drag_handle from './pages/drag-handle';
 import p_drawer from './pages/drawer';
 import p_dropzone from './pages/dropzone';
+import p_empty_screen from './pages/empty-screen';
 import p_empty_state from './pages/empty-state';
+import p_error_screen from './pages/error-screen';
 import p_fieldset from './pages/fieldset';
 import p_file_input from './pages/file-input';
 import p_filter_panel from './pages/filter-panel';
 import p_floating_action from './pages/floating-action';
 import p_floating_window from './pages/floating-window';
+import p_focus_mode from './pages/focus-mode';
 import p_focus_trap from './pages/focus-trap';
 import p_focusable from './pages/focusable';
 import p_form_field from './pages/form-field';
@@ -121,10 +125,12 @@ import p_line_chart from './pages/line-chart';
 import p_list from './pages/list';
 import p_loader from './pages/loader';
 import p_loading_overlay from './pages/loading-overlay';
+import p_loading_screen from './pages/loading-screen';
 import p_mark from './pages/mark';
 import p_marquee from './pages/marquee';
 import p_mask_input from './pages/mask-input';
 import p_masonry from './pages/masonry';
+import p_master_detail from './pages/master-detail';
 import p_media_controls from './pages/media-controls';
 import p_mentions from './pages/mentions';
 import p_menu from './pages/menu';
@@ -139,16 +145,20 @@ import p_navigation_menu from './pages/navigation-menu';
 import p_navigation_tree from './pages/navigation-tree';
 import p_network_graph from './pages/network-graph';
 import p_no_ssr from './pages/no-ssr';
+import p_not_found_screen from './pages/not-found-screen';
 import p_notification from './pages/notification';
 import p_number_formatter from './pages/number-formatter';
 import p_number_input from './pages/number-input';
+import p_offline_screen from './pages/offline-screen';
 import p_order_summary from './pages/order-summary';
 import p_organization_chart from './pages/organization-chart';
 import p_overflow_list from './pages/overflow-list';
 import p_overlay_badge from './pages/overlay-badge';
+import p_page_header from './pages/page-header';
 import p_pagination from './pages/pagination';
 import p_password_input from './pages/password-input';
 import p_payment_method from './pages/payment-method';
+import p_permission_screen from './pages/permission-screen';
 import p_pie_chart from './pages/pie-chart';
 import p_pin_input from './pages/pin-input';
 import p_popconfirm from './pages/popconfirm';
@@ -180,6 +190,7 @@ import p_rolling_number from './pages/rolling-number';
 import p_router_provider from './pages/router-provider';
 import p_sankey from './pages/sankey';
 import p_scatter_chart from './pages/scatter-chart';
+import p_screen from './pages/screen';
 import p_scrim from './pages/scrim';
 import p_scroll_area from './pages/scroll-area';
 import p_search_input from './pages/search-input';
@@ -197,12 +208,14 @@ import p_space from './pages/space';
 import p_spark_line from './pages/spark-line';
 import p_speed_dial from './pages/speed-dial';
 import p_split_button from './pages/split-button';
+import p_split_view from './pages/split-view';
 import p_spoiler from './pages/spoiler';
 import p_ssr_provider from './pages/ssr-provider';
 import p_stack from './pages/stack';
 import p_stat_card from './pages/stat-card';
 import p_statistic from './pages/statistic';
 import p_status_badge from './pages/status-badge';
+import p_status_bar from './pages/status-bar';
 import p_stepper from './pages/stepper';
 import p_stock_indicator from './pages/stock-indicator';
 import p_switch from './pages/switch';
@@ -234,11 +247,13 @@ import p_upload from './pages/upload';
 import p_upload_zone from './pages/upload-zone';
 import p_variant_selector from './pages/variant-selector';
 import p_video_player from './pages/video-player';
+import p_view_stack from './pages/view-stack';
 import p_virtualizer from './pages/virtualizer';
 import p_visually_hidden from './pages/visually-hidden';
 import p_waterfall_chart from './pages/waterfall-chart';
 import p_watermark from './pages/watermark';
 import p_wishlist_button from './pages/wishlist-button';
+import p_workspace from './pages/workspace';
 import p_year_picker from './pages/year-picker';
 
 export const DOCS: Record<string, DocModule> = {
@@ -299,6 +314,7 @@ export const DOCS: Record<string, DocModule> = {
   'color-swatch-picker': p_color_swatch_picker,
   'color-wheel': p_color_wheel,
   'combobox': p_combobox,
+  'command-bar': p_command_bar,
   'command-palette': p_command_palette,
   'compare-table': p_compare_table,
   'container': p_container,
@@ -325,12 +341,15 @@ export const DOCS: Record<string, DocModule> = {
   'drag-handle': p_drag_handle,
   'drawer': p_drawer,
   'dropzone': p_dropzone,
+  'empty-screen': p_empty_screen,
   'empty-state': p_empty_state,
+  'error-screen': p_error_screen,
   'fieldset': p_fieldset,
   'file-input': p_file_input,
   'filter-panel': p_filter_panel,
   'floating-action': p_floating_action,
   'floating-window': p_floating_window,
+  'focus-mode': p_focus_mode,
   'focus-trap': p_focus_trap,
   'focusable': p_focusable,
   'form-field': p_form_field,
@@ -363,10 +382,12 @@ export const DOCS: Record<string, DocModule> = {
   'list': p_list,
   'loader': p_loader,
   'loading-overlay': p_loading_overlay,
+  'loading-screen': p_loading_screen,
   'mark': p_mark,
   'marquee': p_marquee,
   'mask-input': p_mask_input,
   'masonry': p_masonry,
+  'master-detail': p_master_detail,
   'media-controls': p_media_controls,
   'mentions': p_mentions,
   'menu': p_menu,
@@ -381,16 +402,20 @@ export const DOCS: Record<string, DocModule> = {
   'navigation-tree': p_navigation_tree,
   'network-graph': p_network_graph,
   'no-ssr': p_no_ssr,
+  'not-found-screen': p_not_found_screen,
   'notification': p_notification,
   'number-formatter': p_number_formatter,
   'number-input': p_number_input,
+  'offline-screen': p_offline_screen,
   'order-summary': p_order_summary,
   'organization-chart': p_organization_chart,
   'overflow-list': p_overflow_list,
   'overlay-badge': p_overlay_badge,
+  'page-header': p_page_header,
   'pagination': p_pagination,
   'password-input': p_password_input,
   'payment-method': p_payment_method,
+  'permission-screen': p_permission_screen,
   'pie-chart': p_pie_chart,
   'pin-input': p_pin_input,
   'popconfirm': p_popconfirm,
@@ -422,6 +447,7 @@ export const DOCS: Record<string, DocModule> = {
   'router-provider': p_router_provider,
   'sankey': p_sankey,
   'scatter-chart': p_scatter_chart,
+  'screen': p_screen,
   'scrim': p_scrim,
   'scroll-area': p_scroll_area,
   'search-input': p_search_input,
@@ -439,12 +465,14 @@ export const DOCS: Record<string, DocModule> = {
   'spark-line': p_spark_line,
   'speed-dial': p_speed_dial,
   'split-button': p_split_button,
+  'split-view': p_split_view,
   'spoiler': p_spoiler,
   'ssr-provider': p_ssr_provider,
   'stack': p_stack,
   'stat-card': p_stat_card,
   'statistic': p_statistic,
   'status-badge': p_status_badge,
+  'status-bar': p_status_bar,
   'stepper': p_stepper,
   'stock-indicator': p_stock_indicator,
   'switch': p_switch,
@@ -476,10 +504,12 @@ export const DOCS: Record<string, DocModule> = {
   'upload-zone': p_upload_zone,
   'variant-selector': p_variant_selector,
   'video-player': p_video_player,
+  'view-stack': p_view_stack,
   'virtualizer': p_virtualizer,
   'visually-hidden': p_visually_hidden,
   'waterfall-chart': p_waterfall_chart,
   'watermark': p_watermark,
   'wishlist-button': p_wishlist_button,
+  'workspace': p_workspace,
   'year-picker': p_year_picker,
 };
