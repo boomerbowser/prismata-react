@@ -14,6 +14,15 @@ describe('Image', () => {
     expect(box?.getAttribute('style')).toMatch(/aspect-ratio/);
   });
 
+  it('defers a picture off screen by default, and loads at once when asked to', () => {
+    const { container, rerender } = renderWithPrismata(<Image src="/a.jpg" alt="A pier" ratio={1.5} />);
+    const img = container.querySelector('img') as HTMLImageElement;
+    expect(img).toHaveAttribute('loading', 'lazy');
+    expect(img).toHaveAttribute('decoding', 'async');
+    rerender(<Image src="/a.jpg" alt="A pier" ratio={1.5} loading="eager" />);
+    expect(container.querySelector('img')).toHaveAttribute('loading', 'eager');
+  });
+
   it('moves from loading to loaded, and to error when the picture fails', () => {
     const { container } = renderWithPrismata(<Image src="/harbour.jpg" alt="A harbour" />);
     const box = container.querySelector('span') as HTMLElement;

@@ -41,7 +41,10 @@ $code-inline-radius: 14px; /* prismata-allow-literal: the catalogue's stated inl
   font-size: var(--pr-text-body-size);
   line-height: var(--pr-text-body-leading);
   overflow: auto;
-  overscroll-behavior: contain;
+  /* A block in the page's flow never holds the page: `contain` is honoured on
+     an axis with nothing to scroll, so a swipe over a short block would not
+     move the page. Only the inline axis is contained. */
+  overscroll-behavior-x: contain;
   scrollbar-gutter: stable;
   tab-size: 2;
 }

@@ -33,6 +33,9 @@ export interface ImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'a
   fallback?: ReactNode;
   /** Clip the media to the content radius. */
   rounded?: boolean;
+  /** `lazy` by default, so a picture off screen is not fetched until it is
+   *  near. Pass `eager` for the picture a page opens with. */
+  loading?: 'lazy' | 'eager';
 }
 
 type MediaState = 'loading' | 'loaded' | 'error';
@@ -59,6 +62,13 @@ export const Image = forwardRef<HTMLImageElement, ImageProps>(function Image(
         <span className={styles['fallback']}>{fallback}</span>
       ) : (
         <img
+          /* A picture below the fold waits until it is near the viewport, and
+             none of them blocks the main thread to decode. The box is already
+             reserved by `ratio`, so nothing moves when one arrives. Both are
+             defaults: a picture that is the first thing on a page passes
+             `loading="eager"`. */
+          loading="lazy"
+          decoding="async"
           {...props}
           ref={ref}
           src={src}

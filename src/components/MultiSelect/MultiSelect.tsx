@@ -238,7 +238,7 @@ export function MultiSelect({
               renderEmptyState={() => (
                 <p className={cx(styles['empty'])}>No options match “{query}”.</p>
               )}
-              className={cx(styles['list'], 'pr-scroll-frost')}
+              className={cx(styles['list'], 'pr-scroll-frost', 'pr-scroll-contain')}
             >
               {(option: SelectOption) => (
                 <ListBoxItem
