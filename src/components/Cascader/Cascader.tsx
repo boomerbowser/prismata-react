@@ -163,7 +163,7 @@ export function Cascader({
                   set([...path.slice(0, depth), String(chosen)]);
                 }}
                 disabledKeys={column.filter((node) => node.isDisabled).map((node) => node.value)}
-                className={cx(styles['column'], 'pr-scroll-frost')}
+                className={cx(styles['column'], 'pr-scroll-frost', 'pr-scroll-contain')}
               >
                 {(node: CascaderNode) => {
                   const isBranch = Boolean(node.children?.length);
