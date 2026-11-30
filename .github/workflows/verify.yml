@@ -126,6 +126,11 @@ jobs:
         env:
           NEXT_TELEMETRY_DISABLED: '1'
 
+      # The site's WebGL 2 layer, in a browser against that export: one context
+      # for a page that has a shader surface and none for a page that has not,
+      # and no context, compile, link or status query while a press is handled.
+      - run: pnpm --filter @prismata/docs run check:shaders
+
       - name: Generated files match their source
         run: |
           git diff --exit-code || {

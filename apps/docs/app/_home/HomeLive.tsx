@@ -9,7 +9,7 @@ import { Button, SegmentedControl, Slider } from '@prismata/react';
 import { AXIS_COUNT, EnvScope, PALETTES, RANGES, useSiteEnv, type Env } from '../_site/env';
 import { useDemoEnv, useEnvPanel } from '../_site/EnvPanel';
 import { Icon } from '../_site/Icon';
-import { contactOf, play } from '../_site/shaders';
+import { contactOf, play, warm } from '../_site/shaders';
 import { Code } from '../_site/Code';
 import { Demo } from '../_docs/live';
 
@@ -17,6 +17,8 @@ const DEMO_ID = 'home-workspace';
 
 export function MaterialStack() {
   const { env } = useSiteEnv();
+  /* Built in idle time, so the first press has a program to play. */
+  useEffect(() => { void warm(['resin-caustics', 'frost-displacement']); }, []);
   const opts = { recipe: 'resin-confluence', pressure: 1, motionSpeed: env.motionSpeed, reduceMotion: env.reduceMotion, intensity: env.effects === 'opaque' || env.reduceTransparency ? 0 : 1 };
   return (
     <figure className="stack-stage" aria-labelledby="stack-caption">

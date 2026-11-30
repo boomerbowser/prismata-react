@@ -1,0 +1,114 @@
+/* Hold the WebGL 2 layer to what it costs the reader.
+ *
+ * The layer used to make a context for every press, and compile, link and ask
+ * for the link status inside the press's own handler. Asking makes the page
+ * wait for the GPU process: the first press froze the page for a third of a
+ * second on an M2 Pro (30 November 2026). These checks are about where the work
+ * happens rather than how long it takes, so they hold on any runner:
+ *
+ *   - a page with no shader surface never makes a WebGL context;
+ *   - a page with one makes exactly one, however often it is pressed;
+ *   - no context is made, and nothing is compiled, linked or asked about,
+ *     while a press is being handled;
+ *   - the first press after the page has settled does paint.
+ *
+ *   node scripts/check-shaders.mjs   (after next build) */
+import { spawn } from 'node:child_process';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const PORT = 4417;
+const ORIGIN = `http://localhost:${PORT}`;
+const server = spawn(process.execPath, [join(HERE, '../../../scripts/serve-static.mjs'), join(HERE, '../out'), String(PORT)], { stdio: 'ignore' });
+
+/* Runs in the page before any of its scripts. */
+const probe = () => {
+  const log = (window.__shaders = { contexts: 0, inPress: [], pressing: false });
+  const getContext = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+    if (String(type).startsWith('webgl')) {
+      log.contexts += 1;
+      if (log.pressing) log.inPress.push('getContext');
+    }
+    return getContext.call(this, type, ...rest);
+  };
+  for (const name of ['compileShader', 'linkProgram', 'getShaderParameter', 'getProgramParameter']) {
+    const original = WebGL2RenderingContext.prototype[name];
+    WebGL2RenderingContext.prototype[name] = function (...args) {
+      if (log.pressing) log.inPress.push(name);
+      return original.apply(this, args);
+    };
+  }
+  /* From the first listener a press reaches to the end of its task. */
+  for (const type of ['pointerdown', 'keydown', 'click']) {
+    addEventListener(type, () => { log.pressing = true; setTimeout(() => { log.pressing = false; }, 0); }, true);
+  }
+};
+
+const failures = [];
+const expect = (ok, message) => { if (!ok) failures.push(message); };
+const painted = (page, selector) => page.evaluate((sel) => {
+  const canvas = document.querySelector(sel)?.querySelector(':scope > canvas');
+  const data = canvas?.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data;
+  if (!data) return 0;
+  let lit = 0;
+  for (let i = 3; i < data.length; i += 4) if (data[i]) lit += 1;
+  return lit;
+}, selector);
+
+let browser;
+try {
+  for (let i = 0; i < 50; i += 1) {
+    try { if ((await fetch(ORIGIN)).ok) break; } catch { /* not up yet */ }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const open = async (path) => {
+    const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+    await page.addInitScript(probe);
+    await page.goto(ORIGIN + path, { waitUntil: 'load' });
+    /* Long enough for the idle build of a page that has shaders to finish. */
+    await page.waitForTimeout(3000);
+    return page;
+  };
+
+  for (const path of ['/components/button/', '/blocks/', '/surfaces/']) {
+    const page = await open(path);
+    expect(await page.evaluate(() => window.__shaders.contexts) === 0, `${path}: made a WebGL context, and has no shader surface`);
+    await page.context().close();
+  }
+
+  const surfaces = [
+    ['/', '.stack-resin', 'the home page’s Resin control'],
+    ['/guides/motion/', '.shader-surface.pr-frost', 'the motion guide’s Frost tile'],
+  ];
+  for (const [path, selector, name] of surfaces) {
+    const page = await open(path);
+    const supported = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'));
+    await page.evaluate(() => { window.__shaders.contexts = 0; });
+    if (!supported) { console.warn(`${path}: this browser has no WebGL 2, so nothing was pressed`); await page.context().close(); continue; }
+    const target = page.locator(selector).first();
+    await target.scrollIntoViewIfNeeded();
+    for (let press = 0; press < 3; press += 1) {
+      await target.click();
+      await page.waitForTimeout(120);
+      if (press === 0) expect(await painted(page, selector) > 0, `${path}: the first press of ${name} painted nothing`);
+      await page.waitForTimeout(400);
+    }
+    const log = await page.evaluate(() => window.__shaders);
+    expect(log.contexts === 0, `${path}: pressing ${name} made ${log.contexts} more WebGL context(s); the page shares one, made before the press`);
+    expect(log.inPress.length === 0, `${path}: while a press of ${name} was handled, the page called ${[...new Set(log.inPress)].join(', ')}`);
+    await page.context().close();
+  }
+} finally {
+  await browser?.close();
+  server.kill();
+}
+
+if (failures.length) {
+  for (const failure of failures) console.error(failure);
+  process.exit(1);
+}
+console.log(JSON.stringify({ suite: 'the WebGL 2 layer costs a press nothing', failures: [] }, null, 2));
