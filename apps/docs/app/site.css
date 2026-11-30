@@ -15,7 +15,7 @@
  * 232px and the environment sidebar 320px. */
 
 html, body { margin: 0; overflow-x: clip; }
-body { min-block-size: 100vh; }
+body { min-block-size: 100vh; min-block-size: 100dvh; }
 * { box-sizing: border-box; }
 /* Unlayered, so it would outrank every core rule in Prismata's cascade layers,
    whatever their specificity: a link styled as a Prismata button keeps core's
@@ -33,13 +33,13 @@ a:where(:not(.pr-button)) { color: inherit; }
 html[data-env-pending] .site-root { visibility: hidden; }
 
 /* ------------------------------------------------------------------ frame */
-.site-root { min-block-size: 100vh; }
+.site-root { min-block-size: 100vh; min-block-size: 100dvh; }
 .site {
   display: grid;
   grid-template-columns: var(--pr-layout-sidebar-width) minmax(0, 1fr) 232px;
   grid-template-rows: 60px 1fr;
   grid-template-areas: "header header header" "nav main rail";
-  min-block-size: 100vh;
+  min-block-size: 100vh; min-block-size: 100dvh;
 }
 .site[data-has-nav="false"] { grid-template-columns: 0 minmax(0, 1fr) 232px; }
 .site[data-wide="true"] { grid-template-columns: 0 minmax(0, 1fr) 0; }
@@ -87,7 +87,7 @@ html[data-env-pending] .site-root { visibility: hidden; }
 /* Section nav. Entries are core's .pr-nav-item (44px rows), through NavLink;
    long sections fold into collapsible groups instead of shrinking the rows. */
 .site-nav {
-  grid-area: nav; position: sticky; inset-block-start: 60px; block-size: calc(100vh - 60px);
+  grid-area: nav; position: sticky; inset-block-start: 60px; block-size: calc(100vh - 60px); block-size: calc(100dvh - 60px);
   overflow-y: auto; padding: var(--pr-spacing-md) var(--pr-spacing-sm) 40px var(--pr-spacing-md);
   border-inline-end: 1px solid color-mix(in srgb, var(--pr-outline) 55%, transparent);
 }
@@ -113,7 +113,7 @@ html[data-env-pending] .site-root { visibility: hidden; }
 
 .site-rail {
   grid-area: rail; position: sticky; inset-block-start: 60px; align-self: start;
-  max-block-size: calc(100vh - 60px); overflow-y: auto; padding: 36px var(--pr-spacing-md) var(--pr-spacing-lg) 0;
+  max-block-size: calc(100vh - 60px); max-block-size: calc(100dvh - 60px); overflow-y: auto; padding: 36px var(--pr-spacing-md) var(--pr-spacing-lg) 0;
   display: grid; gap: var(--pr-spacing-md); align-content: start; font-size: var(--pr-text-caption-size);
 }
 .site-rail[hidden] { display: none; }
@@ -122,7 +122,7 @@ html[data-env-pending] .site-root { visibility: hidden; }
 /* ------------------------------------------------------------- env panel */
 .env-sidebar {
   grid-area: rail; position: sticky; inset-block-start: 70px; align-self: start;
-  block-size: calc(100vh - 80px); margin-inline-end: var(--pr-spacing-sm);
+  block-size: calc(100vh - 80px); block-size: calc(100dvh - 80px); margin-inline-end: var(--pr-spacing-sm);
   display: grid; grid-template-rows: auto auto 1fr auto; min-block-size: 0; z-index: 20;
 }
 .env-sidebar[hidden] { display: none; }
@@ -309,8 +309,11 @@ code.inline { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size:
 .callout p { margin: var(--pr-spacing-2xs) 0 0; }
 
 /* ----------------------------------------------------------------- motion */
-.motion-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: var(--pr-spacing-lg); padding: var(--pr-spacing-md); border-radius: var(--pr-radius); margin-block-end: var(--pr-spacing-sm); }
-.motion-copy { display: grid; gap: var(--pr-spacing-2xs); align-content: start; }
+/* The copy sits above the two stages, not beside them. Beside, each stage was
+   about 210px wide at every screen size, narrower than a tab strip or a
+   stepper, so most specimens were cut off at the stage's edge. */
+.motion-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--pr-spacing-md); padding: var(--pr-spacing-md); border-radius: var(--pr-radius); margin-block-end: var(--pr-spacing-sm); }
+.motion-copy { display: grid; gap: var(--pr-spacing-2xs); align-content: start; max-inline-size: 62ch; }
 .motion-copy p { margin: var(--pr-spacing-2xs) 0 0; font-size: 14px; line-height: 1.5; }
 .motion-copy code { justify-self: start; }
 .motion-figures { font-size: 12.5px !important; }
@@ -426,9 +429,9 @@ code.inline, .import-line, .type-token { direction: ltr; unicode-bidi: isolate; 
 .block-card-text .desc { font-size: var(--pr-text-caption-size); color: var(--pr-muted); line-height: 1.45; }
 .thumb { aspect-ratio: 16 / 10; overflow: hidden; position: relative; border-block-end: 1px solid color-mix(in srgb, var(--pr-outline) 45%, transparent); }
 .thumb iframe { position: absolute; inset: 0 auto auto 0; border: 0; transform-origin: 0 0; pointer-events: none; }
-.block-frame { min-block-size: 100vh; padding: var(--pr-spacing-lg); display: grid; place-items: start center; }
+.block-frame { min-block-size: 100vh; min-block-size: 100dvh; padding: var(--pr-spacing-lg); display: grid; place-items: start center; }
 .block-frame-inner { inline-size: 100%; max-inline-size: 1100px; }
-.demo-screen-frame { min-block-size: 100vh; }
+.demo-screen-frame { min-block-size: 100vh; min-block-size: 100dvh; }
 .screen-frame { overflow: hidden; }
 .screen-frame iframe { max-inline-size: none; }
 
@@ -523,3 +526,49 @@ code.inline, .import-line, .type-token { direction: ltr; unicode-bidi: isolate; 
 .pr-bare:focus-visible, .table-shell[tabindex]:focus-visible, .code-pre:focus-visible {
   outline: var(--pr-focus-core-width) solid var(--pr-focus-core); outline-offset: var(--pr-focus-core-offset);
 }
+
+/* ------------------------------------------------- narrow screens and touch
+   Found by the November 2026 audit, at 320 to 430px and on a coarse pointer. */
+
+/* A selector switch with five long options is wider than a phone. It scrolls
+   inside the bar, on its inline axis only, so the bar never widens the page. */
+.demo-bar > :first-child { min-inline-size: 0; max-inline-size: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+
+/* A motion specimen is a real component at its real size. One wider than its
+   stage (a stepper, two months side by side) is scaled to fit by FitStage in
+   app/_docs/live.tsx, so it is neither cut at the stage's edge nor put in a
+   scroller a keyboard cannot reach. */
+.motion-stage > * { min-inline-size: 0; max-inline-size: 100%; }
+
+/* The note that stands in for a specimen sits on the Plastic stage, over the
+   colour band. It takes a Haze surface like every other specimen, so its text
+   has a tested ground under it. */
+.specimen-note { padding: var(--pr-spacing-md) var(--pr-spacing-lg); border-radius: var(--pr-radius); }
+
+@media (max-width: 720px) {
+  /* A recipe row's name column was 180px of a 328px table, which left the
+     declarations a strip one word wide. */
+  .recipe-table th, .props-table tbody th { inline-size: 104px; white-space: normal; overflow-wrap: anywhere; padding-inline: var(--pr-spacing-xs); }
+  .specimen-stage { padding: var(--pr-spacing-lg) var(--pr-spacing-md); }
+  .specimen { min-inline-size: 0; inline-size: 100%; }
+}
+@media (max-width: 720px) {
+  /* Three or more columns of prose need more room than a phone has. The table
+     keeps a readable measure and scrolls sideways inside its shell. */
+  .table-shell > table:has(:is(th, td):nth-child(3)) { min-inline-size: 620px; }
+  .table-shell > table:has(:is(th, td):nth-child(4)) { min-inline-size: 760px; }
+}
+
+/* Touch. These links are 20 to 31px tall, which reads well and is easy to
+   miss with a finger. On a coarse pointer each one's hit area grows to 44px
+   around its centre; nothing about how it looks or where it sits changes. */
+@media (pointer: coarse) {
+  :is(.chip-link, .logo, .breadcrumb a, .why-link, .hero-chip, .search-button, .tool-link) { position: relative; }
+  :is(.chip-link, .logo, .breadcrumb a, .why-link, .hero-chip, .search-button, .tool-link)::after {
+    content: ""; position: absolute; inset-block-start: 50%; inset-inline-start: 50%;
+    inline-size: max(100%, 44px); block-size: max(100%, 44px); transform: translate(-50%, -50%);
+  }
+  [dir="rtl"] :is(.chip-link, .logo, .breadcrumb a, .why-link, .hero-chip, .search-button, .tool-link)::after { transform: translate(50%, -50%); }
+}
+.motion-fit { display: grid; justify-items: center; inline-size: 100%; }
+.motion-fit > * { min-inline-size: 0; }

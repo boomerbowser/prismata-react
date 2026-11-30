@@ -43,7 +43,7 @@ export function SurfaceSpecimen({ name, base, variants }: { name: string; base: 
       </figcaption>
       <EnvScope env={{ ...env, effects: render === 'opaque' ? 'opaque' : env.effects }} className="specimen-stage">
         <span className="specimen-band" aria-hidden="true" />
-        {drawn ?? <p className="muted specimen-note">{name} is applied by element ({selected}), not by a class, so it has no free-standing specimen.</p>}
+        {drawn ?? <p className="specimen-note pr-haze">{name} is applied by element ({selected}), not by a class, so it has no free-standing specimen.</p>}
       </EnvScope>
     </figure>
   );
