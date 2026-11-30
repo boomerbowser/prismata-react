@@ -31,9 +31,10 @@
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: inline mandatory;
-  /* The scroll contract: contained overscroll and native gestures. No stable
-     gutter is needed, because this scrolls across, not down. */
-  overscroll-behavior: contain;
+  /* The scroll contract: the inline axis is contained and the block axis is
+     not, so a vertical swipe over the carousel still scrolls the page. No
+     stable gutter is needed, because this scrolls across, not down. */
+  overscroll-behavior-x: contain;
   touch-action: pan-x pan-y;
 }
 
@@ -57,6 +58,9 @@
   align-items: center;
   justify-content: space-between;
   gap: $pr-spacing-sm;
+  /* The row is measured, not the viewport: a carousel in a narrow card on a
+     wide screen needs the same treatment as one on a phone. */
+  container-type: inline-size;
 }
 
 /* The step controls are Resin pills at the target floor, like every action. */
@@ -70,8 +74,25 @@
 
 .stepLabel { white-space: nowrap; }
 
+/* Two labelled steps and a 44px target for each slide need about 400px. In
+   less, the second step ran off the edge of the carousel. The steps keep their
+   arrows and give up their words, which stay as each button's name, and the
+   indicators wrap if there are more than fit. */
+@container (max-inline-size: 26rem) { /* prismata-allow-literal: the width two labelled steps and a few 44px indicators need; the carousel's own threshold, not a shell breakpoint */
+  .stepLabel {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 .indicators {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  min-inline-size: 0;
   align-items: center;
   gap: $pr-spacing-2xs;
   margin: 0;

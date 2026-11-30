@@ -76,7 +76,7 @@ export function Menu<T extends object>({
             <AriaMenu
               {...props}
               {...(label ? { 'aria-label': label } : {})}
-              className={cx(styles['menu'], 'pr-scroll-resin', className)}
+              className={cx(styles['menu'], 'pr-scroll-resin', 'pr-scroll-contain', className)}
             />
           </SurfaceProvider>
         </>

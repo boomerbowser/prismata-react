@@ -116,7 +116,7 @@
 
 .tableScroll {
   overflow-x: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior-x: contain;
   scrollbar-gutter: stable;
 }
 

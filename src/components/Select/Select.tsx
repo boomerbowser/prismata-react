@@ -78,7 +78,7 @@ export function Select({
       ) : null}
       <FieldError className={cx(styles['error'])}>{errorMessage}</FieldError>
       {/* Frost: a transient overlay is Frost, never Resin. */}
-      <ArrivingPopover recipe="menu-in" exit="menu-out" className={cx(styles['popover'], 'pr-frost', 'pr-scroll-frost')}>
+      <ArrivingPopover recipe="menu-in" exit="menu-out" className={cx(styles['popover'], 'pr-frost', 'pr-scroll-frost', 'pr-scroll-contain')}>
         <ListBox items={options} className={cx(styles['list'])}>
           {(option) => (
             <ListBoxItem

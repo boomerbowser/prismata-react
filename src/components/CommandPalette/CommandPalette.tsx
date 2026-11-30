@@ -170,7 +170,7 @@ export function CommandPalette({
                   <div className={cx(styles['status'])} role="status">Loading commands…</div>
                 ) : (
                   <ListBox
-                    className={cx(styles['results'], 'pr-scroll-resin')}
+                    className={cx(styles['results'], 'pr-scroll-resin', 'pr-scroll-contain')}
                     aria-label={label}
                     /* Each row runs its command. Nothing stays selected, because
                        a palette runs actions and is not a list you pick from. */

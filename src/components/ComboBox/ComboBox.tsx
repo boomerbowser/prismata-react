@@ -100,7 +100,7 @@ function Field({
         <Text slot="description" className={cx(styles['description'])}>{description}</Text>
       ) : null}
       <FieldError className={cx(styles['error'])}>{errorMessage}</FieldError>
-      <ArrivingPopover recipe="popover-in" exit="popover-out" className={cx(styles['popover'], 'pr-frost', 'pr-scroll-frost')}>
+      <ArrivingPopover recipe="popover-in" exit="popover-out" className={cx(styles['popover'], 'pr-frost', 'pr-scroll-frost', 'pr-scroll-contain')}>
         {isLoading ? (
           /* In words. A reader who cannot see a spinner would get no sign that
              anything is happening. */

@@ -153,7 +153,7 @@ export function SearchBlock({
               <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
             </AriaButton>
           </FieldGroupShell>
-          <ArrivingPopover recipe="menu-in" exit="menu-out" className={cx(styles['popover'], 'pr-frost', 'pr-scroll-frost')}>
+          <ArrivingPopover recipe="menu-in" exit="menu-out" className={cx(styles['popover'], 'pr-frost', 'pr-scroll-frost', 'pr-scroll-contain')}>
             {state === 'loading' && typed && offering === 0 ? (
               <div className={cx(styles['state'])}>Searching</div>
             ) : (
