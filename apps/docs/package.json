@@ -8,6 +8,7 @@
     "assets": "node scripts/build-assets.mjs && node scripts/extract-props.mjs && node scripts/public-files.mjs && node scripts/docs-index.mjs",
     "dev": "node scripts/build-assets.mjs && node scripts/extract-props.mjs && node scripts/public-files.mjs && node scripts/docs-index.mjs && next dev",
     "check": "node scripts/check-names.mjs",
+    "check:shaders": "node scripts/check-shaders.mjs",
     "build": "node scripts/build-assets.mjs && node scripts/extract-props.mjs && node scripts/public-files.mjs && node scripts/docs-index.mjs && node scripts/check-names.mjs && next build && node scripts/check-parity.mjs && node scripts/check-links.mjs",
     "start": "next start"
   },

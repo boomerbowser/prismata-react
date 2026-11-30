@@ -13,7 +13,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, SegmentedControl, Slider, useMotion } from '@prismata/react';
 import motionRecipes from '@prismata/core/motion-recipes';
 import { useSiteEnv, RANGES } from '../_site/env';
-import { play, shaderSupport, permitted, contactOf, type ShaderId } from '../_site/shaders';
+import { play, warm, permitted, contactOf, type ShaderId } from '../_site/shaders';
 import { Icon } from '../_site/Icon';
 
 interface MotionRecipe {
@@ -96,7 +96,12 @@ export function MotionGuide() {
   /* Known only in the browser; the server render says nothing either way. */
   const [canShade, setCanShade] = useState(true);
   useEffect(() => {
-    setCanShade(shaderSupport() && permitted({ reduceMotion: env.reduceMotion, intensity: env.effects === 'opaque' || env.reduceTransparency ? 0 : 1 }));
+    /* Builds the four shaders in idle time, and reports whether they can play. */
+    let live = true;
+    void warm().then((ok) => {
+      if (live) setCanShade(ok && permitted({ reduceMotion: env.reduceMotion, intensity: env.effects === 'opaque' || env.reduceTransparency ? 0 : 1 }));
+    });
+    return () => { live = false; };
   }, [env.reduceMotion, env.effects, env.reduceTransparency]);
 
   return (
