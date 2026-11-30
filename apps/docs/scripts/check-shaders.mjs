@@ -10,7 +10,10 @@
  *   - a page with one makes exactly one, however often it is pressed;
  *   - no context is made, and nothing is compiled, linked or asked about,
  *     while a press is being handled;
- *   - the first press after the page has settled does paint.
+ *   - the first press after the page has settled does paint;
+ *   - two surfaces pressed together both paint, from the one context;
+ *   - all of it holds in a browser without KHR_parallel_shader_compile, where
+ *     a program's completion cannot be polled.
  *
  *   node scripts/check-shaders.mjs   (after next build) */
 import { spawn } from 'node:child_process';
@@ -24,8 +27,14 @@ const ORIGIN = `http://localhost:${PORT}`;
 const server = spawn(process.execPath, [join(HERE, '../../../scripts/serve-static.mjs'), join(HERE, '../out'), String(PORT)], { stdio: 'ignore' });
 
 /* Runs in the page before any of its scripts. */
-const probe = () => {
-  const log = (window.__shaders = { contexts: 0, inPress: [], pressing: false });
+const probe = (withoutParallel) => {
+  const log = (window.__shaders = { contexts: 0, linked: 0, inPress: [], pressing: false });
+  if (withoutParallel) {
+    const getExtension = WebGL2RenderingContext.prototype.getExtension;
+    WebGL2RenderingContext.prototype.getExtension = function (name) {
+      return name === 'KHR_parallel_shader_compile' ? null : getExtension.call(this, name);
+    };
+  }
   const getContext = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
     if (String(type).startsWith('webgl')) {
@@ -38,7 +47,9 @@ const probe = () => {
     const original = WebGL2RenderingContext.prototype[name];
     WebGL2RenderingContext.prototype[name] = function (...args) {
       if (log.pressing) log.inPress.push(name);
-      return original.apply(this, args);
+      const result = original.apply(this, args);
+      if (name === 'getProgramParameter' && args[1] === this.LINK_STATUS && result) log.linked += 1;
+      return result;
     };
   }
   /* From the first listener a press reaches to the end of its task. */
@@ -65,42 +76,54 @@ try {
     await new Promise((r) => setTimeout(r, 100));
   }
   browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  const open = async (path) => {
+  const open = async (path, withoutParallel = false) => {
     const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
-    await page.addInitScript(probe);
+    await page.addInitScript(probe, withoutParallel);
     await page.goto(ORIGIN + path, { waitUntil: 'load' });
-    /* Long enough for the idle build of a page that has shaders to finish. */
-    await page.waitForTimeout(3000);
     return page;
   };
 
   for (const path of ['/components/button/', '/blocks/', '/surfaces/']) {
     const page = await open(path);
+    /* Longer than the idle build of a page that has shaders takes to start. */
+    await page.waitForTimeout(3000);
     expect(await page.evaluate(() => window.__shaders.contexts) === 0, `${path}: made a WebGL context, and has no shader surface`);
     await page.context().close();
   }
 
+  /* [page, the surfaces to press together, how many programs the page builds] */
   const surfaces = [
-    ['/', '.stack-resin', 'the home page’s Resin control'],
-    ['/guides/motion/', '.shader-surface.pr-frost', 'the motion guide’s Frost tile'],
+    ['/', ['.stack-resin'], 2, 'the home page’s Resin control'],
+    ['/guides/motion/', ['.shader-surface.pr-frost', '.shader-surface.pr-haze'], 4, 'the motion guide’s Frost and Mirage tiles'],
   ];
-  for (const [path, selector, name] of surfaces) {
-    const page = await open(path);
-    const supported = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'));
-    await page.evaluate(() => { window.__shaders.contexts = 0; });
-    if (!supported) { console.warn(`${path}: this browser has no WebGL 2, so nothing was pressed`); await page.context().close(); continue; }
-    const target = page.locator(selector).first();
-    await target.scrollIntoViewIfNeeded();
-    for (let press = 0; press < 3; press += 1) {
-      await target.click();
-      await page.waitForTimeout(120);
-      if (press === 0) expect(await painted(page, selector) > 0, `${path}: the first press of ${name} painted nothing`);
-      await page.waitForTimeout(400);
+  for (const withoutParallel of [false, true]) {
+    for (const [path, selectors, programs, name] of surfaces) {
+      const where = `${path}${withoutParallel ? ' (no KHR_parallel_shader_compile)' : ''}`;
+      const page = await open(path, withoutParallel);
+      if (!(await page.evaluate(() => 'WebGL2RenderingContext' in window && !!document.createElement('canvas').getContext('webgl2')))) {
+        console.warn(`${where}: this browser has no WebGL 2, so nothing was pressed`);
+        await page.context().close();
+        continue;
+      }
+      /* The probe above counted the context that question made. */
+      await page.evaluate(() => { window.__shaders.contexts = 0; });
+      const built = await page.waitForFunction((n) => window.__shaders.linked >= n, programs, { timeout: 20000 }).then(() => true, () => false);
+      expect(built, `${where}: the page did not build its ${programs} shader programs within 20 s of loading`);
+      expect(await page.evaluate(() => window.__shaders.contexts) === 1, `${where}: building the shaders made ${await page.evaluate(() => window.__shaders.contexts)} WebGL contexts; the page shares one`);
+      await page.locator(selectors[0]).first().scrollIntoViewIfNeeded();
+      for (let press = 0; press < 3; press += 1) {
+        for (const selector of selectors) await page.locator(selector).first().click();
+        await page.waitForTimeout(120);
+        if (press === 0) {
+          for (const selector of selectors) expect(await painted(page, selector) > 0, `${where}: the first press of ${selector} painted nothing`);
+        }
+        await page.waitForTimeout(400);
+      }
+      const log = await page.evaluate(() => window.__shaders);
+      expect(log.contexts === 1, `${where}: pressing ${name} left the page with ${log.contexts} WebGL contexts; it shares one, made before the press`);
+      expect(log.inPress.length === 0, `${where}: while a press of ${name} was handled, the page called ${[...new Set(log.inPress)].join(', ')}`);
+      await page.context().close();
     }
-    const log = await page.evaluate(() => window.__shaders);
-    expect(log.contexts === 0, `${path}: pressing ${name} made ${log.contexts} more WebGL context(s); the page shares one, made before the press`);
-    expect(log.inPress.length === 0, `${path}: while a press of ${name} was handled, the page called ${[...new Set(log.inPress)].join(', ')}`);
-    await page.context().close();
   }
 } finally {
   await browser?.close();

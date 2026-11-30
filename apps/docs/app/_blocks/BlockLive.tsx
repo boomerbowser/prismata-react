@@ -46,6 +46,52 @@ export function BlockPreview({ id, name, height }: { id: string; name: string; h
   );
 }
 
+/* Frames start one at a time, and never while the page is moving.
+ *
+ * A frame is same-origin, so its document hydrates on this page's own thread:
+ * 50 to 200 ms each. Started as their cards scrolled into range, they cost the
+ * index 22% of its frames on a 120 Hz display (30 November 2026), every one of
+ * them a visible stutter. So a card asks for its frame, and the frame starts
+ * once the page has been still for a moment and the frame before it has
+ * loaded. */
+const STILL_MS = 160;
+const waiting: (() => void)[] = [];
+let starting = false;
+let movedAt = 0;
+let timer = 0;
+let listening = false;
+
+function next() {
+  if (starting || !waiting.length || timer) return;
+  const still = performance.now() - movedAt;
+  if (still < STILL_MS) {
+    timer = window.setTimeout(() => { timer = 0; next(); }, STILL_MS - still);
+    return;
+  }
+  starting = true;
+  waiting.shift()!();
+}
+
+/** Ask for a turn. Returns how to give the turn up before it comes. */
+function whenStill(start: () => void): () => void {
+  if (!listening) {
+    listening = true;
+    addEventListener('scroll', () => { movedAt = performance.now(); }, { passive: true, capture: true });
+  }
+  waiting.push(start);
+  next();
+  return () => {
+    const at = waiting.indexOf(start);
+    if (at >= 0) waiting.splice(at, 1);
+  };
+}
+
+/** The frame that had the turn has loaded, or is gone. */
+function started() {
+  starting = false;
+  next();
+}
+
 /* A card's thumbnail: the same frame at desktop width, scaled to the card. */
 export function BlockThumb({ id, height }: { id: string; height: number }) {
   const { env } = useSiteEnv();
@@ -63,20 +109,39 @@ export function BlockThumb({ id, height }: { id: string; height: number }) {
      requests, and scrolling past twenty live documents dropped the page to
      about 30 frames a second on a renderer without a GPU. `loading="lazy"`
      alone still loads every frame within a few thousand pixels, which on this
-     page is most of them. So a frame exists only while its card is on screen
-     or about to be, and is removed again once it is well past. */
+     page is most of them. So a frame is asked for when its card is on screen or
+     about to be, and removed once the card is far away. The two distances
+     differ so that scrolling a little back and forth starts nothing twice. */
   const [near, setNear] = useState(false);
+  const [far, setFar] = useState(true);
+  const [live, setLive] = useState(false);
   useEffect(() => {
     const el = box.current;
-    if (!el || typeof IntersectionObserver === 'undefined') { setNear(true); return; }
-    const io = new IntersectionObserver(([entry]) => setNear(entry?.isIntersecting === true), { rootMargin: '400px 0px' });
-    io.observe(el);
-    return () => io.disconnect();
+    if (!el || typeof IntersectionObserver === 'undefined') { setNear(true); setFar(false); return; }
+    const close = new IntersectionObserver(([entry]) => setNear(entry?.isIntersecting === true), { rootMargin: '400px 0px' });
+    const distant = new IntersectionObserver(([entry]) => setFar(entry?.isIntersecting !== true), { rootMargin: '2400px 0px' });
+    close.observe(el);
+    distant.observe(el);
+    return () => { close.disconnect(); distant.disconnect(); };
   }, []);
+  useEffect(() => {
+    if (!near || live) return undefined;
+    return whenStill(() => setLive(true));
+  }, [near, live]);
+  useEffect(() => { if (far) setLive(false); }, [far]);
+  /* The turn is held until this frame has loaded, or has gone without loading. */
+  const holding = useRef(false);
+  const release = () => { if (holding.current) { holding.current = false; started(); } };
+  useEffect(() => {
+    if (!live) return undefined;
+    holding.current = true;
+    const late = window.setTimeout(release, 4000);
+    return () => { clearTimeout(late); release(); };
+  }, [live]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="thumb" ref={box} aria-hidden="true">
-      {near ? (
-        <iframe tabIndex={-1} title="" src={frameSrc(id, env)}
+      {live ? (
+        <iframe tabIndex={-1} title="" src={frameSrc(id, env)} onLoad={release}
           style={{ inlineSize: 1100, blockSize: Math.max(height, 688), transform: `scale(${scale})` }} />
       ) : null}
     </div>
