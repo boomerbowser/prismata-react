@@ -61,20 +61,27 @@ export default async function SurfacePage({ params }: { params: Promise<{ id: st
 
       <SurfaceSpecimen name={recipe.name} base={recipe.selector} variants={variants.map(([s]) => s)} />
 
-      <h2 id="recipe">Recipe</h2>
-      <div className="table-shell pr-haze">
-        <table className="props-table recipe-table">
-          <tbody>
-            {rows.map(([k, label]) => <tr key={k}><th scope="row">{label}</th><td className="type">{String(recipe[k])}</td></tr>)}
-            {recipe.haze ? <tr><th scope="row">Reading fill</th><td className="type">{`${recipe.haze.layer}: ${recipe.haze.fill}, inset ${recipe.haze.inset}, feather ${recipe.haze.feather}`}</td></tr> : null}
-          </tbody>
-        </table>
-      </div>
+      {/* A surface applied by element, such as the selection control, has no
+          declarations of its own: each element's are under Variants. An empty
+          table under a Recipe heading read as a page that failed to load. */}
+      {rows.length || recipe.haze ? (
+        <>
+          <h2 id="recipe">Recipe</h2>
+          <div className="table-shell pr-haze">
+            <table className="props-table recipe-table">
+              <tbody>
+                {rows.map(([k, label]) => <tr key={k}><th scope="row">{label}</th><td className="type">{String(recipe[k])}</td></tr>)}
+                {recipe.haze ? <tr><th scope="row">Reading fill</th><td className="type">{`${recipe.haze.layer}: ${recipe.haze.fill}, inset ${recipe.haze.inset}, feather ${recipe.haze.feather}`}</td></tr> : null}
+              </tbody>
+            </table>
+          </div>
+        </>
+      ) : null}
 
       {variants.length ? (
         <>
           <h2 id="variants">Variants</h2>
-          <p className="section-intro">Only what each variant changes from the recipe above.</p>
+          <p className="section-intro">{rows.length || recipe.haze ? 'Only what each variant changes from the recipe above.' : 'What each selector sets.'}</p>
           <div className="table-shell pr-haze">
             <table className="props-table">
               <thead><tr><th scope="col">Selector</th><th scope="col">Changes</th>{hasFor ? <th scope="col">For</th> : null}</tr></thead>

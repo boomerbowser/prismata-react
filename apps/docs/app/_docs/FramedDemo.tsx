@@ -19,6 +19,14 @@ export const demoFrameSrc = (file: string, env: Env) =>
 
 export function FramedDemo({ id, title, file, source, height = 520 }: { id: string; title: string; file: string; source: string; height?: number }) {
   const [vp, setVp] = useState<keyof typeof VIEWPORTS>('desktop');
+  /* On a phone the desktop preview is 1280px drawn a quarter of its size, too
+     small to read. The first width shown is the one the reader is holding,
+     until they choose another. The server cannot know, so it starts at
+     desktop and this runs once after hydration. */
+  const chosen = useRef(false);
+  useEffect(() => {
+    if (!chosen.current && window.matchMedia('(max-width: 640px)').matches) setVp('phone');
+  }, []);
   const { env, detached } = useDemoEnv(id);
   const { openFor } = useEnvPanel();
   const src = demoFrameSrc(file, env);
@@ -36,7 +44,7 @@ export function FramedDemo({ id, title, file, source, height = 520 }: { id: stri
   return (
     <figure className="demo block-preview" aria-label={title}>
       <figcaption className="demo-bar">
-        <SegmentedControl label="Preview width" labelHidden value={vp} onChange={(v) => setVp(v as keyof typeof VIEWPORTS)}
+        <SegmentedControl label="Preview width" labelHidden value={vp} onChange={(v) => { chosen.current = true; setVp(v as keyof typeof VIEWPORTS); }}
           options={[{ value: 'desktop', label: 'Desktop' }, { value: 'tablet', label: 'Tablet' }, { value: 'phone', label: 'Phone' }]} />
         {detached ? <span className="detached-tag">Own environment</span> : null}
         <span className="demo-tools">
@@ -48,7 +56,7 @@ export function FramedDemo({ id, title, file, source, height = 520 }: { id: stri
       </figcaption>
       <div className="block-stage pr-plastic" ref={stage}>
         <div className="screen-frame" style={{ inlineSize: width * scale, blockSize: height }}>
-          <iframe key={src} title={`${title} preview, ${vp}`} src={src}
+          <iframe key={src} title={`${title} preview, ${vp}`} src={src} loading="lazy"
             style={{ inlineSize: width, blockSize: height / scale, transform: `scale(${scale})`, transformOrigin: '0 0' }} />
         </div>
       </div>
