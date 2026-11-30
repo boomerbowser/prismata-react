@@ -60,14 +60,27 @@ const probe = (withoutParallel) => {
 
 const failures = [];
 const expect = (ok, message) => { if (!ok) failures.push(message); };
-const painted = (page, selector) => page.evaluate((sel) => {
-  const canvas = document.querySelector(sel)?.querySelector(':scope > canvas');
-  const data = canvas?.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data;
-  if (!data) return 0;
-  let lit = 0;
-  for (let i = 3; i < data.length; i += 4) if (data[i]) lit += 1;
-  return lit;
-}, selector);
+/* Watches the surfaces from before the press until each has shown a painted
+   frame. A shader's first frames can be clear, and a slow runner draws few of
+   them, so one look at one instant says nothing. Resolves to the surfaces
+   that never painted. */
+const watch = (page, selectors) => page.evaluate((list) => {
+  window.__unpainted = new Promise((resolve) => {
+    const waiting = new Set(list);
+    const began = performance.now();
+    const look = () => {
+      for (const selector of [...waiting]) {
+        const canvas = document.querySelector(selector)?.querySelector(':scope > canvas');
+        const data = canvas?.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data;
+        if (!data) continue;
+        for (let i = 3; i < data.length; i += 4) if (data[i]) { waiting.delete(selector); break; }
+      }
+      if (!waiting.size || performance.now() - began > 6000) resolve([...waiting]);
+      else requestAnimationFrame(look);
+    };
+    look();
+  });
+}, selectors);
 
 let browser;
 try {
@@ -111,12 +124,11 @@ try {
       expect(built, `${where}: the page did not build its ${programs} shader programs within 20 s of loading`);
       expect(await page.evaluate(() => window.__shaders.contexts) === 1, `${where}: building the shaders made ${await page.evaluate(() => window.__shaders.contexts)} WebGL contexts; the page shares one`);
       await page.locator(selectors[0]).first().scrollIntoViewIfNeeded();
-      for (let press = 0; press < 3; press += 1) {
+      await watch(page, selectors);
+      for (const selector of selectors) await page.locator(selector).first().click();
+      for (const selector of await page.evaluate(() => window.__unpainted)) expect(false, `${where}: the first press of ${selector} painted nothing`);
+      for (let press = 0; press < 2; press += 1) {
         for (const selector of selectors) await page.locator(selector).first().click();
-        await page.waitForTimeout(120);
-        if (press === 0) {
-          for (const selector of selectors) expect(await painted(page, selector) > 0, `${where}: the first press of ${selector} painted nothing`);
-        }
         await page.waitForTimeout(400);
       }
       const log = await page.evaluate(() => window.__shaders);
