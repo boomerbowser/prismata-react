@@ -15,8 +15,8 @@ importers:
         specifier: ^3.6.8
         version: 3.6.8
       '@prismata/core':
-        specifier: ^3.1.0
-        version: 3.1.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+        specifier: ^3.2.1
+        version: 3.2.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       d3-geo:
         specifier: ^3.1.1
         version: 3.1.1
@@ -211,8 +211,8 @@ importers:
         specifier: ^3.12.4
         version: 3.12.4
       '@prismata/core':
-        specifier: ^3.1.0
-        version: 3.1.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+        specifier: ^3.2.1
+        version: 3.2.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@prismata/react':
         specifier: workspace:*
         version: link:../..
@@ -1863,8 +1863,8 @@ packages:
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
 
-  '@prismata/core@3.1.0':
-    resolution: {integrity: sha512-t3awbFt89vzA7uYj9eVEHgssDUldS2NJ49wqZeGLFQ2g5Ycr4mHf3PI6DQUDuywHkKspo28hCzMlH29nLwG/Cw==}
+  '@prismata/core@3.2.1':
+    resolution: {integrity: sha512-b6mOX6yhRI1GiZEjyCe67TKgH31lKvxC21I55TKIxmBl6AkMclcr285SIBgMEAeQ2GpZ/nN/KiiuhYF+7xxXpg==}
 
   '@react-types/shared@3.36.1':
     resolution: {integrity: sha512-AzsuD9OfxTOZMMvTRhlN3oHBwOmFN7tDh27LzqmHt4+uOgPhJT7ZM7/kVs/8/o0WxayMUIk3hBmCFRHv1FUoag==}
@@ -6355,7 +6355,7 @@ snapshots:
 
   '@polka/url@1.0.0-next.29': {}
 
-  '@prismata/core@3.1.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+  '@prismata/core@3.2.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
       gsap: 3.15.0
       motion: 13.4.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
