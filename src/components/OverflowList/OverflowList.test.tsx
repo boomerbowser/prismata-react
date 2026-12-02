@@ -35,6 +35,26 @@ describe('OverflowList', () => {
     expect(seen).toBeGreaterThanOrEqual(0);
   });
 
+  /* The trigger is measured so room can be kept for it. Measured with a count of
+     0, an affordance written `count > 0 ? … : null` (the natural way to write
+     one) rendered nothing, measured 0px, and no room was kept: at rest "3 more"
+     ran past the end of the row, and while the row clipped, it was cut in half.
+     The measuring pass asks for the affordance with every item hidden, its
+     widest form. */
+  it('measures the overflow affordance with every item hidden', () => {
+    const counts: number[] = [];
+    renderWithPrismata(
+      <OverflowList
+        renderOverflow={(_hidden, count) => { counts.push(count); return count > 0 ? <button type="button">{count} more</button> : null; }}
+      >
+        <span>Alpha</span>
+        <span>Beta</span>
+        <span>Gamma</span>
+      </OverflowList>,
+    );
+    expect(counts[0]).toBe(3);
+  });
+
   /* A fragment is one child to `Children.toArray`, and JSX invites wrapping a
      row in one. Counted that way the row measures a single item, decides it
      does not fit, and moves everything into the overflow: seven commands
