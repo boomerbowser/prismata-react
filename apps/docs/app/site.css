@@ -446,6 +446,11 @@ code.inline, .import-line, .type-token { direction: ltr; unicode-bidi: isolate; 
 .specimen-band { position: absolute; inset: 38% -10% auto -10%; block-size: 34%; rotate: -12deg; background: linear-gradient(90deg, var(--pr-primary), var(--pr-companion, var(--pr-primary))); z-index: -1; }
 .mini { inline-size: 58%; block-size: 52%; min-block-size: 0; }
 .mini.pr-button, .mini.pr-status, .mini.pr-indicator { inline-size: 46%; block-size: 34%; }
+/* A specimen is a picture of a surface, in the page's flow. A surface made to
+   sit over a page (a dialog, a sheet) holds its scrolling so the page behind
+   it stays put; a picture of one would hold a thumb that only wanted to move
+   the page, so it gives the scroll back. */
+.surface-thumb .mini, .specimen-stage .specimen { overscroll-behavior: auto; }
 .mini-text { font: 12px ui-monospace, monospace; color: var(--pr-muted); padding: var(--pr-spacing-xs); text-align: center; }
 .specimen-stage { position: relative; display: grid; place-items: center; min-block-size: 260px; padding: 40px; overflow: hidden; isolation: isolate; border-block-start: 1px solid color-mix(in srgb, var(--pr-outline) 45%, transparent); }
 .specimen { display: grid; place-items: center; min-inline-size: 260px; min-block-size: 140px; padding: var(--pr-spacing-lg) 28px; font: 13px ui-monospace, monospace; color: var(--pr-text); }
