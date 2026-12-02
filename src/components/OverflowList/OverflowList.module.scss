@@ -17,9 +17,13 @@
   /* A row that measures its own children must not wrap, or every child fits by
      definition and nothing ever overflows. */
   flex-wrap: nowrap;
-  overflow: hidden;
 }
 
-.measuring { visibility: hidden; }
+/* The row clips only while it measures, when every item is laid out at once and
+   the row is wider than its box. Once measured, the items shown fit by
+   construction, so there is nothing to clip. A clip at rest cut the float shadow
+   of every pill in the row at the row's own edge, which has no surface of its
+   own: the shadow ended in a hard rectangle in mid-air instead of feathering out. */
+.measuring { visibility: hidden; overflow: hidden; }
 
 .item { flex: 0 0 auto; }
