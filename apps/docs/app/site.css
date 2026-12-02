@@ -539,6 +539,33 @@ code.inline, .import-line, .type-token { direction: ltr; unicode-bidi: isolate; 
    inside the bar, on its inline axis only, so the bar never widens the page. */
 .demo-bar > :first-child { min-inline-size: 0; max-inline-size: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
 
+/* Room for the switch's shadow.
+
+   A scroller clips on both axes (CSS turns the other axis's `visible` into
+   `auto`), and the switch is a dock wearing the float shadow. A scroller the
+   size of the switch cut that shadow off at its own edge, which has no surface
+   of its own, so the shadow ended in a hard rectangle around the pill instead
+   of feathering out.
+
+   The scroller reaches out past the switch and is padded back in by the same
+   amount, as the library's dialog and drawer bodies do: the switch does not
+   move, and the clip falls where the shadow has faded, or at the card's own
+   edge. The room is wider than the float shadow's reach at the elevation
+   ceiling (55px below the dock) and the focus halo's (65px), so neither is cut.
+   Only a scroller holding a dock takes it; a bar that starts with its title
+   keeps the rule above.
+
+   Inside it the switch keeps its own width, so the scroller has the whole pill
+   to scroll. Prismata caps a dock at its container's width, which would leave
+   a switch too long for a phone the bar's width with its last labels running
+   out of the pill into the room. */
+.demo-bar > :first-child:has(> .pr-dock) {
+  --switch-room: 72px;
+  max-inline-size: calc(100% + 2 * var(--switch-room));
+  margin: calc(-1 * var(--switch-room)); padding: var(--switch-room);
+}
+.demo-bar > :first-child > .pr-dock { max-inline-size: none; }
+
 /* A motion specimen is a real component at its real size. One wider than its
    stage (a stepper, two months side by side) is scaled to fit by FitStage in
    app/_docs/live.tsx, so it is neither cut at the stage's edge nor put in a

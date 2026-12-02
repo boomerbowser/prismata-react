@@ -21,6 +21,19 @@
 }
 
 .axisY { overflow-y: auto; overflow-x: hidden; }
+
+/* A vertical area clips its inline sides as well: CSS cannot scroll one axis and
+   leave the other visible. A row or control flush with those sides had its float
+   shadow cut off in a hard vertical line, in mid-air, because the area has no
+   surface of its own at that edge. So the content is inset by the float shadow's
+   reach, which the provider reads from Prismata's resolved shadow and which
+   follows elevation (30px at the default). The shadow fades out before the clip.
+
+   Zero specificity, so a consumer that pads its area itself keeps its own
+   padding: the dialog and drawer bodies reach out to the panel's edge and pad
+   back in, and the clip falls where the panel ends. Outside a provider there is
+   no reach to read, and the area keeps the layout it had. */
+:where(.axisY) { padding-inline: var(--pr-float-reach-inline, 0); }
 /* A horizontal scroller sets `overflow-y: hidden`. With `auto`, the browser
    reserves an inline gutter for a vertical scrollbar that can never appear,
    which takes 12px from every horizontal scroller. */
