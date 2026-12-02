@@ -35,6 +35,7 @@ import {
   PrismataFidelityContext, useFidelityResolution, useFidelityRuntime,
   type FidelityRequest, type FidelityRule,
 } from './fidelity.js';
+import { floatReachInline } from './floatReach.js';
 
 const core = preferences;
 
@@ -145,8 +146,15 @@ function scopeStyle(theme: PrismataThemeValues): CSSProperties {
     theme.mode,
   );
 
+  /* The float shadow's reach past a surface's side, for a box that clips its
+     content and has to leave that shadow room (a vertical scroll area). Read
+     from the shadow the resolver just produced, so it follows elevation. Left
+     unpublished when the shadow cannot be read, and the reader's fallback
+     holds. See `floatReach.ts`. */
+  const reach = floatReachInline((resolved as Record<string, string | undefined>)['--pr-shadow-float']);
   return {
     ...resolved,
+    ...(reach === null ? {} : { '--pr-float-reach-inline': `${reach}px` }),
     '--pr-atmosphere': `${theme.atmosphere}`,
     '--pr-translucency': `${theme.translucency}`,
     '--pr-elevation': `${theme.elevation}`,

@@ -46,6 +46,10 @@ export interface OverflowListProps extends Omit<HTMLAttributes<HTMLDivElement>, 
    * many there are, so a product can use a menu, a popover or a dialog. Prismata
    * requires that the affordance exists and names its count, and leaves what it
    * opens to the product.
+   *
+   * It is also called once while the row measures, with every item and their
+   * full count, so the affordance is measured at its widest and room is kept
+   * for it. That render is laid out but never seen.
    */
   renderOverflow: (hidden: readonly ReactNode[], count: number) => ReactNode;
 }
@@ -133,6 +137,13 @@ export function OverflowList({
   const measuring = visibleCount === null;
   const shown = measuring ? items : items.slice(0, visibleCount);
   const hidden = measuring ? [] : items.slice(visibleCount);
+  /* The trigger is measured as it would be drawn with every item hidden: its
+     widest label, and never the nothing a caller renders for a count of 0.
+     Measured with a count of 0, a `count > 0 ? … : null` affordance had a width
+     of 0, no room was reserved for it, and "3 more" ran past the row's end. */
+  const affordance = measuring
+    ? renderOverflow(items, items.length)
+    : hidden.length > 0 ? renderOverflow(hidden, hidden.length) : null;
 
   const layout: CSSProperties = {
     ...(gap !== undefined ? { '--pr-overflow-gap': spacingValue(gap) } as CSSProperties : {}),
@@ -151,7 +162,7 @@ export function OverflowList({
         <div key={index} className={cx(styles['item'])}>{item}</div>
       ))}
       <div className={cx(styles['item'])}>
-        {hidden.length > 0 || measuring ? renderOverflow(hidden, hidden.length) : null}
+        {affordance}
       </div>
     </div>
   );
