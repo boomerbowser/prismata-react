@@ -373,7 +373,7 @@ without a theme unnoticed.
   never delayed, blurred or replaced by a badge.
 - Resin never contains Resin. A surface above Resin is a Haze content fill.
 - Reduced motion removes spatial movement and keeps state feedback.
-- Nothing moves at rest. Prismata 2.0 has no ambient motion.
+- Nothing moves at rest. Prismata has no ambient motion.
 - Text, icons, hit areas and focus rings are never blurred.
 
 ## Materials
