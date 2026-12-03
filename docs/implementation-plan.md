@@ -109,7 +109,7 @@ and is what §2 means by "platform-appropriate techniques".
 
 ### 2.4 No ambient motion
 
-Prismata 2.0 ships none. It was specified, built, measured and withdrawn (R17 to R22), and
+Prismata ships none. It was specified, built, measured and withdrawn (R17 to R22), and
 Prismata React must not reintroduce it. Materials are at rest when nothing is happening to
 them. CONTRACT §8 records two findings for when it returns. A rest state fails by being
 too strong or too weak, so it needs a measured floor as well as a ceiling. Its cost came
@@ -121,7 +121,7 @@ The design system publishes as `@prismata/core`; this library is `@prismata/reac
 under the `@prismata` scope. Prismata React consumes `@prismata/core` and never vendors it.
 It is `external` in the bundle, so a consumer resolves one copy of the token set.
 
-`@prismata/core` is published. The dependency is `^2.0.0` from the public npm
+`@prismata/core` is published. The dependency is `^3.2.1` from the public npm
 registry, and the lockfile resolves to the registry tarball. Until 20 September
 2026 it was a `file:` path into a sibling checkout, which resolved only on a
 disk that had that checkout. CI checked Prismata out beside this repository to
