@@ -48,7 +48,7 @@ const config: StorybookConfig = {
 
   /* No `optimizeDeps.force` (R-14).
    *
-   * The dependency is `^3.2.1` from npm. A published version is immutable, so
+   * The dependency is `^3.2.2` from npm. A published version is immutable, so
    * Vite's cached pre-bundle of it cannot go stale: `pnpm install` changes the
    * resolved version and Vite re-optimises when the lockfile moves. Forcing a
    * re-bundle on every start would cost a few seconds of startup each time

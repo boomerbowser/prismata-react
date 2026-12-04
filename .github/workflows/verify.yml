@@ -20,7 +20,7 @@ jobs:
   verify:
     name: Tokens, types, tests and bundle
     runs-on: ubuntu-latest
-    # Prismata is a published package: `@prismata/core` is `^3.2.1` from npm,
+    # Prismata is a published package: `@prismata/core` is `^3.2.2` from npm,
     # and the library reads its tokens, its resolver and its stylesheets out of
     # `node_modules`. CONTRACT §1 is the reason: a second copy of a value drifts
     # from the first. A registry version is the same bytes for everyone and
@@ -56,7 +56,7 @@ jobs:
               here="${declared#file:}"
               if [ ! -d "$here" ]; then
                 echo "::error::package.json depends on '$declared', and '$here' is not in this checkout."
-                echo "::error::Nothing checks Prismata out in CI: the dependency is expected to be a published range like '^3.2.1'. A file: path works on a contributor's disk and nowhere else, so it cannot be merged."
+                echo "::error::Nothing checks Prismata out in CI: the dependency is expected to be a published range like '^3.2.2'. A file: path works on a contributor's disk and nowhere else, so it cannot be merged."
                 echo "::error::If this is a change spanning both repositories, publish Prismata first and depend on the version."
                 exit 1
               fi

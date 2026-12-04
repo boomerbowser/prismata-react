@@ -17,7 +17,7 @@ ignoreWorkspaceRootCheck: true
 # the commit. Waiting out a cooling-off period on our own release buys nothing
 # and would fail CI for the first hours after every version.
 #
-# By name rather than by version. pnpm writes `@prismata/core@3.2.1` when it
+# By name rather than by version. pnpm writes `@prismata/core@3.2.2` when it
 # adds this itself, which would need a new line per release and would fail the
 # day of one.
 minimumReleaseAgeExclude:
