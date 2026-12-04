@@ -18,7 +18,7 @@ npm install @prismata/react@alpha @prismata/core
 ```
 
 **It is an alpha, published as it stands.** Its API can change between alphas
-without notice, and it depends on `@prismata/core` 3.2.1, and follows each new release on its own (`.github/workflows/follow-prismata.yml`).
+without notice, and it depends on `@prismata/core` 3.2.2, and follows each new release on its own (`.github/workflows/follow-prismata.yml`).
 
 Prismata was called Crystal until core 3.0.0, and this library was published as
 `@crystal-ui/react` until 0.2.0-alpha.1. Both old packages are deprecated. Records
@@ -119,7 +119,7 @@ The specification is `@prismata/core/docs/colors.md` ("Generated palettes") and
 
 ## How it consumes Prismata
 
-`@prismata/core` is a dependency, installed from npm at `^3.2.1`.
+`@prismata/core` is a dependency, installed from npm at `^3.2.2`.
 
 Design values enter the library in one place. `scripts/build-tokens.mjs` reads
 Prismata's generated export and writes `src/styles/_tokens.scss` and

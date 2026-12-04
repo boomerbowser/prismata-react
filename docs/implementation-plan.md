@@ -121,7 +121,7 @@ The design system publishes as `@prismata/core`; this library is `@prismata/reac
 under the `@prismata` scope. Prismata React consumes `@prismata/core` and never vendors it.
 It is `external` in the bundle, so a consumer resolves one copy of the token set.
 
-`@prismata/core` is published. The dependency is `^3.2.1` from the public npm
+`@prismata/core` is published. The dependency is `^3.2.2` from the public npm
 registry, and the lockfile resolves to the registry tarball. Until 20 September
 2026 it was a `file:` path into a sibling checkout, which resolved only on a
 disk that had that checkout. CI checked Prismata out beside this repository to
