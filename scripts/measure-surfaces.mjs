@@ -29,6 +29,7 @@ import { dirname, join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { corePackage } from './core-checkout.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = process.env['STORYBOOK_ORIGIN'] ?? 'http://127.0.0.1:6006';
@@ -40,8 +41,10 @@ const scratch = join(ROOT, 'node_modules/.cache/audit-for-surfaces.json');
 execFileSync('node', [join(ROOT, 'scripts/audit-recipes.mjs'), '--json', scratch], { stdio: 'ignore' });
 const audit = JSON.parse(readFileSync(scratch, 'utf8'));
 
-const CORE = existsSync(join(ROOT, '../prismata-design-system/core/tokens/surfaces.json'))
-  ? join(ROOT, '../prismata-design-system/core') : join(ROOT, 'node_modules/@prismata/core');
+const LOCAL_CORE = corePackage({ root: ROOT });
+const CORE = LOCAL_CORE && existsSync(join(LOCAL_CORE, 'tokens/surfaces.json'))
+  ? LOCAL_CORE : join(ROOT, 'node_modules/@prismata/core');
+console.error(`core: ${CORE} (${CORE === LOCAL_CORE ? 'local checkout' : 'installed package'})`);
 const surfaces = JSON.parse(readFileSync(join(CORE, 'tokens/surfaces.json'), 'utf8')).surfaces;
 const selectorFor = Object.fromEntries(surfaces.map((s) => [s.id, [...new Set(
   [s.class, ...(s.also ?? [])].filter((x) => x?.startsWith('.')).map((x) => `.${x.slice(1).split(/[.:\s[]/)[0]}`),

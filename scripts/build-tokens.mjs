@@ -30,17 +30,20 @@
  *   node scripts/build-tokens.mjs
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { corePackage } from './core-checkout.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..');
 
 /* Resolved at run time, so a moved checkout fails here rather than falling back
    to stale values. */
+const LOCAL = corePackage({ root: ROOT });
 const CANDIDATES = [
   resolve(ROOT, 'node_modules/@prismata/core/exports/prismata-tokens.ts'),
-  resolve(ROOT, '../prismata-design-system/core/exports/prismata-tokens.ts'),
+  ...(LOCAL ? [join(LOCAL, 'exports/prismata-tokens.ts')] : []),
 ];
 const SOURCE = CANDIDATES.find((path) => {
   try { readFileSync(path); return true; } catch { return false; }
@@ -50,6 +53,7 @@ if (!SOURCE) {
   console.error('\nPrismata React consumes the design system; it does not carry its own copy of these values.');
   process.exit(1);
 }
+console.error(`core: ${SOURCE === CANDIDATES[0] ? `${resolve(ROOT, 'node_modules/@prismata/core')} (installed package)` : `${LOCAL} (local checkout)`}`);
 
 const body = readFileSync(SOURCE, 'utf8');
 const open = body.indexOf('{');
