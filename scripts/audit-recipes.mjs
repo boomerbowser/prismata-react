@@ -15,7 +15,7 @@
  *   node scripts/audit-recipes.mjs                 summary to stdout
  *   node scripts/audit-recipes.mjs --json out.json  full report as JSON
  *
- * It reads the catalogue from a sibling `prismata-design-system` checkout when
+ * It reads the catalogue from a sibling checkout of core (`../core`) when
  * there is one, because that is where an unreleased change to the catalogue
  * lives, and otherwise from the installed `@prismata/core`. Run the manifest
  * first (`pnpm run manifest`): what each component plays is read from it.
@@ -24,10 +24,13 @@ import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from '
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { corePackage } from './core-checkout.mjs';
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const LOCAL_CORE = resolve(ROOT, '../prismata-design-system/core');
+const LOCAL_CORE = corePackage({ root: ROOT });
 const INSTALLED_CORE = join(ROOT, 'node_modules/@prismata/core');
-const CORE = existsSync(join(LOCAL_CORE, 'tokens/catalogue')) ? LOCAL_CORE : INSTALLED_CORE;
+const CORE = LOCAL_CORE && existsSync(join(LOCAL_CORE, 'tokens/catalogue')) ? LOCAL_CORE : INSTALLED_CORE;
+console.error(`core: ${CORE} (${CORE === INSTALLED_CORE ? 'installed package' : 'local checkout'})`);
 
 const manifestPath = join(ROOT, 'dist/component-manifest.json');
 if (!existsSync(manifestPath)) {
@@ -170,7 +173,7 @@ const byDirectory = implemented.filter((c) => {
 });
 const sum = (list, pick) => list.reduce((total, c) => total + pick(c), 0);
 const summary = {
-  core: CORE === LOCAL_CORE ? 'local checkout (prismata-design-system/core)' : 'installed @prismata/core',
+  core: CORE === LOCAL_CORE ? `local checkout (${CORE})` : 'installed @prismata/core',
   components: components.length,
   implemented: implemented.length,
   motion: {
