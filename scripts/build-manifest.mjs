@@ -22,17 +22,21 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, statSy
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { corePackage } from './core-checkout.mjs';
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const LOCAL = corePackage({ root: ROOT });
 
 const CANDIDATES = [
   join(ROOT, 'node_modules/@prismata/core/tokens/catalogue.json'),
-  resolve(ROOT, '../prismata-design-system/design-system/tokens/catalogue.json'),
+  ...(LOCAL ? [join(LOCAL, 'tokens/catalogue.json')] : []),
 ];
 const SOURCE = CANDIDATES.find((path) => existsSync(path));
 if (!SOURCE) {
   console.error('Cannot find the Prismata catalogue. Looked in:\n  ' + CANDIDATES.join('\n  '));
   process.exit(1);
 }
+console.error(`core: ${SOURCE === CANDIDATES[0] ? `${join(ROOT, 'node_modules/@prismata/core')} (installed package)` : `${LOCAL} (local checkout)`}`);
 
 const catalogue = JSON.parse(readFileSync(SOURCE, 'utf8'));
 
