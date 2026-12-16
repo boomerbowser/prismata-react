@@ -83,6 +83,26 @@ describe('PrismataProvider', () => {
     expect(read().palette).toBe('prism'); // inherited, not reset
   });
 
+  /* R-20: the overlay is a preference like the palette. Glimmer, the default,
+     writes nothing; any other of the five is published on the scope, so every
+     overlay inside it and in its portal draws it. */
+  it('publishes the overlay on the scope, Glimmer by default', () => {
+    const { container, rerender } = render(<PrismataProvider />);
+    const scope = () => container.querySelector('[data-prismata-scope]') as HTMLElement;
+    expect(scope()).not.toHaveAttribute('data-prismata-overlay');
+    rerender(<PrismataProvider overlay="reverie" />);
+    expect(scope().dataset.prismataOverlay).toBe('reverie');
+  });
+
+  /* R-52 3A: atmosphere is 15-100 since Prismata 4.0, default 100. */
+  it('keeps an atmosphere of 100 and clamps above it', () => {
+    const { container, rerender } = render(<PrismataProvider atmosphere={100} />);
+    const scope = () => container.querySelector('[data-prismata-scope]') as HTMLElement;
+    expect(scope().style.getPropertyValue('--pr-atmosphere')).toBe('100');
+    rerender(<PrismataProvider atmosphere={140} />);
+    expect(scope().style.getPropertyValue('--pr-atmosphere')).toBe('100');
+  });
+
   it('writes the theme onto the DOM for CSS to read', () => {
     const { container } = render(<PrismataProvider palette="cobalt" mode="dark" />);
     const scope = container.querySelector('[data-prismata-scope]') as HTMLElement;
