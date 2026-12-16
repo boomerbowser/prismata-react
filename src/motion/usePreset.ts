@@ -20,6 +20,7 @@ import type { DOMKeyframesDefinition } from 'motion/react';
 import presets from '@prismata/core/core/presets';
 import type { PrismataPresetName, PrismataFlowDirection } from '@prismata/core/core/presets';
 import { usePrismataTheme } from '../theme/PrismataProvider.js';
+import { warnDeprecatedPreset } from './deprecatedPresets.js';
 import { releaseRestingStyles } from './useMotion.js';
 
 /** Read a `--pr-*` length from the resolved theme, falling back to Prismata's own default. */
@@ -56,6 +57,7 @@ export function usePreset(
   const { anchored = false, from } = options;
 
   const play = useCallback(async (preset: PrismataPresetName): Promise<void> => {
+    warnDeprecatedPreset(preset);
     const element = scope.current as HTMLElement | null;
     if (!element) return;
 

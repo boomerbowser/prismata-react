@@ -14,7 +14,7 @@
  *
  *   - Modal is React Aria's `Modal`: focus contained, the page behind it inert,
  *     Escape closing, the body's scroll locked, `aria-modal` set, and focus
- *     returned to whatever opened it. It has a Mirage scrim because the page is
+ *     returned to whatever opened it. It has an overlay because the page is
  *     unavailable.
  *   - Non-modal is a `complementary` landmark in the layout, such as an
  *     inspector panel or a filter sidebar. It has no scrim, takes no focus,
@@ -49,7 +49,7 @@ import { CloseButton } from '../IconButton/IconButton.js';
 import { SurfaceProvider } from '../../overlays/surface.js';
 import { cx } from '../../styles/cx.js';
 import { PresenceExit } from '../../motion/PresenceExit.js';
-import { MirageWash, washHolder } from '../../overlays/MirageWash.js';
+import { OverlayWash, washHolder } from '../../overlays/OverlayWash.js';
 import styles from './Drawer.module.scss';
 
 /** Which edge the panel is anchored to. `start` and `end` follow the reading direction. */
@@ -66,7 +66,7 @@ export interface DrawerProps extends Omit<ModalOverlayProps,
    * Whether the page behind is genuinely unavailable.
    *
    * True builds a modal dialog: focus contained, page inert, scroll locked, a
-   * Mirage scrim. False builds a `complementary` landmark with no scrim, no
+   * overlay. False builds a `complementary` landmark with no scrim, no
    * focus trap and no scroll lock. There is no third option, because it would
    * be a drawer that looks like one kind and behaves like the other.
    */
@@ -158,10 +158,10 @@ function ModalDrawer({
      recipe with its own fitted spring, not a material's generic arrival, so it
      uses `useMotion` and not `usePreset`. */
   const [scope, play] = useMotion({ reorient });
-  /* The scrim is Mirage, and Mirage has a wash: the catalogue's `mirage` and
-     `mirage-out`, computed by Prismata's preset module and not a hand-written
+  /* The scrim is the overlay, and the overlay has a wash: the catalogue's `overlay` and
+     `overlay-out`, computed by Prismata's preset module and not a hand-written
      fade. */
-  const wash = usePresetMotion('mirage', 'mirage-out', { active: props.isOpen === true });
+  const wash = usePresetMotion('overlay', 'overlay-out', { active: props.isOpen === true });
 
   return (
     <AnimatePresence>
@@ -173,7 +173,7 @@ function ModalDrawer({
         >
           {/* The wash is the panel's sibling, not its parent, so the panel's
               Frost reaches the page (R-37). */}
-          <MirageWash {...wash} />
+          <OverlayWash {...wash} />
           <Modal className={cx(styles['modalHolder'], styles[placement])}>
             <AriaDialog
               ref={scope as never}

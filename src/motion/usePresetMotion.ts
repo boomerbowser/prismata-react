@@ -18,6 +18,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { TargetAndTransition } from 'motion/react';
 import presets from '@prismata/core/core/presets';
+import { warnDeprecatedPreset } from './deprecatedPresets.js';
 import type { PrismataPresetName, PrismataFlowDirection } from '@prismata/core/core/presets';
 import { usePrismataTheme } from '../theme/PrismataProvider.js';
 
@@ -170,6 +171,8 @@ export function usePresetMotion(
   exit: PrismataPresetName | null,
   options: UsePresetMotionOptions = {},
 ): PresetMotionProps {
+  warnDeprecatedPreset(enter);
+  warnDeprecatedPreset(exit);
   const { resolveDuration, reduceMotion } = usePrismataTheme();
   const [env, setEnv] = useState<Environment | null>(null);
   useEffect(() => { setEnv(readEnvironment()); }, []);

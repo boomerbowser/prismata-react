@@ -8,8 +8,12 @@
 
 import type { GeneratedPalette } from '@prismata/core/core/palette';
 
-/** The six brand palettes. Status colours are independent of all of them. */
-export type PrismataPalette = 'prism' | 'fuchsia' | 'cobalt' | 'ion' | 'amethyst' | 'harbor';
+/** The eight brand palettes (R-33, Prismata 4.0). Status colours are independent of all of them. */
+export type PrismataPalette = 'prism' | 'fuchsia' | 'ember' | 'ion' | 'harbor' | 'cobalt' | 'graphite' | 'fog';
+
+/** The five overlays of the Mirage family (R-20). Glimmer (Resin) is the default;
+ *  Reverie is Frost, Oasis Haze, Aura Stone and Sky Plastic. */
+export type PrismataOverlay = 'glimmer' | 'reverie' | 'oasis' | 'aura' | 'sky';
 
 /** A palette generated from a product's own brand colours by
  *  `generatePalette` (re-exported here from `@prismata/core/core/palette`).
@@ -65,7 +69,9 @@ export interface PrismataThemeValues {
   density: PrismataDensity;
   direction: PrismataDirection;
   effects: PrismataEffects;
-  /** Percentage of contextual colour in Plastic. Prismata's range is 15 to 90. */
+  /** The overlay under modal surfaces (R-20). Prismata's default is `glimmer`. */
+  overlay: PrismataOverlay;
+  /** Percentage of contextual colour in Plastic. Prismata's range is 15 to 100, default 100 (R-52 3A). */
   atmosphere: number;
   /** Frost's base tint percentage. Prismata's range is 35 to 85. */
   translucency: number;

@@ -104,7 +104,10 @@ function resolveTheme(
   const reduceMotion = system.reducedMotion || normalised.reduceMotion;
 
   const atmosphereStyle = (normalised as { atmosphereStyle?: PrismataThemeValues['atmosphereStyle'] }).atmosphereStyle ?? 'aurora';
-  const values: PrismataThemeValues = { ...normalised, atmosphereStyle, reduceMotion, direction, effects };
+  /* The overlay (R-20) is Prismata's choice like the palette: core keeps it
+     inside its five and falls back to the default, Glimmer. */
+  const overlay = (normalised as { overlay?: PrismataThemeValues['overlay'] }).overlay ?? 'glimmer';
+  const values: PrismataThemeValues = { ...normalised, atmosphereStyle, overlay, reduceMotion, direction, effects };
 
   return {
     ...values,
@@ -311,7 +314,7 @@ export function PrismataProvider(props: PrismataProviderProps): JSX.Element {
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
-      input.palette, input.atmosphereStyle, input.mode, input.density, input.direction, input.effects,
+      input.palette, input.atmosphereStyle, input.overlay, input.mode, input.density, input.direction, input.effects,
       input.atmosphere, input.translucency, input.elevation, input.radius,
       input.motionSpeed, input.reduceMotion, inherited,
       systemMode, reducedTransparency, forcedColors, reducedMotion,
@@ -326,12 +329,14 @@ export function PrismataProvider(props: PrismataProviderProps): JSX.Element {
     'data-prismata-palette': typeof theme.palette === 'string' ? theme.palette
       : `custom-${String(theme.palette.name).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
     'data-prismata-atmosphere': theme.atmosphereStyle === 'aurora' ? undefined : theme.atmosphereStyle,
+    /* Every overlay inside the scope, and in its portal, draws this one (R-20). */
+    'data-prismata-overlay': theme.overlay === 'glimmer' ? undefined : theme.overlay,
     'data-prismata-mode': theme.mode,
     'data-prismata-density': theme.density,
     'data-effects': theme.effects === 'opaque' ? 'opaque' : undefined,
     'data-prismata-fidelity': fidelity.tier === 'baseline' ? undefined : fidelity.tier,
     dir: theme.direction,
-  }), [scopeId, theme.palette, theme.atmosphereStyle, theme.mode, theme.density, theme.effects, theme.direction, fidelity.tier]);
+  }), [scopeId, theme.palette, theme.atmosphereStyle, theme.overlay, theme.mode, theme.density, theme.effects, theme.direction, fidelity.tier]);
 
   const overlayContainer = useThemedPortal(scopeAttributes, resolved);
   /* The tier's runtime runs on the scope and on its overlay container, so a
