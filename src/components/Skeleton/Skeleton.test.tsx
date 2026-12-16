@@ -47,6 +47,20 @@ describe('Skeleton', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 
+  /* Prismata 4.0 (R-8, R-44 5A): the shapes are one group with one band across it,
+     not a sweep per shape, and each shape knows where it sits in the group. */
+  it('draws its shapes as one skeleton group, each shape measured from the group\'s start', () => {
+    const { container } = renderWithPrismata(
+      <Skeleton loading placeholder={<><SkeletonBox shape="circle" /><SkeletonBox /><div style={{ blockSize: 12 }} /></>}>x</Skeleton>,
+    );
+    const group = container.querySelector('.pr-skeleton') as HTMLElement;
+    expect(group).not.toBeNull();
+    const items = group.querySelectorAll(':scope > .pr-skeleton-item');
+    expect(items.length).toBe(3);
+    for (const item of items) expect((item as HTMLElement).style.getPropertyValue('--pr-shape-left')).toMatch(/^-?\d+(\.\d+)?px$/);
+    for (const item of items) expect((item as HTMLElement).dataset['prMotionName']).toBeUndefined();
+  });
+
   it('has no axe violations', async () => {
     const { container } = renderWithPrismata(
       <Skeleton loading placeholder={placeholder} label="Loading invoices" />,
