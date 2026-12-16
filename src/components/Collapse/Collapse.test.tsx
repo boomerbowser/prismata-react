@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { expectNoAxeViolations } from '../../test/axe.js';
 import { renderWithPrismata, screen, waitFor } from '../../test/render.js';
 import { Collapse } from './Collapse.js';
+import { getRecipe } from '../../motion/useMotion.js';
+/* R-42 made every recipe twice as long; an exit is waited out at its own length, read from Prismata. */
+const EXIT_WAIT = (getRecipe('accordion-out')?.duration ?? 1000) + 1000;
 
 function Region({ open }: { open: boolean }) {
   return (
@@ -51,7 +54,7 @@ describe('Collapse', () => {
        unmounted synchronously, the recipe would run on a detached node and the
        test would still pass. */
     expect(container.querySelector('#region')).not.toBeNull();
-    await waitFor(() => { expect(container.querySelector('#region')).toBeNull(); });
+    await waitFor(() => { expect(container.querySelector('#region')).toBeNull(); }, { timeout: EXIT_WAIT });
   });
 
   it('has no accessibility violations', async () => {
