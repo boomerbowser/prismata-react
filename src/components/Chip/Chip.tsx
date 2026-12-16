@@ -22,7 +22,9 @@
  * tree and to the pointer, so the remove target and the select target fight
  * over every press, and a nested control inside the chip fights the chip for its own height.
  *
- * Every shape wears Prismata's tag, `.pr-resin-haze` with `.pr-tag` (R-35).
+ * Every shape wears Prismata's tag, `.pr-tag`, in a frame (R-9, R-10): Resin
+ * (`.pr-resin-haze`) when it holds a control, and Frost (`.pr-frost-haze`) when
+ * it is only a label, so a static chip never draws Haze on Plastic.
  *
  * Selection is label weight here as everywhere in Prismata. The primary pad is
  * the second signal, never the only one.
@@ -78,7 +80,7 @@ export const Chip = forwardRef<HTMLDivElement, ChipProps>(function Chip(
     return (
       <div
         ref={ref}
-        className={cx('pr-resin-haze pr-tag', styles['chip'], onRemove ? styles['removable'] : undefined, className)}
+        className={cx(onRemove ? 'pr-resin-haze' : 'pr-frost-haze', 'pr-tag', styles['chip'], onRemove ? styles['removable'] : undefined, className)}
       >
         <span>{children}</span>
         {remove}
