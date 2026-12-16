@@ -326,20 +326,9 @@ code.inline { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size:
 .home > section { max-inline-size: 1200px; margin-inline: auto; padding-inline: var(--pr-spacing-xl); }
 .hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: var(--pr-spacing-2xl); align-items: center; padding-block: 56px 40px; }
 .hero > *, .home-demo-grid > * { min-inline-size: 0; }
-/* The hero chip as the baseline draws it ("Example / Docs hero chip", approved
-   4 December: "Yes, as drawn"; R-9, R-10): static, so a Frost frame (core's
-   .pr-frost-haze) on Plastic, a raised Haze plate 6pt inside, and the Alpha tag
-   dipped into the Haze (R-25, kept 5A). core's --pr-shadow-dipped is the
-   record's recipe for that tag, in both modes. Geometry from the board:
-   52pt tall, Haze 6pt in at radius 20, tag 72x28 at 12pt (the 1pt rim counts), version text 12pt after. */
-.hero-chip.pr-frost-haze { display: inline-flex; align-items: center; gap: 12px; min-block-size: 52px; box-sizing: border-box;
-  padding: 11px 13px 11px 11px; border-radius: 26px; --pr-haze-inset: 6px; text-decoration: none; color: var(--pr-text); line-height: 1; }
-.hero-chip.pr-frost-haze::after { border-radius: 20px; }
-.hero-chip-version { font-size: 16px; font-weight: 750; }
-.hero-chip-tag { display: inline-flex; align-items: center; justify-content: center; min-inline-size: 72px; block-size: 28px; box-sizing: border-box;
-  padding-inline: 12px; border-radius: 14px; background: var(--pr-primary); color: var(--pr-on-primary); font-weight: 800; font-size: 13px;
-  box-shadow: var(--pr-shadow-dipped); }
-@media (forced-colors: active) { .hero-chip-tag { box-shadow: none; border: 1px solid CanvasText; } }
+.hero-chip { display: inline-flex; align-items: center; gap: var(--pr-spacing-xs); font-size: var(--pr-text-caption-size); font-weight: 600; text-decoration: none; padding: var(--pr-spacing-2xs) var(--pr-spacing-sm) var(--pr-spacing-2xs) var(--pr-spacing-2xs); border-radius: 999px;
+  background: color-mix(in srgb, var(--pr-surface) 60%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pr-outline) 60%, transparent); }
+.hero-chip-tag { padding: 2px var(--pr-spacing-xs); border-radius: 999px; background: var(--pr-primary); color: var(--pr-on-primary); font-weight: 800; font-size: 12px; }
 .hero-title { margin: var(--pr-spacing-lg) 0 0; font-size: clamp(36px, 4.6vw, 58px); line-height: 1.04; letter-spacing: -.03em; font-weight: 800; text-wrap: balance; }
 .hero-lead { margin: var(--pr-spacing-lg) 0 0; font-size: 18px; line-height: 1.55; color: var(--pr-muted); max-inline-size: 560px; }
 .hero-actions { display: flex; gap: var(--pr-spacing-sm); flex-wrap: wrap; margin-block-start: 28px; }
@@ -606,12 +595,12 @@ code.inline, .import-line, .type-token { direction: ltr; unicode-bidi: isolate; 
    miss with a finger. On a coarse pointer each one's hit area grows to 44px
    around its centre; nothing about how it looks or where it sits changes. */
 @media (pointer: coarse) {
-  :is(.chip-link, .logo, .breadcrumb a, .why-link, .search-button, .tool-link) { position: relative; }
-  :is(.chip-link, .logo, .breadcrumb a, .why-link, .search-button, .tool-link)::after {
+  :is(.chip-link, .logo, .breadcrumb a, .why-link, .hero-chip, .search-button, .tool-link) { position: relative; }
+  :is(.chip-link, .logo, .breadcrumb a, .why-link, .hero-chip, .search-button, .tool-link)::after {
     content: ""; position: absolute; inset-block-start: 50%; inset-inline-start: 50%;
     inline-size: max(100%, 44px); block-size: max(100%, 44px); transform: translate(-50%, -50%);
   }
-  [dir="rtl"] :is(.chip-link, .logo, .breadcrumb a, .why-link, .search-button, .tool-link)::after { transform: translate(50%, -50%); }
+  [dir="rtl"] :is(.chip-link, .logo, .breadcrumb a, .why-link, .hero-chip, .search-button, .tool-link)::after { transform: translate(50%, -50%); }
 }
 .motion-fit { display: grid; justify-items: center; inline-size: 100%; }
 .motion-fit > * { min-inline-size: 0; }
