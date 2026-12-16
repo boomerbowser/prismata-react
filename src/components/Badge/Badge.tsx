@@ -92,7 +92,7 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
       aria-hidden="true"
       className={cx(
         styles['badge'],
-        'pr-resin-haze',
+        'pr-frost-haze',
         'count',
         dot && styles['dot'],
         children ? styles['attached'] : undefined,
