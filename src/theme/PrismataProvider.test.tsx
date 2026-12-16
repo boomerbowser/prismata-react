@@ -220,11 +220,14 @@ describe('PrismataProvider', () => {
   });
 
   /* Re-theming rewrites the container rather than replacing it, and a property
-     the new palette does not declare comes off. Harbor dark declares
-     `contentOwnSurface`; Prism does not. */
+     the new palette does not declare comes off. Every 4.0 palette declares the
+     same roles (R-33), so the case that matters is a product's own palette
+     with a role Prismata's do not have: Prism with one more. */
   it('drops properties the new theme does not declare', () => {
+    const prism = (prismataFlat as { palettes: Record<string, { name: string; modes: Record<string, Record<string, string>> }> }).palettes['prism']!;
+    const own = { ...prism, name: 'Own', modes: { light: { ...prism.modes['light']!, contentOwnSurface: '#E9E2FB' }, dark: { ...prism.modes['dark']!, contentOwnSurface: '#2A2140' } } };
     const { rerender } = render(
-      <PrismataProvider palette="harbor" mode="dark"><span>x</span></PrismataProvider>,
+      <PrismataProvider palette={own as never} mode="dark"><span>x</span></PrismataProvider>,
     );
     const overlay = () => document.querySelectorAll('[data-prismata-overlays]');
     const inner = overlay()[overlay().length - 1] as HTMLElement;
