@@ -245,7 +245,7 @@ describe('PrismataProvider', () => {
      with a role Prismata's do not have: Prism with one more. */
   it('drops properties the new theme does not declare', () => {
     const prism = (prismataFlat as { palettes: Record<string, { name: string; modes: Record<string, Record<string, string>> }> }).palettes['prism']!;
-    const own = { ...prism, name: 'Own', modes: { light: { ...prism.modes['light']!, contentOwnSurface: '#E9E2FB' }, dark: { ...prism.modes['dark']!, contentOwnSurface: '#2A2140' } } };
+    const own = { ...prism, name: 'Own', modes: { light: { ...prism.modes['light']!, contentOwnSurface: '#E9E2FB' }, dark: { ...prism.modes['dark']!, contentOwnSurface: '#2A2140' } } };  // prismata-allow-literal: a product's own palette in a test, one role Prism does not declare
     const { rerender } = render(
       <PrismataProvider palette={own as never} mode="dark"><span>x</span></PrismataProvider>,
     );

@@ -25,10 +25,10 @@ const meta = {
     docs: {
       description: {
         component:
-          'A Mirage scrim with an 80% feathered Haze surface above it. The surface is not Resin, '
-          + 'which is the floating control plane. The scrim beneath a dialog separates it from '
-          + 'the page, with no elevation above. React Aria owns focus containment, its return on '
-          + 'close, Escape and scroll locking.',
+          'Prismata 4.0\'s dialog: a Resin frame holding the Haze reading surface, with the '
+          + 'actions on the Resin below it, over an overlay (Glimmer by default; `overlay` picks '
+          + 'one of the five). React Aria owns focus containment, its return on close, Escape and '
+          + 'scroll locking.',
       },
     },
   },
