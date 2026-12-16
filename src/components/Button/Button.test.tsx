@@ -128,7 +128,7 @@ describe('Button', () => {
   });
 
   it('resolves the secondary pair for every authored palette', () => {
-    for (const palette of ['prism', 'fuchsia', 'cobalt', 'ion', 'amethyst', 'harbor'] as const) {
+    for (const palette of ['prism', 'fuchsia', 'ember', 'ion', 'harbor', 'cobalt', 'graphite', 'fog'] as const) {
       const { unmount } = renderWithPrismata(<Button variant="secondary">B</Button>, { theme: { palette } });
       const scope = screen.getByRole('button').closest('[data-prismata-palette]') as HTMLElement;
       expect(scope.style.getPropertyValue('--pr-secondary'), palette).toMatch(/^#[0-9a-f]{6}$/i);

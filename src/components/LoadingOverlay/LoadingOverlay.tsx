@@ -11,7 +11,7 @@
  * one attribute. This component wraps its region so that it can reach the
  * content and make it inert.
  *
- * `Mirage` is the material, at region scope. It is the same layer a dialog puts
+ * The overlay (`.pr-overlay`) is the material, at region scope. It is the same layer a dialog puts
  * between itself and the scene, doing the same job one level down. It inherits
  * the region's radius, because this region is what is blocked, and a square
  * wash over a rounded panel says the page is.
@@ -56,7 +56,7 @@ export const LoadingOverlay = forwardRef<HTMLDivElement, LoadingOverlayProps>(
         </div>
         {loading ? (
           <>
-            <div className={cx('pr-mirage', styles['scrim'])} />
+            <div className={cx('pr-overlay', styles['scrim'])} />
             {/* The loader sits on a Resin card, so it stands clear of the
                 wash. The card is the wash's sibling, not its child: a backdrop
                 filter inside another one sees only its parent's empty layer,
