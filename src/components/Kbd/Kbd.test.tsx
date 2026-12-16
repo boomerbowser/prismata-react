@@ -9,6 +9,13 @@ describe('Kbd', () => {
     expect(container.querySelector('kbd')).toHaveTextContent('Enter');
   });
 
+  /* 6A (16 December 2026): a cap is static, so its Haze is framed in Frost. */
+  it('is framed in Frost, not Resin', () => {
+    const { container } = renderWithPrismata(<Kbd>K</Kbd>);
+    expect(container.querySelector('kbd')).toHaveClass('pr-frost-haze');
+    expect(container.querySelector('kbd')).not.toHaveClass('pr-resin-haze');
+  });
+
   /* A cap reading "⌘" tells a screen-reader user nothing and a Windows user the
      wrong thing, so the spelled name is what is announced. */
   it('announces the spelled name when the cap shows a symbol', () => {
