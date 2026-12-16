@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { expectNoAxeViolations } from '../../test/axe.js';
 import { renderWithPrismata, screen, act, waitFor } from '../../test/render.js';
 import { Toast, ToastProvider, useToasts } from './Toast.js';
+import { getRecipe } from '../../motion/useMotion.js';
 
 function Raise({ onReady }: { onReady: (api: ReturnType<typeof useToasts>) => void }) {
   const api = useToasts();
@@ -121,7 +122,10 @@ describe('Toast', () => {
     act(() => { screen.getByRole('button', { name: 'Raise' }).click(); });
     act(() => { api!.show({ title: 'First' }); });
 
-    for (let arrival = 0; arrival < 8; arrival += 1) {
+    /* Arrivals continue past the moment a toast on its own clock is gone: its 120ms,
+       its exit recipe's length (read from Prismata: R-42 doubled it) and a margin. */
+    const gone = 120 + (getRecipe('toast-out')?.duration ?? 440) + 200;
+    for (let arrival = 0; arrival < Math.ceil(gone / 90); arrival += 1) {
       // eslint-disable-next-line no-await-in-loop -- the arrivals are the point
       await new Promise((settle) => { setTimeout(settle, 90); });
       // eslint-disable-next-line no-loop-func -- `api` is stable by now
@@ -129,8 +133,7 @@ describe('Toast', () => {
     }
 
     /* No `waitFor`, because the assertion is that it left on time. Its own 120ms
-       plus the 440ms exit puts it gone by about 560ms, well before the last
-       arrival at 720ms. A toast whose clock was restarted by its neighbours
+       plus its exit puts it gone before the last arrival above. A toast whose clock was restarted by its neighbours
        would still be here. It would leave eventually, so waiting for it to go
        would pass either way. */
     const said = screen.getAllByRole('listitem').map((item) => item.textContent ?? '');

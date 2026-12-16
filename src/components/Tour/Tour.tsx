@@ -195,7 +195,7 @@ export function Tour({
                 tests still pass because jsdom measures nothing and has no box to
                 cut. */}
             <div
-              className={cx('pr-mirage', styles['scrim'])}
+              className={cx('pr-overlay', styles['scrim'])}
               /* A stable hook for the gate that checks the hole. The gate must not
                  find the scrim by DOM position, because `FocusTrap` sits between
                  the scrim and the dialog, so the scrim is not the dialog's
@@ -267,7 +267,7 @@ const TourPanel = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement> & { 
 /* The viewport, with a rounded rectangle taken out of it.
  *
  * Written as one `path()` with the even-odd rule instead of a mask or a giant
- * `box-shadow`. Mirage is a filter, so whatever draws the scrim has to be a
+ * `box-shadow`. The overlay is a filter, so whatever draws the scrim has to be a
  * single element that can carry `backdrop-filter`. A spotlight made of four
  * rectangles or of a 9999px shadow cannot.
  *

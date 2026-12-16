@@ -16,8 +16,8 @@
  *
  * ## Three materials, and the catalogue names each
  *
- * "Mirage scrim, Haze decision surface, Resin field shell." The palette is a
- * surface you read and decide from, so it is Haze, and the Mirage beneath lifts
+ * "overlay, Haze decision surface, Resin field shell." The palette is a
+ * surface you read and decide from, so it is Haze, and the overlay beneath lifts
  * it off the page with no added elevation. The search field inside it is a
  * control, so it is Resin: a control plane on a content fill. That is the
  * ordinary field stack, and is not Resin inside Resin.
@@ -54,7 +54,7 @@ import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import { cx } from '../../styles/cx.js';
 import { PresenceExit } from '../../motion/PresenceExit.js';
 import styles from './CommandPalette.module.scss';
-import { MirageWash, washHolder } from '../../overlays/MirageWash.js';
+import { OverlayWash, washHolder } from '../../overlays/OverlayWash.js';
 
 const SearchIcon = (
   <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
@@ -127,9 +127,9 @@ export function CommandPalette({
   const groups = useMemo(() => groupCommands(commands), [commands]);
   /* The recipe scales the whole palette, so it plays on the surface. */
   const [scope, play] = useMotion();
-  /* The catalogue puts the palette on a Mirage scrim, and Mirage washes in and
-     withdraws with Prismata's `mirage` and `mirage-out`, from the preset module. */
-  const wash = usePresetMotion('mirage', 'mirage-out', { active: props.isOpen === true });
+  /* The catalogue puts the palette on an overlay, and the overlay washes in and
+     withdraws with Prismata's `overlay` and `overlay-out`, from the preset module. */
+  const wash = usePresetMotion('overlay', 'overlay-out', { active: props.isOpen === true });
 
   return (
     <AnimatePresence>
@@ -141,7 +141,7 @@ export function CommandPalette({
         >
           {/* The wash is the surface's sibling, not its parent, so the
               surface's own backdrop filter reaches the page (R-37). */}
-          <MirageWash {...wash} />
+          <OverlayWash {...wash} />
           <Modal className={cx(styles['holder'])}>
             <AriaDialog
               ref={scope as never}

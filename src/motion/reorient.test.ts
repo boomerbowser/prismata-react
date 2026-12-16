@@ -10,7 +10,7 @@ describe('reorientRecipe', () => {
      reauthors `drawer-in`, this test fails first. */
   it('starts from a recipe that arrives from the right', () => {
     expect(transforms(drawerIn)[0]).toContain('translateX(105%)');
-    expect(transforms(drawerIn)[0]).toContain('rotateY(-12deg)');
+    expect(transforms(drawerIn)[0]).toContain('rotateY(-24deg)'); /* R-42: twice 3.x's 12deg */
   });
 
   it('returns the recipe untouched when asked for nothing', () => {
@@ -20,7 +20,7 @@ describe('reorientRecipe', () => {
   it('mirrors the inline axis', () => {
     const mirrored = transforms(reorientRecipe(drawerIn, { mirrorInline: true }));
     expect(mirrored[0]).toContain('translateX(-105%)');
-    expect(mirrored[0]).toContain('rotateY(12deg)');
+    expect(mirrored[0]).toContain('rotateY(24deg)');
     /* The overshoot frame flips with the rest of the movement: the panel that
        overshot 8px to the left now overshoots 8px to the right. The expected
        value is derived from the authored recipe, so the test checks mirroring
@@ -43,7 +43,7 @@ describe('reorientRecipe', () => {
   it('turns the movement onto the block axis', () => {
     const block = transforms(reorientRecipe(drawerIn, { toBlockAxis: true }));
     expect(block[0]).toContain('translateY(105%)');
-    expect(block[0]).toContain('rotateX(12deg)');
+    expect(block[0]).toContain('rotateX(24deg)');
     expect(block[0]).not.toContain('translateX');
     expect(block[0]).not.toContain('rotateY');
   });
@@ -51,7 +51,7 @@ describe('reorientRecipe', () => {
   it('turns onto the block axis and back the other way together', () => {
     const block = transforms(reorientRecipe(drawerIn, { toBlockAxis: true, mirrorInline: true }));
     expect(block[0]).toContain('translateY(-105%)');
-    expect(block[0]).toContain('rotateX(-12deg)');
+    expect(block[0]).toContain('rotateX(-24deg)');
   });
 
   /* Physics, offsets and everything that is not a direction are carried through.

@@ -1,13 +1,14 @@
 @use '../../styles/tokens' as *;
 
-/* Badge: a Resin shell with a Haze fill.
+/* Badge: a Frost frame with a Haze fill (R-9, R-10; 6A, 16 December 2026: a
+ * static compact element is framed in Frost).
  *
  * "Pill or circle; never smaller than legible." Both come from one rule: a
  * circle is a pill whose content is narrower than its own minimum size, so the
  * shape follows the content. One digit is a circle and three digits is a pill,
  * with no variant for either.
  *
- * That rule is Prismata's count size from 2.3.0, `.pr-resin-haze.count`, which the
+ * That rule is Prismata's count size, `.pr-frost-haze.count` (the Haze on `::after`), which the
  * badge wears: the 20px minimum, the pill radius, no block padding, the Haze pad
  * filled to the badge's own edge, weight 700 in tabular figures. The tag sizing
  * does not fit a badge: its 8px inset leaves a pad a few pixels across, and its
@@ -30,7 +31,7 @@ $badge-ring-width: 2px;
 
 /* A dot only signals presence, so it carries no Haze fill. There is no label
    underneath it to protect. */
-.dot::before { display: none; }
+.dot::after { display: none; }
 
 .host {
   position: relative;

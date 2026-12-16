@@ -6,9 +6,10 @@
  * close, Escape handling, scroll locking and `aria-modal`. Prismata owns the
  * materials and the movement.
  *
- * The surface is Haze, not Resin. Resin is the floating control plane. A dialog
- * is content to be read, so it is an 80% feathered content fill, and the Mirage
- * scrim beneath it separates it from the page. It has no elevation above.
+ * The surface is Prismata 4.0's dialog (R-9, R-26): a Resin frame, `.pr-dialog`,
+ * holding the reading surface, `.pr-dialog-reading` (Haze, radius 18), with the
+ * actions on the Resin 16pt below it. The overlay beneath separates it from the
+ * page: Glimmer by default, or the one the provider or `overlay` names (R-20).
  *
  * The body scrolls and the surface does not, so a dialog that overflows on a
  * phone still works. A surface that both carries a material and scrolls cannot
@@ -35,7 +36,8 @@ import { ScrollArea } from '../ScrollArea/ScrollArea.js';
 import { cx } from '../../styles/cx.js';
 import { SurfaceProvider } from '../../overlays/surface.js';
 import styles from './Dialog.module.scss';
-import { MirageWash, washHolder } from '../../overlays/MirageWash.js';
+import { OverlayWash, washHolder } from '../../overlays/OverlayWash.js';
+import type { PrismataOverlay } from '../../theme/types.js';
 
 export interface DialogProps extends Omit<ModalOverlayProps,
   'className' | 'children' | 'style' | 'onAnimationStart' | 'onAnimationEnd' | 'onAnimationIteration'> {
@@ -61,6 +63,11 @@ export interface DialogProps extends Omit<ModalOverlayProps,
    * then announces it as an alert as well as moving into it.
    */
   role?: 'dialog' | 'alertdialog';
+  /**
+   * The overlay beneath this dialog (R-20). Without it the dialog takes the
+   * provider's, Glimmer by default.
+   */
+  overlay?: PrismataOverlay;
 }
 
 /* React's DOM `onAnimationStart` event and Motion's lifecycle callback of the
@@ -72,15 +79,15 @@ const MotionDialog = motion.create(
   AriaDialog as React.ForwardRefExoticComponent<SurfaceProps & React.RefAttributes<HTMLElement>>,
 );
 
-export function Dialog({ title, children, actions, className, role = 'dialog', ...props }: DialogProps): React.JSX.Element {
+export function Dialog({ title, children, actions, className, role = 'dialog', overlay, ...props }: DialogProps): React.JSX.Element {
   const titleId = useId();
-  /* The catalogue gives a dialog three movements. `mirage` and `mirage-out` are
+  /* The catalogue gives a dialog three movements. `overlay` and `overlay-out` are
      the scrim's wash, the chromatic diffusion revealing from an edge and
      withdrawing toward the opposite one. `dismiss` is the surface's departure. A
      dialog is anchored to the page, so its dismissal fades and does not fall.
-     The Haze surface has no arrival of its own. It is defined by its paint, and
-     the scrim's reveal brings it in. */
-  const wash = usePresetMotion('mirage', 'mirage-out', { active: props.isOpen === true });
+     The surface has no arrival of its own. It is defined by its paint, and the
+     scrim's reveal brings it in. */
+  const wash = usePresetMotion('overlay', 'overlay-out', { active: props.isOpen === true });
   const dismissal = usePresetMotion(null, 'dismiss', { anchored: true, active: props.isOpen === true });
 
   return (
@@ -93,7 +100,7 @@ export function Dialog({ title, children, actions, className, role = 'dialog', .
         >
           {/* The wash is the surface's sibling, not its parent, so the
               surface's own backdrop filter reaches the page (R-37). */}
-          <MirageWash {...wash} />
+          <OverlayWash {...wash} overlay={overlay} />
           <Modal className={cx(styles['modal'])}>
             <MotionDialog
               role={role}
@@ -101,22 +108,28 @@ export function Dialog({ title, children, actions, className, role = 'dialog', .
               className={cx(styles['dialog'], 'pr-dialog', className)}
               {...dismissal}
             >
-              <Heading slot="title" id={titleId} className={cx(styles['title'])}>
-                {title}
-              </Heading>
-              {/* A dialog is a reading surface, so its scrollbar is the Frost one.
-                  It is on the body and not the surface, because the surface
-                  carries the material. */}
-              <ScrollArea variant="frost" className={cx('pr-dialog-body', styles['body'])}>
-                {/* A dialog is Haze, so anything opened from inside it opens on
-                    top of Haze and recesses instead of floating. Resin never
-                    contains Resin. The DOM cannot express this, because an
-                    overlay is portalled to `body` and loses its nesting. */}
-                <SurfaceProvider surface="haze">{children}</SurfaceProvider>
-              </ScrollArea>
+              {/* The reading surface: Haze inside the Resin frame (R-9). The
+                  title stays out of the scroller so it remains visible. */}
+              <div className={cx('pr-dialog-reading', styles['reading'])}>
+                <Heading slot="title" id={titleId} className={cx(styles['title'])}>
+                  {title}
+                </Heading>
+                {/* A dialog is a reading surface, so its scrollbar is the Frost one.
+                    It is on the body and not the surface, because the surface
+                    carries the material. */}
+                <ScrollArea variant="frost" className={cx('pr-dialog-body', styles['body'])}>
+                  {/* The reading surface is Haze, so anything opened from inside
+                      it opens on top of Haze and recesses instead of floating.
+                      The DOM cannot express this, because an overlay is
+                      portalled to `body` and loses its nesting. */}
+                  <SurfaceProvider surface="haze">{children}</SurfaceProvider>
+                </ScrollArea>
+              </div>
+              {/* The actions sit on the Resin frame, 16pt below the reading
+                  surface (core's spacing), never inside the scroller. */}
               {actions ? (
                 <footer className={cx(styles['actions'])}>
-                  <SurfaceProvider surface="haze">{actions}</SurfaceProvider>
+                  <SurfaceProvider surface="resin">{actions}</SurfaceProvider>
                 </footer>
               ) : null}
             </MotionDialog>

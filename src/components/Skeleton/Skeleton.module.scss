@@ -11,7 +11,6 @@
   display: block;
   min-block-size: calc(var(--pr-text-body-leading) * var(--pr-text-body-size));
   border-radius: $pr-choice-box-radius;
-  background: var(--pr-surface-alt);
 }
 
 /* Visually hidden. The words are the announcement, not a caption. */
@@ -32,7 +31,6 @@
   overflow: hidden;
   inline-size: 100%;
   border-radius: $pr-choice-box-radius;
-  background: var(--pr-surface-alt);
 }
 
 /* A line is as tall as a line of the text it stands for. The leading tokens are
@@ -44,17 +42,9 @@
 .box[data-shape='block'] { block-size: $pr-spacing-2xl; border-radius: $pr-shape-content-radius; }
 .box[data-shape='circle'] { inline-size: $pr-spacing-2xl; block-size: $pr-spacing-2xl; border-radius: 50%; }
 
-/* The sweep is Prismata's `skeleton-sweep` (D-19, 2.2.0), which moves this
-   highlight's background position from 200% to -200%. The highlight is part of
-   the box's own background so the recipe can reach it. Motion cannot animate a
-   pseudo-element. At rest it sits wholly outside the box, which is also the
-   reduced-motion state: a plain filled placeholder. */
-.box {
-  background-image: linear-gradient(90deg, transparent 40%, var(--pr-surface) 50%, transparent 60%);
-  background-size: 200% 100%;
-  background-repeat: no-repeat;
-  background-position: 200% 0;
-}
+/* The fill and the band are core's (Prismata 4.0: .pr-skeleton-item inside the
+   .pr-skeleton group): bone, 12% toward the text in dark (R-44 5A), and one 40%
+   band crossing the whole group (R-8), held still under reduced motion. */
 
 /* The sweep is the only movement, so removing it leaves the shape as legible as
    it was: a filled placeholder. With no movement the highlight stays outside the

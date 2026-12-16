@@ -12,7 +12,7 @@
  * user gets the same feedback a pointer user gets. Binding to `onClick` would
  * exclude them.
  */
-import { forwardRef, type ReactNode } from 'react';
+import { forwardRef, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Button as AriaButton, type ButtonProps as AriaButtonProps } from 'react-aria-components';
 import { useMotion } from '../../motion/useMotion.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
@@ -48,6 +48,10 @@ export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger' | 'resi
  */
 export type ButtonShape = 'pill' | 'card';
 
+/** The state families a control can be drawn in (Prismata 4.0, P-40 A), for a state
+ *  the pseudo-classes and ARIA cannot express. */
+export type PrismataStateFamily = 'rest' | 'convex' | 'dipped' | 'selected' | 'held' | 'quiet' | 'raised' | 'lift';
+
 export interface ButtonProps extends Omit<AriaButtonProps, 'className' | 'style' | 'children'> {
   children?: ReactNode;
   variant?: ButtonVariant;
@@ -66,6 +70,16 @@ export interface ButtonProps extends Omit<AriaButtonProps, 'className' | 'style'
    * control support it.
    */
   isSelected?: boolean;
+  /** Held while work it started is pending (R-6): `aria-busy`, and the loading ring
+   *  opens before the label. Not disabled: a held button never reads as disabled.
+   *  Pass `false` (not nothing) to a button that can load, so its slot can open and
+   *  close on its own tracks. */
+  isPending?: boolean;
+  /** A button with a glyph and no label: a loading ring takes the glyph's place,
+   *  centred, with no gap (R-50). Give it an `aria-label`. */
+  iconOnly?: boolean;
+  /** A state family to draw, as `data-prismata-state` (P-40 A). */
+  state?: PrismataStateFamily;
   className?: string;
   style?: React.CSSProperties;
 }
@@ -92,13 +106,24 @@ const VARIANT_CLASS: Record<ButtonVariant, string | undefined> = {
   resin: undefined,
 };
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { children, variant = 'resin', shape = 'pill', isSelected, className, style, ...props },
+  { children, variant = 'resin', shape = 'pill', isSelected, isPending, iconOnly, state, className, style, ...props },
   forwardedRef,
 ) {
   /* `once` coalesces a repeat of the same recipe while it is still running, so a
      held key repeating does not restart the press animation on every repeat.
      The scope is Motion's, and it cancels anything in flight on unmount. */
   const [scope, play] = useMotion({ once: true });
+  /* Held (R-6) is aria-busy on the element. React Aria passes only the attributes
+     it knows, and its own isPending marks the button aria-disabled, which Prismata's
+     held recipe deliberately leaves alone (a held button never reads as disabled),
+     so the attribute is set here. */
+  const own = useRef<HTMLButtonElement | null>(null);
+  useLayoutEffect(() => {
+    const node = own.current;
+    if (!node) return;
+    if (isPending) node.setAttribute('aria-busy', 'true');
+    else node.removeAttribute('aria-busy');
+  }, [isPending]);
 
   /* `pr-button` makes Prismata the painter: core keys the Resin material on the
      `button` element and the geometry on this class, so wearing the class is all
@@ -108,6 +133,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     'pr-button',
     VARIANT_CLASS[variant],
     shape === 'card' && styles['card'],
+    iconOnly && 'icon-only',
     className,
   );
 
@@ -117,8 +143,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   return (
     <AriaButton
       {...props}
-      ref={mergeRefs<HTMLButtonElement>(scope as never, forwardedRef)}
+      ref={mergeRefs<HTMLButtonElement>(scope as never, own, forwardedRef)}
       {...(isSelected === undefined ? {} : { 'aria-pressed': isSelected })}
+      {...(state ? { 'data-prismata-state': state } : {})}
       className={classes}
       {...(style ? { style } : {})}
       onPressStart={(event) => {
@@ -130,7 +157,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         props.onHoverStart?.(event);
       }}
     >
-      {children}
+      {/* The ring sits first, in the slot core's stylesheet opens before the label;
+          the label sits in the face, the bulge hover shows (P-39 A). */}
+      {isPending !== undefined && <span className="pr-loading-ring" aria-hidden="true" />}
+      <span className="pr-button-face">{children}</span>
     </AriaButton>
   );
 });

@@ -15,8 +15,8 @@ importers:
         specifier: ^3.6.8
         version: 3.6.8
       '@prismata/core':
-        specifier: ^3.2.2
-        version: 3.2.2(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+        specifier: 4.0.0-alpha.1
+        version: 4.0.0-alpha.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       d3-geo:
         specifier: ^3.1.1
         version: 3.1.1
@@ -211,8 +211,8 @@ importers:
         specifier: ^3.12.4
         version: 3.12.4
       '@prismata/core':
-        specifier: ^3.2.2
-        version: 3.2.2(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+        specifier: 4.0.0-alpha.1
+        version: 4.0.0-alpha.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@prismata/react':
         specifier: workspace:*
         version: link:../..
@@ -1863,8 +1863,8 @@ packages:
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
 
-  '@prismata/core@3.2.2':
-    resolution: {integrity: sha512-AontWbxVgbV27rKwahy39EyAw0jIGmEWH7zY1qR+nXlZvnpzfIVSv3DlHoESnY40+JnON+c6FigkLM0VTT+u4Q==}
+  '@prismata/core@4.0.0-alpha.1':
+    resolution: {integrity: sha512-1dMXz7pw23mnOzcchRAzEsQjpb0t+OrtKfECa4O9IcH4ayB2njOAmKAYQ98mO7gEO1pVXdICob3vEKGKTivL3w==}
 
   '@react-types/shared@3.36.1':
     resolution: {integrity: sha512-AzsuD9OfxTOZMMvTRhlN3oHBwOmFN7tDh27LzqmHt4+uOgPhJT7ZM7/kVs/8/o0WxayMUIk3hBmCFRHv1FUoag==}
@@ -3279,6 +3279,7 @@ packages:
   glob@13.0.6:
     resolution: {integrity: sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   graceful-fs@4.2.11:
     resolution: {integrity: sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==}
@@ -6355,7 +6356,7 @@ snapshots:
 
   '@polka/url@1.0.0-next.29': {}
 
-  '@prismata/core@3.2.2(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+  '@prismata/core@4.0.0-alpha.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
       gsap: 3.15.0
       motion: 13.4.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
