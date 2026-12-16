@@ -44,8 +44,8 @@ export default function Home() {
     <div className="home">
       <section className="hero">
         <div className="hero-copy">
-          <NextLink className="hero-chip" href="/getting-started">
-            <span className="hero-chip-tag">Alpha</span> <bdi>{VERSION}</bdi> is on npm
+          <NextLink className="hero-chip pr-frost-haze" href="/getting-started">
+            <span className="hero-chip-tag">Alpha</span><span className="hero-chip-version"><bdi>{VERSION}</bdi> is on npm</span>
           </NextLink>
           <h1 className="hero-title">React components with real depth, and nothing left out.</h1>
           <p className="hero-lead">
