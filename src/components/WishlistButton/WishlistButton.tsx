@@ -81,7 +81,7 @@ export const WishlistButton = forwardRef<HTMLButtonElement, WishlistButtonProps>
           {...shared}
           label={label}
           icon={Heart}
-          variant="resin"
+          variant="neutral"
           circle
           className={cx(styles['wish'], className)}
         />

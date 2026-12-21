@@ -1425,7 +1425,7 @@ for (const [id, selector, what] of DISABLED) {
     ['haze', 'data-display-card--default', '[class*="_card_"]', 'pr-haze'],
     ['resin', 'data-display-image-compare--default', '[class*="_grip_"]', 'pr-resin'],
     ['resin-panel', 'overlays-floating-surfaces--window', '[class*="_window_"]', 'pr-resin panel'],
-    ['control', 'actions-button--resin', 'button[class*="_button_"]', 'pr-button'],
+    ['control', 'actions-button--neutral', 'button[class*="_button_"]', 'pr-button'],
     ['compact', 'data-display-badge--default', '[class*="_badge_"]', 'pr-resin-haze count'],
     ['group', 'actions-icon-group-and-floating--groups', '.pr-group', 'pr-group'],
     ['stone', 'data-display-caption--overlaid', '[class*="_caption_"]', 'pr-stone'],

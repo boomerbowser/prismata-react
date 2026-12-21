@@ -43,6 +43,22 @@ describe('Button', () => {
     expect(screen.getByRole('button', { name: 'Done' }).dataset['prismataState']).toBe('raised');
   });
 
+  /* R4-1: the component model calls the default variant `neutral`; `resin`, its
+     3.x name, still paints the same control and warns once. */
+  it('defaults to neutral, and keeps resin as an alias that warns once', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    renderWithPrismata(<><Button>A</Button><Button variant="neutral">B</Button></>);
+    expect(warn).not.toHaveBeenCalled();
+    const a = screen.getByRole('button', { name: 'A' });
+    const b = screen.getByRole('button', { name: 'B' });
+    expect(b.className).toBe(a.className);
+    renderWithPrismata(<><Button variant="resin">C</Button><Button variant="resin">D</Button></>);
+    expect(screen.getByRole('button', { name: 'C' }).className).toBe(a.className);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]?.[0])).toContain('use "neutral"');
+    warn.mockRestore();
+  });
+
   it('renders a real button with its label as the accessible name', () => {
     renderWithPrismata(<Button>Save</Button>);
     const button = screen.getByRole('button', { name: 'Save' });

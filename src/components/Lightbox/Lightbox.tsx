@@ -179,18 +179,18 @@ export function Lightbox({
               <IconButton
                 label={zoomOutLabel}
                 icon={MinusIcon}
-                variant="resin"
+                variant="neutral"
                 isDisabled={zoom <= MIN_ZOOM}
                 onPress={() => change(-STEP)}
               />
               <IconButton
                 label={zoomInLabel}
                 icon={PlusIcon}
-                variant="resin"
+                variant="neutral"
                 isDisabled={zoom >= MAX_ZOOM}
                 onPress={() => change(STEP)}
               />
-              <CloseButton closes={label} variant="resin" slot="close" />
+              <CloseButton closes={label} variant="neutral" slot="close" />
             </div>
           </div>
 

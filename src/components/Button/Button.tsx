@@ -17,6 +17,8 @@ import { Button as AriaButton, type ButtonProps as AriaButtonProps } from 'react
 import { useMotion } from '../../motion/useMotion.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { cx } from '../../styles/cx.js';
+import { prismataStateProps, type PrismataStateFamily } from '../../theme/state.js';
+import { warnDeprecated } from '../../utils/deprecated.js';
 import styles from './Button.module.scss';
 
 /**
@@ -28,7 +30,7 @@ import styles from './Button.module.scss';
  * which Prismata 3.1 restored after Meridian's ruling of 28 November 2026, once
  * every palette carried the pair. It marks an action of the same kind as the
  * primary and lower rank; a view still has one `primary`. Withdrawn on 22
- * September 2026, its meaning then was the neutral control, which is `resin`.
+ * September 2026, its meaning then was the neutral control, which is `neutral`.
  *
  * `danger` follows `.pr-button.danger`, which Prismata 2.1.0 restored as an
  * independent boundary instead of a fill. A destructive action keeps the
@@ -37,7 +39,14 @@ import styles from './Button.module.scss';
  * the palettes may not redefine. When Prismata and a library diverge, the
  * library adopts.
  */
-export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger' | 'resin';
+export type ButtonVariant =
+  | 'neutral'
+  | 'primary'
+  | 'secondary'
+  | 'quiet'
+  | 'danger'
+  /** @deprecated Since 1.0.0-alpha.1: use `neutral`, the component model's name (R4-1). */
+  | 'resin';
 
 /**
  * Shape.
@@ -48,9 +57,7 @@ export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger' | 'resi
  */
 export type ButtonShape = 'pill' | 'card';
 
-/** The state families a control can be drawn in (Prismata 4.0, P-40 A), for a state
- *  the pseudo-classes and ARIA cannot express. */
-export type PrismataStateFamily = 'rest' | 'convex' | 'dipped' | 'selected' | 'held' | 'quiet' | 'raised' | 'lift';
+export type { PrismataStateFamily };
 
 export interface ButtonProps extends Omit<AriaButtonProps, 'className' | 'style' | 'children'> {
   children?: ReactNode;
@@ -100,18 +107,20 @@ const VARIANT_CLASS: Record<ButtonVariant, string | undefined> = {
   /* An independent boundary instead of a fill, so the label's contrast never
      depends on a status colour. */
   danger: 'danger',
-  /* Resin is the base surface Prismata already applies to every `<button>`, so
-     this variant adds no class. It exists so `variant="resin"` can be written
-     explicitly. */
+  /* The neutral control: the Resin shell and Haze pad Prismata already applies
+     to every `<button>`, so this variant adds no class. */
+  neutral: undefined,
+  /* The neutral control's 3.x name, kept as an alias (R4-1). */
   resin: undefined,
 };
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { children, variant = 'resin', shape = 'pill', isSelected, isPending, iconOnly, state, className, style, ...props },
+  { children, variant = 'neutral', shape = 'pill', isSelected, isPending, iconOnly, state, className, style, ...props },
   forwardedRef,
 ) {
   /* `once` coalesces a repeat of the same recipe while it is still running, so a
      held key repeating does not restart the press animation on every repeat.
      The scope is Motion's, and it cancels anything in flight on unmount. */
+  if (variant === 'resin') warnDeprecated('button-variant:resin', 'the Button variant "resin" is deprecated since 1.0.0-alpha.1; use "neutral".');
   const [scope, play] = useMotion({ once: true });
   /* Held (R-6) is aria-busy on the element. React Aria passes only the attributes
      it knows, and its own isPending marks the button aria-disabled, which Prismata's
@@ -145,7 +154,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       {...props}
       ref={mergeRefs<HTMLButtonElement>(scope as never, own, forwardedRef)}
       {...(isSelected === undefined ? {} : { 'aria-pressed': isSelected })}
-      {...(state ? { 'data-prismata-state': state } : {})}
+      {...prismataStateProps(state)}
       className={classes}
       {...(style ? { style } : {})}
       onPressStart={(event) => {

@@ -183,14 +183,14 @@ export const Gallery = forwardRef<HTMLDivElement, GalleryProps>(function Gallery
               <IconButton
                 label={previousLabel}
                 icon={BackIcon}
-                variant="resin"
+                variant="neutral"
                 isDisabled={active === 0}
                 onPress={() => move(active - 1)}
               />
               <IconButton
                 label={nextLabel}
                 icon={ForwardIcon}
-                variant="resin"
+                variant="neutral"
                 isDisabled={active === items.length - 1}
                 onPress={() => move(active + 1)}
               />

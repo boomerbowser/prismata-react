@@ -37,7 +37,8 @@ const meta = {
           + 'same glass rim every other control has. The colour is in the fill and not the '
           + 'perimeter, because a fill painted on the button itself sits behind the inset Haze '
           + 'layer and shows only as a ring. '
-          + '`resin` is the default: the base surface with the neutral reading pad. `quiet` is '
+          + '`neutral` is the default (its 3.x name, `resin`, still works and warns once): the '
+          + 'Resin shell with the neutral reading pad. `quiet` is '
           + 'the same shell with no pad at all, so the label sits directly on the material.\n\n'
           + '`secondary` paints the same fill in `--pr-secondary` with `--pr-on-secondary`: the '
           + 'palette\'s companion given tested tones (Prismata 3.1). It marks an action of the '
@@ -52,8 +53,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Resin: Story = {
-  args: { variant: 'resin' },
+export const Neutral: Story = {
+  args: { variant: 'neutral' },
 };
 
 /** The Haze reading fill in `--pr-primary`, with `--pr-on-primary` as the ink:
@@ -94,7 +95,7 @@ export const AllVariants: Story = {
     <div style={{ display: 'flex', gap: 'var(--pr-space)', flexWrap: 'wrap', alignItems: 'center' }}>
       <Button variant="primary">Primary</Button>
       <Button variant="secondary">Secondary</Button>
-      <Button variant="resin">Resin</Button>
+      <Button variant="neutral">Neutral</Button>
       <Button variant="quiet">Quiet</Button>
       <Button shape="card">Card shaped</Button>
       <Button isDisabled>Disabled</Button>
