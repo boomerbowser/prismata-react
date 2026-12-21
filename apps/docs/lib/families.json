@@ -1,5 +1,5 @@
 {
-  "$description": "Compound sub-elements that share their parent's page. Only parts that cannot be used, or mean nothing, outside the parent are grouped. Read by lib/site.ts; scripts/check-names.mjs fails on a member the catalogue does not publish.",
+  "$description": "Compound sub-elements that share their parent's page. Only parts that cannot be used, or mean nothing, outside the parent are grouped. Read by lib/site.ts; scripts/check-names.ts fails on a member the catalogue does not publish.",
   "families": {
     "radio-group": {
       "members": [

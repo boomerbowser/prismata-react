@@ -215,10 +215,10 @@ Three layers, in cascade order:
 3. **Consumer overrides**: custom properties, scoped to a `PrismataProvider` subtree or to
    a single component through `style`.
 
-**Values enter in one place.** `scripts/build-tokens.mjs` reads Prismata's resolved
+**Values enter in one place.** `scripts/build-tokens.ts` reads Prismata's resolved
 export and writes `src/styles/_tokens.scss` and `src/theme/tokens.generated.ts`. Both are
 gitignored, because a committed generated file eventually gets edited by hand.
-`scripts/lint-tokens.mjs` fails the build on a hard-coded colour or length anywhere else.
+`scripts/lint-tokens.ts` fails the build on a hard-coded colour or length anywhere else.
 It caught one in its own first test run.
 
 **What is a SCSS variable and what is a custom property** follows one rule. A value that
@@ -571,8 +571,8 @@ Each slice: implement, story, test, axe check, visual evidence, `parity.json` st
 report. Order follows dependency and not the catalogue's own order. A component is not
 done until `parity.json` says `implemented`.
 
-A story is the address that three of the six gates use. `verify-targets.mjs`, the
-rendered half of `verify-theme.mjs` and the visual frames all reach a component by
+A story is the address that three of the six gates use. `verify-targets.ts`, the
+rendered half of `verify-theme.ts` and the visual frames all reach a component by
 navigating to a story ID. A component with no story is therefore outside those gates,
 and the suite stays green. Slice I was shipped without stories and CI passed. Writing
 them afterwards turned three gates red on three real defects. No unit test could have
@@ -581,7 +581,7 @@ defect was in the tree around it. The third was a 32px-wide target, which jsdom 
 see: it reports every box as zero. See R-18 in `docs/closed-issues.md`.
 
 A component that carries a finger target therefore also needs a case in
-`scripts/verify-targets.mjs`, and `LEAST_PROBES` raised to the new count. A state that
+`scripts/verify-targets.ts`, and `LEAST_PROBES` raised to the new count. A state that
 matters and is reachable only by operating a control, such as a collapsed rail or a modal
 window, needs a story of its own, because a gate can address a story and cannot address
 a state behind a click.
@@ -593,8 +593,8 @@ Repo, build, tokens, theme, motion, testing, Storybook, `llms.txt`.
 - [x] Repository, separate from the design system, remote `boomerbowser/prismata-react`
 - [x] `package.json` as `@prismata/react`; Vite library build; ESM + CJS; `preserveModules`
 - [x] TypeScript strict with the stricter flags; declarations emitted by `tsc`
-- [x] `scripts/build-tokens.mjs`: the single point where values enter
-- [x] `scripts/lint-tokens.mjs`: fails on a hard-coded colour or length
+- [x] `scripts/build-tokens.ts`: the single point where values enter
+- [x] `scripts/lint-tokens.ts`: fails on a hard-coded colour or length
 - [x] `PrismataProvider`, the theme object, six hooks, per-element scoping, 7 tests.
   Since R-12 there is also a browser gate that every property the stylesheets read
   resolves on the themed scope and on the container that overlays are portalled
@@ -997,7 +997,7 @@ sets itself.
 
   The browser found one more. A tab was a 36px target against a stated 44px
   floor, as the segmented control's pills had been since they shipped. See
-  `scripts/verify-targets.mjs`, which now measures it.
+  `scripts/verify-targets.ts`, which now measures it.
 - [x] **`anchor` and `nav-link`.** Both require an `href`. That is the
   catalogue's rule, "a link that acts is a button, not a link", and the type
   enforces it. React Aria renders a `<span role="link">` when given none. The
@@ -1034,7 +1034,7 @@ sets itself.
   which entry is active and `useHeadingInView` ships beside it.
 
   There were four defects, and the last three are the reason
-  `scripts/verify-behaviour.mjs` now exists:
+  `scripts/verify-behaviour.ts` now exists:
 
   - The tree animated its own rows on first render. The mechanism was React's
     effect ordering, children before parents. That ordering does not apply,
@@ -1625,7 +1625,7 @@ behind them would have to be the size of text that has not been measured yet.
 licence. Every element on the screen is still written here, because a charting
 library that owned the markup would also own the materials, the focus ring and
 the forced-colours behaviour, and none of those would be Prismata's.
-`check-bundle.mjs` caught all five being vendored into `dist/` the first time
+`check-bundle.ts` caught all five being vendored into `dist/` the first time
 the charts were built.
 
 **What a reviewer found.** Three defects passed every gate in the slice, because
@@ -2724,12 +2724,12 @@ separate project nobody finishes.
 - [ ] The component page template, fed from the catalogue, the surfaces and the manifest
 - [x] One page per surface from `surface-recipes.json` (R-Q1): the use, a specimen of every wearable selector, the recipe and its four fallbacks, each variant, and every catalogue entry made of it
 - [ ] MDX set in `Prose`
-- [x] A build check that fails on a surface, recipe or catalogue entry the installed core does not publish (`apps/docs/scripts/check-names.mjs`: every `pr-` class a page names, every surface id, every catalogue surface)
+- [x] A build check that fails on a surface, recipe or catalogue entry the installed core does not publish (`apps/docs/scripts/check-names.ts`: every `pr-` class a page names, every surface id, every catalogue surface)
 - [ ] Guides: getting started per framework (webpack or esbuild where there is no bundler), theming, tokens, materials and surfaces, motion, accessibility, forms
 - [ ] Migration notes from Mantine, MUI, Ant Design and PrimeReact
 - [ ] Local search; `llms.txt` and the component manifest served from the site
 
-<!-- slice-r:start (generated by scripts/sync-slice-r.mjs; edit tasks.json in Prismata) -->
+<!-- slice-r:start (generated by scripts/sync-slice-r.ts; edit tasks.json in Prismata) -->
 ### R: Media, text and recipe parity
 
 Added 2 October 2026 from Meridian's brief of that day. The proposal is

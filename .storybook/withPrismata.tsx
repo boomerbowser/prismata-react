@@ -155,7 +155,7 @@ const NUMBER = (value: string | number | undefined, fallback: number): number =>
  *
  * Two kinds of story pin. One is a component whose subject is an environment,
  * such as a Frost panel at 85% tint or a control at the elevation floor. The
- * other is a browser gate: `verify-materials.mjs` opens a story and measures
+ * other is a browser gate: `verify-materials.ts` opens a story and measures
  * it, and the measurement needs a fixed environment, not whatever the last
  * reviewer left in the toolbar.
  *

@@ -72,7 +72,7 @@ jobs:
           version: 11
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
           cache-dependency-path: prismata-react/pnpm-lock.yaml
 
@@ -98,7 +98,7 @@ jobs:
       # controls". It runs before the tests because it is cheap and because a
       # story nobody can operate makes every screenshot beneath it evidence
       # about the wrong thing.
-      - run: node scripts/verify-stories.mjs
+      - run: node scripts/verify-stories.ts
 
       # Both projects: unit in jsdom, and every story mounted in a real Chromium
       # with its play function and its accessibility checks. The second needs a
@@ -197,7 +197,7 @@ jobs:
 
       - name: Measure and drive the built stories
         run: |
-          node scripts/serve-static.mjs storybook-static 6006 &
+          node scripts/serve-static.ts storybook-static 6006 &
           for _ in $(seq 1 40); do
             curl -sf http://127.0.0.1:6006/index.json >/dev/null && break
             sleep 0.5

@@ -5,7 +5,7 @@ import { Button } from '../../components/Button/Button.js';
 /* The parity specimens.
  *
  * One bare element per Prismata material, carrying nothing but the material, so
- * `scripts/verify-materials.mjs` can put it beside the same primitive in
+ * `scripts/verify-materials.ts` can put it beside the same primitive in
  * Prismata's own preview and compare the computed style. A component would add
  * its own decisions (a button's radius, a card's padding), and the comparison
  * would measure those instead.

@@ -145,7 +145,7 @@ export type AriaProp = keyof typeof ARIA_PROPS;
  * The callbacks, named once and explicitly.
  *
  * This is a flat list rather than a derivation from the table by category
- * because `scripts/verify-stories.mjs` has to know the same set and reads this
+ * because `scripts/verify-stories.ts` has to know the same set and reads this
  * file as text. A regex over a nested object literal is an unreliable way to
  * learn it: a lazy match over one single-line entry swallows the entries after
  * it. A flat list is greppable, and the assertion below keeps it in agreement

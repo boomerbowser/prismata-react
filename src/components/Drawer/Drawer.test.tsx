@@ -57,7 +57,7 @@ describe('Drawer', () => {
 
      React Aria does not set `aria-modal`. It marks the rest of the page `inert`,
      which removes it from the accessibility tree and from the tab order. jsdom
-     does not apply that attribute, so `scripts/verify-behaviour.mjs` asserts
+     does not apply that attribute, so `scripts/verify-behaviour.ts` asserts
      that half of modality in a browser. These tests check the half jsdom can
      see. */
   it('is a real dialog when modal, named by its heading', () => {

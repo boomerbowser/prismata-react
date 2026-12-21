@@ -7,7 +7,7 @@
  * Deliberately absent: the catalogue's `parity` field. It is an internal
  * measure and never reaches a page or the browser (Meridian, 26 November
  * 2026). It is dropped here, at the door, before anything is passed to a
- * client component, and scripts/check-parity.mjs fails the build if the
+ * client component, and scripts/check-parity.ts fails the build if the
  * exported site contains it. */
 import catalogue from '@prismata/core/catalogue';
 import surfaceRecipes from '@prismata/core/surface-recipes';
@@ -170,7 +170,7 @@ export const pageFor = (id: string): Page | undefined =>
   pageById.get(id) ?? pageById.get(memberOf.get(id) ?? '');
 
 /* The export a catalogue name refers to, matched against what the library
-   really exports (lib/exports.generated.json, from scripts/extract-props.mjs).
+   really exports (lib/exports.generated.json, from scripts/extract-props.ts).
    No match, no import line: a guessed name is worse than none. */
 const norm = (s: string) => s.toLowerCase().replace(/colour/g, 'color').replace(/centre/g, 'center').replace(/[\s-]/g, '');
 const exportByName = new Map((exportsList as string[]).map((e) => [norm(e), e]));

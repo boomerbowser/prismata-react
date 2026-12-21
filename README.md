@@ -121,7 +121,7 @@ The specification is `@prismata/core/docs/colors.md` ("Generated palettes") and
 
 `@prismata/core` is a dependency, installed from npm at `^3.2.2`.
 
-Design values enter the library in one place. `scripts/build-tokens.mjs` reads
+Design values enter the library in one place. `scripts/build-tokens.ts` reads
 Prismata's generated export and writes `src/styles/_tokens.scss` and
 `src/theme/tokens.generated.ts`. Both files are gitignored. `pnpm lint:tokens`
 fails on a hard-coded colour or length anywhere else in the source.

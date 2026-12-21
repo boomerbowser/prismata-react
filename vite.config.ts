@@ -7,6 +7,7 @@
  */
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import autoprefixer from 'autoprefixer';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -17,6 +18,10 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 
 export default defineConfig({
   plugins: [react()],
+  /* PostCSS is configured here rather than in a postcss.config file, so the
+     configuration is TypeScript like the rest of the library. Storybook's Vite
+     builder reads this file too. */
+  css: { postcss: { plugins: [autoprefixer()] } },
   build: {
     lib: {
       /* Three entry points. Blocks ship from their own (`@prismata/react/blocks`),
@@ -44,7 +49,7 @@ export default defineConfig({
 
          The `d3-*` modules and their own dependencies are dependencies that a
          consumer installs once, and a copy inlined here would sit beside
-         whatever else in the application already uses them. `check-bundle.mjs`
+         whatever else in the application already uses them. `check-bundle.ts`
          fails when a dependency is missing from this list. */
       external: (id) => /^(react|react-dom|react\/|react-dom\/|react-aria|react-aria-components|react-stately|@react-|@internationalized\/|@prismata\/core|motion|motion-dom|motion-utils|qrcode\.react|react-imask|imask|d3-[a-z]+|internmap|delaunator|robust-predicates|@tiptap\/|@floating-ui\/)/.test(id),
       output: {

@@ -41,7 +41,7 @@ jobs:
           version: 11
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
@@ -74,7 +74,7 @@ jobs:
             pnpm add "@prismata/core@^$latest"
             pnpm --filter @prismata/docs add "@prismata/core@^$latest"
           fi
-          node apps/docs/scripts/library-versions.mjs
+          node apps/docs/scripts/library-versions.ts
           if git diff --quiet; then
             echo "Built against @prismata/core $installed, the latest; every listed version is current."
             echo "changed=false" >> "$GITHUB_OUTPUT"
