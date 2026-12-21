@@ -1,6 +1,6 @@
 {
   "name": "@prismata/react",
-  "version": "0.2.0-alpha.1",
+  "version": "1.0.0-alpha.1",
   "description": "React components for the Prismata design system, built on React Aria.",
   "license": "MIT",
   "repository": {

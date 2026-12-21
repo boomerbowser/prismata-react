@@ -10,7 +10,7 @@ repository.
 
 ## Status
 
-Version `0.2.0-alpha.1`, published to npm under the `alpha` tag and licensed
+Version `1.0.0-alpha.1`, published to npm under the `alpha` tag and licensed
 under MIT (see `LICENSE`):
 
 ```bash
@@ -18,7 +18,7 @@ npm install @prismata/react@alpha @prismata/core
 ```
 
 **It is an alpha, published as it stands.** Its API can change between alphas
-without notice, and it depends on `@prismata/core` 3.2.2, and follows each new release on its own (`.github/workflows/follow-prismata.yml`).
+without notice. It depends on `@prismata/core` 4.0.0 and follows each new release on its own (`.github/workflows/follow-prismata.yml`).
 
 Prismata was called Crystal until core 3.0.0, and this library was published as
 `@crystal-ui/react` until 0.2.0-alpha.1. Both old packages are deprecated. Records
