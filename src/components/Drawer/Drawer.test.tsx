@@ -4,7 +4,7 @@ import { expectNoAxeViolations } from '../../test/axe.js';
 import { renderWithPrismata, screen, userEvent, waitFor, within } from '../../test/render.js';
 import { Drawer, reorientationFor } from './Drawer.js';
 
-/* A closing scrim withdraws on Prismata's 650ms departure clock (`mirage-out`),
+/* A closing scrim withdraws on Prismata's 650ms departure clock (`overlay-out`),
    and `AnimatePresence` unmounts only after it. Testing Library waits one second
    by default, which the departure does not fit inside, so the exit assertions
    wait this long. */

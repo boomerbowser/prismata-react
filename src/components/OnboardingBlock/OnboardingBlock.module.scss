@@ -1,6 +1,6 @@
 @use '../../styles/tokens' as *;
 
-/* The panel and the scrim are `Tour`'s: "Frost panel over a Mirage scrim". This
+/* The panel and the scrim are `Tour`'s: "Frost panel over an overlay". This
    file styles the page area inside the panel. */
 .pages { display: grid; gap: $pr-spacing-sm; }
 

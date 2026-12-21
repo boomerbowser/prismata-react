@@ -1,8 +1,8 @@
 @use '../../styles/tokens' as *;
 
-/* Mirage: the layer that separates an overlay from the scene beneath it.
+/* The overlay: the layer that separates an overlay from the scene beneath it.
  *
- * It is a filter rather than a dark fill. Mirage draws its chroma from the
+ * It is a filter rather than a dark fill. The overlay draws its chroma from the
  * actual backdrop: a violet page washes violet, and a photograph washes with the
  * photograph. A flat overlay would invent a colour the scene does not have. The
  * opacity sets the level of the diffusion; it does not do the separating on its
@@ -17,7 +17,7 @@
    panel against an edge), so it is a class the component opts into. */
 .centred { display: grid; place-items: center; padding: var(--pr-space); }
 
-/* The element wears Prismata's `.pr-mirage`. Without the filter, in opaque mode
+/* The element wears Prismata's `.pr-overlay`. Without the filter, in opaque mode
    (Prismata 2.7.0) and under reduced transparency, the wash has to carry the
    separation alone, and Prismata gives it the heavier fallback fill. Forced
    colours draw the system Canvas. */

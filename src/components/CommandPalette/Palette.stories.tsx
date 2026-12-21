@@ -40,9 +40,9 @@ const meta = {
     docs: {
       description: {
         component:
-          'Three materials, and the catalogue names each: Mirage scrim, Haze decision surface, '
+          'Three materials, and the catalogue names each: an overlay, Haze decision surface, '
           + 'Resin field shell. The palette is a surface you read and decide from, so it is Haze, '
-          + 'and the Mirage beneath lifts it off the page with no added elevation. The field '
+          + 'and the overlay beneath lifts it off the page with no added elevation. The field '
           + 'inside it is a control, so it is Resin. That is the ordinary field stack, and is not '
           + 'Resin inside Resin.\n\n'
           + '**Focus never leaves the search field.** Arrow through the list and the caret stays '

@@ -198,7 +198,7 @@ export interface PrismataProviderProps extends PrismataThemeInput {
    *   specular highlight that follows the pointer while it is over a control.
    * - `lite`: for devices that cannot afford live backdrop blur. Frost and
    *   free-standing Resin are painted from a frozen copy of Plastic's
-   *   atmosphere, controls drop their blur, Mirage uses its opaque scrim.
+   *   atmosphere, controls drop their blur, overlays use their accessible paint.
    * - `auto`: `full`, or `lite` on a device with a software renderer, the data
    *   saver on, 2GB of memory or less, or a phone with four cores or fewer.
    *

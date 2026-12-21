@@ -17,7 +17,7 @@ const meta = {
           + 'the subtree out of the tab order, out of hit testing and out of the accessibility '
           + 'tree at once. This component wraps its region so that it can apply `inert` to '
           + 'it.\n\n'
-          + 'Mirage at region scope, inheriting the region\'s radius: a square wash over a '
+          + 'The overlay at region scope, inheriting the region\'s radius: a square wash over a '
           + 'rounded panel says the page is blocked rather than the panel.',
       },
     },

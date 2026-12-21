@@ -1,6 +1,6 @@
 /* No material is painted by hand (R-28, ruled 16 November 2026).
  *
- * Every Frost, Resin, Haze and Mirage surface in this library is Prismata's: a
+ * Every Frost, Resin, Haze and overlay surface in this library is Prismata's: a
  * component wears the surface and the variant `@prismata/core` publishes, and
  * never restates the fill, the blur or the feathered layer in its own
  * stylesheet. Where a component needed something Prismata did not publish, the

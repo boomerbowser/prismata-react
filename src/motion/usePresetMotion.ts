@@ -29,7 +29,7 @@ export interface UsePresetMotionOptions {
    * floating above it, which drops away.
    */
   readonly anchored?: boolean;
-  /** Which edge a Mirage wash flows from. */
+  /** Which edge an overlay's wash flows from. */
   readonly from?: PrismataFlowDirection;
   /**
    * Whether the surface the props are spread onto is currently open. When given,
@@ -99,7 +99,7 @@ function readEnvironment(): Environment {
 
 /**
  * Frame offsets become Motion's `times`. Prismata authors an offset only on the
- * frames that need one (a Mirage wash marks its middle at 0.58), so the ends
+ * frames that need one (an overlay's wash marks its middle at 0.58), so the ends
  * are filled in. A frame list with no offsets at all is left to Motion to space
  * evenly.
  */

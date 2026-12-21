@@ -11,11 +11,11 @@ const meta = {
     docs: {
       description: {
         component:
-          'Mirage: the wash that separates a modal surface from the page beneath it. It is not '
+          'The overlay: the wash that separates a modal surface from the page beneath it. It is not '
           + '`aria-hidden`, because it usually wraps the surface it separates, and hiding the '
           + 'wrapper would hide the dialog. It needs no hiding: a div with no role and nothing '
-          + 'focusable has nothing to announce. It arrives with Prismata\'s `mirage` and, shown and '
-          + 'hidden inside `AnimatePresence`, leaves with `mirage-out`.',
+          + 'focusable has nothing to announce. It arrives with Prismata\'s `overlay` and, shown and '
+          + 'hidden inside `AnimatePresence`, leaves with `overlay-out`.',
       },
     },
   },

@@ -38,13 +38,13 @@ const PRESETS: { id: PrismataPresetName; label: string; material: string }[] = [
   { id: 'resin', label: 'Resin flows in', material: 'pr-resin' },
   { id: 'haze', label: 'Haze contour', material: 'pr-haze' },
   { id: 'stone', label: 'Stone contour', material: 'pr-stone' },
-  { id: 'mirage', label: 'Mirage washes in', material: 'pr-mirage' },
-  { id: 'mirage-out', label: 'Mirage withdraws', material: 'pr-mirage' },
+  { id: 'overlay', label: 'An overlay washes in', material: 'pr-overlay' },
+  { id: 'overlay-out', label: 'An overlay withdraws', material: 'pr-overlay' },
   { id: 'dismiss', label: 'Shared dismissal', material: 'pr-haze' },
 ];
 
 const MATERIAL_CLASS: Record<string, string> = {
-  resin: 'pr-resin', frost: 'pr-frost', plastic: 'pr-plastic', haze: 'pr-haze', stone: 'pr-stone', mirage: 'pr-mirage',
+  resin: 'pr-resin', frost: 'pr-frost', plastic: 'pr-plastic', haze: 'pr-haze', stone: 'pr-stone', overlay: 'pr-overlay',
 };
 
 /* The surface a recipe is seen on: its own material where it names one, a

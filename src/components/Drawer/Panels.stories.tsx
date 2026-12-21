@@ -36,7 +36,7 @@ const meta = {
           + 'page and does nothing else. The wash makes the page look unavailable, but a keyboard '
           + 'user tabs past the drawer into the page. `isModal` chooses between two different '
           + 'constructions, not two appearances. One is a dialog with focus contained, the page '
-          + 'inert and a Mirage scrim. The other is a `complementary` landmark with no scrim, no '
+          + 'inert and an overlay. The other is a `complementary` landmark with no scrim, no '
           + 'focus trap and no scroll lock. You cannot ask for one\'s appearance with the '
           + 'other\'s behaviour.\n\n'
           + 'The panel is Frost, not Haze. That separates a drawer from a dialog. A dialog is '

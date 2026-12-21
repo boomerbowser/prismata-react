@@ -39,7 +39,7 @@ const meta = {
           + 'every step has a way out and Escape ends it, and finishing is kept apart from skipping. The '
           + 'position is in each step’s name, and a bar shows it to the eye. Focus moves onto the panel '
           + 'at each step and goes back where it was at the end. Pages change with `page-in` and '
-          + '`page-out`; the panel is Frost over a Mirage scrim.',
+          + '`page-out`; the panel is Frost over an overlay.',
       },
     },
   },

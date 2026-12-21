@@ -8,7 +8,7 @@ const passage = `Prismata's materials are ordered back to front: Plastic is the 
   + `with a ${prismataTokens['material.haze.feather']} feather on an isolated paint layer, so the edge softens while the text above `
   + `it stays crisp. Stone is the label backing used over artwork, where contrast cannot be `
   + `argued from the palette because the palette is whatever the photograph happens to be. `
-  + `Mirage is the modal scrim. Nothing in this list moves at rest.`;
+  + `The overlay sits behind a modal. Nothing in this list moves at rest.`;
 
 const meta = {
   title: 'Data display/Spoiler',

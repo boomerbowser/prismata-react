@@ -1,6 +1,6 @@
 @use '../../styles/tokens' as *;
 
-/* "Mirage scrim; the item sits above it." A filter, so the wash takes its
+/* "An overlay; the item sits above it." A filter, so the wash takes its
    chroma from whatever is behind it. A dark fill would add a colour the scene
    does not have. */
 .scrim {
@@ -9,7 +9,7 @@
   z-index: 1200;
   display: grid;
   place-items: stretch;
-  /* The overlay holds layout only; its `MirageWash` layer wears Prismata's `.pr-mirage`, with its opaque, reduced-transparency
+  /* The overlay holds layout only; its `OverlayWash` layer wears Prismata's `.pr-overlay`, with its opaque, reduced-transparency
      and no-backdrop routes. */
 }
 
