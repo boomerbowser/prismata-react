@@ -2273,8 +2273,10 @@ for (const mode of ['light', 'dark']) {
     const found: string[] = [];
     for (const id of ids) {
       const card = document.querySelector(`[aria-labelledby="recipe-${id}"]`);
-      const box = card?.querySelector('div > div');
+      const box = card?.querySelector<HTMLElement>('div > div');
       if (!card || !box) { found.push(`${id} (not in the catalogue)`); continue; }
+      /* A sample drawn with no edge has none to move, so it is given one. */
+      if (getComputedStyle(box).boxShadow === 'none' && getComputedStyle(box, '::before').boxShadow === 'none') box.style.boxShadow = '0 7px 9px rgba(40, 50, 60, 0.5)';
       const edge = (): string => getComputedStyle(box).boxShadow + getComputedStyle(box, '::before').boxShadow;
       const seen = new Set([edge()]);
       [...card.querySelectorAll('button')].at(-1)?.click();
