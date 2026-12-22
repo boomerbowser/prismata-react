@@ -72,8 +72,8 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
           resolved. */}
       <FieldGroupShell
         isInvalid={isInvalid}
+        isBusy={isLoading}
         className={cx(styles['shell'], 'pr-field-shell block')}
-        {...(isLoading ? { 'aria-busy': true } : {})}
       >
         {/* Decoration: hidden from assistive technology, and not pressable. While
             a search runs, the ring stands where the magnifier does (the board's

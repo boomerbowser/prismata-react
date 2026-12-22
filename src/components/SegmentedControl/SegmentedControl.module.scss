@@ -25,8 +25,19 @@
    drops the Haze pad for a radiogroup it can see; React Aria's labels carry no
    role, so the pad is dropped here. */
 .strip::before { display: none; }
-.segment { min-inline-size: 68px; justify-content: center; } /* prismata-allow-literal: the board's segment width (build.js segmentedCell sw) */
-.segment[data-selected] { color: var(--pr-on-primary-soft); }
+.segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 68px;
+  min-block-size: 48px; /* prismata-allow-literal: the board's control height (SEED.control.height) */
+  padding-inline: var(--pr-floor-edge);
+  font-weight: 650;
+  /* Each segment is a pill, so the travelling patch that copies its radius has
+     a pill's ends (core squares the interior corners of a group's children). */
+  border-radius: 999px; /* prismata-allow-literal: a pill */
+  cursor: pointer;
+} /* prismata-allow-literal: the board's segment width (build.js segmentedCell sw) */
 
 .segment[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
 

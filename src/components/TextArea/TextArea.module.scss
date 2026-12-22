@@ -20,6 +20,8 @@
 
 .autosize {
   field-sizing: content;
+  /* The board's textarea well is 84 high (three lines), before it grows. */
+  min-block-size: 84px; /* prismata-allow-literal: the board's textarea well */
   resize: none;
   max-block-size: 60vh;
 }

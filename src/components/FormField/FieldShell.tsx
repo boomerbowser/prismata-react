@@ -26,6 +26,8 @@ export interface FieldShellProps {
   className?: string | undefined;
   /** Draws a state family on purpose, where no DOM state says it (R4-2). */
   state?: PrismataStateFamily | undefined;
+  /** Core draws the loading ring where the leading glyph stands (`[aria-busy]`). */
+  isBusy?: boolean | undefined;
   children: ReactNode;
   ref?: Ref<HTMLDivElement>;
 }
@@ -59,7 +61,7 @@ export function FieldShell({
 export interface FieldGroupShellProps extends FieldShellProps {}
 
 export function FieldGroupShell({
-  isInvalid, playsFocus = true, className, state, children,
+  isInvalid, playsFocus = true, className, state, isBusy, children,
 }: FieldGroupShellProps): React.JSX.Element {
   const [scope, play] = useFieldMotion(isInvalid);
   return (
@@ -67,6 +69,7 @@ export function FieldGroupShell({
       ref={scope as never}
       className={cx(className)}
       {...prismataStateProps(state)}
+      {...(isBusy ? { 'aria-busy': true } : {})}
       {...(isInvalid ? { 'data-invalid': true, 'data-prismata-signal': 'danger' } : {})}
       {...(playsFocus ? { onFocus: () => play('field-focus') } : {})}
     >

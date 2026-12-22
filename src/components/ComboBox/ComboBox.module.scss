@@ -19,6 +19,11 @@
 
 .trigger { @include field.end-action; }
 
+/* Loading is the shell's `[aria-busy]` ring where a glyph would stand (build.js
+   fieldCell, held): 16 in, the text 16 after it. */
+.leading { @include field.on-well(start); padding-inline-start: var(--pr-floor-edge); pointer-events: none; }
+.withLeading { padding-inline-start: calc(var(--pr-floor-edge) + 27px + var(--pr-floor-gap)); } /* prismata-allow-literal: the board's glyph box (build.js IBOX) */
+
 .popover { @include options.popover; }
 .list { @include options.list; }
 .option { @include options.option; }

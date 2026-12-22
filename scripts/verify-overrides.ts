@@ -30,10 +30,11 @@ const PAGES = Math.max(2, Math.min(6, cpus().length - 2));
 
 /* `module class | property | core class`, and why it stays. */
 const KNOWN = new Map<string, string>([
+  ['cell[data-today]:not([data-selected]) | color | pr-haze', 'on purpose: the board draws today in the info ink on the info surface (build.js pickerCell)'],
+  ['segment | border-top-left-radius | pr-control', 'on purpose: each segment is a pill so the travelling patch has pill ends; core squares the interior corners of a group'],
   ['trigger | min-height | pr-field-shell', 'a trigger is the shell and the control at once, so it takes the height a shell reaches around its control'],
   ['card | padding-bottom | pr-resin-haze', 'waits for feedback: the padding leaves out core\'s 1px boundary'],
   ['card | padding-top | pr-resin-haze', 'waits for feedback: the padding leaves out core\'s 1px boundary'],
-  ['circle | border-top-left-radius | pr-choice', 'waits for inputs: the radio'],
   ['content[data-pinned] | border-top-left-radius | pr-resin', 'on purpose: a pinned bar is a panel, not a pill'],
   ['control | background-color | pr-haze', 'waits for navigation: the stepper\'s control'],
   ['delta[data-state="negative"] | color | pr-haze', 'on purpose: the ink of the signal it reports'],
