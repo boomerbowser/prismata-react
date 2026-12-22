@@ -15,7 +15,6 @@
 .control { @include field.control; font-variant-numeric: tabular-nums; }
 
 .control:focus { outline: none; }
-.shell[data-invalid] { border-color: var(--pr-danger-ink); }
 
 /* A swatch over a chequerboard, so a translucent colour reads as translucent
    and not as a paler opaque one. The colour is the top layer
@@ -95,8 +94,7 @@
 .swatchOption {
   inline-size: $pr-action-min-target;
   block-size: $pr-action-min-target;
-  border-radius: $pr-choice-box-radius;
-  border: 1px solid var(--pr-edge);
+  border-radius: 14px; /* prismata-allow-literal: the board's swatch radius (build.js swatchAt) */
   cursor: pointer;
 }
 
@@ -109,11 +107,9 @@
   @include chequered;
 }
 
-/* Selection is a ring instead of a fill, because the fill is the value. */
-.swatchOption[data-selected] {
-  outline: $pr-indicator-line-width solid var(--pr-primary);
-  outline-offset: 2px;
-}
+/* Selection is a ring instead of a fill, because the fill is the value: core's
+   `.pr-swatch` draws it (a dip and a 2px primary ring 2px out) once the option
+   reports `aria-checked`. */
 
 .swatchOption[data-focus-visible] {
   outline: $pr-focus-core-width solid var(--pr-focus-core);
@@ -121,9 +117,8 @@
 }
 
 .name { font-size: var(--pr-text-caption-size); color: var(--pr-muted); }
-.description, .error { @include field.message; }
+.description { @include field.message; }
 .description { color: var(--pr-muted); }
-.error { color: var(--pr-danger-ink); font-weight: 700; }
 
 @media (forced-colors: active) {
   .swatchOption[data-selected] { outline-color: Highlight; }

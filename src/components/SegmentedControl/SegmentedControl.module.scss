@@ -18,16 +18,29 @@
 .group { @include field.field; }
 .legend { @include field.label; }
 
-.strip { @include strip.strip; }
-
-/* The segment is Prismata's dock control. From 2.3.0, `.pr-dock` reaches a label
-   holding a radio, including React Aria's wrapped one (D-26). The checked radio
-   selects it, and its focus ring is drawn on the label. */
-
+.strip { @include strip.strip; min-inline-size: 0; }
+/* The board's segmented control is one neutral Resin plane (build.js
+   segmentedCell): core's `.pr-group`, segments 68 wide with a hairline between,
+   the chosen one a dipped, tinted patch that the travelling pill draws. Core
+   drops the Haze pad for a radiogroup it can see; React Aria's labels carry no
+   role, so the pad is dropped here. */
+.strip::before { display: none; }
+.segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 68px;
+  min-block-size: 48px; /* prismata-allow-literal: the board's control height (SEED.control.height) */
+  padding-inline: var(--pr-floor-edge);
+  font-weight: 650;
+  /* Each segment is a pill, so the travelling patch that copies its radius has
+     a pill's ends (core squares the interior corners of a group's children). */
+  border-radius: 999px; /* prismata-allow-literal: a pill */
+  cursor: pointer;
+} /* prismata-allow-literal: the board's segment width (build.js segmentedCell sw) */
 
 .segment[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
 
-.description, .error { @include field.message; }
+.description { @include field.message; }
 .description { color: var(--pr-muted); }
-.error { color: var(--pr-danger-ink); font-weight: 700; }
 

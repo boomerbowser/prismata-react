@@ -29,6 +29,7 @@ import { ListPresence } from '../../motion/ListPresence.js';
 import { PresentChip } from '../Chip/PresentChip.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import { useFieldMotion } from '../FormField/useInvalidMotion.js';
+import { ErrorText } from '../FormField/Message.js';
 import styles from './TagsInput.module.scss';
 import { useDistributedErrors } from '../FormField/useDistributedErrors.js';
 import { FormValue } from '../FormField/FormValue.js';
@@ -137,9 +138,10 @@ function Field({
            marks the field once with Prismata's `field-focus`. */
         onFocus={() => { void playField('field-focus'); }}
         className={cx(styles['shell'], 'pr-field-shell block')}
-        {...(invalid ? { 'data-invalid': true } : {})}
+        {...(invalid ? { 'data-invalid': true, 'data-prismata-signal': 'danger' } : {})}
         onClick={() => entry.current?.focus()}
       >
+        <div className={cx(styles['well'])} {...(invalid ? { 'data-invalid': true } : {})}>
         <ListPresence>
           {tags.map((tag) => (
             <PresentChip
@@ -169,6 +171,7 @@ function Field({
           onKeyDown={onKeyDown}
           onBlur={commit}
         />
+        </div>
       </div>
       {/* A chip appearing is a visual event. Without this the field appears to
           swallow what was typed. */}
@@ -176,7 +179,7 @@ function Field({
       {description ? <span className={cx(styles['description'])}>{description}</span> : null}
       <FormValue name={name} value={tags} />
       {refusal ?? validation.message ? (
-        <span role="alert" className={cx(styles['error'])}>{refusal ?? validation.message}</span>
+        <ErrorText role="alert">{refusal ?? validation.message}</ErrorText>
       ) : null}
     </div>
   );

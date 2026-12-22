@@ -16,7 +16,11 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 
 /* Every glyph a component draws. Add a name here before using it. */
-const NAMES = ['alert', 'attention', 'check', 'chevron', 'chevron-left', 'chevron-right', 'close', 'copy', 'external', 'folder', 'info', 'search'];
+const NAMES = [
+  'alert', 'attention', 'calendar', 'check', 'chevron', 'chevron-left', 'chevron-right', 'clock',
+  'close', 'copy', 'external', 'eye', 'eye-off', 'folder', 'info', 'minus', 'plus', 'search',
+  'star', 'star-filled', 'upload',
+];
 
 const missing: string[] = [];
 const entries = NAMES.map((name) => {

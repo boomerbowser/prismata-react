@@ -45,8 +45,10 @@
   inset-inline: 0;
   block-size: $pr-slider-track-height;
   border-radius: $pr-slider-track-height;
-  background: var(--pr-surface-alt);
-  box-shadow: inset 0 1px 1px var(--pr-control-edge);
+  /* The track is a dipped well in primary-soft, and the fill over it is primary
+     (build.js sliderCell, trackWell). */
+  background: var(--pr-primary-soft);
+  box-shadow: var(--pr-shadow-dipped);
 }
 
 .fill {
@@ -87,7 +89,9 @@
   block-size: $pr-action-min-target;
 }
 
-.thumb[data-dragging] { background: var(--pr-primary); }
+/* What is grabbed stays raised and dips while it is dragged (R-28), as the
+   board's thumb does; it does not turn primary. */
+.thumb[data-dragging] { box-shadow: var(--pr-shadow-dipped); }
 
 .thumb[data-focus-visible] {
   outline: $pr-focus-core-width solid var(--pr-focus-core);

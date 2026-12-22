@@ -22,12 +22,14 @@
  */
 import { forwardRef, useState, type ReactNode } from 'react';
 import {
-  TextField as AriaTextField, Label, Input, Button, Text, FieldError,
-  type TextFieldProps as AriaTextFieldProps,
+  TextField as AriaTextField, Label, Input, Button, Text, type TextFieldProps as AriaTextFieldProps,
 } from 'react-aria-components';
+import type { PrismataStateFamily } from '../../theme/state.js';
 import { cx } from '../../styles/cx.js';
 import { declaredInvalid } from '../FormField/useInvalidMotion.js';
 import { FieldGroupShell } from '../FormField/FieldShell.js';
+import { ErrorMessage } from '../FormField/Message.js';
+import { Glyph } from '../../icons/Glyph.js';
 import styles from './PasswordInput.module.scss';
 
 /** What the product decided about the value. Prismata renders it and scores nothing. */
@@ -50,6 +52,8 @@ export interface PasswordInputProps extends Omit<AriaTextFieldProps, 'className'
   /** The product's verdict on the value. Rendered, never computed here. */
   strength?: PasswordStrength;
   className?: string;
+  /** Draws a state family on purpose, where no DOM state says it (R4-2). */
+  state?: PrismataStateFamily;
   style?: React.CSSProperties;
 }
 
@@ -60,16 +64,8 @@ const TONE_COLOUR: Record<NonNullable<PasswordStrength['tone']>, string> = {
   neutral: 'var(--pr-muted)',
 };
 
-const EyeIcon = ({ open }: { open: boolean }) => (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z" />
-    <circle cx="12" cy="12" r="3" />
-    {open ? null : <path d="M4 20L20 4" />}
-  </svg>
-);
-
 export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(function PasswordInput(
-  { label, description, errorMessage, placeholder, reveals = 'the password', strength, className, style, ...props },
+  { label, description, errorMessage, placeholder, reveals = 'the password', strength, className, style, state, ...props },
   forwardedRef,
 ) {
   const [revealed, setRevealed] = useState(false);
@@ -88,7 +84,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(fu
       {/* The validity React Aria resolved, which can differ from the one the
           caller declared, so a server's rejection moves the field exactly as a
           local rule would. */}
-      <FieldGroupShell isInvalid={isInvalid} className={cx(styles['shell'], 'pr-field-shell block')}>
+      <FieldGroupShell isInvalid={isInvalid} {...(state ? { state } : {})} className={cx(styles['shell'], 'pr-field-shell block')}>
         <Input
           ref={forwardedRef}
           className={cx(styles['control'])}
@@ -103,7 +99,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(fu
           onPress={() => setRevealed((was) => !was)}
           className={cx(styles['inlineAction'], 'pr-bare')}
         >
-          <EyeIcon open={revealed} />
+          <Glyph name={revealed ? 'eye-off' : 'eye'} />
         </Button>
       </FieldGroupShell>
       {strength ? (
@@ -124,7 +120,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(fu
       {description ? (
         <Text slot="description" className={cx(styles['description'])}>{description}</Text>
       ) : null}
-      <FieldError className={cx(styles['error'])}>{errorMessage}</FieldError>
+      <ErrorMessage>{errorMessage}</ErrorMessage>
       </>
       )}
     </AriaTextField>

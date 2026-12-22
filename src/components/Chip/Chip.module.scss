@@ -125,7 +125,6 @@
 }
 
 .remove:hover { background: var(--pr-surface); }
-.remove svg { inline-size: $pr-icon-size; block-size: $pr-icon-size; }
 
 @media (forced-colors: active) {
   .chip { background: ButtonFace; border-color: ButtonText; color: ButtonText; }
@@ -145,12 +144,9 @@
   isolation: isolate;
 }
 
-/* A field is 62px, Prismata's field shell, and its 8px padding and rim leave
-   44px inside, the floor Prismata gives a control in a field. A tag's 48px
-   floor would make every field that holds a chip taller than its neighbours,
-   so in a field the chip is the tag at that floor instead: the same coat and
-   type, 44px tall, as an input beside it is. */
+/* In a field the chip is the board's 32 high pill (build.js chipCell), 6 inside
+   the 44 well that holds it, so one row of chips is as tall as an input. */
 :global(.pr-field-shell) .chip {
-  min-block-size: field.$field-control-floor;
+  min-block-size: 32px; /* prismata-allow-literal: the board's chip height */
   padding-block: 0;
 }

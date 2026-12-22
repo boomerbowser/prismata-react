@@ -23,12 +23,14 @@
  */
 import { forwardRef, type ReactNode } from 'react';
 import {
-  SearchField, Label, Input, Button, Text, FieldError,
-  type SearchFieldProps,
+  SearchField, Label, Input, Button, Text, type SearchFieldProps,
 } from 'react-aria-components';
+import type { PrismataStateFamily } from '../../theme/state.js';
 import { cx } from '../../styles/cx.js';
 import { FieldGroupShell } from '../FormField/FieldShell.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
+import { ErrorMessage } from '../FormField/Message.js';
+import { Glyph } from '../../icons/Glyph.js';
 import styles from './SearchInput.module.scss';
 
 export interface SearchInputProps extends Omit<SearchFieldProps, 'className' | 'style' | 'children'> {
@@ -47,23 +49,13 @@ export interface SearchInputProps extends Omit<SearchFieldProps, 'className' | '
    */
   landmark?: boolean;
   className?: string;
+  /** Draws a state family on purpose, where no DOM state says it (R4-2). */
+  state?: PrismataStateFamily;
   style?: React.CSSProperties;
 }
 
-const SearchIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <circle cx="11" cy="11" r="7" /><path d="M20 20l-4.3-4.3" />
-  </svg>
-);
-
-const CrossIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M6 6l12 12M18 6L6 18" />
-  </svg>
-);
-
 export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(function SearchInput(
-  { label, description, errorMessage, placeholder, isLoading = false, landmark = false, className, style, ...props },
+  { label, description, errorMessage, placeholder, isLoading = false, landmark = false, className, style, state, ...props },
   forwardedRef,
 ) {
   const field = (
@@ -75,12 +67,20 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
       {({ isInvalid }) => (
       <>
       <Label className={cx(styles['label'])}>{label}</Label>
-      {/* The field shell plays Prismata's field motion: \`field-focus\` as focus
-          arrives, \`field-invalid\` and \`field-valid\` on the validity React Aria
+      {/* The field shell plays Prismata's field motion: `field-focus` as focus
+          arrives, `field-invalid` and `field-valid` on the validity React Aria
           resolved. */}
-      <FieldGroupShell isInvalid={isInvalid} className={cx(styles['shell'], 'pr-field-shell block')}>
-        {/* Decoration: hidden from assistive technology, and not pressable. */}
-        <span className={cx(styles['leadingIcon'])} aria-hidden="true">{SearchIcon}</span>
+      <FieldGroupShell
+        isInvalid={isInvalid}
+        isBusy={isLoading}
+        className={cx(styles['shell'], 'pr-field-shell block')}
+      >
+        {/* Decoration: hidden from assistive technology, and not pressable. While
+            a search runs, the ring stands where the magnifier does (the board's
+            held field), and core shows it on the busy shell. */}
+        <span className={cx(styles['leadingIcon'])} aria-hidden="true">
+          {isLoading ? <span className="pr-loading-ring" /> : <Glyph name="search" />}
+        </span>
         <Input
           ref={forwardedRef}
           className={cx(styles['control'])}
@@ -88,12 +88,12 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
         />
         {/* React Aria names this from the field's label and hides it when the
             field is empty, so it is not a permanent control that does nothing. */}
-        <Button className={cx(styles['inlineAction'], 'pr-bare')}>{CrossIcon}</Button>
+        <Button className={cx(styles['inlineAction'], 'pr-bare')}><Glyph name="close" /></Button>
       </FieldGroupShell>
       {description ? (
         <Text slot="description" className={cx(styles['description'])}>{description}</Text>
       ) : null}
-      <FieldError className={cx(styles['error'])}>{errorMessage}</FieldError>
+      <ErrorMessage>{errorMessage}</ErrorMessage>
       <VisuallyHidden as="div" role="status" aria-live="polite">
         {isLoading ? 'Searching' : ''}
       </VisuallyHidden>

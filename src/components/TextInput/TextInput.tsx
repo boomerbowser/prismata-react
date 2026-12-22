@@ -19,12 +19,13 @@ import {
   Label,
   Input,
   Text,
-  FieldError,
   type TextFieldProps as AriaTextFieldProps,
 } from 'react-aria-components';
+import type { PrismataStateFamily } from '../../theme/state.js';
 import { cx } from '../../styles/cx.js';
 import { FieldShell } from '../FormField/FieldShell.js';
 import { declaredInvalid } from '../FormField/useInvalidMotion.js';
+import { ErrorMessage } from '../FormField/Message.js';
 import styles from './TextInput.module.scss';
 
 export interface TextInputProps extends Omit<AriaTextFieldProps, 'className' | 'style' | 'children'> {
@@ -39,11 +40,13 @@ export interface TextInputProps extends Omit<AriaTextFieldProps, 'className' | '
   errorMessage?: ReactNode;
   placeholder?: string;
   className?: string;
+  /** Draws a state family on purpose, where no DOM state says it (R4-2). */
+  state?: PrismataStateFamily;
   style?: React.CSSProperties;
 }
 
 export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function TextInput(
-  { label, description, errorMessage, placeholder, className, style, ...props },
+  { label, description, errorMessage, placeholder, className, style, state, ...props },
   forwardedRef,
 ) {
   const classes = cx(styles['field'], className);
@@ -64,7 +67,7 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function T
           {/* Uses the validity React Aria resolved instead of the one the caller
               declared, so a server's rejection moves the field exactly as a
               local rule would. */}
-          <FieldShell isInvalid={isInvalid} className={cx('pr-field-shell block', styles['shell'])}>
+          <FieldShell isInvalid={isInvalid} {...(state ? { state } : {})} className={cx('pr-field-shell block', styles['shell'])}>
             <Input
               ref={forwardedRef}
               className={cx(styles['input'])}
@@ -78,7 +81,7 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function T
               it from native validation and from a `Form`'s errors, so a required
               field left empty explains itself without the caller wiring
               anything. */}
-          <FieldError className={cx(styles['error'])}>{errorMessage}</FieldError>
+          <ErrorMessage>{errorMessage}</ErrorMessage>
         </>
       )}
     </AriaTextField>

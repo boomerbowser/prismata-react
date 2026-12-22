@@ -15,13 +15,15 @@
 @mixin field {
   display: flex;
   flex-direction: column;
-  gap: $pr-spacing-xs;
+  /* The label sits 4 above its shell (the board: 22 from the label's top to
+     the shell, the caption 18 high). */
+  gap: var(--pr-floor-mark);
   color: var(--pr-text);
 }
 
 @mixin label {
   font-size: var(--pr-text-caption-size);
-  font-weight: 800;
+  font-weight: 600;
 }
 
 /* The shell floats. The well inside is what you read and type into, so it is
@@ -65,33 +67,39 @@ $field-height: calc(#{$field-control-floor} + 2 * var(--pr-field-rim));
   padding: 0 var(--pr-floor-text-edge);
 }
 
-/* One element that is the shell and the control at once, such as a select's
-   trigger or a cascader's. Everything `control` gives, except the inherited
-   radius, which it keeps as its own. */
-/* A control that is also its own shell.
- *
- * Both callers put this on the same element as `shell`: a Select's button and a
- * Cascader's. It must not `@include control`, which sets `background:
- * transparent` and `border: 0`. Those suit a control inside a shell, but on the
- * shell itself they erase the well `shell` paints, and `border: 0` leaves
- * `borderColor` resolving to `currentColor`, the text ink instead of the
- * outline. Text fields and Prismata's own `.pr-field-shell` render the Resin
- * fill. This mixin takes the parts of `control` that describe a control and
- * leaves out the two that unpaint a surface. */
+/* A control that is not a native input but takes the well's place in a shell:
+ * a select's trigger and a cascader's. Core draws the well on `input`, `select`
+ * and `textarea` only, so this gives a button the same well: dipped, at the
+ * well's radius, 44 high, its text starting at the text-edge floor. Invalid
+ * is the same inner ink border and ink text core draws on an input (R-30). */
 @mixin trigger {
+  display: flex;
+  align-items: center;
   flex: 1;
+  inline-size: 100%;
   min-width: 0;
-  /* A trigger is its own shell, so it takes the height a shell reaches around a
-     44px control: the control and the field rim on each side. The rim and the
-     radius are the shell's, as written. The padding a text field's
-     input adds inside that inset, the trigger's contents add with
-     `trigger-content`. */
-  min-height: $field-height;
+  min-block-size: $field-control-floor;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--pr-radius) - 7px); /* prismata-allow-literal: core's well radius, the content radius less 7 */
+  background: transparent;
+  box-shadow: var(--pr-shadow-dipped);
   font: inherit;
   color: inherit;
   cursor: pointer;
   text-align: start;
+
+  &[data-invalid] {
+    box-shadow: var(--pr-shadow-dipped), inset 0 0 0 1.5px var(--pr-danger-ink); /* prismata-allow-literal: core's signal edge (R-30) */
+    color: var(--pr-danger-ink);
+  }
 }
+
+/* A well that grows to hold a glyph (R-67): `icon.field`, and 52 where the
+   glyph is the calendar. Core grows it by finding the sprite's `use` in the
+   shell; a glyph drawn inline has none, so the control asks for the height. */
+@mixin icon-well { min-block-size: var(--pr-icon-field, 50px); }
+@mixin calendar-well { min-block-size: max(var(--pr-icon-field, 50px), 52px); } /* prismata-allow-literal: core's calendar well */
 
 /* The inline padding a text field's input has inside the shell, for the value
    and the disclosure of a trigger, so a Select's text starts where a TextInput's
@@ -105,7 +113,11 @@ $field-height: calc(#{$field-control-floor} + 2 * var(--pr-field-rim));
    2px outline 3px out. A local copy also wrote `box-shadow: var(--pr-focus-ring)`,
    which replaced the shell's whole shadow list while it was focused. */
 
+/* Guidance beneath a field. It starts where the well does, at the field's rim
+   (the board's helperLine). */
 @mixin message {
+  margin-block-start: var(--pr-floor-mark);
+  padding-inline: var(--pr-field-rim);
   font-size: var(--pr-text-caption-size);
 }
 
@@ -122,7 +134,7 @@ $field-height: calc(#{$field-control-floor} + 2 * var(--pr-field-rim));
   border: 0;
   border-radius: $pr-action-radius;
   background: transparent;
-  color: var(--pr-muted);
+  color: var(--pr-text);
   cursor: pointer;
 }
 
@@ -131,9 +143,9 @@ $field-height: calc(#{$field-control-floor} + 2 * var(--pr-field-rim));
 @mixin leading-icon {
   display: flex;
   align-items: center;
-  /* At the text-edge floor (S-1), where the text of a field without a glyph
-     begins. */
-  padding-inline-start: var(--pr-floor-text-edge);
+  /* A leading glyph sits 16 in from the well's edge, and the text follows it
+     16 after (the board's fieldCell). */
+  padding-inline-start: var(--pr-floor-edge);
   color: var(--pr-muted);
   pointer-events: none;
 }
@@ -142,3 +154,54 @@ $field-height: calc(#{$field-control-floor} + 2 * var(--pr-field-rim));
    (`[data-effects=opaque]`, reduced transparency and forced colours) for the
    element itself. A local copy would restate them and, in forced colours, lose
    to Prismata's `!important`. */
+
+/* Glyphs and controls that sit over the end of a well. Core draws the well on
+ * the native input, so a glyph the board draws inside it lays over the well, at
+ * the shell's rim in from the shell's edge, and the input leaves room for it
+ * with `padding-inline-end` or `-start`. The shell is the positioning box. */
+@mixin on-well($side) {
+  position: absolute;
+  z-index: 1;
+  inset-block: calc(var(--pr-field-rim) - 1px);
+  inset-inline-#{$side}: calc(var(--pr-field-rim) - 1px);
+  display: flex;
+  align-items: center;
+}
+
+/* A glyph inside a field is drawn in the board's 18pt box (build.js fieldCell,
+ * FG): core's glyphs overhang their box, and the field makes room for that in
+ * its own paddings rather than in the glyph's margins. */
+@mixin glyph-box {
+  svg {
+    inline-size: 22px; /* prismata-allow-literal: a field glyph at the size the board draws it, measured from its export */
+    block-size: 22px; /* prismata-allow-literal: a field glyph at the size the board draws it, measured from its export */
+    margin: 0;
+  }
+}
+
+/* The control a field ends with (a reveal toggle, a disclosure): over the well's
+ * end, its glyph 16 from the well's edge as the board's fieldCell draws it. */
+@mixin end-action {
+  @include glyph-box;
+  @include inline-action;
+  @include on-well(end);
+  padding-inline-end: calc(var(--pr-floor-edge) - (#{$pr-action-min-target} - 22px) / 2); /* prismata-allow-literal: the field glyph box (glyph-box) */
+  align-self: auto;
+}
+
+/* What the input leaves free for an end action. */
+@mixin end-room {
+  padding-inline-end: calc(#{$pr-action-min-target} + var(--pr-floor-gap));
+}
+
+/* A well made of chips and an entry or an opener, which core's well rule
+ * cannot draw (it reaches native inputs only). The same dipped shape, growing
+ * in whole chip rows: the chips are 32 high and sit 6 in, so one row is as tall
+ * as the 44 floor. */
+@mixin chip-well {
+  @include trigger;
+  flex-wrap: wrap;
+  gap: var(--pr-floor-corner);
+  padding: 6px var(--pr-floor-corner); /* prismata-allow-literal: a 32 chip in the 44 well */
+  cursor: text;
+}

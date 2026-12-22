@@ -1,0 +1,23 @@
+@use '../../styles/tokens' as *;
+
+/* The helper line of a field (board: helperLine). It starts where the well
+   does, at the field's rim, and a signal's glyph is 18 with the gap before the
+   words. Weight is the caption's own: the signal is the glyph and the ink. */
+.message {
+  display: flex;
+  align-items: flex-start;
+  margin-block-start: var(--pr-floor-mark);
+  gap: var(--pr-floor-gap);
+  padding-inline: var(--pr-field-rim);
+  font-size: var(--pr-text-caption-size);
+  font-weight: 400;
+}
+
+.signal { color: var(--pr-danger-ink); }
+
+.message svg {
+  flex: none;
+  inline-size: 18px; /* prismata-allow-literal: the board's helper glyph box (build.js helperLine) */
+  block-size: 18px; /* prismata-allow-literal: the board's helper glyph box (build.js helperLine) */
+  margin: 0;
+}

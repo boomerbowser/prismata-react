@@ -15,11 +15,12 @@
  */
 import type { ReactNode } from 'react';
 import {
-  RadioGroup, Radio, Label, Text, FieldError, type RadioGroupProps,
+  RadioGroup, Radio, Label, Text, type RadioGroupProps,
 } from 'react-aria-components';
 import { cx } from '../../styles/cx.js';
 import { useTravelMotion } from '../../motion/useTravelMotion.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
+import { ErrorMessage } from '../FormField/Message.js';
 import styles from './SegmentedControl.module.scss';
 
 export interface SegmentedOption {
@@ -62,13 +63,13 @@ export function SegmentedControl({
       {labelHidden
         ? (hiddenStringLabel ? null : <VisuallyHidden as="span"><Label>{label}</Label></VisuallyHidden>)
         : <Label className={cx(styles['legend'])}>{label}</Label>}
-      <div ref={planeRef} className={cx(styles['strip'], 'pr-dock')}>
+      <div ref={planeRef} className={cx(styles['strip'], 'pr-group')}>
         {options.map((option) => <Segment key={option.value} option={option} />)}
       </div>
       {description ? (
         <Text slot="description" className={cx(styles['description'])}>{description}</Text>
       ) : null}
-      <FieldError className={cx(styles['error'])}>{errorMessage}</FieldError>
+      <ErrorMessage>{errorMessage}</ErrorMessage>
     </RadioGroup>
   );
 }
@@ -81,7 +82,7 @@ function Segment({ option }: { option: SegmentedOption }): React.JSX.Element {
     <Radio
       value={option.value}
       isDisabled={option.isDisabled ?? false}
-      className={cx(styles['segment'])}
+      className={cx(styles['segment'], 'pr-control')}
     >
       {option.label}
     </Radio>

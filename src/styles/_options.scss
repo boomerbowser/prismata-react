@@ -1,0 +1,47 @@
+@use 'tokens' as *;
+
+/* The option list of a select, a combobox, an autocomplete, a multi select, a
+ * cascader and a mentions list, as the board draws it (build.js `popover`): a
+ * Frost plane with the nest floor all round, rows 48 high with their text at
+ * the text edge, the highlighted row a Haze pill, and, in the four lists that
+ * pick, a check at the end of the selected one (core 5.1.0). */
+
+@mixin popover {
+  min-inline-size: var(--trigger-width);
+  padding: var(--pr-floor-nest);
+  border-radius: var(--pr-radius);
+}
+
+@mixin list {
+  display: grid;
+  outline: none;
+}
+
+@mixin option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--pr-floor-gap);
+  min-block-size: 48px; /* prismata-allow-literal: the board's option row (build.js popover rh) */
+  padding-inline: var(--pr-floor-text-edge);
+  border-radius: 999px; /* prismata-allow-literal: the board's option row is a pill (rh / 2) */
+  color: var(--pr-text);
+  cursor: pointer;
+
+  &[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
+}
+
+/* The check at the end of a selected option, 16 in from the row's edge. */
+@mixin check {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--pr-primary);
+}
+
+@mixin empty {
+  display: flex;
+  align-items: center;
+  min-block-size: 48px; /* prismata-allow-literal: the board's option row (build.js popover rh) */
+  padding-inline: var(--pr-floor-text-edge);
+  color: var(--pr-muted);
+}

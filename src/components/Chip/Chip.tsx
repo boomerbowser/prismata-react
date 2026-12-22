@@ -32,16 +32,11 @@
 import { forwardRef, type ReactNode } from 'react';
 import { ToggleButton, Button, type ToggleButtonProps } from 'react-aria-components';
 import { useToggleState } from 'react-stately';
+import { Glyph } from '../../icons/Glyph.js';
 import { cx } from '../../styles/cx.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { usePlayOnChange, entered } from '../../motion/useChangeMotion.js';
 import styles from './Chip.module.scss';
-
-const CrossIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M6 6l12 12M18 6L6 18" />
-  </svg>
-);
 
 export interface ChipProps extends Omit<ToggleButtonProps, 'className' | 'style' | 'children'> {
   children?: ReactNode;
@@ -70,7 +65,7 @@ export const Chip = forwardRef<HTMLDivElement, ChipProps>(function Chip(
       onPress={onRemove}
       className={cx(styles['remove'], 'pr-bare')}
     >
-      {CrossIcon}
+      <Glyph name="close" size={14} />
     </Button>
   ) : null;
 

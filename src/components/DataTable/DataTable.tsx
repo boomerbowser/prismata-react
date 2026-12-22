@@ -39,6 +39,7 @@ import { cx } from '../../styles/cx.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { Arrival } from '../../motion/Arrival.js';
 import { ChangeHighlight } from '../../feedback/ChangeHighlight.js';
+import { ChoiceBox } from '../Checkbox/ChoiceBox.js';
 import styles from './DataTable.module.scss';
 
 export interface DataTableColumn {
@@ -90,20 +91,6 @@ export interface DataTableProps {
   footer?: ReactNode;
   className?: string;
 }
-
-const CheckIcon = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
-    <path d="m5 13 4 4 10-10" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
-/* Some, not all. A select-all box drawn with a check mark while one row of four
-   is selected reads as "all of them", so the indeterminate state draws a dash. */
-const DashIcon = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
-    <path d="M6 12h12" strokeLinecap="round" />
-  </svg>
-);
 
 export const DataTable = forwardRef<HTMLDivElement, DataTableProps>(function DataTable(
   { columns, rows, label, selectionMode = 'none', selectedKeys, defaultSelectedKeys,
@@ -241,10 +228,8 @@ export const DataTable = forwardRef<HTMLDivElement, DataTableProps>(function Dat
 function SelectionBox({ slot, label }: { slot: 'selection'; label: string }): ReactNode {
   return (
     <Checkbox slot={slot} aria-label={label} className={cx(styles['checkbox'])}>
-      {({ isIndeterminate }) => (
-        <span aria-hidden="true" className={cx('pr-choice', styles['box'])}>
-          <span className={styles['well']}>{isIndeterminate ? DashIcon : CheckIcon}</span>
-        </span>
+      {({ isIndeterminate, isSelected, isInvalid }) => (
+        <ChoiceBox kind="checkbox" isSelected={isSelected} isIndeterminate={isIndeterminate} isInvalid={isInvalid} />
       )}
     </Checkbox>
   );

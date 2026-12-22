@@ -2,16 +2,25 @@
 export const glyphs = {
   "alert": "<path d=\"M12 2.5v12\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/><circle cx=\"12\" cy=\"20.5\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/>",
   "attention": "<path d=\"M11.05 2.76Q12 1 12.95 2.76L22.05 19.74Q23 21.5 21 21.5L3 21.5Q1 21.5 1.95 19.74Z\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/><path d=\"M12 9.5v4.5\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/><circle cx=\"12\" cy=\"17.5\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/>",
+  "calendar": "<rect x=\"-0.24\" y=\"2.208\" width=\"24.48\" height=\"22.032\" rx=\"4.896\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/><path d=\"M -0.24 9.552 h 24.48 M 7.104 -0.24 v 4.896 M 16.896 -0.24 v 4.896\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
   "check": "<path d=\"M3 12.5 9 18.5 21 5.5\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
   "chevron": "<path d=\"M2 7l10 10 10-10\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
   "chevron-left": "<path d=\"M17 2 7 12l10 10\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
   "chevron-right": "<path d=\"M7 2l10 10L7 22\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
+  "clock": "<circle cx=\"12\" cy=\"12\" r=\"11\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/><path d=\"M12 6.5V12l3.5 2.5\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
   "close": "<path d=\"M5 5l14 14M19 5 5 19\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
   "copy": "<path d=\"M 1.632 17.184 a 2.592 2.592 0 0 1 -2.592 -2.592 V 1.632 a 2.592 2.592 0 0 1 2.592 -2.592 h 12.96 a 2.592 2.592 0 0 1 2.592 2.592\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/><rect x=\"6.816\" y=\"6.816\" width=\"18.144\" height=\"18.144\" rx=\"3.888\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
   "external": "<path d=\"M4 20 20 4M8 4h12v12\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
+  "eye": "<path d=\"M -2.395 12 c 3.565 -6.855 8.774 -10.283 14.396 -10.283 S 22.831 5.145 26.396 12 c -3.565 6.855 -8.774 10.283 -14.396 10.283 S 1.169 18.855 -2.395 12 Z\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/><circle cx=\"12\" cy=\"12\" r=\"4.798\" fill=\"currentColor\" stroke=\"none\"/>",
+  "eye-off": "<path d=\"M -2.416 11.986 A 15.24 15.24 0 0 1 14.32 1.881 M 24.137 7.716 A 15.24 15.24 0 0 1 26.416 11.986 M 26.416 12.014 A 15.24 15.24 0 0 1 9.68 22.119 M -0.137 16.284 A 15.24 15.24 0 0 1 -2.416 12.014\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/><path d=\"M 0.33 23.671 l 23.341 -23.341\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
   "folder": "<path d=\"M2 6.5a3 3 0 0 1 3-3h4.1a2 2 0 0 1 1.6.8l1.8 2.2H19a3 3 0 0 1 3 3v8.5a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3Z\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
   "info": "<circle cx=\"12\" cy=\"3.5\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M12 9.5v12\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
+  "minus": "<path d=\"M2 12h20\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
+  "plus": "<path d=\"M12 2v20M2 12h20\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
   "search": "<circle cx=\"9.716\" cy=\"9.716\" r=\"9.136\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/><path d=\"M 16.225 16.225 23.42 23.42\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
+  "star": "<path d=\"M12 2L15.17 8.63L22.46 9.6L17.14 14.67L18.47 21.9L12 18.4L5.53 21.9L6.86 14.67L1.54 9.6L8.83 8.63Z\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
+  "star-filled": "<path d=\"M12 2L15.17 8.63L22.46 9.6L17.14 14.67L18.47 21.9L12 18.4L5.53 21.9L6.86 14.67L1.54 9.6L8.83 8.63Z\" fill=\"currentColor\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
+  "upload": "<path d=\"M12 17V3M6 9l6-6 6 6M3 21.5h18\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
 } as const;
 
 export type GlyphName = keyof typeof glyphs;

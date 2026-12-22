@@ -18,16 +18,17 @@ describe('Cascader', () => {
   /* The trigger is the field's shell and plays the field recipes (R-A3). */
   it('plays field-focus on its shell when focused', async () => {
     const user = userEvent.setup();
-    renderWithPrismata(<Cascader label="Location" options={PLACES} />);
+    const { container } = renderWithPrismata(<Cascader label="Location" options={PLACES} />);
     await user.tab();
-    const shell = screen.getByRole('button', { name: /Location/ });
-    expect(shell).toHaveFocus();
-    expect(shell.dataset['prMotionName']).toBe('field-focus');
+    expect(screen.getByRole('button', { name: /Location/ })).toHaveFocus();
+    /* The trigger is the well inside the shell, and the shell plays the motion. */
+    const shell = container.querySelector<HTMLElement>('.pr-field-shell');
+    expect(shell?.dataset['prMotionName']).toBe('field-focus');
   });
 
   it('plays field-invalid when an error arrives, and field-valid when it goes', () => {
-    const { rerenderWithPrismata } = renderWithPrismata(<Cascader label="Location" options={PLACES} />);
-    const shell = () => screen.getByRole('button', { name: /Location/ });
+    const { container, rerenderWithPrismata } = renderWithPrismata(<Cascader label="Location" options={PLACES} />);
+    const shell = () => container.querySelector<HTMLElement>('.pr-field-shell') as HTMLElement;
     rerenderWithPrismata(<Cascader label="Location" options={PLACES} errorMessage="Choose a city." />);
     expect(shell().dataset['prMotionName']).toBe('field-invalid');
     expect(shell()).toHaveAttribute('data-invalid');

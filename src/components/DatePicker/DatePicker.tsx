@@ -28,22 +28,17 @@ import {
   TimeField,
   DatePicker as AriaDatePicker, DateRangePicker as AriaDateRangePicker,
   Calendar, RangeCalendar,
-  Label, Button,  Dialog, Text, FieldError,
-  type DateValue,
+  Label, Button,  Dialog, Text, type DateValue,
 } from 'react-aria-components';
 import { CalendarBody } from '../Calendar/CalendarBody.js';
+import { Glyph } from '../../icons/Glyph.js';
+import type { PrismataStateFamily } from '../../theme/state.js';
 import { cx } from '../../styles/cx.js';
 import { ArrivingPopover } from '../../overlays/ArrivingPopover.js';
 import { declaredInvalid } from '../FormField/useInvalidMotion.js';
 import { FieldGroupShell } from '../FormField/FieldShell.js';
+import { ErrorMessage } from '../FormField/Message.js';
 import styles from './DatePicker.module.scss';
-
-const CalendarIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <rect x="3" y="5" width="18" height="16" rx="3" />
-    <path d="M3 10h18M8 3v4M16 3v4" />
-  </svg>
-);
 
 
 interface FieldExtras {
@@ -55,6 +50,8 @@ interface FieldExtras {
   name?: string;
   isRequired?: boolean;
   className?: string;
+  /** Draws a state family on purpose, where no DOM state says it (R4-2). */
+  state?: PrismataStateFamily;
 }
 
 const segments = (
@@ -76,7 +73,7 @@ export interface DateInputProps extends FieldExtras {
 
 /** A date typed in segments, with no calendar. For a date somebody already knows. */
 export function DateInput({
-  label, description, errorMessage, className, ...props
+  label, description, errorMessage, className, state, ...props
 }: DateInputProps): React.JSX.Element {
   return (
     <DateField {...props} {...declaredInvalid(props.isInvalid, errorMessage)} className={cx(styles['field'], className)}>
@@ -85,11 +82,11 @@ export function DateInput({
       <Label className={cx(styles['label'])}>{label}</Label>
       {/* The validity React Aria resolved, not the one the caller declared, so a
           server's rejection moves the field exactly as a local rule would. */}
-      <FieldGroupShell isInvalid={isInvalid} className={cx(styles['shell'], 'pr-field-shell block')}>
+      <FieldGroupShell isInvalid={isInvalid} {...(state ? { state } : {})} className={cx(styles['shell'], 'pr-field-shell block')}>
         {segments}
       </FieldGroupShell>
       {description ? <Text slot="description" className={cx(styles['description'])}>{description}</Text> : null}
-      <FieldError className={cx(styles['error'])}>{errorMessage}</FieldError>
+      <ErrorMessage>{errorMessage}</ErrorMessage>
       </>
       )}
     </DateField>
@@ -105,7 +102,7 @@ export interface TimeInputProps extends FieldExtras {
 
 /** A time in segments. The hour cycle follows the locale unless a product says. */
 export function TimeInput({
-  label, description, errorMessage, className, ...props
+  label, description, errorMessage, className, state, ...props
 }: TimeInputProps): React.JSX.Element {
   return (
     <TimeField
@@ -118,9 +115,9 @@ export function TimeInput({
       <Label className={cx(styles['label'])}>{label}</Label>
       {/* The validity React Aria resolved, so the field marks itself and moves
           whatever the source of the error. */}
-      <FieldGroupShell isInvalid={isInvalid} className={cx(styles['shell'], 'pr-field-shell block')}>{segments}</FieldGroupShell>
+      <FieldGroupShell isInvalid={isInvalid} {...(state ? { state } : {})} className={cx(styles['shell'], 'pr-field-shell block')}>{segments}</FieldGroupShell>
       {description ? <Text slot="description" className={cx(styles['description'])}>{description}</Text> : null}
-      <FieldError className={cx(styles['error'])}>{errorMessage}</FieldError>
+      <ErrorMessage>{errorMessage}</ErrorMessage>
       </>
       )}
     </TimeField>
@@ -135,7 +132,7 @@ export interface DatePickerProps extends DateInputProps {
 
 /** A segmented field with a calendar beside it. Both routes reach the same value. */
 export function DatePicker({
-  label, description, errorMessage, className, isDateUnavailable, ...props
+  label, description, errorMessage, className, state, isDateUnavailable, ...props
 }: DatePickerProps): React.JSX.Element {
   return (
     <AriaDatePicker {...props} {...declaredInvalid(props.isInvalid, errorMessage)} className={cx(styles['field'], className)}>
@@ -144,15 +141,15 @@ export function DatePicker({
       <Label className={cx(styles['label'])}>{label}</Label>
       {/* The validity React Aria resolved, not the one the caller declared, so a
           server's rejection moves the field exactly as a local rule would. */}
-      <FieldGroupShell isInvalid={isInvalid} className={cx(styles['shell'], 'pr-field-shell block')}>
+      <FieldGroupShell isInvalid={isInvalid} {...(state ? { state } : {})} className={cx(styles['shell'], 'pr-field-shell block')}>
         {segments}
-        <Button className={cx(styles['trigger'], 'pr-bare')}>{CalendarIcon}</Button>
+        <Button className={cx(styles['trigger'], 'pr-bare')}><Glyph name="calendar" /></Button>
       </FieldGroupShell>
       {description ? <Text slot="description" className={cx(styles['description'])}>{description}</Text> : null}
-      <FieldError className={cx(styles['error'])}>{errorMessage}</FieldError>
-      <ArrivingPopover recipe="menu-in" exit="menu-out" className={cx(styles['popover'], 'pr-frost reading')}>
+      <ErrorMessage>{errorMessage}</ErrorMessage>
+      <ArrivingPopover recipe="menu-in" exit="menu-out" className={cx(styles['popover'], 'pr-frost')}>
         <Dialog>
-          <Calendar {...(isDateUnavailable ? { isDateUnavailable } : {})}>
+          <Calendar className={cx('pr-resin', styles['band'])} {...(isDateUnavailable ? { isDateUnavailable } : {})}>
             <CalendarBody />
           </Calendar>
         </Dialog>
@@ -184,7 +181,7 @@ export interface DateRangePickerProps extends Omit<FieldExtras, 'name'> {
 
 /** Two dates bounding a span. Each end is its own set of segments and its own name. */
 export function DateRangePicker({
-  label, description, errorMessage, className, isDateUnavailable, ...props
+  label, description, errorMessage, className, state, isDateUnavailable, ...props
 }: DateRangePickerProps): React.JSX.Element {
   return (
     <AriaDateRangePicker {...props} {...declaredInvalid(props.isInvalid, errorMessage)} className={cx(styles['field'], className)}>
@@ -193,7 +190,7 @@ export function DateRangePicker({
       <Label className={cx(styles['label'])}>{label}</Label>
       {/* The validity React Aria resolved, not the one the caller declared, so a
           server's rejection moves the field exactly as a local rule would. */}
-      <FieldGroupShell isInvalid={isInvalid} className={cx(styles['shell'], 'pr-field-shell block')}>
+      <FieldGroupShell isInvalid={isInvalid} {...(state ? { state } : {})} className={cx(styles['shell'], 'pr-field-shell block')}>
         <AriaDateInput slot="start" className={cx(styles['segments'])}>
           {(segment) => <DateSegment segment={segment} className={cx(styles['segment'])} />}
         </AriaDateInput>
@@ -201,13 +198,13 @@ export function DateRangePicker({
         <AriaDateInput slot="end" className={cx(styles['segments'])}>
           {(segment) => <DateSegment segment={segment} className={cx(styles['segment'])} />}
         </AriaDateInput>
-        <Button className={cx(styles['trigger'], 'pr-bare')}>{CalendarIcon}</Button>
+        <Button className={cx(styles['trigger'], 'pr-bare')}><Glyph name="calendar" /></Button>
       </FieldGroupShell>
       {description ? <Text slot="description" className={cx(styles['description'])}>{description}</Text> : null}
-      <FieldError className={cx(styles['error'])}>{errorMessage}</FieldError>
-      <ArrivingPopover recipe="menu-in" exit="menu-out" className={cx(styles['popover'], 'pr-frost reading')}>
+      <ErrorMessage>{errorMessage}</ErrorMessage>
+      <ArrivingPopover recipe="menu-in" exit="menu-out" className={cx(styles['popover'], 'pr-frost')}>
         <Dialog>
-          <RangeCalendar {...(isDateUnavailable ? { isDateUnavailable } : {})}>
+          <RangeCalendar className={cx('pr-resin', styles['band'])} {...(isDateUnavailable ? { isDateUnavailable } : {})}>
             <CalendarBody />
           </RangeCalendar>
         </Dialog>
