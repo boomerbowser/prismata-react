@@ -24,7 +24,7 @@ import { chromium, type Browser, type Page } from 'playwright';
 /* What the probe records in the page. */
 interface ShaderLog { contexts: number; linked: number; inPress: string[]; pressing: boolean }
 declare global {
-  interface Window { __shaders: ShaderLog; __unpainted: Promise<string[]> }
+  interface Window { __shaders: ShaderLog }
 }
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -67,27 +67,30 @@ const probe = (withoutParallel: boolean): void => {
 
 const failures: string[] = [];
 const expect = (ok: boolean, message: string): void => { if (!ok) failures.push(message); };
-/* Watches the surfaces from before the press until each has shown a painted
-   frame. A shader's first frames can be clear, and a slow runner draws few of
-   them, so one look at one instant says nothing. Resolves to the surfaces
-   that never painted. */
-const watch = (page: Page, selectors: string[]) => page.evaluate((list: string[]) => {
-  window.__unpainted = new Promise((resolve) => {
-    const waiting = new Set(list);
-    const began = performance.now();
-    const look = () => {
-      for (const selector of [...waiting]) {
-        const canvas = document.querySelector(selector)?.querySelector<HTMLCanvasElement>(':scope > canvas');
-        const data = canvas?.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data;
-        if (!data) continue;
-        for (let i = 3; i < data.length; i += 4) if (data[i]) { waiting.delete(selector); break; }
-      }
-      if (!waiting.size || performance.now() - began > 6000) resolve([...waiting]);
-      else requestAnimationFrame(look);
-    };
-    look();
-  });
-}, selectors);
+/* Presses the surfaces together and returns those that never painted.
+
+   The page's clock is stopped for the press and then moved on a step at a time.
+   An effect lasts 1.6 s of the page's time, and SwiftShader can spend longer
+   than that on its first draw when a runner is busy: on a running clock the
+   effect is over before its second frame, and the first is clear by design. On
+   a stopped one it gets the same frames on any machine. */
+const STEP = 50;
+const LONGEST = 5000; /* no effect plays for longer (`play`) */
+const pressTogether = async (page: Page, selectors: string[]): Promise<string[]> => {
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  for (const selector of selectors) await page.locator(selector).first().click();
+  let waiting = selectors;
+  for (let played = 0; waiting.length && played < LONGEST; played += STEP) {
+    await page.clock.runFor(STEP);
+    waiting = await page.evaluate((list) => list.filter((selector) => {
+      const canvas = document.querySelector(selector)?.querySelector<HTMLCanvasElement>(':scope > canvas');
+      const data = canvas?.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data;
+      return !data?.some((value, i) => i % 4 === 3 && value > 0);
+    }), waiting);
+  }
+  await page.clock.resume();
+  return waiting;
+};
 
 let browser: Browser | undefined;
 try {
@@ -98,6 +101,7 @@ try {
   browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const open = async (path: string, withoutParallel = false): Promise<Page> => {
     const page = await (await browser!.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+    await page.clock.install();
     await page.addInitScript(probe, withoutParallel);
     await page.goto(ORIGIN + path, { waitUntil: 'load' });
     return page;
@@ -131,9 +135,7 @@ try {
       expect(built, `${where}: the page did not build its ${programs} shader programs within 20 s of loading`);
       expect(await page.evaluate(() => window.__shaders.contexts) === 1, `${where}: building the shaders made ${await page.evaluate(() => window.__shaders.contexts)} WebGL contexts; the page shares one`);
       await page.locator(selectors[0] ?? '').first().scrollIntoViewIfNeeded();
-      await watch(page, selectors);
-      for (const selector of selectors) await page.locator(selector).first().click();
-      for (const selector of await page.evaluate(() => window.__unpainted)) expect(false, `${where}: the first press of ${selector} painted nothing`);
+      for (const selector of await pressTogether(page, selectors)) expect(false, `${where}: the first press of ${selector} painted nothing`);
       for (let press = 0; press < 2; press += 1) {
         for (const selector of selectors) await page.locator(selector).first().click();
         await page.waitForTimeout(400);
