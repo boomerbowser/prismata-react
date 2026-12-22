@@ -10,7 +10,6 @@
 .form, .field { @include field.field; }
 .label { @include field.label; }
 /* The shell wears Prismata's `.pr-field-shell.block` (2.7.0): the shell as a block that fills its row. */
-.shell { @include field.keyboard-focus-within; }
 .control { @include field.control; }
 .control:focus { outline: none; }
 

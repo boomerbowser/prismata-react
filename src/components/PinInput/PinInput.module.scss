@@ -29,7 +29,6 @@
 }
 
 .cell:focus { outline: none; }
-.well { @include field.keyboard-focus-within; }
 .well[data-invalid] { border-color: var(--pr-danger-ink); }
 
 .description, .error { @include field.message; }
