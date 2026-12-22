@@ -23,6 +23,7 @@ import {
 } from 'react';
 import { I18nProvider } from 'react-aria-components';
 import { UNSAFE_PortalProvider } from 'react-aria';
+import { OverlayContainerContext } from './overlayContainer.js';
 import preferences from '@prismata/core/core/preferences';
 import modality from '@prismata/core/core/modality';
 import resolver from '@prismata/core/resolver';
@@ -360,6 +361,7 @@ export function PrismataProvider(props: PrismataProviderProps): JSX.Element {
       {/* Overlays go to a themed sibling of the scope rather than to a bare
           `body`, so a popover carries the palette, the mode and the material of
           the scope that opened it. */}
+      <OverlayContainerContext.Provider value={overlayContainer}>
       <UNSAFE_PortalProvider getContainer={() => overlayContainer}>
       <Element
         {...scopeAttributes}
@@ -370,6 +372,7 @@ export function PrismataProvider(props: PrismataProviderProps): JSX.Element {
         {children}
       </Element>
       </UNSAFE_PortalProvider>
+      </OverlayContainerContext.Provider>
       </I18nProvider>
       </PrismataFidelityContext.Provider>
     </PrismataThemeContext.Provider>
