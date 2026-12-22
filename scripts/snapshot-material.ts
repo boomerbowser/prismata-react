@@ -1,4 +1,3 @@
-// @ts-nocheck Strict types pending: see docs/2026-12-21-react-4-plan.md, "Scripts in TypeScript".
 /* R-28 phase 2: the computed material of each converted element, in every mode,
  * so wearing a Prismata variant in place of a hand-written rule can be shown to
  * change nothing. Run before and after the conversion, then compare.
@@ -14,35 +13,40 @@ import { chromium } from 'playwright';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 if (process.argv[2] === '--diff') {
-  const a = JSON.parse(readFileSync(process.argv[3], 'utf8'));
-  const b = JSON.parse(readFileSync(process.argv[4], 'utf8'));
+  type Snapshot = Record<string, Record<string, string>>;
+  const a = JSON.parse(readFileSync(process.argv[3] ?? '', 'utf8')) as Snapshot;
+  const b = JSON.parse(readFileSync(process.argv[4] ?? '', 'utf8')) as Snapshot;
   let n = 0;
   for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
     if (!(key in a) || !(key in b)) { console.log(`${key}: only in ${key in a ? 'before' : 'after'}`); n++; continue; }
     /* Wearing a Prismata surface makes an element `position: relative` and
        `isolation: isolate`. With no offsets that moves nothing on screen, so a
        static element that becomes relative is reported once, not per inset. */
-    const moved = a[key].position === 'static' && b[key].position === 'relative';
+    const before = a[key]!, after = b[key]!;
+    const moved = before['position'] === 'static' && after['position'] === 'relative';
     if (moved) console.log(`${key} position static -> relative (no offsets; layout-neutral)`);
-    for (const prop of Object.keys(a[key])) {
+    for (const prop of Object.keys(before)) {
       if (moved && ['position', 'isolation', 'top', 'left', 'right', 'bottom'].includes(prop)) continue;
-      if (a[key][prop] !== b[key][prop]) { console.log(`${key} ${prop}\n  before ${a[key][prop]}\n  after  ${b[key][prop]}`); n++; }
+      if (before[prop] !== after[prop]) { console.log(`${key} ${prop}\n  before ${before[prop]}\n  after  ${after[prop]}`); n++; }
     }
   }
   console.log(`${n} difference(s)`);
   process.exit(n ? 1 : 0);
 }
 
-const targets = JSON.parse(readFileSync(process.argv[2], 'utf8'));
-const index = await (await fetch('http://localhost:6006/index.json')).json();
-const stories = Object.values(index.entries).filter((e) => (e as Error).type === 'story');
+interface Target { dir: string; base: string; story?: string; open?: boolean; trigger?: string }
+const targets = JSON.parse(readFileSync(process.argv[2] ?? '', 'utf8')) as Target[];
+/* A story as Storybook's index.json lists it. */
+interface StoryEntry { id: string; type: string; importPath: string; componentPath?: string }
+const index = await (await fetch('http://localhost:6006/index.json')).json() as { entries: Record<string, StoryEntry> };
+const stories = Object.values(index.entries).filter((e) => e.type === 'story');
 const PROPS = ['display', 'position', 'isolation', 'background-color', 'background-image', 'backdrop-filter', 'filter', 'opacity',
   'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width',
   'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color',
   'border-top-left-radius', 'border-top-right-radius', 'border-bottom-left-radius', 'border-bottom-right-radius',
   'box-shadow', 'transform-origin', 'z-index', 'top', 'left', 'right', 'bottom', 'content', 'width', 'height',
   'color', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'column-gap', 'row-gap', 'font-weight'];
-const MODES = {
+const MODES: Record<string, { globals: string; media?: { name: string; value: string }[] }> = {
   light: { globals: 'mode:light' },
   dark: { globals: 'mode:dark' },
   opaque: { globals: 'mode:light;effects:opaque' },
@@ -53,20 +57,21 @@ const MODES = {
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 const cdp = await page.context().newCDPSession(page);
-const out = {};
+const out: Record<string, Record<string, string>> = {};
 for (const t of targets) {
   const dir = 'src/components/' + t.dir + '/';
   /* A component shown only inside a grouped story is found by the story files
      that import it, as `measure-material.ts` finds them. */
   const importRe = new RegExp("from '(\\.\\./" + t.dir + "/|\\./)" + t.dir + "\\.js'");
   const importers = new Set([...new Set(stories.map((s) => s.importPath))].filter((file) => importRe.test(readFileSync(file, 'utf8'))));
-  const mine = [...stories.filter((s) => (s.componentPath ?? s.importPath ?? '').replace('./', '').startsWith(dir)), ...stories.filter((s) => importers.has(s.importPath))]
+  const mine: { id: string }[] = [...stories.filter((s) => (s.componentPath ?? s.importPath ?? '').replace('./', '').startsWith(dir)), ...stories.filter((s) => importers.has(s.importPath))]
     .filter((s, i, a) => a.findIndex((x) => x.id === s.id) === i).slice(0, 8);
   if (t.story) mine.unshift({ id: t.story });
-  let found = false;
+  let found: { id: string } | false = false;
   for (const [mode, m] of Object.entries(MODES)) {
     await cdp.send('Emulation.setEmulatedMedia', { features: m.media ?? [] });
-    for (const s of found ? [found] : mine) {
+    const candidates: { id: string }[] = found ? [found] : mine;
+    for (const s of candidates) {
       await page.goto(`http://localhost:6006/iframe.html?id=${s.id}&viewMode=story&globals=${m.globals}`, { waitUntil: 'load' }).catch(() => {});
       await page.waitForTimeout(700);
       const sel = `[class*="_${t.base}_"]`;
@@ -77,7 +82,7 @@ for (const t of targets) {
       if (!(await page.$(sel))) continue;
       found = s;
       const shots = await page.$$eval(sel, (els, PROPS) => els.slice(0, 4).map((el) => {
-        const rec = {};
+        const rec: Record<string, string> = {};
         for (const L of ['', '::before', '::after']) {
           const c = getComputedStyle(el, L || null);
           /* A layer that is not drawn is absent, whichever way it was removed. */
@@ -93,5 +98,5 @@ for (const t of targets) {
   }
 }
 await browser.close();
-writeFileSync(process.argv[3], JSON.stringify(out, null, 1));
+writeFileSync(process.argv[3] ?? 'snapshot.json', JSON.stringify(out, null, 1));
 console.log(`${Object.keys(out).length} element-mode records`);
