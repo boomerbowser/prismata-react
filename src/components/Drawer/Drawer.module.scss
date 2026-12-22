@@ -47,7 +47,9 @@
 .panel {
   display: flex;
   flex-direction: column;
-  padding: var(--pr-space);
+  /* The builder's drawer holds its content the nest floor in (16) and its
+     label the text-edge floor in (24): the header below makes up the 8. */
+  padding: var(--pr-floor-nest);
   color: var(--pr-text);
   /* The sweep is a 3D transform, so the panel needs its own stacking context and
      a stable origin for the rotation not to pivot about the page. */
@@ -117,15 +119,18 @@
   align-items: center;
   justify-content: space-between;
   gap: $pr-spacing-sm;
-  margin-block-end: $pr-spacing-md;
+  margin-block-end: var(--pr-floor-mark);
+  padding-inline-start: calc(var(--pr-floor-text-edge) - var(--pr-floor-nest));
 }
 
+/* The board's drawer label is a label: body size, weight 700 (build.js
+   drawerCell). */
 .title {
   margin: 0;
-  font-size: var(--pr-text-heading-size);
-  line-height: var(--pr-text-heading-leading);
-  letter-spacing: var(--pr-text-heading-tracking);
-  font-weight: 800;
+  font-size: var(--pr-text-body-size);
+  line-height: var(--pr-text-body-leading);
+  letter-spacing: var(--pr-text-body-tracking);
+  font-weight: 700;
 }
 
 .body {
@@ -134,8 +139,10 @@
   /* Out to the panel's edges and padded back in, so the scroll area's clip
      falls where the panel ends instead of cutting the float shadows of the
      fields and buttons inside it off in a hard line. */
-  margin: 0 calc(var(--pr-space) * -1) calc(var(--pr-space) * -1);
-  padding: $pr-spacing-xs var(--pr-space) var(--pr-space);
+  margin: 0 calc(var(--pr-floor-nest) * -1) calc(var(--pr-floor-nest) * -1);
+  padding: $pr-spacing-xs var(--pr-floor-nest) var(--pr-floor-nest);
+  /* The rows start the text-edge floor in. */
+  padding-inline-start: var(--pr-floor-text-edge);
 }
 
 @media (forced-colors: active) {

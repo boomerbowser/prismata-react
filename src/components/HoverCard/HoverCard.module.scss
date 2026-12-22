@@ -3,20 +3,19 @@
 
 .trigger { display: inline-flex; }
 
-/* "Shared with Popover", in the catalogue's words, so the card uses the
-   popover's surface. On the page that is Prismata's `.pr-frost`, which the card
-   wears. Inside a pane it is the overlay mixin's recessed Haze, so the card
-   recesses like the menu beside it. React sets the attribute because the card is
-   portalled and loses its nesting on the way, so the DOM cannot tell where it
-   was opened. */
+/* "Shared with Popover": the card is core's `.pr-frost` holding a raised Haze
+   reading fill the nest floor in (build.js hoverCardBody), `.pr-frost.reading`.
+   Recessed into a pane it is core's `.pr-haze.overlay`, which is the fill. */
 .card {
   @include overlay.surface;
+  --pr-frost-reading-inset: var(--pr-floor-nest);
   max-inline-size: $pr-layout-sidebar-width;
 }
 
+/* The avatar sits the edge floor inside the fill, the text a gap after it. */
 .body {
-  padding: $pr-spacing-md;
   outline: none;
   color: var(--pr-text);
+  padding: calc(var(--pr-floor-nest) + var(--pr-floor-edge)) calc(var(--pr-floor-nest) + var(--pr-floor-edge));
 }
-
+.card[data-pr-overlay='haze'] .body { padding: var(--pr-floor-edge); }

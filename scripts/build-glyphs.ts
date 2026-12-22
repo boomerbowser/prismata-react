@@ -18,7 +18,7 @@ const manifest = createRequire(import.meta.url).resolve('@prismata/core/icons');
 const sprite = readFileSync(join(dirname(manifest), '..', 'icons.svg'), 'utf8');
 
 /* Every glyph a component draws. Add a name here before using it. */
-const NAMES = ['alert', 'check', 'chevron', 'close', 'copy'];
+const NAMES = ['alert', 'check', 'chevron', 'chevron-right', 'close', 'copy', 'info', 'search'];
 
 const missing: string[] = [];
 const entries = NAMES.map((name) => {

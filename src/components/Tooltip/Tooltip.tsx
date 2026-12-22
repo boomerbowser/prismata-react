@@ -52,7 +52,7 @@ export function Tooltip({
         <>
           <Arrival play={play} recipe="tooltip-in" />
           <Departure isExiting={isExiting} play={play} recipe="tooltip-out" scope={scope} />
-          {hasArrow ? <OverlayArrow /> : null}
+          {hasArrow ? <OverlayArrow material="frost" /> : null}
           {children}
         </>
       )}

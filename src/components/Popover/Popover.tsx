@@ -30,15 +30,16 @@ import styles from './Popover.module.scss';
 export interface PopoverProps extends Omit<AriaPopoverProps, 'className' | 'children'> {
   /** The popover's accessible name. Required: a surface focus moves into needs one. */
   label: string;
-  /** Point at the trigger. Off by default, because an arrow is a claim about
-   *  position. */
+  /** Point at the trigger. On by default: the model's popover draws its arrow
+   *  whenever it is open. Turn it off for a popover that is not tied to one
+   *  place. */
   hasArrow?: boolean;
   children: ReactNode;
   className?: string;
 }
 
 export function Popover({
-  label, hasArrow = false, children, className, ...props
+  label, hasArrow = true, children, className, ...props
 }: PopoverProps): React.JSX.Element {
   const material = useOverlayMaterial();
   /* `popover-in` on the mount that is the opening; `popover-out` as it closes,

@@ -12,7 +12,7 @@
  * user gets the same feedback a pointer user gets. Binding to `onClick` would
  * exclude them.
  */
-import { forwardRef, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { forwardRef, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Button as AriaButton, type ButtonProps as AriaButtonProps } from 'react-aria-components';
 import { useMotion } from '../../motion/useMotion.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
@@ -136,6 +136,24 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     if (isPending) node.setAttribute('aria-busy', 'true');
     else node.removeAttribute('aria-busy');
   }, [isPending]);
+
+  /* A control that opens something (a menu, a popover, a select's list) is
+     dipped while its overlay is open, as the board draws every trigger. React
+     Aria's trigger sets `aria-expanded` on the element and passes this
+     component no prop to read, so it is watched on the element. A page's own
+     `state` or `signal` is left to say what it says. */
+  useEffect(() => {
+    const node = own.current;
+    if (!node || state || signal) return undefined;
+    const sync = (): void => {
+      if (node.getAttribute('aria-expanded') === 'true') node.setAttribute('data-prismata-state', 'dipped');
+      else if (node.getAttribute('data-prismata-state') === 'dipped') node.removeAttribute('data-prismata-state');
+    };
+    sync();
+    const watch = new MutationObserver(sync);
+    watch.observe(node, { attributes: true, attributeFilter: ['aria-expanded'] });
+    return () => { watch.disconnect(); };
+  }, [state, signal]);
 
   /* `pr-button` makes Prismata the painter: core keys the Resin material on the
      `button` element and the geometry on this class, so wearing the class is all

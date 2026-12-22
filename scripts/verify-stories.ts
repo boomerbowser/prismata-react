@@ -27,7 +27,8 @@ const FLOOR: Record<string, number> = {
    specimen per material for `verify-materials` to measure, so there is no
    component to point docgen at. Exemptions are a named list, because a pattern
    would also excuse the next file that forgets its component. */
-const NOT_A_COMPONENT = new Set(['styles/parity/Parity.stories.tsx']);
+/* The category boards lay many components out in the board's order, so none is the subject. */
+const NOT_A_COMPONENT = new Set(['styles/parity/Parity.stories.tsx', 'components/Dialog/Board.stories.tsx']);
 
 function storyFiles(directory: string): string[] {
   const found: string[] = [];
