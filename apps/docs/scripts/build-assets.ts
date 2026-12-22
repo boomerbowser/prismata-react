@@ -1,10 +1,9 @@
 /* Inline the icons and shaders the site uses, from the installed
  * @prismata/core.
  *
- * Core publishes its shaders as GLSL files and its icons as SVG, not as
- * modules: Prismata's own icons as symbols in one sprite (`assets/icons.svg`,
- * IC-1), Lucide's as files beside it (`assets/icons/`). The site needs a handful of icons and the four shaders inside client
- * components, so this writes them as strings to lib/icons.generated.ts and
+ * Core publishes its shaders as GLSL files and its icons as SVG files
+ * (`@prismata/core/icons/<id>.svg`), not as modules. The site needs a handful of
+ * icons and the four shaders inside client components, so this writes them as strings to lib/icons.generated.ts and
  * lib/shaders.generated.ts (gitignored, rebuilt by `dev` and `build`). The GLSL
  * is copied unmodified. A name core does not publish fails the build: an icon
  * or shader that renders nothing is a silent regression.
@@ -18,8 +17,6 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
-const ICONS = dirname(require.resolve('@prismata/core/icons'));
-const SPRITE = readFileSync(join(ICONS, '..', 'icons.svg'), 'utf8');
 const SHADERS = dirname(require.resolve('@prismata/core/shaders/manifest.json'));
 
 /* Every icon the site names. Add a name here before using it. */
@@ -30,14 +27,8 @@ export const NAMES = [
 /* Prismata's four shaders, plus the shared prelude they include. */
 const SHADER_FILES = ['_common.glsl', 'resin-refraction.frag', 'resin-caustics.frag', 'frost-displacement.frag', 'mirage-flow.frag', 'manifest.json'];
 
-/* One icon as a standalone <svg>: Prismata's from its sprite symbol, with the
-   symbol's own attributes, or Lucide's file as published. */
-const SYMBOL = (name: string): RegExp => new RegExp(`<symbol id="${name}"([^>]*)>([\\s\\S]*?)</symbol>`);
 function iconSvg(name: string): string | null {
-  const symbol = SYMBOL(name).exec(SPRITE);
-  if (symbol) return `<svg xmlns="http://www.w3.org/2000/svg"${symbol[1]}>${symbol[2]}</svg>`;
-  const file = join(ICONS, `${name}.svg`);
-  return existsSync(file) ? readFileSync(file, 'utf8') : null;
+  try { return readFileSync(require.resolve(`@prismata/core/icons/${name}.svg`), 'utf8'); } catch { return null; }
 }
 
 const missing = [
