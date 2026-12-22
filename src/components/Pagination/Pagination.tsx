@@ -106,7 +106,7 @@ export function Pagination({
                 /* Core draws no `aria-current` on a button, so the state is named (R4-2). */
                 {...(entry === page ? { 'aria-current': 'page' as const, ...prismataStateProps('selected') } : {})}
                 onPress={() => onPageChange(entry)}
-                className={cx('pr-button', styles['control'], styles['page'])}
+                className={cx('pr-button icon-only', styles['control'], styles['page'])}
               >
                 <span className="pr-button-face">{entry}</span>
               </PageButton>
