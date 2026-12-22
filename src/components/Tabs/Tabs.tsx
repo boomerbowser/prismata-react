@@ -115,7 +115,7 @@ function TabPanel({ id, children }: { id: Key; children: ReactNode }): React.JSX
   }, [play]);
 
   return (
-    <AriaTabPanel id={id} ref={scope as never} className={cx('pr-frost pane flat', styles['panel'])}>
+    <AriaTabPanel id={id} ref={scope as never} className={cx('pr-frost', styles['panel'])}>
       {children}
     </AriaTabPanel>
   );

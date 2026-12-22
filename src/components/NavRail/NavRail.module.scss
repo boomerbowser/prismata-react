@@ -1,9 +1,7 @@
 @use '../../styles/tokens' as *;
 
-/* A Frost panel, as the catalogue puts it: Prismata's `.pr-frost.pane.flat`
-   (2.7.0), the content radius and no grain behind a column of entries. The
-   rail belongs to the page's structure, and its destinations are Prismata's
-   navigation entries. */
+/* A Frost panel, Prismata's `.pr-frost`. The rail belongs to the page's structure,
+   and its destinations are Prismata's navigation entries. */
 
 .rail {
   display: flex;

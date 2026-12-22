@@ -56,7 +56,7 @@
 .tab[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
 
 /* The panel is Frost, as the board draws it: the element wears
-   `.pr-frost.pane.flat`. The strip above it is the only Resin. */
+   `.pr-frost`. The strip above it is the only Resin. */
 .panel {
   min-inline-size: 0;
   padding: $pr-spacing-lg;

@@ -65,7 +65,7 @@ export function NavRail({
       aria-label={props['aria-label'] ?? 'Main'}
       data-collapsed={isCollapsed || undefined}
       data-narrow={(isNarrow && !isCollapsed) || undefined}
-      className={cx('pr-frost pane flat', styles['rail'], className)}
+      className={cx('pr-frost', styles['rail'], className)}
     >
       <ul className={cx(styles['list'])}>
         {items.map((item) => {

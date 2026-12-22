@@ -127,7 +127,7 @@ function Panel({ id, label, isOpen, children }: {
       aria-label={label}
       hidden={!isOpen && !leaving}
       {...(leaving ? { inert: true } : {})}
-      className={cx('pr-frost pane flat', styles['panel'])}
+      className={cx('pr-frost', styles['panel'])}
     >
       {children}
     </div>
