@@ -183,6 +183,9 @@ jobs:
           # The spacing floors where they are drawn (S-13): every story at both
           # densities, each core surface against its floor.
           pnpm run verify:spacing
+          # Whether text can be read (WCAG 1.4.3): every story in the eight
+          # palettes, light and dark. Every other gate renders Prism light.
+          pnpm run verify:contrast
 
           # Every assertion in this one is a relationship, never a colour: the
           # focused control differs from itself at rest, the selected row is
