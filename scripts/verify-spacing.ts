@@ -16,6 +16,7 @@
  *   node scripts/verify-spacing.ts                 # Storybook on 6006
  *   STORYBOOK_ORIGIN=… node scripts/verify-spacing.ts
  *   SPACING_STORIES=inputs- node scripts/verify-spacing.ts   # only stories whose id starts so
+ *   SPACING_PLANT=1 node scripts/verify-spacing.ts            # must fail: proves the gate catches a fault
  */
 import { createRequire } from 'node:module';
 import { chromium, type Page } from 'playwright';
@@ -23,6 +24,9 @@ import { chromium, type Page } from 'playwright';
 const require = createRequire(import.meta.url);
 const ORIGIN = process.env['STORYBOOK_ORIGIN'] ?? 'http://127.0.0.1:6006';
 const ONLY = process.env['SPACING_STORIES'] ?? '';
+/* SPACING_PLANT=1 squeezes every control's inline padding to 4px before measuring,
+   so the gate can be seen to fail on a fault it must catch. */
+const PLANT = process.env['SPACING_PLANT'] === '1';
 const PAGES = 4;
 
 type Density = 'comfortable' | 'compact';
@@ -60,12 +64,10 @@ const MEASURE: Record<string, Measure> = {
   bare: { exempt: 'no surface: a bare control has no coat for its text to sit on' },
 };
 
-/* Where core's own rule draws under a floor, React keeps core's drawing (c8q1)
-   and names the rule here with the issue that fixes it in core. A difference
-   leaves this list when core's fix is installed. */
-const CORE_DIFFERENCES: { selector: string; reason: string }[] = [
-  { selector: '.pr-field-shell:has(> .pr-editor)', reason: 'core pads the editor shell by --pr-haze-inset, not the R-50 rim (boomerbowser/prismata#71)' },
-];
+/* Where core itself draws a surface under a floor, React keeps core's drawing
+   (c8q1). That is measured, not listed: a twin wearing only core's classes is
+   put beside the element, and when it has the same padding the finding is
+   core's. It is counted and printed as `coreDraws`, never dropped. */
 
 const floors = (require('@prismata/core/flat') as { floors: Floors }).floors;
 const surfaces = (require('@prismata/core/surface-recipes') as { surfaces: Surface[] }).surfaces
@@ -81,6 +83,8 @@ if (unmeasured.length) {
    the shell's outer edge, its 1px boundary included. */
 interface Drawn {
   coreDifference: string | null;
+  /* The density in force on the element: a story can pin its own. */
+  density: Density | null;
   selector: string; id: string; label: string; height: number;
   top: number; right: number; bottom: number; left: number; border: number; iconOnly: boolean;
   /* How far the outermost ink sits from the surface's outer edge, and whether it is
@@ -90,7 +94,7 @@ interface Drawn {
 }
 
 async function measure(page: Page, checks: { id: string; selector: string }[]): Promise<Drawn[]> {
-  return page.evaluate(([list, differences]) => {
+  return page.evaluate((list) => {
     const out: Drawn[] = [];
     for (const { id, selector } of list) {
       for (const element of document.querySelectorAll<HTMLElement>(selector)) {
@@ -109,6 +113,14 @@ async function measure(page: Page, checks: { id: string; selector: string }[]): 
           if (!node.textContent?.trim()) continue;
           const parent = node.parentElement;
           if (!parent || getComputedStyle(parent).visibility === 'hidden') continue;
+          /* Text for assistive technology only (a visually hidden name) is not ink. */
+          let invisible = false;
+          for (let at: HTMLElement | null = parent; at && at !== element; at = at.parentElement) {
+            const s = getComputedStyle(at);
+            const r = at.getBoundingClientRect();
+            if ((s.position === 'absolute' || s.position === 'fixed') && (r.width <= 1 || r.height <= 1 || s.clipPath.startsWith('inset(50%') || s.clip.startsWith('rect(0'))) { invisible = true; break; }
+          }
+          if (invisible) continue;
           const range = document.createRange();
           range.selectNodeContents(node);
           for (const rect of range.getClientRects()) if (rect.width > 0) inks.push({ left: rect.left, right: rect.right, glyph: false });
@@ -120,9 +132,21 @@ async function measure(page: Page, checks: { id: string; selector: string }[]): 
         const first = inks.reduce<(typeof inks)[number] | null>((a, b) => (!a || b.left < a.left ? b : a), null);
         const last = inks.reduce<(typeof inks)[number] | null>((a, b) => (!a || b.right > a.right ? b : a), null);
         const name = element.getAttribute('aria-label') ?? element.textContent?.trim().slice(0, 32) ?? '';
-        const difference = differences.find((known) => element.matches(known.selector));
+        const twin = element.cloneNode(true) as HTMLElement;
+        for (const node of [twin, ...twin.querySelectorAll<HTMLElement>('*')]) {
+          for (const name of [...node.classList]) if (/^_/.test(name)) node.classList.remove(name);
+          node.removeAttribute('style');
+          node.removeAttribute('id');
+          node.setAttribute('data-core-twin', '');
+        }
+        twin.style.visibility = 'hidden';
+        element.after(twin);
+        const samePadding = getComputedStyle(twin).padding === style.padding;
+        twin.remove();
+        const pinned = element.closest('[data-prismata-density]')?.getAttribute('data-prismata-density');
         out.push({
-          coreDifference: difference ? difference.reason : null,
+          coreDifference: samePadding ? 'bare core has the same padding' : null,
+          density: pinned === 'compact' || pinned === 'comfortable' ? pinned : null,
           selector, id, label: name || element.className.toString().slice(0, 40),
           height: box.height,
           top: px(style.paddingTop), right: px(style.paddingRight), bottom: px(style.paddingBottom), left: px(style.paddingLeft),
@@ -136,7 +160,7 @@ async function measure(page: Page, checks: { id: string; selector: string }[]): 
       }
     }
     return out;
-  }, [checks, CORE_DIFFERENCES] as const);
+  }, checks);
 }
 
 /* S-3 and R-67: a glyph inside a control is held to its floors measured to its
@@ -203,11 +227,12 @@ async function worker(): Promise<void> {
     try {
       await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story&globals=density:${density}`, { waitUntil: 'networkidle' });
       await page.waitForSelector('#storybook-root > *', { timeout: 10_000 });
+      if (PLANT) await page.addStyleTag({ content: '.pr-button:not(.icon-only, [data-core-twin]) { padding-inline: 4px !important; }' });
       const seen = new Set<string>();
       for (const drawn of await measure(page, checks)) {
         measured += 1;
         const before = notes.length;
-        for (const finding of judge(drawn, density)) {
+        for (const finding of judge(drawn, drawn.density ?? density)) {
           const line = `${id} (${density}) ${drawn.selector} "${drawn.label}": ${finding}`;
           if (seen.has(line)) continue;
           seen.add(line);
@@ -226,5 +251,10 @@ async function worker(): Promise<void> {
 await Promise.all(Array.from({ length: PAGES }, () => worker()));
 await browser.close();
 
-console.log(JSON.stringify({ suite: 'spacing floors (S-13)', stories: stories.length, densities: 2, measured, coreDifferences: known.length, glyphNotes: [...new Set(notes)], failures }, null, 2));
+if (PLANT) {
+  const caught = failures.some((line) => line.includes('.pr-button'));
+  console.log(JSON.stringify({ suite: 'spacing floors (S-13), planted fault', caught }, null, 2));
+  process.exit(caught ? 0 : 1);
+}
+console.log(JSON.stringify({ suite: 'spacing floors (S-13)', stories: stories.length, densities: 2, measured, coreDraws: [...new Set(known.map((line) => line.replace(/^\S+ \(\w+\) /, '')))], glyphNotes: [...new Set(notes)], failures }, null, 2));
 if (failures.length) process.exit(1);

@@ -43,7 +43,7 @@ export const EveryMaterial: Story = {
     <div className={styles.row}>
       <div className={`pr-frost ${styles.frost}`} data-material="frost">Frost</div>
       <div className={`pr-resin ${styles.resin}`} data-material="resin">Resin</div>
-      <div className={styles.haze} data-material="haze">Haze</div>
+      <div className={`pr-haze ${styles.haze}`} data-material="haze">Haze</div>
       {/* A real control instead of a bare div, because the Haze content fill is
           part of the control recipe and not of the Resin primitive. Prismata
           puts an 80% reading fill on an isolated `::before` behind every Resin

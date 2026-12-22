@@ -1,4 +1,3 @@
-// @ts-nocheck Strict types pending: see docs/2026-12-21-react-4-plan.md, "Scripts in TypeScript".
 /* Drive a real browser over the behaviour that only a browser has.
  *
  * Sibling of `verify-targets.ts`, with a different subject. That one asks how
@@ -26,17 +25,33 @@
  * It starts no server. Point it at a running `pnpm storybook`, or, as CI does,
  * at `storybook-static` served over HTTP.
  */
-import { chromium, webkit } from 'playwright';
+import { createRequire } from 'node:module';
+import { chromium, webkit, type Locator } from 'playwright';
+
+/* Storybook's preview, which the gates drive through its channel to change a story's args. */
+declare global {
+  interface Window { __STORYBOOK_PREVIEW__: { channel: { emit: (event: string, payload: unknown) => void } } }
+}
+
+/* How long to wait for a recipe to have finished: its own duration as core
+   publishes it, and room for the frame it settles on. A wait written as a number
+   goes stale when core changes a recipe (R-42 doubled them all). */
+const recipeList = (createRequire(import.meta.url)('@prismata/core/motion-recipes') as { recipes: { id: string; duration: number }[] }).recipes;
+const settled = (id: string): number => {
+  const recipe = recipeList.find((one) => one.id === id);
+  if (!recipe) throw new Error(`core publishes no recipe called ${id}`);
+  return Math.round(recipe.duration * 1.25) + 300;
+};
 
 const ORIGIN = process.env['STORYBOOK_ORIGIN'] ?? 'http://127.0.0.1:6006';
 
-const failures = [];
-const checks = [];
+const failures: string[] = [];
+const checks: string[] = [];
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 
-const record = (name, ok, detail) => {
+const record = (name: string, ok: boolean, detail: string): void => {
   checks.push(name);
   if (!ok) failures.push(`${name}: ${detail}`);
 };
@@ -45,7 +60,7 @@ const record = (name, ok, detail) => {
    thirty-second Playwright stack trace. A timeout reads as a broken gate; a
    finding says the component broke, as when a drawer stops being a
    complementary landmark. */
-const waitFor = async (description, locator) => {
+const waitFor = async (description: string, locator: Locator): Promise<boolean> => {
   try {
     await locator.waitFor({ timeout: 5000 });
     return true;
@@ -78,13 +93,13 @@ const spy = await page.evaluate(async () => {
     const entry = root.querySelector<HTMLElement>('[aria-current="location"]')!;
     return entry ? entry.textContent : null;
   };
-  const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+  const sleep = (ms: number) => new Promise((resolve) => { setTimeout(resolve, ms); });
   const entries = [...root.querySelectorAll<HTMLElement>('nav a')].map((a) => a.textContent);
   const max = column.scrollHeight - column.clientHeight;
 
   /* Walked in small steps rather than jumped: a spy can be right at the two ends
      and stale everywhere between. */
-  const seen = [];
+  const seen: (string | null)[] = [];
   for (let step = 0; step <= 20; step += 1) {
     column.scrollTop = Math.round((max * step) / 20);
     /* eslint-disable-next-line no-await-in-loop */
@@ -168,7 +183,6 @@ await page.getByRole('button', { name: /Open the end drawer/ }).click();
 await page.waitForSelector('[role="dialog"]');
 
 const modal = await page.evaluate(() => {
-  const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
   const behind = [...document.querySelectorAll<HTMLElement>('button')]
     .find((button) => button.textContent === 'A control on the page');
   return {
@@ -277,7 +291,7 @@ for (const { edge, flush, square } of EDGES) {
     };
   });
 
-  const against = {
+  const against: Record<string, boolean> = {
     left: geometry.left === 0,
     right: geometry.right === geometry.width,
     top: geometry.top === 0,
@@ -285,12 +299,12 @@ for (const { edge, flush, square } of EDGES) {
   };
   record(
     `the ${edge} drawer is attached to the ${flush} edge`,
-    against[flush],
-    `its ${flush} edge is at ${geometry[flush]} in a ${geometry.width}×${geometry.height} `
+    against[flush] ?? false,
+    `its ${flush} edge is at ${geometry[flush as 'left' | 'right' | 'top' | 'bottom']} in a ${geometry.width}×${geometry.height} `
     + 'viewport — a drawer floating clear of the edge it is named for',
   );
 
-  const squared = square.every((corner) => geometry.corners[corner] === '0px');
+  const squared = square.every((corner) => geometry.corners[corner as keyof typeof geometry.corners] === '0px');
   const rounded = Object.entries(geometry.corners)
     .filter(([corner]) => !square.includes(corner))
     .every(([, value]) => value !== '0px');
@@ -654,7 +668,7 @@ for (const { edge, flush, square } of EDGES) {
 {
   await page.goto(`${ORIGIN}/iframe.html?id=media-video-player--with-captions&viewMode=story`, { waitUntil: 'networkidle' });
   await page.waitForSelector('#storybook-root video');
-  await page.waitForFunction(() => (document.querySelector<HTMLElement>('#storybook-root video')?.readyState ?? 0) >= 1);
+  await page.waitForFunction(() => (document.querySelector<HTMLVideoElement>('#storybook-root video')?.readyState ?? 0) >= 1);
   const control = page.getByRole('button', { name: 'Captions' });
   record(
     'a video with a caption track offers a control for it',
@@ -663,7 +677,7 @@ for (const { edge, flush, square } of EDGES) {
   );
 
   const before = await page.evaluate(() => {
-    const video = document.querySelector<HTMLElement>('#storybook-root video')!;
+    const video = document.querySelector<HTMLVideoElement>('#storybook-root video')!;
     return [...(video?.textTracks ?? [])].map((track) => track.mode);
   });
   await control.click();
@@ -676,7 +690,7 @@ for (const { edge, flush, square } of EDGES) {
     { timeout: 3000 },
   ).catch(() => {});
   const atStart = await page.evaluate(() => ({
-    time: document.querySelector<HTMLElement>('#storybook-root video')?.currentTime ?? null,
+    time: document.querySelector<HTMLVideoElement>('#storybook-root video')?.currentTime ?? null,
     cue: document.querySelector<HTMLElement>('#storybook-root [class*="captions"]:not([hidden]) > span')?.textContent ?? '',
   }));
   record(
@@ -685,11 +699,11 @@ for (const { edge, flush, square } of EDGES) {
     `at ${atStart.time}s the cue read "${atStart.cue}"`,
   );
   /* Seek into the second cue, so a cue is active whether or not playback runs. */
-  await page.evaluate(() => { document.querySelector<HTMLElement>('#storybook-root video').currentTime = 3.2; });
+  await page.evaluate(() => { document.querySelector<HTMLVideoElement>('#storybook-root video')!.currentTime = 3.2; });
   await page.waitForTimeout(600);
   const after = await page.evaluate(() => {
     const root = document.querySelector<HTMLElement>('#storybook-root')!;
-    const video = root.querySelector<HTMLElement>('video')!;
+    const video = root.querySelector<HTMLVideoElement>('video')!;
     const cue = root.querySelector<HTMLElement>('[class*="captions"]:not([hidden]) > span')!;
     const bar = root.querySelector<HTMLElement>('.pr-resin')!;
     return {
@@ -747,7 +761,7 @@ for (const { edge, flush, square } of EDGES) {
   const styled = await cueStyle();
   const saidStyle = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#storybook-root [role="status"]')].map((region) => region.textContent ?? '').join(' '));
   await page.reload({ waitUntil: 'networkidle' });
-  await page.waitForFunction(() => (document.querySelector<HTMLElement>('#storybook-root video')?.readyState ?? 0) >= 1);
+  await page.waitForFunction(() => (document.querySelector<HTMLVideoElement>('#storybook-root video')?.readyState ?? 0) >= 1);
   await page.getByRole('button', { name: 'Captions' }).click();
   await page.waitForTimeout(500);
   const kept = await cueStyle();
@@ -774,10 +788,10 @@ for (const { edge, flush, square } of EDGES) {
   await page.waitForSelector('#storybook-root video');
   const geometry = await page.evaluate(() => {
     const root = document.querySelector<HTMLElement>('#storybook-root')!;
-    const stage = root.querySelector<HTMLElement>('video').parentElement.getBoundingClientRect();
+    const stage = root.querySelector<HTMLVideoElement>('video')!.parentElement!.getBoundingClientRect();
     const bar = root.querySelector<HTMLElement>('.pr-resin')!;
     const pill = bar.getBoundingClientRect();
-    const first = bar.querySelector<HTMLElement>('button').getBoundingClientRect();
+    const first = bar.querySelector<HTMLElement>('button')!.getBoundingClientRect();
     const time = bar.querySelector<HTMLElement>('[class*="time"]')!;
     const thumb = bar.querySelector<HTMLElement>('[class*="thumb"]')?.getBoundingClientRect();
     return {
@@ -820,7 +834,7 @@ for (const { edge, flush, square } of EDGES) {
   await page.getByRole('menuitemradio', { name: '1.5 times' }).click();
   await page.waitForTimeout(300);
   const rate = await page.evaluate(() => ({
-    rate: document.querySelector<HTMLElement>('#storybook-root video').playbackRate,
+    rate: document.querySelector<HTMLVideoElement>('#storybook-root video')!.playbackRate,
     said: [...document.querySelectorAll<HTMLElement>('#storybook-root [role="status"]')].map((region) => region.textContent ?? '').join(' '),
   }));
   record(
@@ -835,9 +849,9 @@ for (const { edge, flush, square } of EDGES) {
   await page.goto(`${ORIGIN}/iframe.html?id=media-audio-player--with-a-title&viewMode=story`, { waitUntil: 'networkidle' });
   await page.waitForSelector('#storybook-root audio', { state: 'attached' });
   const card = await page.evaluate(() => {
-    const player = document.querySelector<HTMLElement>('#storybook-root audio').parentElement;
+    const player = document.querySelector<HTMLAudioElement>('#storybook-root audio')!.parentElement!;
     const box = player.getBoundingClientRect();
-    const pill = player.querySelector<HTMLElement>('.pr-resin').getBoundingClientRect();
+    const pill = player.querySelector<HTMLElement>('.pr-resin')!.getBoundingClientRect();
     return { haze: player.classList.contains('pr-haze'), inset: pill.left - box.left };
   });
   record(
@@ -969,7 +983,7 @@ for (const { edge, flush, square } of EDGES) {
   const landed = await page.evaluate(() => {
     const thumbs = [...document.querySelectorAll<HTMLElement>('#storybook-root [role="option"]')];
     return {
-      at: thumbs.indexOf(document.activeElement),
+      at: thumbs.indexOf(document.activeElement as HTMLElement),
       selected: thumbs.findIndex((one) => one.getAttribute('aria-selected') === 'true'),
       onBody: document.activeElement === document.body,
     };
@@ -1029,7 +1043,7 @@ for (const { edge, flush, square } of EDGES) {
   /* "Collapses to a stack below the layout breakpoint." Prismata's `md` is
      850px, so the two viewports sit well either side of it. A gate measured at
      the boundary would test the rounding instead of the rule. */
-  const layoutAt = async (width) => {
+  const layoutAt = async (width: number) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(`${ORIGIN}/iframe.html?id=screens-masterdetail--default&viewMode=story`, { waitUntil: 'networkidle' });
     await page.waitForSelector('#storybook-root section[aria-label]');
@@ -1040,7 +1054,7 @@ for (const { edge, flush, square } of EDGES) {
       return {
         panes: panes.length,
         /* Side by side means they share a row; stacked means there is one. */
-        sideBySide: boxes.length === 2 && Math.abs(boxes[0].top - boxes[1].top) < 4,
+        sideBySide: boxes.length === 2 && Math.abs(boxes[0]!.top - boxes[1]!.top) < 4,
         state: document.querySelector<HTMLElement>('#storybook-root [data-pr-state]')?.dataset.prState,
       };
     });
@@ -1071,7 +1085,7 @@ for (const { edge, flush, square } of EDGES) {
   if (await waitFor('a command bar renders', page.locator('#storybook-root [role="toolbar"] button').first())) {
     const stops = await page.evaluate(async () => {
       const toolbar = document.querySelector<HTMLElement>('#storybook-root [role="toolbar"]')!;
-      const inside = (node) => node !== null && toolbar.contains(node);
+      const inside = (node: Element | null): boolean => node !== null && toolbar.contains(node);
       /* Start from the document, so the first Tab is the one that enters. */
       document.body.focus();
       return { commands: toolbar.querySelectorAll<HTMLElement>('button').length, inside: inside(document.activeElement) };
@@ -1113,7 +1127,7 @@ for (const { edge, flush, square } of EDGES) {
  * position, because a position sampled mid-flight is a race.
  */
 {
-  const startsAt = async (dir, action) => {
+  const startsAt = async (dir: string, action: string) => {
     await page.goto(
       `${ORIGIN}/iframe.html?id=screens-viewstack--drives&viewMode=story&globals=direction:${dir}`,
       { waitUntil: 'networkidle' },
@@ -1132,9 +1146,9 @@ for (const { edge, flush, square } of EDGES) {
       const view = document.querySelector<HTMLElement>('#storybook-root section[aria-label]')!;
       const running = view?.getAnimations()[0];
       if (!running) return null;
-      let first;
+      let first: string | undefined;
       try {
-        first = running.effect.getKeyframes().map((k) => k.transform).filter(Boolean)[0];
+        first = (running.effect as KeyframeEffect).getKeyframes().map((k) => k['transform'] as string | undefined).filter(Boolean)[0];
       } catch { return null; }
       const travel = /translateX\((-?[\d.]+)%\)/.exec(first ?? '');
       return travel ? Number(travel[1]) : null;
@@ -1145,7 +1159,7 @@ for (const { edge, flush, square } of EDGES) {
      the arrival, hidden, and travels towards the inline-start edge, a fraction
      of the arrival's distance, mirrored for right-to-left. Read from the last
      keyframe of its running animation. */
-  const coveredEndsAt = async (dir) => {
+  const coveredEndsAt = async (dir: string) => {
     await page.goto(
       `${ORIGIN}/iframe.html?id=screens-viewstack--drives&viewMode=story&globals=direction:${dir}`,
       { waitUntil: 'networkidle' },
@@ -1158,9 +1172,9 @@ for (const { edge, flush, square } of EDGES) {
       const covered = document.querySelector<HTMLElement>('#storybook-root section[aria-hidden="true"][inert]')!;
       const running = covered?.getAnimations()[0];
       if (!running) return null;
-      let last;
+      let last: string | undefined;
       try {
-        last = running.effect.getKeyframes().map((k) => k.transform).filter(Boolean).at(-1);
+        last = (running.effect as KeyframeEffect).getKeyframes().map((k) => k['transform'] as string | undefined).filter(Boolean).at(-1);
       } catch { return null; }
       const travel = /translateX\((-?[\d.]+)%\)/.exec(last ?? '');
       return travel ? Number(travel[1]) : null;
@@ -1186,14 +1200,14 @@ for (const { edge, flush, square } of EDGES) {
     'a pushed view arrives from the edge the stack is moving away from',
     signs.every((one) => typeof one === 'number' && one !== 0)
       /* A pop is a push mirrored. */
-      && Math.sign(ltrPush) === -Math.sign(ltrPop)
+      && Math.sign(ltrPush ?? 0) === -Math.sign(ltrPop ?? 0)
       /* Right-to-left is a push mirrored again. */
-      && Math.sign(ltrPush) === -Math.sign(rtlPush)
+      && Math.sign(ltrPush ?? 0) === -Math.sign(rtlPush ?? 0)
       /* That determines the fourth, which is still asserted because a
          reorientation applied twice is the case a sign flip gets wrong. */
-      && Math.sign(rtlPush) === -Math.sign(rtlPop)
+      && Math.sign(rtlPush ?? 0) === -Math.sign(rtlPop ?? 0)
       /* Reading direction: a left-to-right push comes from the right. */
-      && ltrPush > 0,
+      && (ltrPush ?? 0) > 0,
     `the arriving view starts at ltr push ${ltrPush}%, ltr pop ${ltrPop}%, rtl push `
     + `${rtlPush}%, rtl pop ${rtlPop}%. Two of these pointing the same way is a stack `
     + 'whose back gesture arrives from the edge it is leaving towards',
@@ -1213,25 +1227,26 @@ for (const { edge, flush, square } of EDGES) {
  */
 {
   const FLOW = 1200;
-  for (const reduce of ['no-preference', 'reduce']) {
+  for (const reduce of ['no-preference', 'reduce'] as const) {
     const own = await browser.newPage();
     await own.emulateMedia({ reducedMotion: reduce });
-    for (const [what, id, selector] of [
+    const loaders: [string, string, string][] = [
       ['the loader', 'feedback-loader--medium', 'svg'],
       ['the indeterminate bar', 'feedback-progress--indeterminate', '[class*="runner"]'],
-    ]) {
+    ];
+    for (const [what, id, selector] of loaders) {
       await own.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });
       await own.waitForTimeout(150);
       const seen = await own.evaluate((sel) => {
         const element = document.querySelector<HTMLElement>(`#storybook-root ${sel}`)!;
         if (!element) return null;
         const running = element.getAnimations()[0];
-        const timing = running?.effect.getComputedTiming();
+        const timing = running?.effect?.getComputedTiming();
         return {
           state: element.dataset['prMotionState'] ?? null,
           iterations: timing ? String(timing.iterations) : null,
           duration: timing ? Math.round(Number(timing.duration)) : null,
-          easing: running ? running.effect.getTiming().easing : null,
+          easing: running?.effect ? running.effect.getTiming().easing : null,
         };
       }, selector);
       if (reduce === 'reduce') {
@@ -1256,37 +1271,49 @@ for (const { edge, flush, square } of EDGES) {
  *
  * `mark-in` grows each mark from its baseline, once, critically damped. The
  * three properties that make it correct are geometric, so they are measured
- * frame by frame with the page's animation clock slowed tenfold: a bar's edge on
+ * frame by frame with the page's animation clock slowed fivefold. The recipe
+ * reveals a mark with a clip, so what is measured is the part of its box the clip
+ * leaves showing: a bar's edge on
  * the zero line never moves, no mark is ever drawn taller than its value, and a
  * mark waiting for its turn is parked at the first frame rather than drawn at
  * full height and then collapsed. Under reduced motion, nothing arrives: every mark is at its
  * value from the first frame.
  */
 {
-  const measure = async (reduce) => {
+  const measure = async (reduce: 'no-preference' | 'reduce') => {
     const own = await browser.newPage();
     await own.emulateMedia({ reducedMotion: reduce });
     const cdp = await own.context().newCDPSession(own);
     await cdp.send('Animation.enable');
-    await cdp.send('Animation.setPlaybackRate', { playbackRate: 0.1 });
+    await cdp.send('Animation.setPlaybackRate', { playbackRate: 0.2 });
     await own.goto(`${ORIGIN}/iframe.html?id=charts-bar-chart--below-zero&viewMode=story`, { waitUntil: 'commit' });
     await own.waitForSelector('#storybook-root [data-mark-in]');
     const seen = await own.evaluate(async () => {
       const marks = [...document.querySelectorAll<HTMLElement>('#storybook-root [data-mark-in]')];
-      const scaleOf = (m) => { const t = getComputedStyle(m).transform; return t === 'none' ? 1 : new DOMMatrix(t).d; };
-      const lastAtStart = scaleOf(marks.at(-1));
-      const edges = marks.map(() => ({ top: [], bottom: [] }));
+      /* The clip's top and bottom insets, as fractions of the box. */
+      const insets = (m: Element): [number, number] => {
+        const inset = /^inset\(([^)]*?)(?:\s+round\s[^)]*)?\)$/.exec(getComputedStyle(m).clipPath);
+        if (!inset) return [0, 0];
+        const [top = '0', right = top, bottom = top] = (inset[1] ?? '').trim().split(/\s+/);
+        void right;
+        return [Number.parseFloat(top) / 100, Number.parseFloat(bottom) / 100];
+      };
+      const scaleOf = (m: Element): number => { const [top, bottom] = insets(m); return 1 - top - bottom; };
+      const lastAtStart = scaleOf(marks.at(-1)!);
+      const edges = marks.map(() => ({ top: [] as number[], bottom: [] as number[] }));
       let tallest = 0;
       const start = performance.now();
       while (performance.now() - start < 7000) {
         marks.forEach((m, i) => {
           tallest = Math.max(tallest, scaleOf(m));
           const box = m.getBoundingClientRect();
-          if (box.height > 0.5) { edges[i].top.push(box.top); edges[i].bottom.push(box.bottom); }
+          const [top, bottom] = insets(m);
+          edges[i]!.top.push(box.top + top * box.height);
+          edges[i]!.bottom.push(box.bottom - bottom * box.height);
         });
         await new Promise(requestAnimationFrame);
       }
-      const spread = (xs) => (xs.length ? Math.max(...xs) - Math.min(...xs) : 0);
+      const spread = (xs: number[]): number => (xs.length ? Math.max(...xs) - Math.min(...xs) : 0);
       /* For each mark, the edge that did not move. A bar above zero keeps its
          bottom; one below keeps its top. Either way one edge is fixed. */
       const fixed = edges.map((e) => Math.min(spread(e.top), spread(e.bottom)));
@@ -1327,7 +1354,7 @@ for (const { edge, flush, square } of EDGES) {
  * recipe]. The action is a click on the item unless the row says otherwise.
  */
 {
-  const ROWS = [
+  const ROWS: [string, string, string][] = [
     ['data-display-calendar--today-and-selected', '[class*="_cell_"]:not([data-outside-month]):not([data-disabled]):not([data-unavailable])', 'selection'],
     ['navigation-pagination-and-steps--pages', 'button[class*="_page_"]', 'selection'],
     ['commerce-variant-selector--default', '[role=radiogroup] label:not([data-disabled])', 'selection'],
@@ -1407,21 +1434,23 @@ for (const id of ['navigation-rails-and-bars--rail']) {
  * pill drawn in the wrong place fails here whatever the stylesheet says.
  */
 {
-  const STRIPS = [
+  const STRIPS: [string, string, string, string, string, boolean][] = [
     // [name, story, the plane, the segments, the selected segment, arrow keys move it]
     ['tabs', 'navigation-tabs-and-breadcrumbs--tab-strip', '[role=tablist]', '[role=tab]', '[role=tab][aria-selected=true]', true],
     ['segmented control', 'navigation-tabs-and-breadcrumbs--the-same-strip-with-different-semantics', '[role=radiogroup] .pr-dock', 'label', 'label[data-selected]', true],
     ['dock', 'navigation-rails-and-bars--the-selection-travels', 'nav[aria-label=Dock] ul.pr-dock-inner', 'a', 'a[aria-current]', false],
     ['bottom navigation', 'navigation-rails-and-bars--the-selection-travels', 'nav[aria-label="Bottom bar"]', 'a', 'a[aria-current]', false],
   ];
-  const measure = (plane, selected) => page.evaluate(([plane, selected]) => {
+  /* Either the reading, or what was missing; the callers look at `missing` first. */
+  interface PillReading { missing?: string; label: string; off: number; placed: boolean; state: string | null; fill: string; segmentFill: string; count: number }
+  const measure = (plane: string, selected: string) => page.evaluate(([plane, selected]): PillReading => {
     const strip = document.querySelector<HTMLElement>(`#storybook-root ${plane}`)!;
     const pill = strip?.querySelector<HTMLElement>(':scope > .pr-indicator.pill');
     const target = strip?.querySelector(selected);
-    if (!pill || !target) return { missing: pill ? 'the selected segment' : 'the pill' };
+    if (!pill || !target) return { missing: pill ? 'the selected segment' : 'the pill' } as PillReading;
     const a = pill.getBoundingClientRect(), b = target.getBoundingClientRect();
     return {
-      label: target.textContent.trim(),
+      label: (target.textContent ?? '').trim(),
       off: Math.max(Math.abs(a.left - b.left), Math.abs(a.top - b.top), Math.abs(a.width - b.width), Math.abs(a.height - b.height)),
       placed: pill.hasAttribute('data-placed'),
       state: pill.dataset.prMotionState ?? null,
@@ -1429,13 +1458,13 @@ for (const id of ['navigation-rails-and-bars--rail']) {
       segmentFill: getComputedStyle(target).backgroundColor,
       count: strip.querySelectorAll<HTMLElement>(':scope > .pr-indicator.pill').length,
     };
-  }, [plane, selected]);
+  }, [plane, selected] as [string, string]);
   /* Samples the pill's position every frame from now until it has been still
      for a while, so a travel is seen whole. */
-  const watch = (plane) => page.evaluate((plane) => new Promise((resolve) => {
+  const watch = (plane: string) => page.evaluate((plane) => new Promise<number[]>((resolve) => {
     const strip = document.querySelector<HTMLElement>(`#storybook-root ${plane}`)!;
     const pill = strip.querySelector<HTMLElement>(':scope > .pr-indicator.pill')!;
-    const samples = [];
+    const samples: number[] = [];
     const start = performance.now();
     const tick = () => {
       const r = pill.getBoundingClientRect();
@@ -1445,7 +1474,7 @@ for (const id of ['navigation-rails-and-bars--rail']) {
     };
     requestAnimationFrame(tick);
   }), plane);
-  const at = (one) => (one.missing ? `no ${one.missing}` : `${one.label}: ${one.off.toFixed(2)}px off, placed ${one.placed}, ${one.state}, pill ${one.fill}, segment ${one.segmentFill}`);
+  const at = (one: PillReading): string => (one.missing ? `no ${one.missing}` : `${one.label}: ${one.off.toFixed(2)}px off, placed ${one.placed}, ${one.state}, pill ${one.fill}, segment ${one.segmentFill}`);
 
   for (const dir of ['ltr', 'rtl']) {
     for (const [name, id, plane, segments, selected, arrows] of STRIPS) {
@@ -1465,8 +1494,8 @@ for (const id of ['navigation-rails-and-bars--rail']) {
       await all.nth(last).click();
       const samples = await trace;
       const clicked = await measure(plane, selected);
-      const end = samples.at(-1);
-      const toward = Math.sign(end - samples[0]);
+      const end = samples.at(-1) ?? 0;
+      const toward = Math.sign(end - (samples[0] ?? 0));
       const passed = samples.some((x) => (toward > 0 ? x > end + 0.5 : x < end - 0.5));
       const moving = new Set(samples.map((x) => x.toFixed(1))).size;
       record(
@@ -1477,7 +1506,7 @@ for (const id of ['navigation-rails-and-bars--rail']) {
 
       if (arrows) {
         await page.keyboard.press(dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft');
-        await page.waitForTimeout(700);
+        await page.waitForTimeout(settled('selection-travel'));
         const keyed = await measure(plane, selected);
         record(
           `the pill in the ${name} (${dir}): an arrow key travels it to the segment it chose`,
@@ -1577,10 +1606,10 @@ for (const id of ['inputs-text-and-choice--text-family', 'inputs-composite--toke
    Nothing at rest. Each row: [story, what to do, where it must have played,
    the recipe]. */
 {
-  const setArgs = (id, updatedArgs) => page.evaluate(([storyId, args]) => {
+  const setArgs = (id: string, updatedArgs: Record<string, unknown>) => page.evaluate(([storyId, args]) => {
     window.__STORYBOOK_PREVIEW__.channel.emit('updateStoryArgs', { storyId, updatedArgs: args });
   }, [id, updatedArgs]);
-  const ROWS = [
+  const ROWS: [string, (id: string) => Promise<unknown>, string, string][] = [
     ['inputs-choice-and-range--ranges', async () => {
       await page.locator('#storybook-root [role=slider], #storybook-root input[type=range]').first().focus();
       await page.keyboard.press('ArrowRight');
@@ -1616,12 +1645,12 @@ for (const id of ['inputs-text-and-choice--text-family', 'inputs-composite--toke
    calendar, `popover-in` for a combobox's suggestions. Nothing has played before
    the trigger is pressed; after, the popover (which React Aria portals to the
    body) has played exactly that recipe. */
-for (const [id, trigger, recipe] of [
+for (const [id, trigger, recipe] of ([
   ['inputs-text-and-choice--choice-family', 'button.pr-field-shell', 'menu-in'],
   ['inputs-temporal-colour-and-files--temporal', '.pr-field-shell button', 'menu-in'],
   ['inputs-composite--hierarchy', 'button.pr-field-shell', 'menu-in'],
   ['inputs-composite--filtering', '.pr-field-shell button', 'popover-in'],
-]) {
+] as [string, string, string][])) {
   await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(400);
   const played = () => page.evaluate((recipe) => document.querySelectorAll<HTMLElement>(`[data-pr-motion-name="${recipe}"]`).length, recipe);
@@ -1657,16 +1686,16 @@ for (const [id, trigger, recipe] of [
    focus, which is how it opens for somebody without a pointer), dismissed with
    Escape; each arrives with its recipe and leaves with its exit, held on screen
    until the exit has played. */
-for (const [label, open, recipe] of [
+for (const [label, open, recipe] of ([
   ['Actions', 'click', 'menu-in'],
   ['Details', 'click', 'popover-in'],
   ['', 'focus', 'tooltip-in'],
-]) {
+] as [string, string, string][])) {
   await page.goto(`${ORIGIN}/iframe.html?id=overlays-anchored-surfaces--on-the-page&viewMode=story`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(400);
   const trigger = page.locator('#storybook-root button').filter({ hasText: label ? new RegExp(`^${label}$`) : /^$/ }).first();
   const exit = recipe.replace(/-in$/, '-out');
-  const count = (name, extra = '') => page.evaluate(([name, extra]) => document.querySelectorAll<HTMLElement>(`${extra}[data-pr-motion-name="${name}"]`).length, [name, extra]);
+  const count = (name: string, extra = '') => page.evaluate(([name, extra]) => document.querySelectorAll<HTMLElement>(`${extra}[data-pr-motion-name="${name}"]`).length, [name, extra]);
   const before = await count(recipe);
   if (open === 'click') await trigger.click();
   else { await page.keyboard.press('Tab'); await trigger.focus(); }
@@ -1691,10 +1720,10 @@ for (const [label, open, recipe] of [
 {
   await page.goto(`${ORIGIN}/iframe.html?id=inputs-composite--tokens&viewMode=story`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(400);
-  const chips = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#storybook-root .pr-field-shell')][0]
+  const chips = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#storybook-root .pr-field-shell')][0]!
     .querySelectorAll<HTMLElement>(':scope > [class*="_chip"]').length);
-  const played = (name, extra = '') => page.evaluate(([name, extra]) =>
-    [...document.querySelectorAll<HTMLElement>('#storybook-root .pr-field-shell')][0].querySelectorAll<HTMLElement>(`:scope > ${extra}[data-pr-motion-name="${name}"]`).length, [name, extra]);
+  const played = (name: string, extra = '') => page.evaluate(([name, extra]) =>
+    [...document.querySelectorAll<HTMLElement>('#storybook-root .pr-field-shell')][0]!.querySelectorAll<HTMLElement>(`:scope > ${extra}[data-pr-motion-name="${name}"]`).length, [name, extra]);
   const atRest = await played('list-in') + await played('list-out');
   const before = await chips();
   const entry = page.locator('#storybook-root .pr-field-shell input').first();
@@ -1724,11 +1753,11 @@ for (const [label, open, recipe] of [
 /* Surfaces this library holds in Motion's presence for their exits: a drawer,
    modal and inline, the command palette, and a tour. Each is opened, closed, and
    must still be on screen playing its exit a moment later, and gone after it. */
-for (const [id, openWith, exit] of [
+for (const [id, openWith, exit] of ([
   ['overlays-drawer--modal', /open|filters|show/i, 'drawer-out'],
   ['overlays-drawer--not-modal', null, 'drawer-out'],
   ['overlays-command-palette--palette', /open|command|search/i, 'menu-out'],
-]) {
+] as [string, RegExp | null, string][])) {
   await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(500);
   if (openWith) {
@@ -1786,10 +1815,10 @@ for (const [id, openWith, exit] of [
    focus mode's chrome, leaving as focus mode begins, plays `page-out` and goes.
    Neither on load. Driven from args, as a product's state would be. */
 {
-  const setArgs = (id, updatedArgs) => page.evaluate(([storyId, args]) => {
+  const setArgs = (id: string, updatedArgs: Record<string, unknown>) => page.evaluate(([storyId, args]) => {
     window.__STORYBOOK_PREVIEW__.channel.emit('updateStoryArgs', { storyId, updatedArgs: args });
   }, [id, updatedArgs]);
-  const played = (name) => page.evaluate((name) => document.querySelectorAll<HTMLElement>(`#storybook-root [data-pr-motion-name="${name}"]`).length, name);
+  const played = (name: string) => page.evaluate((name) => document.querySelectorAll<HTMLElement>(`#storybook-root [data-pr-motion-name="${name}"]`).length, name);
 
   await page.goto(`${ORIGIN}/iframe.html?id=screens-masterdetail--default&viewMode=story`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(400);
@@ -1826,7 +1855,7 @@ for (const [id, openWith, exit] of [
   await page.waitForTimeout(400);
   await page.locator('#storybook-root [role=option]').first().click();
   await page.waitForTimeout(900);
-  const count = (name) => page.evaluate((name) => document.querySelectorAll<HTMLElement>(`[role=dialog] [data-pr-motion-name="${name}"]`).length, name);
+  const count = (name: string) => page.evaluate((name) => document.querySelectorAll<HTMLElement>(`[role=dialog] [data-pr-motion-name="${name}"]`).length, name);
   const onOpen = await count('media-in') + await count('caption-in');
   await page.locator('[role=dialog] button[aria-label="Next"]').click();
   await page.waitForTimeout(300);
@@ -1896,10 +1925,10 @@ for (const [id, openWith, exit] of [
 /* React Aria's keyboard route for a column: Enter on its header starts the
    resize, arrows change it, Enter ends it. A split's separator resizes on each
    arrow. */
-for (const [id, handle, keys, where] of [
+for (const [id, handle, keys, where] of ([
   ['application-shell--resizing', '[role=separator]', ['ArrowRight'], '[class*="_region_"]'],
   ['data-display-resizable-table--default', '[role=columnheader]', ['Enter', 'ArrowRight', 'Enter'], '[data-column-label]'],
-]) {
+] as [string, string, string[], string][])) {
   await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(400);
   const settled = () => page.evaluate((where) => document.querySelectorAll<HTMLElement>(`#storybook-root ${where}[data-pr-motion-name="resize-settle"]`).length, where);
@@ -1936,11 +1965,11 @@ for (const [id, handle, keys, where] of [
     Object.defineProperty(data, 'effectAllowed', { value: 'all' });
     const entry = DataTransferItem.prototype.webkitGetAsEntry;
     DataTransferItem.prototype.webkitGetAsEntry = function webkitGetAsEntry() {
-      return entry.call(this) ?? (this.kind === 'file' ? { isFile: true, isDirectory: false } : null);
+      return entry.call(this) ?? (this.kind === 'file' ? { isFile: true, isDirectory: false } as FileSystemEntry : null);
     };
     return data;
   });
-  const at = { clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 };
+  const at = { clientX: box!.x + box!.width / 2, clientY: box!.y + box!.height / 2 };
   await zone.dispatchEvent('dragenter', { dataTransfer: transfer, ...at });
   await zone.dispatchEvent('dragover', { dataTransfer: transfer, ...at });
   await page.waitForTimeout(120);
@@ -1965,9 +1994,9 @@ for (const [id, handle, keys, where] of [
   const grip = () => page.evaluate(() => document.querySelector<HTMLElement>('#storybook-root [class*="_grip_"]')?.dataset.prMotionName ?? null);
   const atRest = await grip();
   const box = await page.locator('#storybook-root [data-pr-handle]').boundingBox();
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
   await page.mouse.down();
-  await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2, { steps: 4 });
+  await page.mouse.move(box!.x + box!.width / 2 + 60, box!.y + box!.height / 2, { steps: 4 });
   await page.waitForTimeout(120);
   const held = await grip();
   await page.mouse.up();
@@ -1987,16 +2016,16 @@ for (const [id, handle, keys, where] of [
   await page.goto(`${ORIGIN}/iframe.html?id=data-display-accordion--one-open-to-start&viewMode=story`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(500);
   const state = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#storybook-root [class*="_content_"]')]
-    .map((c) => ({ name: c.dataset.prMotionName ?? null, hidden: c.parentElement.hasAttribute('hidden') })));
+    .map((c) => ({ name: c.dataset.prMotionName ?? null, hidden: c.parentElement!.hasAttribute('hidden') })));
   const atRest = (await state()).filter((one) => one.name !== null).length;
   await page.locator('#storybook-root button[aria-expanded="true"]').first().click();
   await page.waitForTimeout(80);
   const closing = (await state())[0];
-  await page.waitForTimeout(1000);
+  await page.waitForTimeout(settled('accordion-out'));
   const closed = (await state())[0];
   record(
     'accordion-out: the content of a closing row leaves while its panel is shown, and the panel hides after',
-    atRest === 0 && closing.name === 'accordion-out' && closing.hidden === false && closed.hidden === true,
+    atRest === 0 && closing?.name === 'accordion-out' && closing.hidden === false && closed?.hidden === true,
     `at rest ${atRest}; closing ${JSON.stringify(closing)}; closed ${JSON.stringify(closed)}`,
   );
 }
@@ -2004,13 +2033,13 @@ for (const [id, handle, keys, where] of [
 /* Menus this library opens itself: a speed dial's actions and a navigation
    menu's section. Each arrives with `menu-in` and, closed, stays on screen
    playing `menu-out`, inert, before it goes. Nothing on load. */
-for (const [id, trigger, surface] of [
+for (const [id, trigger, surface] of ([
   ['actions-icon-group-and-floating--dial', 'button[aria-expanded]', '[role=group][class*="_dial_"]'],
   ['navigation-menu-bars--sections', 'button[aria-expanded]', '[class*="_panel_"]'],
-]) {
+] as [string, string, string][])) {
   await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(400);
-  const find = (name) => page.evaluate(([surface, name]) =>
+  const find = (name: string) => page.evaluate(([surface, name]) =>
     document.querySelectorAll<HTMLElement>(`#storybook-root ${surface}[data-pr-motion-name="${name}"]`).length, [surface, name]);
   const atRest = await find('menu-in') + await find('menu-out');
   const opener = page.locator(`#storybook-root ${trigger}`).first();
@@ -2037,7 +2066,7 @@ for (const [id, trigger, surface] of [
    in the plain table a removed row leaves with `list-out`. Nothing on load.
    The rows are the stories' own, restated here. */
 {
-  const setArgs = (id, updatedArgs) => page.evaluate(([storyId, args]) => {
+  const setArgs = (id: string, updatedArgs: Record<string, unknown>) => page.evaluate(([storyId, args]) => {
     window.__STORYBOOK_PREVIEW__.channel.emit('updateStoryArgs', { storyId, updatedArgs: args });
   }, [id, updatedArgs]);
   const base = [
@@ -2047,7 +2076,7 @@ for (const [id, trigger, surface] of [
     { id: 'prism', name: 'Prism', cells: { workspace: 'Prism', plan: 'Enterprise', seats: '210', renews: '30 November 2027' } },
   ];
   const added = { id: 'north', name: 'North', cells: { workspace: 'North', plan: 'Solo', seats: '2', renews: '1 May 2027' } };
-  const count = (name) => page.evaluate((name) => document.querySelectorAll<HTMLElement>(`#storybook-root [data-pr-motion-name="${name}"]`).length, name);
+  const count = (name: string) => page.evaluate((name) => document.querySelectorAll<HTMLElement>(`#storybook-root [data-pr-motion-name="${name}"]`).length, name);
   for (const id of ['data-display-table--default', 'data-display-data-table--default']) {
     await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(400);
@@ -2181,7 +2210,7 @@ for (const [id, trigger, surface] of [
     const focusedText = await page.evaluate(() => document.activeElement?.textContent?.trim());
     await page.evaluate(() => {
       const listbox = document.querySelector<HTMLElement>('#storybook-root [role="listbox"]')!;
-      let scroller = listbox;
+      let scroller: HTMLElement | null = listbox;
       while (scroller && scroller.scrollHeight <= scroller.clientHeight) scroller = scroller.parentElement;
       scroller?.scrollTo({ top: scroller.scrollHeight });
     });
@@ -2231,7 +2260,7 @@ for (const [id, trigger, surface] of [
     const arriving = played.filter((one) => one.name === 'page-in');
     record(
       'an onboarding step plays page-out on the page that leaves and page-in on the one that arrives',
-      leaving.length === 1 && arriving.length === 1 && leaving[0].text !== arriving[0].text,
+      leaving.length === 1 && arriving.length === 1 && leaving[0]?.text !== arriving[0]?.text,
       `pages seen: ${JSON.stringify(played)}`,
     );
   }
@@ -2267,9 +2296,10 @@ const skipped = [];
     const wk = await engine.newPage({ viewport: { width: 1280, height: 900 } });
     await wk.goto(`${ORIGIN}/iframe.html?id=media-video-player--with-settings&viewMode=story`, { waitUntil: 'networkidle' });
     await wk.waitForSelector('#storybook-root video');
-    await wk.waitForFunction(() => (document.querySelector<HTMLElement>('#storybook-root video')?.readyState ?? 0) >= 1, undefined, { timeout: 15000 }).catch(() => {});
+    await wk.waitForFunction(() => (document.querySelector<HTMLVideoElement>('#storybook-root video')?.readyState ?? 0) >= 1, undefined, { timeout: 15000 }).catch(() => {});
     const tracks = () => wk.evaluate(() => {
-      const video = document.querySelector<HTMLElement>('#storybook-root video')!;
+      /* WebKit's audio tracks, which TypeScript's DOM library does not declare. */
+      const video = document.querySelector<HTMLVideoElement & { audioTracks?: Iterable<{ language: string; enabled: boolean }> }>('#storybook-root video')!;
       return {
         has: 'audioTracks' in HTMLMediaElement.prototype,
         ready: video.readyState,

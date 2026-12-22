@@ -1,4 +1,3 @@
-// @ts-nocheck Strict types pending: see docs/2026-12-21-react-4-plan.md, "Scripts in TypeScript".
 /* What a state looks like, read from resolved computed style in a real browser.
  *
  * R-11: jsdom tests semantics and the parts of CSS that are not colours, axe
@@ -25,11 +24,11 @@ import { chromium } from 'playwright';
 
 const ORIGIN = process.env['STORYBOOK_ORIGIN'] ?? 'http://127.0.0.1:6006';
 
-const story = (id) => `${ORIGIN}/iframe.html?id=${id}&viewMode=story`;
+const story = (id: string): string => `${ORIGIN}/iframe.html?id=${id}&viewMode=story`;
 
-const failures = [];
+const failures: string[] = [];
 const checks = [];
-const record = (what, ok, detail) => {
+const record = (what: string, ok: boolean, detail: string): void => {
   checks.push(what);
   if (!ok) failures.push(`${what}: ${detail}`);
 };
@@ -37,7 +36,7 @@ const record = (what, ok, detail) => {
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 
-const open = async (id, ready) => {
+const open = async (id: string, ready: string): Promise<void> => {
   await page.goto(story(id), { waitUntil: 'networkidle' });
   await page.waitForSelector(ready, { timeout: 10000 });
   await page.waitForTimeout(400);
@@ -52,14 +51,14 @@ const open = async (id, ready) => {
    screen, half of it past the right edge on a phone. The material gate cannot
    see this. So: the surface is inside the viewport, centred, and at its reading
    measure where there is room for it. */
-for (const [width, height, what] of [[1280, 900, 'at a desktop width'], [375, 812, 'at a phone width']]) {
+for (const [width, height, what] of [[1280, 900, 'at a desktop width'], [375, 812, 'at a phone width']] as [number, number, string][]) {
   await page.setViewportSize({ width, height });
   await open('overlays-dialog--default', '#storybook-root button');
   await page.getByRole('button', { name: 'Open dialog' }).click();
   await page.waitForSelector('[role="dialog"]');
   await page.waitForTimeout(700);
   const box = await page.evaluate(() => {
-    const r = document.querySelector<HTMLElement>('[role="dialog"]').getBoundingClientRect();
+    const r = document.querySelector<HTMLElement>('[role="dialog"]')!.getBoundingClientRect();
     return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width };
   });
   const inside = box.left >= 0 && box.top >= 0 && box.right <= width && box.bottom <= height;
@@ -116,7 +115,7 @@ await page.setViewportSize({ width: 1280, height: 900 });
   await open('data-display-indicator--the-vocabulary', '#storybook-root .pr-indicator');
   const marks = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#storybook-root .pr-indicator')].map((mark) => {
     const shown = getComputedStyle(mark).display !== 'none';
-    return { host: (mark.parentElement.textContent || mark.parentElement.querySelector<HTMLElement>('input')?.getAttribute('aria-label') || '').trim(), shown, glyph: shown ? getComputedStyle(mark, '::after').content : null };
+    return { host: (mark.parentElement!.textContent || mark.parentElement!.querySelector<HTMLElement>('input')?.getAttribute('aria-label') || '').trim(), shown, glyph: shown ? getComputedStyle(mark, '::after').content : null };
   }));
   const want = [['Current', '"●"'], ['Not current', null], ['Busy', '"…"'], ['Idle', null], ['At rest', '"○"'], ['Required', '"*"'], ['Invalid', '"!"']];
   const got = marks.map((m) => [m.host, m.glyph]);
@@ -135,7 +134,7 @@ await page.setViewportSize({ width: 1280, height: 900 });
 for (const id of ['inputs-choice-and-range--ranges', 'media-video-player--default', 'inputs-temporal-colour-and-files--colour']) {
   await open(id, '#storybook-root [class*="_track_"] > [class*="_thumb_"]');
   const off = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#storybook-root [class*="_track_"] > [class*="_thumb_"]')].map((thumb) => {
-    const track = thumb.parentElement.getBoundingClientRect();
+    const track = thumb.parentElement!.getBoundingClientRect();
     const box = thumb.getBoundingClientRect();
     return Math.round((box.top + box.height / 2) - (track.top + track.height / 2));
   }));
@@ -149,7 +148,7 @@ for (const id of ['inputs-choice-and-range--ranges', 'media-video-player--defaul
    feathered halo. Checked as "focusing this changes how it looks, and the change
    includes a real outline", because the core's colour is the palette's and the
    halo's four layers are built from it. */
-const FOCUSABLE = [
+const FOCUSABLE: [string, string, string][] = [
   ['actions-button--all-variants', 'button:not(:disabled)', 'a button'],
   ['inputs-textinput--default', 'input', 'a text input'],
   ['navigation-tabs-and-breadcrumbs--tab-strip', '[role="tab"]', 'a tab'],
@@ -213,7 +212,7 @@ for (const [id, selector, what] of FOCUSABLE) {
         };
       }
     }
-    const s = getComputedStyle(document.activeElement);
+    const s = getComputedStyle(document.activeElement!);
     return {
       on: 'nothing',
       outlineStyle: s.outlineStyle,
@@ -250,7 +249,7 @@ for (const [id, selector, what] of FOCUSABLE) {
    rail and never a check mark. Weight is typographic rather than chromatic, so
    selection never rests on colour, and this can be checked without naming a
    colour. */
-const SELECTABLE = [
+const SELECTABLE: [string, string, string, string][] = [
   ['navigation-tabs-and-breadcrumbs--tab-strip', '[role="tab"]', 'aria-selected', 'a tab'],
   ['navigation-links--destinations', 'a', 'aria-current', 'a navigation link'],
 ];
@@ -263,7 +262,7 @@ for (const [id, selector, marker, what] of SELECTABLE) {
       || e.getAttribute(mark) === 'location');
     const off = all.find((e) => e !== on);
     if (!on || !off) return null;
-    const weight = (e) => parseInt(getComputedStyle(e).fontWeight, 10);
+    const weight = (e: Element): number => parseInt(getComputedStyle(e).fontWeight, 10);
     return {
       selected: weight(on), other: weight(off),
       text: on.textContent ?? '',
@@ -292,7 +291,7 @@ for (const [id, selector, marker, what] of SELECTABLE) {
 /* Opacity lowers contrast against whatever is behind, and on Resin that is a
    coloured atmosphere gradient, so the legibility of a faded control depends on
    the artwork. Something else has to carry the disabled state too. */
-const DISABLED = [
+const DISABLED: [string, string, string][] = [
   ['actions-button--all-variants', 'button', 'a button'],
   ['navigation-tabs-and-breadcrumbs--with-a-disabled-tab', '[role="tab"]', 'a tab'],
 ];
@@ -305,7 +304,7 @@ for (const [id, selector, what] of DISABLED) {
       || e.getAttribute('aria-disabled') === 'true' || e.hasAttribute('data-disabled'));
     if (!off) return null;
 
-    const read = (e) => {
+    const read = (e: Element) => {
       const s = getComputedStyle(e);
       return {
         opacity: s.opacity, color: s.color, backgroundColor: s.backgroundColor,
@@ -320,7 +319,7 @@ for (const [id, selector, what] of DISABLED) {
        element isolates the single variable. */
     const marks = ['disabled', 'aria-disabled', 'data-disabled']
       .filter((name) => off.hasAttribute(name))
-      .map((name) => [name, off.getAttribute(name)]);
+      .map((name): [string, string | null] => [name, off.getAttribute(name)]);
     const disabled = read(off);
     for (const [name] of marks) off.removeAttribute(name);
     const enabled = read(off);
@@ -331,7 +330,7 @@ for (const [id, selector, what] of DISABLED) {
 
   if (!seen) { record(`${what} has a disabled specimen`, false, 'the story renders no disabled control'); continue; }
 
-  const besidesOpacity = ['color', 'backgroundColor', 'borderColor', 'cursor', 'textDecorationLine']
+  const besidesOpacity = (['color', 'backgroundColor', 'borderColor', 'cursor', 'textDecorationLine'] as const)
     .filter((property) => seen.off[property] !== seen.on[property]);
   record(
     `${what} shows disabled by more than opacity`,
@@ -366,8 +365,8 @@ for (const [id, selector, what] of DISABLED) {
 
   const seen = await page.evaluate(() => {
     const buttons = [...document.querySelectorAll<HTMLElement>('#storybook-root button')];
-    const named = (text) => buttons.find((node) => node.textContent?.trim() === text);
-    const read = (node) => node && ({
+    const named = (text: string) => buttons.find((node) => node.textContent?.trim() === text);
+    const read = (node: Element | null | undefined) => node && ({
       fill: getComputedStyle(node, '::before').backgroundColor,
       ink: getComputedStyle(node).color,
       /* Whether the pad is painted at all, which is how `quiet` differs. */
@@ -429,7 +428,7 @@ for (const [id, selector, what] of DISABLED) {
   const seen = await page.evaluate(() => {
     const header = document.querySelector<HTMLElement>('#storybook-root [role="columnheader"]')!;
     const cell = document.querySelector<HTMLElement>('#storybook-root [role="rowheader"], #storybook-root [role="gridcell"]')!;
-    const read = (node) => node && ({
+    const read = (node: Element | null | undefined) => node && ({
       background: getComputedStyle(node).backgroundColor,
       colour: getComputedStyle(node).color,
       padding: getComputedStyle(node).padding,
@@ -660,7 +659,7 @@ for (const [id, selector, what] of DISABLED) {
     escapes.push(await page.evaluate(() => {
       const svg = document.querySelector<HTMLElement>('#storybook-root svg')!;
       const paths = [...svg.querySelectorAll<HTMLElement>('path')];
-      const arc = paths[paths.length - 1].getBoundingClientRect();
+      const arc = paths[paths.length - 1]!.getBoundingClientRect();
       const box = svg.getBoundingClientRect();
       return Math.max(box.x - arc.x, box.y - arc.y, arc.right - box.right, arc.bottom - box.bottom);
     }));
@@ -787,7 +786,7 @@ for (const [id, selector, what] of DISABLED) {
 /* ------------------------------------------- a pressed toggle looks pressed
  *
  * `prismata.css` carries `:is(button[aria-pressed=true], …)` with its reading pad
- * in `--pr-primary`, `--pr-on-primary` ink and the label at weight 800, in
+ * under `--pr-selected-tint` (a background image over the Haze) and the label at weight 800, in
  * `@layer prismata.component`. An unlayered module class in this package
  * outranks that layer without a specificity contest, so a module rule can hide
  * it completely: the pad stays at the neutral Haze fill and the weight at 700
@@ -796,14 +795,14 @@ for (const [id, selector, what] of DISABLED) {
  * So this compares the two states rather than checking that a token is spelled
  * somewhere. */
 {
-  const toggle = async (id) => {
+  const toggle = async (id: string) => {
     await open(id, '#storybook-root button');
     return page.evaluate(() => {
       const control = document.querySelector<HTMLElement>('#storybook-root button')!;
       if (!control) return null;
       return {
         pressed: control.getAttribute('aria-pressed'),
-        pad: getComputedStyle(control, '::before').backgroundColor,
+        pad: `${getComputedStyle(control, '::before').backgroundColor} ${getComputedStyle(control, '::before').backgroundImage}`,
         weight: Number.parseInt(getComputedStyle(control).fontWeight, 10),
       };
     });
@@ -863,8 +862,8 @@ for (const [id, selector, what] of DISABLED) {
   const marks = await page.evaluate(() => {
     const [selected, other] = document.querySelectorAll<HTMLElement>('[role="option"]');
     if (!selected || !other) return null;
-    const pad = (el) => getComputedStyle(el, '::before').backgroundColor;
-    const ring = (el) => getComputedStyle(el).outlineStyle;
+    const pad = (el: Element): string => getComputedStyle(el, '::before').backgroundColor;
+    const ring = (el: Element): string => getComputedStyle(el).outlineStyle;
     return {
       differs: pad(selected) !== pad(other),
       ringed: ring(selected) !== 'none',
@@ -922,7 +921,7 @@ for (const [id, selector, what] of DISABLED) {
   const fit = await measure();
   record(
     'a lightbox lays its picture out at a real size',
-    fit !== null && fit.picture[0] > 200 && fit.picture[1] > 200,
+    fit !== null && fit.picture[0]! > 200 && fit.picture[1]! > 200,
     `the picture measures ${fit?.picture?.join('x')}. A percentage limit against a `
     + 'container the picture itself sizes is a cyclic percentage, and resolves to zero',
   );
@@ -936,9 +935,9 @@ for (const [id, selector, what] of DISABLED) {
   record(
     'a zoomed lightbox item can be panned to from where the reader starts',
     zoomed !== null
-      && zoomed.pannable[0] > 100 && zoomed.pannable[1] > 100
+      && zoomed.pannable[0]! > 100 && zoomed.pannable[1]! > 100
       && zoomed.scrolled[0] === 0 && zoomed.scrolled[1] === 0
-      && zoomed.fromOrigin[0] >= 0 && zoomed.fromOrigin[1] >= 0,
+      && zoomed.fromOrigin[0]! >= 0 && zoomed.fromOrigin[1]! >= 0,
     `at zoom there is ${zoomed?.pannable?.join('x')} to scroll and the picture starts `
     + `${zoomed?.fromOrigin?.join(',')} from the frame's origin. A negative offset is a `
     + 'region no scrollbar, no arrow key and no screen reader can reach',
@@ -960,7 +959,7 @@ for (const [id, selector, what] of DISABLED) {
      clamps the scroller instead of relying on the runner's window size. */
   const pinned = await page.evaluate(() => {
     const table = document.querySelector<HTMLElement>('#storybook-root table')!;
-    const scroller = table.parentElement;
+    const scroller = table.parentElement!;
     scroller.style.maxBlockSize = '180px';
     scroller.style.maxInlineSize = '380px';
     const head = table.querySelector<HTMLElement>('thead th:nth-child(2)')!;
@@ -1013,7 +1012,7 @@ for (const [id, selector, what] of DISABLED) {
   const strip = await page.evaluate(() => {
     const FOCUSABLE = 'a[href],button,input,select,textarea,summary,[tabindex]:not([tabindex="-1"])';
     const el = document.querySelector<HTMLElement>('#storybook-root [data-pr-scroll-axis="x"]')!;
-    const doc = document.scrollingElement;
+    const doc = document.scrollingElement!;
     if (!el) return null;
     return {
       pageHeld: doc.scrollWidth <= doc.clientWidth + 1,
@@ -1042,11 +1041,11 @@ for (const [id, selector, what] of DISABLED) {
      would not be affected by `background: none`. */
   const pill = await page.evaluate(() => {
     const ol = document.querySelector<HTMLElement>('#storybook-root ol')!;
-    const byClass = (re) => [...ol.querySelectorAll<HTMLElement>('*')].find((e) => re.test(String(e.className)));
+    const byClass = (re: RegExp) => [...ol.querySelectorAll<HTMLElement>('*')].find((e) => re.test(String(e.className)));
     const control = byClass(/control/);
     const marker = byClass(/marker/);
     if (!control || !marker) return null;
-    const flat = (el) => {
+    const flat = (el: Element) => {
       const own = getComputedStyle(el);
       const pad = getComputedStyle(el, '::before');
       return own.backgroundColor === 'rgba(0, 0, 0, 0)' && own.boxShadow === 'none'
@@ -1090,7 +1089,7 @@ for (const [id, selector, what] of DISABLED) {
     const heading = header.querySelector<HTMLElement>('h1')!;
     const action = header.querySelector<HTMLElement>('button')!;
     if (!description || !heading || !action) return null;
-    const box = (el) => el.getBoundingClientRect();
+    const box = (el: Element): DOMRect => el.getBoundingClientRect();
     return {
       state: header.dataset.prState,
       descriptionHidden: getComputedStyle(description).display === 'none'
@@ -1180,7 +1179,7 @@ for (const [id, selector, what] of DISABLED) {
          non-growing flex item measures its own content and concludes nothing
          fits (a row 102px wide inside a 558px bar), which looks like an
          over-eager overflow rule. */
-      rowFillsBar: toolbar.firstElementChild.clientWidth > bar.width * 0.9,
+      rowFillsBar: toolbar.firstElementChild!.clientWidth > bar.width * 0.9,
     };
   });
   record(
@@ -1212,14 +1211,14 @@ for (const [id, selector, what] of DISABLED) {
     const on = track.closest<HTMLElement>('[data-selected]') !== null;
     const native = document.createElement('input');
     native.type = 'checkbox'; native.setAttribute('role', 'switch'); native.checked = on;
-    track.parentElement.append(native);
+    track.parentElement!.append(native);
     const thumb = track.querySelector<HTMLElement>('[class*="thumb"]')!;
     const differs = [];
     for (const k of ['backgroundColor', 'backgroundImage', 'borderTopColor', 'borderTopWidth', 'boxShadow', 'backdropFilter', 'borderTopLeftRadius']) {
-      if (getComputedStyle(track)[k] !== getComputedStyle(native)[k]) differs.push(`track ${k}`);
+      if (getComputedStyle(track)[k as 'color'] !== getComputedStyle(native)[k as 'color']) differs.push(`track ${k}`);
     }
     for (const k of ['width', 'height', 'backgroundColor', 'boxShadow', 'insetBlockStart', 'insetInlineStart']) {
-      if (getComputedStyle(thumb)[k] !== getComputedStyle(native, '::after')[k]) differs.push(`thumb ${k}`);
+      if (getComputedStyle(thumb)[k as 'color'] !== getComputedStyle(native, '::after')[k as 'color']) differs.push(`thumb ${k}`);
     }
     native.remove();
     return { on, differs };
@@ -1269,14 +1268,14 @@ for (const [id, selector, what] of DISABLED) {
         const planted = document.createElement('div');
         planted.className = 'pr-field-shell';
         planted.append(document.createElement('input'));
-        shell.parentElement.append(planted);
+        shell.parentElement!.append(planted);
         const a = getComputedStyle(shell), b = getComputedStyle(planted);
         const invalid = shell.matches('[data-invalid], [data-invalid] *');
         const props = ['backgroundColor', 'backdropFilter', 'borderTopWidth', 'borderTopLeftRadius', 'paddingTop', 'paddingLeft'];
         if (!invalid) props.push('borderTopColor');
-        const differs = props.filter((k) => a[k] !== b[k]).map((k) => `${k} ${a[k]} (Prismata ${b[k]})`);
+        const differs = props.filter((k) => a[k as 'color'] !== b[k as 'color']).map((k) => `${k} ${a[k as 'color']} (Prismata ${b[k as 'color']})`);
         for (const k of ['backgroundColor', 'filter', 'inset']) {
-          if (getComputedStyle(shell, '::before')[k] !== getComputedStyle(planted, '::before')[k]) differs.push(`haze ${k}`);
+          if (getComputedStyle(shell, '::before')[k as 'color'] !== getComputedStyle(planted, '::before')[k as 'color']) differs.push(`haze ${k}`);
         }
         if (getComputedStyle(shell, '::after').backgroundImage === 'none') differs.push('no sheen');
         const multiline = shell.querySelector<HTMLElement>('textarea') !== null;
@@ -1315,7 +1314,7 @@ for (const [id, selector, what] of DISABLED) {
  * elements a consumer writes.
  */
 {
-  const DOCKS = [
+  const DOCKS: [string, string, string, string[]?][] = [
     ['navigation-tabs-and-breadcrumbs--tab-strip', '[role=tablist]', '[role=tab]'],
     ['navigation-tabs-and-breadcrumbs--the-same-strip-with-different-semantics', '[role=radiogroup] [class*="_strip_"]', 'label'],
     ['utility-toolbar-and-transition--floating', '[role=toolbar][class*="_resin_"]', 'bare'],
@@ -1329,21 +1328,21 @@ for (const [id, selector, what] of DISABLED) {
   ];
   for (const [id, selector, labels, only] of DOCKS) {
     await open(id, '#storybook-root');
-    const seen = await page.evaluate(([selector, labels, only]) => {
+    const seen = await page.evaluate(([selector, labels, only]: [string, string, string[]?]) => {
       const strips = [...document.querySelectorAll<HTMLElement>(`#storybook-root ${selector}`)];
       const out = [];
       for (const strip of strips) {
         const planted = document.createElement('div');
         planted.className = 'pr-dock';
         planted.innerHTML = '<button type="button" aria-selected="true">Planted</button><button type="button">Planted</button>';
-        strip.parentElement.append(planted);
+        strip.parentElement!.append(planted);
         const differs = [];
         const a = getComputedStyle(strip), b = getComputedStyle(planted);
         for (const k of ['backgroundColor', 'backdropFilter', 'borderTopColor', 'borderTopWidth', 'boxShadow', 'borderTopLeftRadius']) {
-          if (a[k] !== b[k]) differs.push(`plane ${k} ${a[k]} (Prismata ${b[k]})`);
+          if (a[k as 'color'] !== b[k as 'color']) differs.push(`plane ${k} ${a[k as 'color']} (Prismata ${b[k as 'color']})`);
         }
         for (const k of ['content', 'backgroundColor', 'filter', 'inset']) {
-          const x = getComputedStyle(strip, '::before')[k], y = getComputedStyle(planted, '::before')[k];
+          const x = getComputedStyle(strip, '::before')[k as 'color'], y = getComputedStyle(planted, '::before')[k as 'color'];
           if (x !== y) differs.push(`haze ${k} ${x} (Prismata ${y})`);
         }
         /* A dock's buttons carry no material of their own, because Resin never
@@ -1355,7 +1354,7 @@ for (const [id, selector, what] of DISABLED) {
             if (getComputedStyle(button, '::after').display !== 'none') differs.push('a button inside has its own sheen');
           }
         } else if (labels) {
-          const items = [...strip.querySelectorAll(labels)];
+          const items = [...strip.querySelectorAll(labels as string)];
           const current = items.find((el) => el.matches('[data-selected], [aria-selected=true], [aria-current]:not([aria-current=false])'));
           const other = items.find((el) => el !== current);
           /* Since R-A8 the selected segment's fill and contact shadow are
@@ -1365,7 +1364,7 @@ for (const [id, selector, what] of DISABLED) {
           /* In the plane: the strip itself, or the dock's inner row. */
           const pill = strip.querySelector<HTMLElement>(':scope > .pr-indicator.pill[data-placed], :scope > .pr-dock-inner > .pr-indicator.pill[data-placed]')!;
           const PAINT = ['backgroundColor', 'boxShadow'];
-          for (const [mine, prismata, state] of [[current, planted.children[0], 'selected'], [other, planted.children[1], 'unselected']]) {
+          for (const [mine, prismata, state] of [[current, planted.children[0]!, 'selected'], [other, planted.children[1]!, 'unselected']] as [Element | undefined, Element, string][]) {
             if (!mine) { differs.push(`no ${state} label found`); continue; }
             const m = getComputedStyle(mine), c = getComputedStyle(prismata);
             const keys = only ?? ['backgroundColor', 'color', 'fontWeight', 'paddingTop', 'paddingLeft', 'minHeight', 'height', 'borderTopLeftRadius', 'boxShadow'];
@@ -1373,12 +1372,12 @@ for (const [id, selector, what] of DISABLED) {
               if (state === 'selected' && PAINT.includes(k)) {
                 if (!pill) { differs.push('no placed pill behind the selected label'); break; }
                 const p = getComputedStyle(pill);
-                if (p[k] !== c[k]) differs.push(`pill ${k} ${p[k]} (Prismata ${c[k]})`);
+                if (p[k as 'color'] !== c[k as 'color']) differs.push(`pill ${k} ${p[k as 'color']} (Prismata ${c[k as 'color']})`);
                 const bare = k === 'backgroundColor' ? 'rgba(0, 0, 0, 0)' : 'none';
-                if (m[k] !== bare) differs.push(`selected ${k} ${m[k]} over the pill (Prismata ${bare})`);
+                if (m[k as 'color'] !== bare) differs.push(`selected ${k} ${m[k as 'color']} over the pill (Prismata ${bare})`);
                 continue;
               }
-              if (m[k] !== c[k]) differs.push(`${state} ${k} ${m[k]} (Prismata ${c[k]})`);
+              if (m[k as 'color'] !== c[k as 'color']) differs.push(`${state} ${k} ${m[k as 'color']} (Prismata ${c[k as 'color']})`);
             }
           }
           if (pill && current) {
@@ -1391,7 +1390,7 @@ for (const [id, selector, what] of DISABLED) {
         out.push(differs);
       }
       return out;
-    }, [selector, labels, only]);
+    }, [selector, labels, only] as [string, string, string[]?]);
     record(`${id}: a dock-surface strip was found`, seen.length > 0, `nothing matched ${selector}`);
     const wrong = seen.filter((differs) => differs.length > 0);
     record(`${id}: the strip is Prismata's dock`, wrong.length === 0, wrong.map((differs) => differs.join(', ')).join(' | '));
@@ -1418,7 +1417,7 @@ for (const [id, selector, what] of DISABLED) {
  */
 {
   const RED = process.env['VERIFY_PLANT_RED'] === '1';
-  const SURFACES = [
+  const SURFACES: [string, string, string, string, string?][] = [
     // [surface, story, the component's element, the classes Prismata's recipe wears, what to press first]
     ['plastic', 'application-shell--shell', '[class*="_appShell_"]', 'pr-plastic'],
     ['frost', 'charts-chart-tooltip--default', '[class*="_tooltip_"]', 'pr-frost'],
@@ -1426,7 +1425,8 @@ for (const [id, selector, what] of DISABLED) {
     ['resin', 'data-display-image-compare--default', '[class*="_grip_"]', 'pr-resin'],
     ['resin-panel', 'overlays-floating-surfaces--window', '[class*="_window_"]', 'pr-resin panel'],
     ['control', 'actions-button--neutral', 'button[class*="_button_"]', 'pr-button'],
-    ['compact', 'data-display-badge--default', '[class*="_badge_"]', 'pr-resin-haze count'],
+    ['frost haze', 'data-display-badge--default', '[class*="_badge_"]', 'pr-frost-haze count'],
+    ['compact', 'inputs-choice-and-range--choices', '[class*="_removable_"]:not([data-selected])', 'pr-resin-haze pr-tag'],
     ['group', 'actions-icon-group-and-floating--groups', '.pr-group', 'pr-group'],
     ['stone', 'data-display-caption--overlaid', '[class*="_caption_"]', 'pr-stone'],
     ['overlay', 'overlays-dialog--default', '.pr-overlay[data-pr-wash]', 'pr-overlay', 'button'],
@@ -1457,7 +1457,7 @@ for (const [id, selector, what] of DISABLED) {
   ];
   /* Differences that are decisions, each with where it is recorded. Anything not
      named here fails. */
-  const ALLOWED = {
+  const ALLOWED: Record<string, Record<string, string>> = {
     bare: {
       borderTopColor: 'a bare control that had `border: 0` keeps it (R-24 §3.2)',
       borderTopWidth: 'as above',
@@ -1478,8 +1478,8 @@ for (const [id, selector, what] of DISABLED) {
       await page.waitForSelector(selector, { timeout: 5000 }).catch(() => {});
       await page.waitForTimeout(700);
     }
-    const seen = await page.evaluate(([selector, classes, PROPS, LAYER, RED]) => {
-      const mine = document.querySelector(selector);
+    const seen = await page.evaluate(([selector, classes, PROPS, LAYER, RED]: [string, string, string[], string[], boolean]) => {
+      const mine = document.querySelector<HTMLElement>(selector);
       if (!mine) return null;
       /* The transition is removed, because a button's `transition: background`
          reports the value it is animating from and the sabotage would read as no
@@ -1487,22 +1487,24 @@ for (const [id, selector, what] of DISABLED) {
       if (RED) { mine.style.setProperty('transition', 'none', 'important'); mine.style.setProperty('background-color', 'rgb(255, 0, 0)', 'important'); }
       const planted = document.createElement(mine.tagName.toLowerCase());
       if (classes) planted.className = classes;
-      if (mine.tagName === 'BUTTON') planted.type = 'button';
-      mine.parentElement.append(planted);
+      if (mine.tagName === 'BUTTON') planted.setAttribute('type', 'button');
+      /* Core draws a dialog's frame layer only around its reading surface. */
+      if (mine.querySelector(':scope > .pr-dialog-reading')) planted.innerHTML = '<div class="pr-dialog-reading"></div>';
+      mine.parentElement!.append(planted);
       const differs = [];
       const a = getComputedStyle(mine), b = getComputedStyle(planted);
-      for (const k of PROPS) if (a[k] !== b[k]) differs.push(`${k} ${a[k].slice(0, 70)} (Prismata ${b[k].slice(0, 70)})`);
+      for (const k of PROPS) if (a[k as 'color'] !== b[k as 'color']) differs.push(`${k} ${a[k as 'color'].slice(0, 70)} (Prismata ${b[k as 'color'].slice(0, 70)})`);
       for (const pseudo of ['::before', '::after']) {
         const x = getComputedStyle(mine, pseudo), y = getComputedStyle(planted, pseudo);
-        const on = (s) => s.content !== 'none' && s.display !== 'none';
+        const on = (s: CSSStyleDeclaration): boolean => s.content !== 'none' && s.display !== 'none';
         if (on(x) !== on(y)) { differs.push(`${pseudo} ${on(x) ? 'painted' : 'absent'} (Prismata ${on(y) ? 'painted' : 'absent'})`); continue; }
         if (!on(x)) continue;
-        for (const k of LAYER) if (x[k] !== y[k]) differs.push(`${pseudo} ${k} ${x[k].slice(0, 50)} (Prismata ${y[k].slice(0, 50)})`);
+        for (const k of LAYER) if (x[k as 'color'] !== y[k as 'color']) differs.push(`${pseudo} ${k} ${x[k as 'color'].slice(0, 50)} (Prismata ${y[k as 'color'].slice(0, 50)})`);
       }
       planted.remove();
       if (RED) { mine.style.removeProperty('background-color'); mine.style.removeProperty('transition'); }
       return differs;
-    }, [selector, classes, PROPS, LAYER, RED]);
+    }, [selector, classes, PROPS, LAYER, RED] as [string, string, string[], string[], boolean]);
     record(`the ${surface} surface: ${id} has the component to compare`, seen !== null, `nothing matched ${selector}`);
     if (seen) {
       const allowed = ALLOWED[surface] ?? {};

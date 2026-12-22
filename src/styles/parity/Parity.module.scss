@@ -17,15 +17,7 @@
   border-radius: $pr-action-radius;
 }
 
-/* Haze is a content fill: `prismata.css` gives `.pr-haze` the surface colour, the
-   edge and the content shadow, without the feathered `::before` a component
-   paints under its own label. The specimen is the primitive, so the primitive's
-   recipe is what is compared. */
 .haze {
-  background: var(--pr-surface);
-  border: 1px solid var(--pr-edge);
-  border-radius: var(--pr-radius);
-  box-shadow: var(--pr-shadow-content);
   padding: $pr-spacing-lg;
 }
 
