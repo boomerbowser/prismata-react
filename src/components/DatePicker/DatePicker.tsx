@@ -88,6 +88,8 @@ export function DateInput({
           server's rejection moves the field exactly as a local rule would. */}
       <FieldGroupShell isInvalid={isInvalid} {...(state ? { state } : {})} className={cx(styles['shell'], 'pr-field-shell block')}>
         {segments}
+        {/* The board's date field carries the calendar glyph in its well. Here it is a mark, not a control: a picker is the one that opens. */}
+        <span aria-hidden="true" className={cx(styles['trigger'], styles['mark'])}><Glyph name="calendar" /></span>
       </FieldGroupShell>
       {description ? <Text slot="description" className={cx(styles['description'])}>{description}</Text> : null}
       <ErrorMessage>{errorMessage}</ErrorMessage>

@@ -99,7 +99,7 @@ export const TextFields: Story = {
       rows={[
         { name: 'Text input', component: TextInput, columns: fieldStates({ defaultValue: 'Meridian' }).map((c) => ({ ...c, props: { label: 'Name', placeholder: 'Your name', ...c.props } })) },
         { name: 'Textarea', component: TextArea, columns: fieldStates({ defaultValue: 'Ships on Friday after the copy review.' }).map((c) => ({ ...c, props: { label: 'Notes', placeholder: 'Notes', ...c.props } })) },
-        { name: 'Number input', component: NumberInput, columns: fieldStates({ defaultValue: 4 }).map((c) => ({ ...c, props: { label: 'Seats', minValue: 0, maxValue: 9, ...c.props } })) },
+        { name: 'Number input', component: NumberInput, columns: fieldStates({ defaultValue: 4 }).map((c) => ({ ...c, props: { label: 'Seats', minValue: 0, maxValue: 9, placeholder: '0', ...c.props } })) },
         { name: 'Password input', component: PasswordInput, columns: fieldStates({ defaultValue: 'hunter2hunter2' }).map((c) => ({ ...c, props: { label: 'Password', placeholder: 'Password', ...c.props } })) },
         {
           name: 'Search input',
@@ -109,7 +109,7 @@ export const TextFields: Story = {
             { name: 'loading · held', props: { label: 'Search', defaultValue: 'Portugal', isLoading: true } },
           ],
         },
-        { name: 'Mask input', component: MaskInput, columns: fieldStates({ defaultValue: '4111 1111 1111 1111' }).map((c) => ({ ...c, props: { label: 'Card', mask: '#### #### #### ####', ...c.props } })) },
+        { name: 'Mask input', component: MaskInput, columns: fieldStates({ defaultValue: '4111 1111 1111 1111' }).map((c) => ({ ...c, props: { label: 'Card', mask: '#### #### #### ####', placeholder: '0000 0000 0000 0000', ...c.props } })) },
         { name: 'JSON input', component: JsonInput, columns: fieldStates({ defaultValue: '{ "ok": true }' }).map((c) => ({ ...c, props: { label: 'Payload', ...c.props } })) },
         { name: 'PIN input', component: PinInput, columns: [{ name: 'idle · rest', props: { label: 'Code', length: 4 } }, { name: 'filled · content', props: { label: 'Code', length: 4, defaultValue: '1234' } }, { name: 'invalid · signal', props: { label: 'Code', length: 4, defaultValue: '1234', isInvalid: true, errorMessage: SIGNAL } }, { name: 'disabled · quiet', props: { label: 'Code', length: 4, isDisabled: true } }] },
         { name: 'Tags input', component: TagsInput, columns: [{ name: 'idle · rest', props: { label: 'Labels', placeholder: 'Add a label' } }, { name: 'filled · content', props: { label: 'Labels', defaultValue: ['Design', 'Web'] } }, { name: 'invalid · signal', props: { label: 'Labels', defaultValue: ['Design', 'Web'], isInvalid: true, errorMessage: SIGNAL } }, { name: 'disabled · quiet', props: { label: 'Labels', defaultValue: ['Design'], isDisabled: true } }] },

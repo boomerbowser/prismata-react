@@ -18,7 +18,7 @@
   /* The well is the wrapper's: this input is bare inside it, so core's well
      rule for an input in a shell does not draw a second one. */
   min-block-size: 32px; /* prismata-allow-literal: one chip row; the well supplies the floor */
-  padding-inline: 0;
+  padding-inline: var(--pr-floor-small-text-edge) 0; /* the placeholder and the first letters keep off the well's edge */
   border: 0;
   background: transparent;
   box-shadow: none;

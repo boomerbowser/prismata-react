@@ -39,6 +39,21 @@
 
 /* The area, the track and the wheel are dipped wells (build.js dialCell,
    sliderCell): the colour is the well's fill and the thumb rides it. */
+:global(.pr-field-shell) { position: relative; }
+
+/* In a field the swatch sits inside the well, 12 from its start, and the text
+   clears it (build.js fieldCell). */
+:global(.pr-field-shell) > .swatch {
+  position: absolute;
+  inset-inline-start: calc(var(--pr-floor-text-edge) + 12px); /* prismata-allow-literal: the board's inset inside the well (build.js fieldCell) */
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  margin: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+:global(.pr-field-shell) > .swatch + .control { padding-inline-start: calc(12px + 26px + 12px); } /* prismata-allow-literal: inset, swatch, gap (build.js fieldCell) */
+
 .standalone {
   margin-inline-start: 0;
   inline-size: 44px; /* prismata-allow-literal: the board's swatch (build.js swatchCell s) */

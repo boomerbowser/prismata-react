@@ -42,6 +42,7 @@
 .segment[data-focused] { background: var(--pr-primary-soft); color: var(--pr-on-primary-soft); }
 
 .trigger { @include field.end-action; }
+.mark { pointer-events: none; color: var(--pr-muted); }
 
 /* The popover is a Frost plane, and the calendar a Resin band inside it, so the
    Haze day cells sit on Resin (build.js cellsCell). */
