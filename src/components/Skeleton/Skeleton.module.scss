@@ -4,6 +4,18 @@
 
 .shapes { display: flex; flex-direction: column; gap: $pr-spacing-xs; }
 
+/* The board's loading row (build.js skeletonCell): a circle with two lines
+   beside it, the lines centred against the circle. */
+.shapes[data-layout='media'] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--pr-floor-gap);
+  row-gap: var(--pr-floor-edge);
+  align-content: center;
+  justify-items: start;
+}
+.shapes[data-layout='media'] > :first-child { grid-row: span 2; align-self: center; }
+
 /* A placeholder written as plain elements, not `SkeletonBox`es, is still drawn
    as boxes at whatever size it states. Left unstyled, a plain `div` is
    transparent and the whole loading view shows nothing at all. */

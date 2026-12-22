@@ -8,19 +8,18 @@
   color: var(--pr-text);
 }
 
-/* "Track keeps the content radius; segments meet without gaps." One flex row
-   with `overflow: hidden`, so the radius belongs to the track and each segment
-   ends where the next begins. */
-.track {
-  display: flex;
-  overflow: hidden;
-  block-size: $pr-slider-track-height;
-  border-radius: $pr-shape-content-radius;
-  background: var(--pr-surface-alt);
-  box-shadow: inset 0 1px 1px var(--pr-control-edge);
+/* The track and its segments are core's `.pr-meter` and `.pr-meter-segment`: the
+   Haze fill under a pill of segments in the chart series' order. A segment with
+   a status takes that status's ink instead of its series colour. */
+/* Core paints a segment from `--pr-chart-series-N` by its place in the bar, so a status
+   is given by pointing every one of those at the status ink, in this segment only. */
+@mixin status-ink($ink) {
+  @for $n from 1 through 6 { --pr-chart-series-#{$n}: var(#{$ink}); }
 }
-
-.segment { block-size: 100%; background: var(--segment-colour); }
+.segment[data-status='success'] { @include status-ink('--pr-success-ink'); }
+.segment[data-status='attention'] { @include status-ink('--pr-attention-ink'); }
+.segment[data-status='danger'] { @include status-ink('--pr-danger-ink'); }
+.segment[data-status='info'] { @include status-ink('--pr-info-ink'); }
 
 .legend {
   display: flex;
@@ -62,8 +61,5 @@
 /* Colour is gone, and the names in the legend remain. That is why the legend
    is on by default. A rule between segments keeps the proportions readable. */
 @media (forced-colors: active) {
-  .track { background: Canvas; border: 1px solid CanvasText; }
-  .segment { background: Canvas; border-inline-end: 1px solid CanvasText; }
-  .segment:last-child { border-inline-end: 0; }
   .swatch { background: Canvas; border: 1px solid CanvasText; }
 }

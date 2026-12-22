@@ -16,8 +16,6 @@
 
 @include status.status-pairs('.notification');
 
-.well { @include status.status-well(calc(var(--pr-floor-edge) * 2)); }
-
 .content { flex: 1; min-inline-size: 0; }
 
 /* Unread is the heavier weight and a 10pt mark in the info ink, as the board
@@ -25,12 +23,17 @@
    the title does not move. */
 .title { margin: 0; font-weight: 600; }
 
-.notification[data-unread] .title { font-weight: 800; }
+.notification[data-unread] .title {
+  font-weight: 800;
+  /* The mark's own width and the gap, less what the text edge already leaves. */
+  padding-inline-start: calc(10px + var(--pr-floor-gap) - (var(--pr-floor-text-edge) - var(--pr-floor-edge))); /* prismata-allow-literal: the 10pt mark */
+}
 .mark {
-  display: inline-block;
+  position: absolute;
+  inset-inline-start: calc(var(--pr-floor-nest) + var(--pr-floor-edge));
+  inset-block-start: calc(var(--pr-floor-nest) + var(--pr-floor-edge) + 4px); /* prismata-allow-literal: the board puts the mark 20pt below the fill's top */
   inline-size: 10px; /* prismata-allow-literal: the board's 10pt unread mark */
   block-size: 10px; /* prismata-allow-literal: the board's 10pt unread mark */
-  margin-inline-end: var(--pr-floor-mark);
   border-radius: 50%;
   background: var(--pr-info-ink);
 }

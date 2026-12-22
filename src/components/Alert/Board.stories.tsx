@@ -57,11 +57,11 @@ function Row({ name, children }: { name: string; children: ReactNode }): React.J
 
 /* A scene an overlay or a region acts on (build.js sceneBox). */
 const SCENE: React.CSSProperties = { position: 'relative', inlineSize: 320, blockSize: 248, overflow: 'hidden', transform: 'translate(0)', borderRadius: 'var(--pr-radius)' };
-function Scene({ children }: { children?: (host: HTMLElement, publish: React.RefObject<HTMLButtonElement | null>) => ReactNode }): React.JSX.Element {
+function Scene({ children, wrap, tall }: { tall?: boolean; children?: (host: HTMLElement, publish: React.RefObject<HTMLButtonElement | null>) => ReactNode; wrap?: (content: ReactNode) => ReactNode }): React.JSX.Element {
   const [host, setHost] = useState<HTMLElement | null>(null);
   const publish = useRef<HTMLButtonElement | null>(null);
-  return (
-    <div className="pr-plastic" style={SCENE}>
+  const content = (
+    <>
       <div className="pr-resin panel" style={{ position: 'absolute', insetInline: 12, insetBlockStart: 12, blockSize: 112, borderRadius: 'var(--pr-radius)' }}>
         <div className="pr-haze" style={{ position: 'absolute', inset: 16, paddingBlock: 14, paddingInline: 24 }}>
           <strong style={{ display: 'block' }}>Quarterly report</strong>
@@ -69,6 +69,11 @@ function Scene({ children }: { children?: (host: HTMLElement, publish: React.Ref
         </div>
       </div>
       <Button ref={publish} variant="primary" style={{ position: 'absolute', insetInlineStart: 12, insetBlockStart: 140 }}>Publish</Button>
+    </>
+  );
+  return (
+    <div className="pr-plastic" style={tall ? { ...SCENE, blockSize: 340 } : SCENE}>
+      {wrap ? wrap(content) : content}
       <div ref={setHost} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }} />
       {host ? children?.(host, publish) : null}
     </div>
@@ -94,7 +99,7 @@ export const EveryState: Story = {
           <Cell label="visible · rest" width={420}><ul style={{ margin: 0, padding: 0, listStyle: 'none' }}><Toast title="Report published" action={undo} onDismiss={noop} /></ul></Cell>
           <Cell label="leaving · content" note="Leaves from this form · core gives this movement no recipe" width={420}><ul style={{ margin: 0, padding: 0, listStyle: 'none' }}><Toast title="Report published" action={undo} onDismiss={noop} /></ul></Cell>
           <Cell label="persistent · rest" note="Stays until dismissed" width={420}><ul style={{ margin: 0, padding: 0, listStyle: 'none' }}><Toast title="Report published" onDismiss={noop} /></ul></Cell>
-          <Cell label="stacked · content" width={420}><ul style={{ margin: 0, padding: 0, listStyle: 'none' }}><Toast title="Report published" action={undo} onDismiss={noop} /></ul></Cell>
+          <Cell label="stacked · content" width={420}><div style={{ position: 'relative', paddingBlockEnd: 28 }}>{[2, 1].map((i) => <div key={i} className="pr-frost" aria-hidden="true" style={{ position: 'absolute', insetInline: i * 8, insetBlockStart: i * 12, blockSize: 76 }} />)}<ul style={{ position: 'relative', margin: 0, padding: 0, listStyle: 'none' }}><Toast title="Report published" action={undo} onDismiss={noop} /></ul></div></Cell>
         </Row>
         <Row name="Notification">
           <Cell label="unread · signal" width={330}>
@@ -124,15 +129,15 @@ export const EveryState: Story = {
         </Row>
         <Row name="Skeleton">
           <Cell label="loading · held" width={260}>
-            <Skeleton loading style={{ inlineSize: 240 }} placeholder={<><SkeletonBox shape="title" width="60%" /><SkeletonBox shape="text" /><SkeletonBox shape="text" width="80%" /></>} />
+            <Skeleton loading layout="media" style={{ inlineSize: 240 }} placeholder={<><SkeletonBox shape="circle" /><SkeletonBox shape="text" width="97%" /><SkeletonBox shape="text" width="70%" /></>} />
           </Cell>
           <Cell label="resolving · held" note="Content arrives in place" width={260}>
             <Skeleton loading={false} placeholder={null}><strong>Quarterly report</strong></Skeleton>
           </Cell>
         </Row>
         <Row name="Loading overlay">
-          <Cell label="hidden · content" width={330}><Scene>{() => <LoadingOverlay loading={false} label="Refreshing"><span /></LoadingOverlay>}</Scene></Cell>
-          <Cell label="visible · rest" width={330}><Scene>{() => <LoadingOverlay loading label="Refreshing"><span /></LoadingOverlay>}</Scene></Cell>
+          <Cell label="hidden · content" width={330}><Scene wrap={(c) => <LoadingOverlay loading={false} label="Refreshing" style={{ position: 'absolute', inset: 0 }}>{c}</LoadingOverlay>} /></Cell>
+          <Cell label="visible · rest" width={330}><Scene wrap={(c) => <LoadingOverlay loading label="Refreshing" style={{ position: 'absolute', inset: 0 }}>{c}</LoadingOverlay>} /></Cell>
         </Row>
         <Row name="Empty state">
           <Cell label="empty · content" width={330}><EmptyState state="empty" title="No projects yet" actions={<Button>New project</Button>}>Create one to get started.</EmptyState></Cell>
@@ -148,14 +153,14 @@ export const EveryState: Story = {
           ))}
         </Row>
         <Row name="Inline confirm">
-          <Cell label="closed · rest" width={330}><Popconfirm label="Delete this file?" isOpen={false} onOpenChange={noop}><Button>Delete</Button></Popconfirm></Cell>
-          <Cell label="open · rest" width={330}><div style={{ blockSize: 130 }}><Popconfirm label="Delete this file?" isOpen onOpenChange={noop} destructive><Button>Delete</Button></Popconfirm></div></Cell>
-          <Cell label="pending · held" width={330}><div style={{ blockSize: 130 }}><Popconfirm label="Delete this file?" isOpen onOpenChange={noop} destructive pending><Button>Delete</Button></Popconfirm></div></Cell>
+          <Cell label="closed · rest" width={330}><Popconfirm label="Delete this file?" isOpen={false} onOpenChange={noop}><Button variant="danger">Delete</Button></Popconfirm></Cell>
+          <Cell label="open · rest" width={330}><div style={{ blockSize: 230 }}><Popconfirm label="Delete this file?" isOpen onOpenChange={noop} destructive><Button variant="danger">Delete</Button></Popconfirm></div></Cell>
+          <Cell label="pending · held" width={330}><div style={{ blockSize: 230 }}><Popconfirm label="Delete this file?" isOpen onOpenChange={noop} destructive pending><Button variant="danger">Delete</Button></Popconfirm></div></Cell>
         </Row>
         <Row name="Tour">
-          <Cell label="hidden · content" width={330}><Scene /></Cell>
+          <Cell label="hidden · content" width={330}><Scene tall /></Cell>
           <Cell label="active · rest" width={330}>
-            <Scene>{(host, publish) => <Tour isOpen container={host} steps={[{ title: 'Step', children: 'Skipped' }, { target: publish, title: 'Publish here', children: 'Share it with the team.' }]} step={1} />}</Scene>
+            <Scene tall>{(host, publish) => <Tour isOpen container={host} steps={[{ title: 'Step', children: 'Skipped' }, { target: publish, title: 'Publish here' }, { title: 'Review', children: 'Later.' }, { title: 'Done', children: 'Later.' }]} step={1} />}</Scene>
           </Cell>
         </Row>
         <Row name="Semi-circle progress">
@@ -167,14 +172,14 @@ export const EveryState: Story = {
             <MeterGroup label="Storage" segments={[{ name: 'Docs', value: 45 }, { name: 'Media', value: 30, status: 'danger' }, { name: 'Other', value: 15, status: 'attention' }]} total={100} />
           </Cell>
           <Cell label="focus-visible · focus" width={280}>
-            <MeterGroup label="Storage" segments={[{ name: 'Docs', value: 45 }, { name: 'Media', value: 30, status: 'danger' }, { name: 'Other', value: 15, status: 'attention' }]} total={100} />
+            <MeterGroup label="Storage" state="focus" segments={[{ name: 'Docs', value: 45 }, { name: 'Media', value: 30, status: 'danger' }, { name: 'Other', value: 15, status: 'attention' }]} total={100} />
           </Cell>
         </Row>
         <Row name="Banner">
           <Cell label="hidden · content" width={330}><span style={caption}>— hidden: not shown</span></Cell>
-          <Cell label="shown · rest" width={330}><Banner status="info" onDismiss={noop}>Maintenance at 22:00</Banner></Cell>
+          <Cell label="shown · rest" width={410}><Banner status="info" onDismiss={noop}>Maintenance at 22:00</Banner></Cell>
           <Cell label="dismissed · content" width={330}><span style={caption}>— dismissed: not shown</span></Cell>
-          <Cell label="focus-visible · focus" width={330}><Banner status="info" onDismiss={noop}>Maintenance at 22:00</Banner></Cell>
+          <Cell label="focus-visible · focus" width={410}><Banner status="info" onDismiss={noop} dismissState="focus">Maintenance at 22:00</Banner></Cell>
         </Row>
       </div>
     );

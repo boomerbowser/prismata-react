@@ -16,6 +16,7 @@
   outline: none;
   padding: calc(var(--pr-floor-nest) + 14px) calc(var(--pr-floor-nest) + var(--pr-floor-text-edge)) calc(var(--pr-floor-nest) + 16px); /* prismata-allow-literal: build.js popoverCell lays its title 14 and its text 16 inside the fill */
 }
+.popover .bare { padding: 0; }
 .popover[data-pr-overlay='haze'] .body {
   padding: $pr-spacing-sm var(--pr-floor-text-edge);
 }

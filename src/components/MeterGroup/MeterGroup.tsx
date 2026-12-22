@@ -43,11 +43,14 @@ export interface MeterGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'c
   total?: number;
   /** Show the legend. On by default: it is where the names live. */
   legend?: boolean;
+  /** Hold core's focus ring on the bar, for display (`data-prismata-state`), as a
+   *  button's `state` does. A bar a caller makes focusable takes the same ring. */
+  state?: 'focus';
   format?: (value: number) => string;
 }
 
 export const MeterGroup = forwardRef<HTMLDivElement, MeterGroupProps>(function MeterGroup({
-  label, segments, total, legend = true, format = (value) => String(value),
+  label, segments, total, legend = true, state, format = (value) => String(value),
   className, ...props
 }, ref): ReactNode {
   const id = useId();
@@ -63,7 +66,7 @@ export const MeterGroup = forwardRef<HTMLDivElement, MeterGroupProps>(function M
       {/* Core's `.pr-meter`: the track is Haze's fill and the segments meet
           without gaps in the chart series' order, each reading its share from
           `--pr-meter-value`. */}
-      <div className={cx('pr-meter', styles['track'])}>
+      <div className="pr-meter" data-prismata-state={state}>
         {segments.map((segment) => (
           <MovingSegment
             key={segment.name}
