@@ -42,4 +42,4 @@
 
 /* Paused is the quiet family: the whole bar and its words at the disabled
    opacity (the board's 'Part / paused'). */
-.progress[data-state='paused'] { opacity: var(--pr-disabled-opacity, 0.5); }
+.progress[data-state='paused'] { opacity: var(--pr-action-disabled-opacity); }

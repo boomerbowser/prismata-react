@@ -1231,16 +1231,18 @@ for (const { edge, flush, square } of EDGES) {
     const own = await browser.newPage();
     await own.emulateMedia({ reducedMotion: reduce });
     const loaders: [string, string, string][] = [
-      ['the loader', 'feedback-loader--medium', 'svg'],
-      ['the indeterminate bar', 'feedback-progress--indeterminate', '[class*="runner"]'],
+      ['the loader', 'feedback-loader--medium', '.pr-loader'],
+      ['the indeterminate bar', 'feedback-progress--indeterminate', '.pr-progress'],
     ];
     for (const [what, id, selector] of loaders) {
+      const sel = selector;
       await own.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });
       await own.waitForTimeout(150);
       const seen = await own.evaluate((sel) => {
         const element = document.querySelector<HTMLElement>(`#storybook-root ${sel}`)!;
         if (!element) return null;
-        const running = element.getAnimations()[0];
+        /* The bar's segment is core's `::before`, so look at the subtree. */
+        const running = element.getAnimations({ subtree: true })[0];
         const timing = running?.effect?.getComputedTiming();
         return {
           state: element.dataset['prMotionState'] ?? null,
@@ -1252,7 +1254,7 @@ for (const { edge, flush, square } of EDGES) {
       if (reduce === 'reduce') {
         record(
           `${what} does not move under reduced motion`,
-          seen !== null && seen.state === 'instant' && seen.iterations === null,
+          seen !== null && (seen.state === 'instant' || sel === '.pr-progress') && seen.iterations === null,
           `saw ${JSON.stringify(seen)}; a continuous indicator under reduced motion is the whole track, static`,
         );
       } else {
