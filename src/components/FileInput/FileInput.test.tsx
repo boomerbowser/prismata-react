@@ -6,7 +6,7 @@ import { FileInput, DropZone, Upload, UploadZone } from './FileInput.js';
 describe('FileInput', () => {
   it('has no accessibility violations and opens the platform picker', async () => {
     const { container } = renderWithPrismata(<FileInput label="Attachment" />);
-    expect(screen.getByRole('button', { name: 'Choose a file' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Choose file' })).toBeInTheDocument();
     /* A real input underneath, so the picker is the system's, with its recent
        files, its search and its own accessibility. */
     expect(container.querySelector('input[type="file"]')).not.toBeNull();
@@ -19,7 +19,7 @@ describe('DropZone', () => {
      gesture. It is an enhancement over choosing, never a replacement. */
   it('always offers a button as well as a surface', () => {
     renderWithPrismata(<DropZone label="Attachments" />);
-    expect(screen.getByRole('button', { name: 'Choose a file' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Drop files or browse' })).toBeInTheDocument();
   });
 });
 
@@ -35,7 +35,12 @@ describe('Upload', () => {
     );
     const bar = screen.getByRole('progressbar', { name: 'Uploading report.pdf' });
     expect(bar.getAttribute('aria-valuenow')).toBe('40');
-    expect(screen.getByText('40%')).toBeInTheDocument();
+    expect(screen.getByText('report.pdf · 40%')).toBeInTheDocument();
+  });
+
+  it('shows the chosen file, or says none was chosen', () => {
+    renderWithPrismata(<FileInput label="Attachment" />);
+    expect(screen.getByText('No file chosen')).toBeInTheDocument();
   });
 
   it('shows a readable size rather than a byte count', () => {
@@ -64,7 +69,7 @@ describe('Upload', () => {
         files={[{ id: 'a', name: 'brief.pdf', size: 2048 }]}
       />,
     );
-    expect(screen.getAllByRole('button', { name: 'Choose a file' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Drop files or browse' })).toHaveLength(1);
     expect(screen.getAllByText('PDF or PNG, up to 10 MB')).toHaveLength(1);
     expect(screen.getAllByRole('alert')).toHaveLength(1);
     /* And no empty label is left in the tree. */

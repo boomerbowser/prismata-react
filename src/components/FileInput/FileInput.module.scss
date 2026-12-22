@@ -8,6 +8,21 @@
 
 .error { color: var(--pr-danger-ink); font-size: var(--pr-text-caption-size); }
 
+/* "No file chosen" sits 4 in from the button's edge, muted (build.js fileCell). */
+.note { padding-inline: 4px; color: var(--pr-muted); font-size: var(--pr-text-caption-size); } /* prismata-allow-literal: the board's note inset (build.js fileCell) */
+
+/* The zone's message is its own button, so the well reads as one target. */
+.browse { font-weight: 600; background: transparent; box-shadow: none; }
+.rejected { color: var(--pr-danger-ink); font-size: var(--pr-text-caption-size); font-weight: 600; }
+
+/* Rejected and accepting zones and their rows take the signal's surface and ink
+   (build.js dropCell, fileRow). */
+.zone[data-prismata-signal='danger'] .well { background: var(--pr-danger-surface); color: var(--pr-danger-ink); }
+.file[data-prismata-signal='danger'] { background: var(--pr-danger-surface); color: var(--pr-danger-ink); }
+.file[data-prismata-signal='success'] { background: var(--pr-success-surface); color: var(--pr-success-ink); }
+.file[data-prismata-signal] .fileSize { color: inherit; }
+.field[data-disabled] { opacity: $pr-action-disabled-opacity; }
+
 /* A drop zone is a Resin shell holding a dashed, dipped well (build.js
    dropCell). The dashed edge marks the well as a target and not a surface. */
 .zone {
@@ -62,6 +77,7 @@
   border-radius: calc(var(--pr-radius) - 7px); /* prismata-allow-literal: core's well radius */
 }
 
+.ring { flex: none; }
 .fileName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fileSize { color: var(--pr-muted); font-size: var(--pr-text-caption-size); font-variant-numeric: tabular-nums; }
 
