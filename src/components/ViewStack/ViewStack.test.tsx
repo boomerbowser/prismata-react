@@ -4,6 +4,9 @@ import userEvent from '@testing-library/user-event';
 import { expectNoAxeViolations } from '../../test/axe.js';
 import { renderWithPrismata, screen, waitFor } from '../../test/render.js';
 import { ViewStack, type StackedView } from './ViewStack.js';
+import { getRecipe } from '../../motion/useMotion.js';
+/* R-42 made every recipe twice as long; an exit is waited out at its own length, read from Prismata. */
+const EXIT_WAIT = (getRecipe('view-push-out')?.duration ?? 1000) + 1000;
 
 const root: StackedView = {
   id: 'inbox',
@@ -53,7 +56,7 @@ describe('ViewStack', () => {
     expect(covered).toHaveAttribute('inert');
     expect(screen.queryByRole('region', { name: 'Inbox' })).toBeNull();
     expect(mounts).toHaveBeenCalledOnce();
-    await waitFor(() => { expect(screen.queryByText('The inbox list')).toBeNull(); });
+    await waitFor(() => { expect(screen.queryByText('The inbox list')).toBeNull(); }, { timeout: EXIT_WAIT });
   });
 
   /* Nothing to go back to. A back control on the root view would do nothing. */
@@ -72,7 +75,7 @@ describe('ViewStack', () => {
     rerenderWithPrismata(<ViewStack views={[root, pushed]} onPop={() => {}} />);
     await waitFor(() => {
       expect(screen.getByRole('region', { name: 'The quarterly figures' })).toHaveFocus();
-    });
+    }, { timeout: EXIT_WAIT });
   });
 
   /* "And returns on pop." The stack restores focus to the view, not the control.
@@ -89,7 +92,7 @@ describe('ViewStack', () => {
     rerenderWithPrismata(<ViewStack views={[root]} onPop={() => {}} />);
     await waitFor(() => {
       expect(screen.getByRole('region', { name: 'Inbox' })).toHaveFocus();
-    });
+    }, { timeout: EXIT_WAIT });
     expect(document.activeElement).not.toBe(document.body);
   });
 

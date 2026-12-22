@@ -23,8 +23,8 @@
   max-inline-size: $pr-overlay-tooltip-max-width;
   padding: $pr-spacing-xs $pr-spacing-sm;
   /* "Frost panel". The tooltip wears Prismata's `.pr-frost`, as the catalogue
-     specifies. Do not paint it with `--pr-acrylic-fill` (an alias, not the
-     name), Resin's float shadow or an edge. Its own `position: absolute` still
+     specifies. Do not paint it by hand, or give it Resin's float
+     shadow or an edge. Its own `position: absolute` still
      wins over Frost's `relative`. */
   border-radius: var(--pr-radius);
   color: var(--pr-text);

@@ -66,7 +66,7 @@ function QuickEnv({ env, onChange }: { env: Env; onChange: (p: Partial<Env>) => 
       <SegmentedControl label="Direction" value={env.direction} onChange={(v) => onChange({ direction: v as Env['direction'] })}
         options={[{ value: 'ltr', label: 'LTR' }, { value: 'rtl', label: 'RTL' }]} />
       <Button variant="quiet" onPress={() => openFor({ kind: 'demo', id: DEMO_ID, label: 'Home workspace' })}>
-        <Icon name="sliders" size={16} /> All {AXIS_COUNT} controls
+        <Icon name="sliders-vertical" size={16} /> All {AXIS_COUNT} controls
       </Button>
     </div>
   );

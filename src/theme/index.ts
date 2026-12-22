@@ -9,5 +9,7 @@ export type { PrismataFidelity, FidelityRequest, FidelityRule, FidelityTier } fr
 export { useTypography } from './typography.js';
 export type { PrismataTypography, TypographyStep, TypographyStepValues } from './typography.js';
 export * from './types.js';
+export { prismataStateFor, prismataStateProps } from './state.js';
+export type { PrismataStateFamily } from './state.js';
 export { prismataTokens } from './tokens.generated.js';
 export type { PrismataTokenName } from './tokens.generated.js';

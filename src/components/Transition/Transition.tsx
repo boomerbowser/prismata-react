@@ -39,7 +39,7 @@ export interface TransitionProps {
   isPresent: boolean;
   /**
    * Which material's movement. `frost` comes toward the viewer, `plastic` rises,
-   * `resin` flows in, `mirage` washes across. Defaults to `frost`.
+   * `resin` flows in, `overlay` washes across (and `overlay-out` withdraws). Defaults to `frost`.
    */
   preset?: PrismataPresetName;
   /**

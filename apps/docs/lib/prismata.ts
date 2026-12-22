@@ -110,6 +110,6 @@ export interface Library {
 }
 
 /* Prismata's component libraries, from the installed registry, each with the
-   version its package has published (scripts/library-versions.mjs). */
+   version its package has published (scripts/library-versions.ts). */
 export const libraries = (libraryRegistry as unknown as { libraries: Library[] }).libraries;
 export const publishedVersions = (libraryVersions as { packages: Record<string, string | null> }).packages;

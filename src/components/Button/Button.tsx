@@ -12,11 +12,13 @@
  * user gets the same feedback a pointer user gets. Binding to `onClick` would
  * exclude them.
  */
-import { forwardRef, type ReactNode } from 'react';
+import { forwardRef, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Button as AriaButton, type ButtonProps as AriaButtonProps } from 'react-aria-components';
 import { useMotion } from '../../motion/useMotion.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { cx } from '../../styles/cx.js';
+import { prismataStateProps, type PrismataStateFamily } from '../../theme/state.js';
+import { warnDeprecated } from '../../utils/deprecated.js';
 import styles from './Button.module.scss';
 
 /**
@@ -28,7 +30,7 @@ import styles from './Button.module.scss';
  * which Prismata 3.1 restored after Meridian's ruling of 28 November 2026, once
  * every palette carried the pair. It marks an action of the same kind as the
  * primary and lower rank; a view still has one `primary`. Withdrawn on 22
- * September 2026, its meaning then was the neutral control, which is `resin`.
+ * September 2026, its meaning then was the neutral control, which is `neutral`.
  *
  * `danger` follows `.pr-button.danger`, which Prismata 2.1.0 restored as an
  * independent boundary instead of a fill. A destructive action keeps the
@@ -37,7 +39,14 @@ import styles from './Button.module.scss';
  * the palettes may not redefine. When Prismata and a library diverge, the
  * library adopts.
  */
-export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger' | 'resin';
+export type ButtonVariant =
+  | 'neutral'
+  | 'primary'
+  | 'secondary'
+  | 'quiet'
+  | 'danger'
+  /** @deprecated Since 1.0.0-alpha.1: use `neutral`, the component model's name (R4-1). */
+  | 'resin';
 
 /**
  * Shape.
@@ -47,6 +56,8 @@ export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger' | 'resi
  * as a surface instead of an action.
  */
 export type ButtonShape = 'pill' | 'card';
+
+export type { PrismataStateFamily };
 
 export interface ButtonProps extends Omit<AriaButtonProps, 'className' | 'style' | 'children'> {
   children?: ReactNode;
@@ -66,6 +77,16 @@ export interface ButtonProps extends Omit<AriaButtonProps, 'className' | 'style'
    * control support it.
    */
   isSelected?: boolean;
+  /** Held while work it started is pending (R-6): `aria-busy`, and the loading ring
+   *  opens before the label. Not disabled: a held button never reads as disabled.
+   *  Pass `false` (not nothing) to a button that can load, so its slot can open and
+   *  close on its own tracks. */
+  isPending?: boolean;
+  /** A button with a glyph and no label: a loading ring takes the glyph's place,
+   *  centred, with no gap (R-50). Give it an `aria-label`. */
+  iconOnly?: boolean;
+  /** A state family to draw, as `data-prismata-state` (P-40 A). */
+  state?: PrismataStateFamily;
   className?: string;
   style?: React.CSSProperties;
 }
@@ -86,19 +107,32 @@ const VARIANT_CLASS: Record<ButtonVariant, string | undefined> = {
   /* An independent boundary instead of a fill, so the label's contrast never
      depends on a status colour. */
   danger: 'danger',
-  /* Resin is the base surface Prismata already applies to every `<button>`, so
-     this variant adds no class. It exists so `variant="resin"` can be written
-     explicitly. */
+  /* The neutral control: the Resin shell and Haze pad Prismata already applies
+     to every `<button>`, so this variant adds no class. */
+  neutral: undefined,
+  /* The neutral control's 3.x name, kept as an alias (R4-1). */
   resin: undefined,
 };
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { children, variant = 'resin', shape = 'pill', isSelected, className, style, ...props },
+  { children, variant = 'neutral', shape = 'pill', isSelected, isPending, iconOnly, state, className, style, ...props },
   forwardedRef,
 ) {
   /* `once` coalesces a repeat of the same recipe while it is still running, so a
      held key repeating does not restart the press animation on every repeat.
      The scope is Motion's, and it cancels anything in flight on unmount. */
+  if (variant === 'resin') warnDeprecated('button-variant:resin', 'the Button variant "resin" is deprecated since 1.0.0-alpha.1; use "neutral".');
   const [scope, play] = useMotion({ once: true });
+  /* Held (R-6) is aria-busy on the element. React Aria passes only the attributes
+     it knows, and its own isPending marks the button aria-disabled, which Prismata's
+     held recipe deliberately leaves alone (a held button never reads as disabled),
+     so the attribute is set here. */
+  const own = useRef<HTMLButtonElement | null>(null);
+  useLayoutEffect(() => {
+    const node = own.current;
+    if (!node) return;
+    if (isPending) node.setAttribute('aria-busy', 'true');
+    else node.removeAttribute('aria-busy');
+  }, [isPending]);
 
   /* `pr-button` makes Prismata the painter: core keys the Resin material on the
      `button` element and the geometry on this class, so wearing the class is all
@@ -108,6 +142,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     'pr-button',
     VARIANT_CLASS[variant],
     shape === 'card' && styles['card'],
+    iconOnly && 'icon-only',
     className,
   );
 
@@ -117,8 +152,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   return (
     <AriaButton
       {...props}
-      ref={mergeRefs<HTMLButtonElement>(scope as never, forwardedRef)}
+      ref={mergeRefs<HTMLButtonElement>(scope as never, own, forwardedRef)}
       {...(isSelected === undefined ? {} : { 'aria-pressed': isSelected })}
+      {...prismataStateProps(state)}
       className={classes}
       {...(style ? { style } : {})}
       onPressStart={(event) => {
@@ -130,7 +166,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
         props.onHoverStart?.(event);
       }}
     >
-      {children}
+      {/* The ring sits first, in the slot core's stylesheet opens before the label;
+          the label sits in the face, the bulge hover shows (P-39 A). */}
+      {isPending !== undefined && <span className="pr-loading-ring" aria-hidden="true" />}
+      <span className="pr-button-face">{children}</span>
     </AriaButton>
   );
 });

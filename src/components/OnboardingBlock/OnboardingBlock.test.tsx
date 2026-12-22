@@ -3,6 +3,9 @@ import { useState } from 'react';
 import { expectNoAxeViolations } from '../../test/axe.js';
 import { renderWithPrismata, screen, userEvent, waitFor } from '../../test/render.js';
 import { OnboardingBlock, type OnboardingState, type OnboardingStep } from './OnboardingBlock.js';
+import { getRecipe } from '../../motion/useMotion.js';
+/* R-42 made every recipe twice as long; an exit is waited out at its own length, read from Prismata. */
+const EXIT_WAIT = (getRecipe('page-out')?.duration ?? 1000) + 1000;
 
 const steps: OnboardingStep[] = [
   { id: 'welcome', title: 'Welcome to Harbour', children: 'A place for your team’s projects.' },
@@ -53,9 +56,9 @@ describe('OnboardingBlock', () => {
   it('moves focus onto the panel at each step', async () => {
     renderWithPrismata(<Harness />);
     await start();
-    await waitFor(() => { expect(screen.getByRole('dialog')).toHaveFocus(); });
+    await waitFor(() => { expect(screen.getByRole('dialog')).toHaveFocus(); }, { timeout: EXIT_WAIT });
     await userEvent.click(screen.getByRole('button', { name: 'Next' }));
-    await waitFor(() => { expect(screen.getByRole('dialog', { name: /Step 2 of 3/ })).toHaveFocus(); });
+    await waitFor(() => { expect(screen.getByRole('dialog', { name: /Step 2 of 3/ })).toHaveFocus(); }, { timeout: EXIT_WAIT });
   });
 
   it('shows the new step’s page, and lets the old one go', async () => {
@@ -63,7 +66,7 @@ describe('OnboardingBlock', () => {
     await start();
     await userEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByText('Projects are better shared.')).toBeInTheDocument();
-    await waitFor(() => { expect(screen.queryByText('A place for your team’s projects.')).toBeNull(); });
+    await waitFor(() => { expect(screen.queryByText('A place for your team’s projects.')).toBeNull(); }, { timeout: EXIT_WAIT });
   });
 
   /* Escapable at every step, and the way it ended is kept apart. */
@@ -98,7 +101,7 @@ describe('OnboardingBlock', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Get started' }));
     expect(onComplete).toHaveBeenCalledOnce();
     expect(screen.getByRole('status')).toHaveTextContent('Tour complete');
-    await waitFor(() => { expect(screen.getByRole('button', { name: 'Show me around' })).toHaveFocus(); });
+    await waitFor(() => { expect(screen.getByRole('button', { name: 'Show me around' })).toHaveFocus(); }, { timeout: EXIT_WAIT });
   });
 
   it('says nothing about a tour that was already over when the page loaded', () => {

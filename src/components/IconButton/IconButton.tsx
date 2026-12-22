@@ -23,6 +23,7 @@ import { Button as AriaButton, type ButtonProps as AriaButtonProps } from 'react
 import { useMotion } from '../../motion/useMotion.js';
 import { cx } from '../../styles/cx.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
+import { warnDeprecated } from '../../utils/deprecated.js';
 import styles from './IconButton.module.scss';
 
 export interface IconButtonProps extends Omit<AriaButtonProps, 'className' | 'children' | 'style'> {
@@ -30,8 +31,12 @@ export interface IconButtonProps extends Omit<AriaButtonProps, 'className' | 'ch
   label: string;
   /** The icon. Hidden from assistive technology. The label is the name. */
   icon: ReactNode;
-  /** `resin` floats it as a control plane; `quiet` sits on the surface it is on. */
-  variant?: 'quiet' | 'resin';
+  /** `neutral` floats it as a control plane; `quiet` sits on the surface it is on. */
+  variant?:
+    | 'quiet'
+    | 'neutral'
+    /** @deprecated Since 1.0.0-alpha.1: use `neutral`, the component model's name (R4-1). */
+    | 'resin';
   /** A circle rather than a pill. For a single round action. */
   circle?: boolean;
   /** Toggle state. Present makes the control a toggle and announces it as one. */
@@ -43,6 +48,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
   { label, icon, variant = 'quiet', circle = false, isSelected, className, ...props },
   ref,
 ) {
+  if (variant === 'resin') warnDeprecated('icon-button-variant:resin', 'the IconButton variant "resin" is deprecated since 1.0.0-alpha.1; use "neutral".');
   const [scope, play] = useMotion();
   /* A disclosure's icon plays `icon-turn` when what it discloses opens or
      closes. It follows the expanded state, which is authoritative, and never
@@ -74,10 +80,10 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       onPressStart={() => play('press')}
       className={cx(
         styles['iconButton'],
-        /* Nothing for `resin`: Prismata paints every `<button>` as a Resin
+        /* Nothing for `neutral` (or its old name, `resin`): Prismata paints every `<button>` as a Resin
            control already, so the variant is the absence of a class. `quiet`
            takes that coat off. */
-        variant === 'resin' ? undefined : cx('pr-bare', styles['quiet']),
+        variant === 'quiet' ? cx('pr-bare', styles['quiet']) : undefined,
         circle ? styles['circle'] : undefined,
         className,
       )}

@@ -20,7 +20,7 @@ const meta = {
       description: {
         component:
           'The catalogue entry is `gallery`\'s word for word: "arrow keys move between items '
-          + 'with position announced", "Haze thumbnails; Mirage scrim when enlarged", "the '
+          + 'with position announced", "Haze thumbnails; an overlay when enlarged", "the '
           + 'viewer is full-bleed within the scrim". Nothing in it differs between a '
           + 'product\'s media and a photographer\'s set.\n\n'
           + 'So this is `Gallery` with the vocabulary a shop uses, and no second implementation '

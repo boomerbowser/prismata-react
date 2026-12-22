@@ -25,17 +25,17 @@
 
 .pressable { cursor: pointer; }
 
-/* Selection is label weight, here as everywhere; the primary pad is the second
-   signal. A selectable chip is a button, and Prismata fills a pressed button's
-   pad with the primary itself. A chip that is both selectable and removable is
-   a container around two buttons, so it takes the same fill here. */
+/* Selection is label weight, here as everywhere; the selected tint over the pad
+   is the second signal (R-31). A selectable chip is a button and core paints it.
+   One that is also removable is a container around two buttons, which core's
+   selected rule does not reach, so its pad takes the same tint here. */
 .chip[data-selected] {
   font-weight: 800;
-  color: var(--pr-on-primary);
+  color: var(--pr-text);
 }
 
 .chip[data-selected]::before {
-  background: var(--pr-primary);
+  background: linear-gradient(var(--pr-selected-tint), var(--pr-selected-tint)), var(--pr-haze-fill);
   filter: none;
 }
 

@@ -4,8 +4,8 @@
 
 /* CommandPalette: three materials, each named by the catalogue.
  *
- * Mirage under it, Haze for the surface, Resin for the field. The palette is a
- * surface you read and decide from, so it is Haze. The Mirage beneath lifts it
+ * an overlay under it, Haze for the surface, Resin for the field. The palette is a
+ * surface you read and decide from, so it is Haze. The overlay beneath lifts it
  * off the page, with no added elevation. The field inside is a control, so it is
  * Resin. That is the ordinary field stack, and is not Resin inside Resin.
  */
@@ -21,7 +21,7 @@
      and a list that grows and shrinks as you type would walk up and down the
      screen if it were pinned to the middle. */
   padding-block-start: 12vh;
-  /* The overlay holds layout only; its `MirageWash` layer wears Prismata's `.pr-mirage`, with its opaque, reduced-transparency
+  /* The overlay holds layout only; its `OverlayWash` layer wears Prismata's `.pr-overlay`, with its opaque, reduced-transparency
      and no-backdrop routes. */
 }
 
@@ -50,7 +50,6 @@
   gap: $pr-spacing-xs;
 }
 
-.field { @include field.keyboard-focus-within; }
 
 /* This padding sits inside the shell's own 8px inset and positions the glyph. */
 .searchIcon { display: inline-flex; flex: none; padding-inline-start: $pr-spacing-2xs; color: var(--pr-muted); }

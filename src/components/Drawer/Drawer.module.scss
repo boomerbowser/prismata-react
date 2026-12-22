@@ -10,7 +10,7 @@
  * to imply it.
  */
 
-/* The scrim holds layout only. Its wash is `MirageWash`, a sibling of the panel that wears Prismata's `.pr-mirage` with its fallbacks (R-37). */
+/* The scrim holds layout only. Its wash is `OverlayWash`, a sibling of the panel that wears Prismata's `.pr-overlay` with its fallbacks (R-37). */
 .scrim {
   position: fixed;
   inset: 0;

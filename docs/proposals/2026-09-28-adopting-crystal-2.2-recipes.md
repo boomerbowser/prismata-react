@@ -30,7 +30,7 @@ as background, a feather), and 22 of them use no material mixin. Among them:
 - `Tooltip` used `--cr-stone-fill` with `backdrop-filter: blur(var(--cr-stone-feather))`,
   which takes a 1.95px paint feather as a blur radius. The result was neither
   Stone nor Frost.
-- `ChartTooltip` uses `--cr-acrylic-fill`, the alias, because nothing said which
+- `ChartTooltip` uses an alias of Frost's fill, because nothing said which
   surface a chart tooltip is.
 - `Card` targets `:global(.cr-resin) .card`, a class nothing in this library emits.
 - Menus, popovers, hover cards, toasts and notifications were Resin. Meridian moved
@@ -106,7 +106,7 @@ phase.
 | Every `field.shell` caller (17) | `cr-field-shell` on the shell element | the mixin's restated recipe | The comment there already says Crystal owns it. |
 | `Table`, `DataTable`, `CompareTable`, `ResizableTable` | `cr-table-scroll` (already), and drop the hand-written Resin | the `--cr-shadow-content` Resin | This is a bug fix that does not need 2.2.0 and could go in phase A. It is left here so that the table family moves once. |
 | `Card` | `cr-haze` | the hand-written feather and the `:global(.cr-resin)` rule nothing emits | The recess-inside-Resin rule is Crystal's, keyed on `.cr-haze` inside `.cr-resin`. |
-| `Tooltip`, `Menu`, `Popover`, `HoverCard`, `Toast`, `Notification`, `Select`/`ComboBox`/`MultiSelect`/`Cascader`/`DatePicker` popovers, `ChartTooltip` | `cr-frost` | the overlay mixin's Frost branch and each hand-written Frost popover | After phase A they are already Frost by mixin. Wearing the class makes core the painter. `ChartTooltip` stops naming the acrylic alias. |
+| `Tooltip`, `Menu`, `Popover`, `HoverCard`, `Toast`, `Notification`, `Select`/`ComboBox`/`MultiSelect`/`Cascader`/`DatePicker` popovers, `ChartTooltip` | `cr-frost` | the overlay mixin's Frost branch and each hand-written Frost popover | After phase A they are already Frost by mixin. Wearing the class makes core the painter. `ChartTooltip` stops naming the alias of Frost's fill. |
 | `Badge`, `Kbd`, `DeltaBadge`, `DiscountBadge`, `OverlayBadge` | `cr-resin-haze` (+ `cr-tag` where compact) | local shells | `DeltaBadge`, `DiscountBadge` and `OverlayBadge` are `haze` in the catalogue, not compact, so they wear `cr-haze` with their own radius. |
 | `Caption`, `StatusBar` | `cr-stone` | the hand-written Stone | `StatusBar` already wears it. |
 | `Dialog` | `cr-dialog` on the surface | the hand-written Mirage and Haze | React Aria's `Modal` is the element, and `::backdrop` does not apply, so the scrim stays `cr-mirage` on the `ModalOverlay`. |

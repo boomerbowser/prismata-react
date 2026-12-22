@@ -49,7 +49,7 @@ export function DemoFrame({
           <IconButton
             variant="quiet"
             label={`Environment for ${title}`}
-            icon={<Icon name="sliders" size={17} />}
+            icon={<Icon name="sliders-vertical" size={17} />}
             isSelected={editing}
             aria-controls="env-sidebar"
             aria-expanded={editing}

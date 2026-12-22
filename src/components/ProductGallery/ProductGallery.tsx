@@ -4,7 +4,7 @@
  *
  * The catalogue entry is `gallery`'s, word for word: "Arrow keys move between
  * items with position announced; zoom is keyboard reachable", "Haze thumbnails;
- * Mirage scrim when enlarged", "thumbnails keep the content radius; the viewer
+ * an overlay when enlarged", "thumbnails keep the content radius; the viewer
  * is full-bleed within the scrim". Nothing in it differs between a product's
  * media and a photographer's set.
  *

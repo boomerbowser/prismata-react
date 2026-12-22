@@ -4,7 +4,7 @@ import { Marquee } from './Marquee.js';
 
 const Items = () => (
   <>
-    {['Plastic', 'Frost', 'Resin', 'Haze', 'Stone', 'Mirage'].map((name) => (
+    {['Plastic', 'Frost', 'Resin', 'Haze', 'Stone', 'Overlay'].map((name) => (
       <span key={name} style={{ padding: '0 var(--pr-space)', whiteSpace: 'nowrap', fontWeight: 650 }}>
         {name}
       </span>

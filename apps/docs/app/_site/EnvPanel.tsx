@@ -207,7 +207,7 @@ export function EnvSidebar() {
     <aside id="env-sidebar" className="env-sidebar pr-frost pane" aria-label="Environment" data-open={open} hidden={!open || undefined}>
       <div className="env-head">
         <h2 className="env-title">{isDemo ? `${target.label} environment` : 'Site environment'}</h2>
-        <IconButton label="Close environment" icon={<Icon name="x" />} variant="quiet" onPress={() => setOpen(false)} />
+        <IconButton label="Close environment" icon={<Icon name="close" />} variant="quiet" onPress={() => setOpen(false)} />
       </div>
       <div className="env-target">
         <SegmentedControl

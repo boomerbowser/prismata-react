@@ -88,7 +88,7 @@ export function SpeedDial({ actions, label, icon, ...props }: SpeedDialProps): R
             {actions.map((action) => (
               <Button
                 key={action.id}
-                variant="resin"
+                variant="neutral"
                 onPress={() => { action.onPress(); setOpen(false); }}
               >
                 {action.icon ? <span aria-hidden="true">{action.icon}</span> : null}

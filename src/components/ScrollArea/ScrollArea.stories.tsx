@@ -40,7 +40,7 @@ const paragraphs = [
   'Resin is the floating control plane, fixed at a 20% fill, and it never contains Resin.',
   'Haze is the readable content fill: 80% opaque, with a feathered perimeter on an isolated paint layer.',
   'Stone backs a label where it would otherwise sit on a busy surface.',
-  'Mirage is the modal scrim, and a dialog is Haze over Mirage rather than Resin.',
+  'An overlay sits behind a modal, and a dialog is Haze over the overlay rather than Resin.',
   'Feathering applies to paint only. Text, icons, hit areas and focus rings stay crisp.',
   'Selection is carried by label weight. A check mark means validated or informational.',
 ];

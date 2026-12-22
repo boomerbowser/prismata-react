@@ -2,7 +2,7 @@
 
 /* Scrim.
  *
- * The Mirage layer between an overlay and the scene beneath it. It is its own
+ * The overlay between an overlay and the scene beneath it. It is its own
  * component because a dialog, a drawer and a command palette all need it, so
  * the material recipe exists once rather than in three copies.
  *
@@ -18,6 +18,7 @@ import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { usePresetMotion } from '../../motion/usePresetMotion.js';
 import { cx } from '../../styles/cx.js';
+import type { PrismataOverlay } from '../../theme/types.js';
 import styles from './Scrim.module.scss';
 
 export interface ScrimProps {
@@ -25,14 +26,16 @@ export interface ScrimProps {
   isCentred?: boolean;
   children?: ReactNode;
   className?: string;
+  /** The overlay this scrim draws (R-20); without it, the provider's, Glimmer by default. */
+  overlay?: PrismataOverlay;
 }
 
-export function Scrim({ isCentred = true, children, className }: ScrimProps): React.JSX.Element {
-  /* The catalogue's `mirage` plays as the scrim arrives and `mirage-out` as it
+export function Scrim({ isCentred = true, children, className, overlay }: ScrimProps): React.JSX.Element {
+  /* The catalogue's `overlay` plays as the scrim arrives and `overlay-out` as it
      goes, computed by Prismata's preset module, as the dialog and the drawer
      play them. The exit plays only when a product shows and hides the scrim
      inside `AnimatePresence`, where Motion can hold it. */
-  const wash = usePresetMotion('mirage', 'mirage-out');
+  const wash = usePresetMotion('overlay', 'overlay-out');
   return (
     <motion.div
       {...wash}
@@ -40,7 +43,8 @@ export function Scrim({ isCentred = true, children, className }: ScrimProps): Re
          hiding the wrapper hides the dialog inside it, which would make every
          modal in the library invisible to a screen reader. It needs no hiding:
          a div with no role and nothing focusable has nothing to announce. */
-      className={cx('pr-mirage', styles['scrim'], isCentred ? styles['centred'] : undefined, className)}
+      data-prismata-overlay={overlay}
+      className={cx('pr-overlay', styles['scrim'], isCentred ? styles['centred'] : undefined, className)}
     >
       {children}
     </motion.div>

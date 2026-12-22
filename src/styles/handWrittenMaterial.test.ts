@@ -1,13 +1,13 @@
 /* No material is painted by hand (R-28, ruled 16 November 2026).
  *
- * Every Frost, Resin, Haze and Mirage surface in this library is Prismata's: a
+ * Every Frost, Resin, Haze and overlay surface in this library is Prismata's: a
  * component wears the surface and the variant `@prismata/core` publishes, and
  * never restates the fill, the blur or the feathered layer in its own
  * stylesheet. Where a component needed something Prismata did not publish, the
  * difference went into Prismata first (core 2.7.0's variants, 2.8.0's
  * `.pr-choice`) and the component wore it afterwards.
  *
- * `scripts/audit-recipes.mjs` counts the same two things across the library,
+ * `scripts/audit-recipes.ts` counts the same two things across the library,
  * and this test holds both counts at zero:
  *
  *   - a `backdrop-filter` that is not `none`. Turning diffusion off in a

@@ -246,7 +246,7 @@ export function Shell({ children, nav, search, version, componentPages }: {
           <span className="env-toggle">
             <IconButton
               label={envOpen && target.kind === 'site' ? 'Close the environment' : 'Open the environment for the whole site'}
-              icon={<Icon name="sliders" />}
+              icon={<Icon name="sliders-vertical" />}
               variant="quiet"
               isSelected={envOpen}
               aria-controls="env-sidebar"

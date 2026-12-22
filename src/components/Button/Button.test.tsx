@@ -5,6 +5,60 @@ import { Button } from './Button.js';
 
 
 describe('Button', () => {
+  /* Prismata 4.0 (P-39 A): the label sits in the face, the bulge across the whole
+     shell that hover shows above the pad and under the text. */
+  it('wraps its label in the face Prismata domes on hover', () => {
+    renderWithPrismata(<Button>Save</Button>);
+    const face = screen.getByRole('button', { name: 'Save' }).querySelector(':scope > .pr-button-face');
+    expect(face?.textContent).toBe('Save');
+  });
+
+  /* R-6, R-50: a held button keeps its look, takes aria-busy, and opens room for the
+     ring before its label; it is not disabled, so it never reads as disabled. */
+  it('holds while pending: aria-busy and the loading ring before the label, never disabled', () => {
+    renderWithPrismata(<Button isPending>Save</Button>);
+    const button = screen.getByRole('button', { name: 'Save' });
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(button.getAttribute('aria-disabled')).toBeNull();
+    const first = button.firstElementChild as HTMLElement;
+    expect(first.classList.contains('pr-loading-ring')).toBe(true);
+    expect(first.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('renders the ring, hidden, before it is pending, so the slot can open on its own track', () => {
+    renderWithPrismata(<Button isPending={false}>Save</Button>);
+    const button = screen.getByRole('button', { name: 'Save' });
+    expect(button.getAttribute('aria-busy')).toBeNull();
+    expect(button.querySelector(':scope > .pr-loading-ring')).not.toBeNull();
+  });
+
+  it('marks an icon-only button, so a ring takes the glyph\'s place (R-50)', () => {
+    renderWithPrismata(<Button iconOnly aria-label="Add">+</Button>);
+    expect(screen.getByRole('button', { name: 'Add' }).classList.contains('icon-only')).toBe(true);
+  });
+
+  /* P-40 A: a state the pseudo-classes cannot express is set as its family. */
+  it('writes a state family to data-prismata-state', () => {
+    renderWithPrismata(<Button state="raised">Done</Button>);
+    expect(screen.getByRole('button', { name: 'Done' }).dataset['prismataState']).toBe('raised');
+  });
+
+  /* R4-1: the component model calls the default variant `neutral`; `resin`, its
+     3.x name, still paints the same control and warns once. */
+  it('defaults to neutral, and keeps resin as an alias that warns once', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    renderWithPrismata(<><Button>A</Button><Button variant="neutral">B</Button></>);
+    expect(warn).not.toHaveBeenCalled();
+    const a = screen.getByRole('button', { name: 'A' });
+    const b = screen.getByRole('button', { name: 'B' });
+    expect(b.className).toBe(a.className);
+    renderWithPrismata(<><Button variant="resin">C</Button><Button variant="resin">D</Button></>);
+    expect(screen.getByRole('button', { name: 'C' }).className).toBe(a.className);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]?.[0])).toContain('use "neutral"');
+    warn.mockRestore();
+  });
+
   it('renders a real button with its label as the accessible name', () => {
     renderWithPrismata(<Button>Save</Button>);
     const button = screen.getByRole('button', { name: 'Save' });
@@ -90,7 +144,7 @@ describe('Button', () => {
   });
 
   it('resolves the secondary pair for every authored palette', () => {
-    for (const palette of ['prism', 'fuchsia', 'cobalt', 'ion', 'amethyst', 'harbor'] as const) {
+    for (const palette of ['prism', 'fuchsia', 'ember', 'ion', 'harbor', 'cobalt', 'graphite', 'fog'] as const) {
       const { unmount } = renderWithPrismata(<Button variant="secondary">B</Button>, { theme: { palette } });
       const scope = screen.getByRole('button').closest('[data-prismata-palette]') as HTMLElement;
       expect(scope.style.getPropertyValue('--pr-secondary'), palette).toMatch(/^#[0-9a-f]{6}$/i);

@@ -49,9 +49,9 @@ export function FramedDemo({ id, title, file, source, height = 520 }: { id: stri
         {detached ? <span className="detached-tag">Own environment</span> : null}
         <span className="demo-tools">
           <button type="button" className="pr-bare tool-link" onClick={() => openFor({ kind: 'demo', id, label: title })}>
-            <Icon name="sliders" size={16} /> Environment
+            <Icon name="sliders-vertical" size={16} /> Environment
           </button>
-          <a className="tool-link" href={src} target="_blank" rel="noreferrer"><Icon name="external-link" size={16} /> Open alone</a>
+          <a className="tool-link" href={src} target="_blank" rel="noreferrer"><Icon name="external" size={16} /> Open alone</a>
         </span>
       </figcaption>
       <div className="block-stage pr-plastic" ref={stage}>

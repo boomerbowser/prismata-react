@@ -13,6 +13,23 @@ describe('Chip', () => {
     await expectNoAxeViolations(container);
   });
 
+  /* R-9, R-10: Haze never sits on Plastic. A label-only chip is static, so it is
+     framed in Frost; a chip that holds a control is framed in Resin. */
+  it('frames a label in Frost and a chip that holds a control in Resin', () => {
+    const { container } = renderWithPrismata(
+      <>
+        <Chip>London</Chip>
+        <Chip onRemove={() => {}}>Paris</Chip>
+        <Chip isSelectable>Rome</Chip>
+      </>,
+    );
+    const [label, removable] = Array.from(container.querySelectorAll('.pr-tag'));
+    expect(label).toHaveClass('pr-frost-haze');
+    expect(label).not.toHaveClass('pr-resin-haze');
+    expect(removable).toHaveClass('pr-resin-haze');
+    expect(screen.getByRole('button', { name: 'Rome' })).toHaveClass('pr-resin-haze');
+  });
+
   /* aria-pressed, not aria-selected. aria-selected belongs inside a listbox or
      a tablist, and outside one it says the chip is part of a collection it is
      not in. */

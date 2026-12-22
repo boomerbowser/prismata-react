@@ -12,7 +12,7 @@
  * reduced transparency or forced colours, `play` does nothing and the page is
  * exactly what the stylesheet drew.
  *
- * The GLSL is @prismata/core's, unmodified (inlined by scripts/build-assets.mjs);
+ * The GLSL is @prismata/core's, unmodified (inlined by scripts/build-assets.ts);
  * this file implements the uniform contract in core's shader manifest. */
 import motionRecipes from '@prismata/core/motion-recipes';
 import { SHADER_FILES } from '../../lib/shaders.generated';

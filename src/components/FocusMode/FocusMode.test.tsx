@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { expectNoAxeViolations } from '../../test/axe.js';
 import { renderWithPrismata, screen, waitFor } from '../../test/render.js';
 import { FocusMode } from './FocusMode.js';
+import { getRecipe } from '../../motion/useMotion.js';
+/* R-42 made every recipe twice as long; an exit is waited out at its own length, read from Prismata. */
+const EXIT_WAIT = (getRecipe('page-out')?.duration ?? 1000) + 1000;
 
 const chrome = <button type="button">Sidebar</button>;
 
@@ -14,7 +17,7 @@ describe('FocusMode', () => {
 
     rerenderWithPrismata(<FocusMode chrome={chrome} isOn><p>The task</p></FocusMode>);
     /* Removed once it has played `page-out`, and inert while it does. */
-    await waitFor(() => { expect(screen.queryByRole('button', { name: 'Sidebar' })).toBeNull(); });
+    await waitFor(() => { expect(screen.queryByRole('button', { name: 'Sidebar' })).toBeNull(); }, { timeout: EXIT_WAIT });
     expect(screen.getByText('The task')).toBeInTheDocument();
   });
 
@@ -41,7 +44,7 @@ describe('FocusMode', () => {
     await waitFor(() => {
       expect(document.activeElement).not.toBe(document.body);
       expect(screen.getByText('The task').closest('[tabindex="-1"]')).toHaveFocus();
-    });
+    }, { timeout: EXIT_WAIT });
   });
 
   /* A reader already working in the task keeps their place. Moving focus
@@ -56,7 +59,7 @@ describe('FocusMode', () => {
     rerenderWithPrismata(
       <FocusMode chrome={chrome} isOn><button type="button">In the task</button></FocusMode>,
     );
-    await waitFor(() => { expect(working).toHaveFocus(); });
+    await waitFor(() => { expect(working).toHaveFocus(); }, { timeout: EXIT_WAIT });
   });
 
   it('announces entering and leaving', async () => {
@@ -66,12 +69,12 @@ describe('FocusMode', () => {
     rerenderWithPrismata(<FocusMode chrome={chrome} isOn><p>The task</p></FocusMode>);
     await waitFor(() => {
       expect(screen.getByRole('status')).toHaveTextContent('Focus mode on');
-    });
+    }, { timeout: EXIT_WAIT });
 
     rerenderWithPrismata(<FocusMode chrome={chrome}><p>The task</p></FocusMode>);
     await waitFor(() => {
       expect(screen.getByRole('status')).toHaveTextContent('Focus mode off');
-    });
+    }, { timeout: EXIT_WAIT });
   });
 
   it('has no axe violations', async () => {

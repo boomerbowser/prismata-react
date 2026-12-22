@@ -5,7 +5,7 @@ import { Button } from '../../components/Button/Button.js';
 /* The parity specimens.
  *
  * One bare element per Prismata material, carrying nothing but the material, so
- * `scripts/verify-materials.mjs` can put it beside the same primitive in
+ * `scripts/verify-materials.ts` can put it beside the same primitive in
  * Prismata's own preview and compare the computed style. A component would add
  * its own decisions (a button's radius, a card's padding), and the comparison
  * would measure those instead.
@@ -43,7 +43,7 @@ export const EveryMaterial: Story = {
     <div className={styles.row}>
       <div className={`pr-frost ${styles.frost}`} data-material="frost">Frost</div>
       <div className={`pr-resin ${styles.resin}`} data-material="resin">Resin</div>
-      <div className={styles.haze} data-material="haze">Haze</div>
+      <div className={`pr-haze ${styles.haze}`} data-material="haze">Haze</div>
       {/* A real control instead of a bare div, because the Haze content fill is
           part of the control recipe and not of the Resin primitive. Prismata
           puts an 80% reading fill on an isolated `::before` behind every Resin

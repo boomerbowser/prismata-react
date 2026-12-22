@@ -5,13 +5,13 @@
    hole in the scrim lets the target be seen, not reached. */
 .tour { position: fixed; inset: 0; z-index: 1100; }
 
-/* Mirage, with the step's target cut out of it. One element instead of a ring
+/* The overlay, with the step's target cut out of it. One element instead of a ring
    drawn over the page, because a ring has to out-stack everything between it
    and the viewport, and a hole does not. */
 .scrim {
   position: absolute;
   inset: 0;
-  /* The element wears Prismata's `.pr-mirage`, with its opaque, reduced-transparency
+  /* The element wears Prismata's `.pr-overlay`, with its opaque, reduced-transparency
      and no-backdrop routes. */
 }
 
@@ -27,7 +27,7 @@
   .scrim[data-cut] { clip-path: none !important; }
 }
 
-/* "Frost step panel over a Mirage scrim." */
+/* "Frost step panel over an overlay." */
 .panel {
   /* The element wears Prismata's `.pr-frost.pane.flat` (2.7.0): the Frost panel at the content radius, without grain, with Prismata's fallbacks. */
   position: absolute;

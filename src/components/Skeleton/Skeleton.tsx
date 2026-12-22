@@ -22,10 +22,9 @@
  * material and the shapes.
  */
 import {
-  forwardRef, useEffect, useRef, useState, type HTMLAttributes, type ReactNode,
+  forwardRef, useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode,
 } from 'react';
 import { useMotion } from '../../motion/useMotion.js';
-import { useContinuous } from '../../motion/useContinuous.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { cx } from '../../styles/cx.js';
 import styles from './Skeleton.module.scss';
@@ -51,6 +50,30 @@ export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(function Skele
      never announce a live region created with its text already inside it. The
      toast stack is built around the same hazard. */
   const [said, setSaid] = useState('');
+  /* Prismata 4.0 (R-8, 02-mechanisms s10): one band crosses the whole group, so the
+     shapes are core's .pr-skeleton group, each a .pr-skeleton-item, and each knows
+     its offset from the group's start edge (--pr-shape-left), measured when it lays
+     out and whenever the group or a shape is resized. */
+  const shapes = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const group = shapes.current;
+    if (!group) return undefined;
+    const measure = () => {
+      const g = group.getBoundingClientRect();
+      const rtl = getComputedStyle(group).direction === 'rtl';
+      for (const shape of Array.from(group.children) as HTMLElement[]) {
+        shape.classList.add('pr-skeleton-item');
+        const r = shape.getBoundingClientRect();
+        shape.style.setProperty('--pr-shape-left', `${Math.round((rtl ? g.right - r.right : r.left - g.left) * 100) / 100}px`);
+      }
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(group);
+    for (const shape of Array.from(group.children)) observer.observe(shape);
+    return () => observer.disconnect();
+  }, [loading, placeholder]);
   useEffect(() => { setSaid(loading ? label : ''); }, [loading, label]);
 
   useEffect(() => {
@@ -67,7 +90,7 @@ export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(function Skele
           {/* One region for the whole placeholder, so twelve lines are not
               announced twelve times. */}
           <span role="status" className={styles['announcement']}>{said}</span>
-          <div aria-hidden="true" className={styles['shapes']}>{placeholder}</div>
+          <div aria-hidden="true" ref={shapes} className={cx(styles['shapes'], 'pr-skeleton')}>{placeholder}</div>
         </>
       ) : children}
     </div>
@@ -89,13 +112,10 @@ export interface SkeletonBoxProps extends HTMLAttributes<HTMLSpanElement> {
 export function SkeletonBox({
   shape = 'text', width, height, className, style, ...props
 }: SkeletonBoxProps): ReactNode {
-  /* A box exists only while its skeleton is loading, so being mounted is being
-     pending: Prismata's `skeleton-sweep` runs from mount to unmount. */
-  const sweep = useContinuous('skeleton-sweep', true);
+  /* The band is the group's (core's .pr-skeleton), never a sweep per box (R-8). */
   return (
     <span
       {...props}
-      ref={sweep as never}
       data-shape={shape}
       className={cx(styles['box'], className)}
       style={{ ...style, ...(width ? { inlineSize: width } : {}), ...(height ? { blockSize: height } : {}) }}

@@ -98,7 +98,7 @@ describe('useHeadingInView', () => {
      against a line a fifth of the way down the scrolling box. jsdom reports
      every rect as zero, so an assertion about which heading wins would be an
      assertion about jsdom. The behaviour is verified in a real browser by
-     `scripts/verify-behaviour.mjs`, which walks the scroll and records what the
+     `scripts/verify-behaviour.ts`, which walks the scroll and records what the
      marking does.
 
      The guard matters because "the page this annotates must not crash" is a

@@ -106,7 +106,7 @@ export const environmentArgTypes = {
      This control drives the provider, so everything resolved in JavaScript is
      real. It cannot satisfy the `@media (prefers-reduced-transparency: reduce)`
      blocks in the stylesheets, because a decorator cannot make a media query
-     true. Those are covered by `scripts/verify-behaviour.mjs`, which emulates
+     true. Those are covered by `scripts/verify-behaviour.ts`, which emulates
      the feature in a real browser, the only place that branch can be tested. */
   effects: {
     name: 'Optical effects (product)',

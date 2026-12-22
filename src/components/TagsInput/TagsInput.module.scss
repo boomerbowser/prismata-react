@@ -12,7 +12,6 @@
   gap: $pr-spacing-2xs;
 }
 
-.shell { @include field.keyboard-focus-within; }
 .shell[data-invalid] { border-color: var(--pr-danger-ink); }
 
 .tags { display: contents; }

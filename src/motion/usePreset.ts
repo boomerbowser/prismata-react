@@ -3,7 +3,7 @@
 /* Prismata's motion presets, on Motion for React.
  *
  * A preset is the movement a material makes entering or leaving: Plastic
- * rising, Frost coming toward the viewer, Resin flowing in, Mirage washing across
+ * rising, Frost coming toward the viewer, Resin flowing in, the overlay washing across
  * the scene, and the shared dismissal. Unlike a recipe it has no stored
  * keyframes. Its geometry is computed from travel and depth tokens, so changing
  * a travel token moves every preset at once.
@@ -20,6 +20,7 @@ import type { DOMKeyframesDefinition } from 'motion/react';
 import presets from '@prismata/core/core/presets';
 import type { PrismataPresetName, PrismataFlowDirection } from '@prismata/core/core/presets';
 import { usePrismataTheme } from '../theme/PrismataProvider.js';
+import { warnDeprecatedPreset } from './deprecatedPresets.js';
 import { releaseRestingStyles } from './useMotion.js';
 
 /** Read a `--pr-*` length from the resolved theme, falling back to Prismata's own default. */
@@ -35,7 +36,7 @@ export interface UsePresetOptions {
    * floating above it, which drops away.
    */
   readonly anchored?: boolean;
-  /** Which edge a Mirage wash flows from. */
+  /** Which edge an overlay's wash flows from. */
   readonly from?: PrismataFlowDirection;
 }
 
@@ -56,6 +57,7 @@ export function usePreset(
   const { anchored = false, from } = options;
 
   const play = useCallback(async (preset: PrismataPresetName): Promise<void> => {
+    warnDeprecatedPreset(preset);
     const element = scope.current as HTMLElement | null;
     if (!element) return;
 

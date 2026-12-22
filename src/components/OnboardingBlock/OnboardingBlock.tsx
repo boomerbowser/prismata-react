@@ -22,7 +22,7 @@
  * Motion is the catalogue's `page-in` and `page-out`. A step's page leaves as
  * the next arrives, the two overlapping in one grid cell so nothing jumps. The
  * panel itself arrives and leaves with `Tour`'s `popover-in` and `popover-out`.
- * "Frost panel over a Mirage scrim" is `Tour`'s own material.
+ * "Frost panel over an overlay" is `Tour`'s own material.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence } from 'motion/react';

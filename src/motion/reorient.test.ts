@@ -10,7 +10,7 @@ describe('reorientRecipe', () => {
      reauthors `drawer-in`, this test fails first. */
   it('starts from a recipe that arrives from the right', () => {
     expect(transforms(drawerIn)[0]).toContain('translateX(105%)');
-    expect(transforms(drawerIn)[0]).toContain('rotateY(-12deg)');
+    expect(transforms(drawerIn)[0]).toContain('rotateY(-24deg)'); /* R-42: twice 3.x's 12deg */
   });
 
   it('returns the recipe untouched when asked for nothing', () => {
@@ -20,7 +20,7 @@ describe('reorientRecipe', () => {
   it('mirrors the inline axis', () => {
     const mirrored = transforms(reorientRecipe(drawerIn, { mirrorInline: true }));
     expect(mirrored[0]).toContain('translateX(-105%)');
-    expect(mirrored[0]).toContain('rotateY(12deg)');
+    expect(mirrored[0]).toContain('rotateY(24deg)');
     /* The overshoot frame flips with the rest of the movement: the panel that
        overshot 8px to the left now overshoots 8px to the right. The expected
        value is derived from the authored recipe, so the test checks mirroring
@@ -43,7 +43,7 @@ describe('reorientRecipe', () => {
   it('turns the movement onto the block axis', () => {
     const block = transforms(reorientRecipe(drawerIn, { toBlockAxis: true }));
     expect(block[0]).toContain('translateY(105%)');
-    expect(block[0]).toContain('rotateX(12deg)');
+    expect(block[0]).toContain('rotateX(24deg)');
     expect(block[0]).not.toContain('translateX');
     expect(block[0]).not.toContain('rotateY');
   });
@@ -51,7 +51,7 @@ describe('reorientRecipe', () => {
   it('turns onto the block axis and back the other way together', () => {
     const block = transforms(reorientRecipe(drawerIn, { toBlockAxis: true, mirrorInline: true }));
     expect(block[0]).toContain('translateY(-105%)');
-    expect(block[0]).toContain('rotateX(-12deg)');
+    expect(block[0]).toContain('rotateX(-24deg)');
   });
 
   /* Physics, offsets and everything that is not a direction are carried through.
@@ -81,5 +81,25 @@ describe('reorientRecipe', () => {
     const accordion = getRecipe('accordion-in')!;
     expect(reorientRecipe(accordion, { mirrorInline: true, toBlockAxis: true }).keyframes)
       .toEqual(accordion.keyframes);
+  });
+
+  /* `mark-in` reveals a data mark from its bottom edge. A bar below zero has its
+     baseline at the top, so the reveal is turned over: the same distance in the
+     same time, from the other block edge. */
+  it('turns a clip reveal over, so a mark below its baseline grows downward', () => {
+    const markIn = getRecipe('mark-in')!;
+    const clips = (recipe: typeof markIn) => recipe.keyframes.map((frame) => frame.clipPath);
+    expect(clips(markIn)[0]).toBe('inset(100% 0 0 0)');
+    const down = reorientRecipe(markIn, { mirrorBlock: true });
+    expect(clips(down)[0]).toBe('inset(0 0 100% 0)');
+    expect(clips(down).at(-1)).toBe('inset(0 0 0 0)');
+    expect(clips(reorientRecipe(down, { mirrorBlock: true }))).toEqual(clips(markIn));
+    expect(down.spring).toEqual(markIn.spring);
+  });
+
+  it('keeps the rounding of a clip it turns over, and reads the shorthand', () => {
+    const accordion = getRecipe('accordion-in')!;
+    const over = reorientRecipe(accordion, { mirrorBlock: true });
+    expect(over.keyframes[0]?.clipPath).toBe('inset(100% 0 0 0 round 24px)'); // prismata-allow-literal: a recipe's value, under test
   });
 });

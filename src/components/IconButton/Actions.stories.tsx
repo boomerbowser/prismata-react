@@ -76,15 +76,15 @@ export const Icons: Story = {
     return (
       <Group gap="md">
         <IconButton label="Add to favourites" icon={Star} />
-        <IconButton label="Add to favourites" icon={Star} variant="resin" />
-        <IconButton label="Add to favourites" icon={Star} variant="resin" circle />
+        <IconButton label="Add to favourites" icon={Star} variant="neutral" />
+        <IconButton label="Add to favourites" icon={Star} variant="neutral" circle />
         <IconButton
           label="Favourite"
           icon={Star}
           isSelected={starred}
           onPress={() => setStarred((was) => !was)}
         />
-        <CloseButton closes="the filters panel" variant="resin" />
+        <CloseButton closes="the filters panel" variant="neutral" />
       </Group>
     );
   },

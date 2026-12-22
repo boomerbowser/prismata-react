@@ -41,26 +41,28 @@
    to the field, which has no radius, and the whole control renders square. Use
    `trigger` for an element that is both. */
 /* The floor Prismata gives a control inside a field shell:
-   `.pr-field-shell :is(input, select, textarea) { min-height: 44px; border-radius: 12px }`.
+   `.pr-field-shell :is(input, select, textarea) { min-height: 44px }`.
    Prismata publishes it only as that rule, so it is named here once. */
 $field-control-floor: 44px; /* prismata-allow-literal: core `.pr-field-shell :is(input,select,textarea)` min-height */
 
-/* The height a shell reaches around that floor: Prismata's 8px inset on each side
-   and the 1px rim. For an element that must be exactly as tall as a field
-   without holding a native control, such as a trigger, or a pin well's width. */
-$field-height: calc(#{$field-control-floor} + 2 * #{$pr-spacing-xs} + 2px); /* prismata-allow-literal: the shell's 1px rim, twice */
+/* The height a shell reaches around that floor. Core pads the shell by the field
+   rim less its 1px boundary (R-50: 12pt comfortable, 4pt compact), so the shell
+   is the floor plus the rim on each side: 68 at the comfortable rim, as Sketch
+   draws a single-line field. For an element that must be exactly as tall as a
+   field without holding a native control, such as a trigger, or a pin well's
+   width. */
+$field-height: calc(#{$field-control-floor} + 2 * var(--pr-field-rim));
 
 @mixin control {
   flex: 1;
   min-width: 0;
-  /* The height floor, the 12px radius, the transparent fill and the absent
-     border come from Prismata's rule above, which reaches every native control
-     inside the shell. Setting a separate floor here changes the field's height:
-     a 48px floor makes it 74px tall inside Prismata's 8px inset instead of the 62
-     Prismata draws. This mixin sets only the text's position: no block padding,
-     so the control is exactly Prismata's 44px, and inline padding that puts the
-     text roughly where it sat before the shell was inset by 8px. */
-  padding: 0 $pr-spacing-sm;
+  /* The height floor, the well's radius and dipped shadow, the transparent fill
+     and the absent border come from Prismata's rule above, which reaches every
+     native control inside the shell. Setting a separate floor here changes the
+     field's height. This sets only where the text starts: the text-edge floor
+     (S-1), as core does for a native control, so a control that is not one
+     starts its text in the same place. */
+  padding: 0 var(--pr-floor-text-edge);
 }
 
 /* One element that is the shell and the control at once, such as a select's
@@ -95,24 +97,13 @@ $field-height: calc(#{$field-control-floor} + 2 * #{$pr-spacing-xs} + 2px); /* p
    and the disclosure of a trigger, so a Select's text starts where a TextInput's
    does in the same form. */
 @mixin trigger-content {
-  padding-inline: $pr-spacing-sm;
+  padding-inline: var(--pr-floor-text-edge);
 }
 
-/* The ring belongs to the shell, so it traces the control and not the bare
-   input inside it. */
-/* The field's ring, drawn while focus is anywhere inside the shell, and only
-   when the person is moving with the keyboard: Prismata's modality attribute
-   (core 2.9.0) is `pointer` after a click, and a field clicked into does not
-   grow a ring. Use on the shell itself: `.shell { @include field.keyboard-focus-within; }`. */
-@mixin keyboard-focus-within {
-  :global(:root:not([data-prismata-modality='pointer'])) &:focus-within { @include focus-ring; }
-}
-
-@mixin focus-ring {
-  outline: $pr-focus-core-width solid var(--pr-focus-core);
-  outline-offset: $pr-focus-core-offset;
-  box-shadow: var(--pr-focus-ring);
-}
+/* No focus mixin. Prismata draws a field's keyboard focus on `.pr-field-shell`
+   itself (`:focus-within`, only when the person moves with the keyboard), as a
+   2px outline 3px out. A local copy also wrote `box-shadow: var(--pr-focus-ring)`,
+   which replaced the shell's whole shadow list while it was focused. */
 
 @mixin message {
   font-size: var(--pr-text-caption-size);
@@ -140,9 +131,9 @@ $field-height: calc(#{$field-control-floor} + 2 * #{$pr-spacing-xs} + 2px); /* p
 @mixin leading-icon {
   display: flex;
   align-items: center;
-  /* Inside the shell's 8px inset, so the glyph sits where the text of a field
-     without one begins. */
-  padding-inline-start: $pr-spacing-sm;
+  /* At the text-edge floor (S-1), where the text of a field without a glyph
+     begins. */
+  padding-inline-start: var(--pr-floor-text-edge);
   color: var(--pr-muted);
   pointer-events: none;
 }

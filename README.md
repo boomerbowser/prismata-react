@@ -10,15 +10,15 @@ repository.
 
 ## Status
 
-Version `0.2.0-alpha.1`, published to npm under the `alpha` tag and licensed
-under MIT (see `LICENSE`):
+Version `1.0.0-alpha.1` in this branch, not yet published; npm's `alpha` tag is
+still `0.2.0-alpha.1`. Licensed under MIT (see `LICENSE`):
 
 ```bash
 npm install @prismata/react@alpha @prismata/core
 ```
 
 **It is an alpha, published as it stands.** Its API can change between alphas
-without notice, and it depends on `@prismata/core` 3.2.2, and follows each new release on its own (`.github/workflows/follow-prismata.yml`).
+without notice. It depends on `@prismata/core` 4.0.0 and follows each new release on its own (`.github/workflows/follow-prismata.yml`).
 
 Prismata was called Crystal until core 3.0.0, and this library was published as
 `@crystal-ui/react` until 0.2.0-alpha.1. Both old packages are deprecated. Records
@@ -110,7 +110,7 @@ const brand = generatePalette({ seed: '#00C2A8', companion: '#3D45E5', tint: 0.4
 - **`<Button variant="secondary">`** and **`<ThemeIcon variant="secondary">`**
   use that pair, for an action of lower rank beside the one primary.
 - **`atmosphereStyle`** chooses where Plastic's light falls.
-- **`fidelity`** spends a desktop GPU on Liquid Glass rim lensing and a pointer
+- **`fidelity`** spends a desktop GPU on rim lensing and a pointer
   highlight (`full`), or removes live blur for weak devices (`lite`). Read the
   result with `usePrismataFidelity()`.
 
@@ -121,7 +121,7 @@ The specification is `@prismata/core/docs/colors.md` ("Generated palettes") and
 
 `@prismata/core` is a dependency, installed from npm at `^3.2.2`.
 
-Design values enter the library in one place. `scripts/build-tokens.mjs` reads
+Design values enter the library in one place. `scripts/build-tokens.ts` reads
 Prismata's generated export and writes `src/styles/_tokens.scss` and
 `src/theme/tokens.generated.ts`. Both files are gitignored. `pnpm lint:tokens`
 fails on a hard-coded colour or length anywhere else in the source.

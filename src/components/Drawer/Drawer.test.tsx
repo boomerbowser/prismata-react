@@ -4,7 +4,7 @@ import { expectNoAxeViolations } from '../../test/axe.js';
 import { renderWithPrismata, screen, userEvent, waitFor, within } from '../../test/render.js';
 import { Drawer, reorientationFor } from './Drawer.js';
 
-/* A closing scrim withdraws on Prismata's 650ms departure clock (`mirage-out`),
+/* A closing scrim withdraws on Prismata's 650ms departure clock (`overlay-out`),
    and `AnimatePresence` unmounts only after it. Testing Library waits one second
    by default, which the departure does not fit inside, so the exit assertions
    wait this long. */
@@ -57,7 +57,7 @@ describe('Drawer', () => {
 
      React Aria does not set `aria-modal`. It marks the rest of the page `inert`,
      which removes it from the accessibility tree and from the tab order. jsdom
-     does not apply that attribute, so `scripts/verify-behaviour.mjs` asserts
+     does not apply that attribute, so `scripts/verify-behaviour.ts` asserts
      that half of modality in a browser. These tests check the half jsdom can
      see. */
   it('is a real dialog when modal, named by its heading', () => {

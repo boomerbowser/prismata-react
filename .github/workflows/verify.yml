@@ -72,7 +72,7 @@ jobs:
           version: 11
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
           cache-dependency-path: prismata-react/pnpm-lock.yaml
 
@@ -98,7 +98,7 @@ jobs:
       # controls". It runs before the tests because it is cheap and because a
       # story nobody can operate makes every screenshot beneath it evidence
       # about the wrong thing.
-      - run: node scripts/verify-stories.mjs
+      - run: node scripts/verify-stories.ts
 
       # Both projects: unit in jsdom, and every story mounted in a real Chromium
       # with its play function and its accessibility checks. The second needs a
@@ -164,40 +164,15 @@ jobs:
       # error, and every check beneath it then measures a component with no
       # styling.
       #
-      # `verify:materials` is the aesthetic check and the only one that needs
-      # both servers: it renders the same material in Prismata's own preview and
-      # in this library and compares the computed style. Neither side's values
-      # are written down, so the expectation follows Prismata rather than a copy
-      # of it, and this library cannot drift from Prismata while its own tests
-      # stay green.
-      #
-      # Prismata's site is built rather than only checked out. The site reaches
-      # the library through a copy its build makes, that copy is gitignored,
-      # and serve.py refuses to start without it. A site served without Prismata
-      # renders, and looks like a design regression.
-      #
-      # prismata-preview is private (`prismata` is public), so this needs a
-      # repository-scoped token. Without the token `actions/checkout` reports
-      # "Not Found", which reads like a typo in the repository name.
-      - name: Check out Prismata's site
-        uses: actions/checkout@v5
-        with:
-          repository: boomerbowser/prismata-preview
-          path: prismata-preview
-          token: ${{ secrets.PRISMATA_HEAD_TOKEN || secrets.CRYSTAL_HEAD_TOKEN }}
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
-      - name: Build Prismata's site
-        working-directory: prismata-preview
-        run: |
-          npm ci --no-audit --no-fund
-          pip install -r tools/requirements.txt
-          npm run build
+      # `verify:materials` is the aesthetic check: it renders each material in
+      # this library and beside it in bare core, on the same page, and compares
+      # the computed style. Neither side's values are written down, so the
+      # expectation follows core, and this library cannot drift from core while
+      # its own tests stay green.
 
       - name: Measure and drive the built stories
         run: |
-          node scripts/serve-static.mjs storybook-static 6006 &
+          node scripts/serve-static.ts storybook-static 6006 &
           for _ in $(seq 1 40); do
             curl -sf http://127.0.0.1:6006/index.json >/dev/null && break
             sleep 0.5
@@ -205,6 +180,9 @@ jobs:
           pnpm run verify:theme
           pnpm run verify:targets
           pnpm run verify:behaviour
+          # The spacing floors where they are drawn (S-13): every story at both
+          # densities, each core surface against its floor.
+          pnpm run verify:spacing
 
           # Every assertion in this one is a relationship, never a colour: the
           # focused control differs from itself at rest, the selected row is
@@ -218,17 +196,9 @@ jobs:
           # focus ring and every test passed.
           pnpm run verify:appearance
 
-          # Material parity needs Prismata's own site beside the Storybook, so
-          # the same material can be rendered in both and compared. It is
-          # checked out and built in the step above. The site reaches the
-          # library through a copy that the build makes, and serve.py refuses
-          # to start without it. A site served without Prismata renders, and
-          # looks like a design regression.
-          python3 ../prismata-preview/tools/serve.py &
-          for _ in $(seq 1 40); do
-            curl -sf http://127.0.0.1:4321/ >/dev/null && break
-            sleep 0.5
-          done
+          # Material parity: each specimen beside a twin that wears only core's
+          # classes, on the same page. Core paints the twin, so a difference is
+          # one of this library's rules overriding core's.
           pnpm run verify:materials
         env:
           STORYBOOK_ORIGIN: http://127.0.0.1:6006

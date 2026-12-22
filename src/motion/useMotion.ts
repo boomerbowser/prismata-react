@@ -84,12 +84,14 @@ export interface Reorientation {
   readonly mirrorInline?: boolean;
   /** Turn the movement onto the block axis: from the side becomes from the top or bottom. */
   readonly toBlockAxis?: boolean;
+  /** Turn a clip reveal over: one that opens from the bottom edge opens from the top. */
+  readonly mirrorBlock?: boolean;
 }
 
 /**
  * Rewrite a recipe's transforms so the same movement points somewhere else.
  *
- * Only two things change, and both are geometry:
+ * Only three things change, and all are geometry:
  *
  *   - `mirrorInline` negates `translateX` and `rotateY`. A panel arriving from
  *     the right arrives from the left instead, tilted the other way, over the
@@ -98,13 +100,16 @@ export interface Reorientation {
  *     `rotateY` becomes `rotateX` with its sign flipped, because a positive
  *     rotation about Y and a positive rotation about X tip a panel toward
  *     opposite corners. The result is the authored movement about the other edge.
+ *   - `mirrorBlock` swaps the top and bottom of a `clip-path: inset()`, so a
+ *     reveal opens from the other block edge. `mark-in` grows a mark up from its
+ *     baseline; a bar below zero has its baseline at the top and grows down.
  *
  * Durations, offsets, easing and the fitted spring are carried through
  * untouched. The function changes only the direction of an authored movement.
  */
 export function reorientRecipe(recipe: PrismataRecipe, how: Reorientation): PrismataRecipe {
-  const { mirrorInline = false, toBlockAxis = false } = how;
-  if (!mirrorInline && !toBlockAxis) return recipe;
+  const { mirrorInline = false, toBlockAxis = false, mirrorBlock = false } = how;
+  if (!mirrorInline && !toBlockAxis && !mirrorBlock) return recipe;
 
   /* Captures the function name and its single argument. This works because
      Prismata's recipes write one argument per transform function. A general
@@ -138,6 +143,16 @@ export function reorientRecipe(recipe: PrismataRecipe, how: Reorientation): Pris
     return [x === undefined ? '0' : negate(x), ...rest].join(' ');
   };
 
+  /* `inset()` takes one to four sides, as `margin` does, then an optional
+     `round`. All four are written out and the first and third change places. */
+  const turnOver = (clip: string): string => clip.replace(
+    /^inset\(\s*([^)]*?)(\s+round\s+[^)]*)?\s*\)$/,
+    (_whole, sides: string, round: string | undefined) => {
+      const [top = '0', right = top, bottom = top, left = right] = sides.split(/\s+/);
+      return `inset(${bottom} ${right} ${top} ${left}${round ?? ''})`;
+    },
+  );
+
   return {
     ...recipe,
     keyframes: recipe.keyframes.map((frame) => {
@@ -145,6 +160,9 @@ export function reorientRecipe(recipe: PrismataRecipe, how: Reorientation): Pris
       if (typeof frame.transform === 'string') next = { ...next, transform: rewrite(frame.transform) };
       if (typeof frame.backgroundPosition === 'string') {
         next = { ...next, backgroundPosition: mirrorPosition(frame.backgroundPosition) };
+      }
+      if (mirrorBlock && typeof frame.clipPath === 'string') {
+        next = { ...next, clipPath: turnOver(frame.clipPath) };
       }
       return next;
     }),
@@ -190,7 +208,7 @@ const kebab = (name: string): string => name.replace(/[A-Z]/g, (letter) => `-${l
  * `perspective()` transform makes the element a containing block for fixed
  * descendants. A value that is not at rest (an exit that ends hidden) is kept.
  */
-export function releaseRestingStyles(element: HTMLElement, values: Record<string, unknown>): void {
+export function releaseRestingStyles(element: HTMLElement | SVGElement, values: Record<string, unknown>): void {
   release(element, values);
   /* Motion commits the last frame to the inline style as its animation
      settles, which can land after the promise this runs from, so it is done
@@ -198,7 +216,7 @@ export function releaseRestingStyles(element: HTMLElement, values: Record<string
   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { release(element, values); });
 }
 
-function release(element: HTMLElement, values: Record<string, unknown>): void {
+function release(element: HTMLElement | SVGElement, values: Record<string, unknown>): void {
   for (const [property, frames] of Object.entries(values)) {
     const list = Array.isArray(frames) ? frames : [frames];
     const last = [...list].reverse().find((frame) => frame !== null && frame !== undefined);
