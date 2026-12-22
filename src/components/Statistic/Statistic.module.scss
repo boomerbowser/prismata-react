@@ -54,4 +54,6 @@
   min-block-size: calc(1em * var(--pr-text-title-leading)); /* prismata-allow-literal: relative to the text, not a design value */
 }
 
+.placeholder .bone { inline-size: 120px; } /* prismata-allow-literal: the board's bone (build.js statCell) */
+
 .panelled { @include panel.reading; }

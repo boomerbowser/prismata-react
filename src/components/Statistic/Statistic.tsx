@@ -53,7 +53,7 @@ export const Statistic = forwardRef<HTMLElement, StatisticProps>(function Statis
         {/* The figure is replaced by a placeholder rather than removed. A box
             that empties while it loads changes height, and a row of statistics
             would reflow. */}
-        {loading ? <span aria-hidden="true" className={cx('pr-skeleton', styles['placeholder'])}><SkeletonBox shape="title" width="120px" className="pr-skeleton-item" /></span> : value}
+        {loading ? <span aria-hidden="true" className={cx('pr-skeleton', styles['placeholder'])}><SkeletonBox shape="title" className={cx('pr-skeleton-item', styles['bone'])} /></span> : value}
         {/* \`highlight\` plays when the figure is replaced by a new one. It does
             not play when the figure first arrives or when loading ends, which is
             also arrival. */}
