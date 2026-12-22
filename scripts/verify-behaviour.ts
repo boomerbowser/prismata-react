@@ -2207,15 +2207,29 @@ for (const [id, trigger, surface] of ([
       `${counted.length} rows rendered; first ${JSON.stringify(counted[0])}`,
     );
 
+    /* React Aria scrolls a newly focused row into view a commit after the key
+       press, 8 to 17ms later. A jump that lands in between is undone by it, and
+       the list ends back at the top (2 runs in 8 on an M2 Pro, and `main`'s CI on
+       22 December 2026). So the jump waits for that scroll, which is a call and not
+       an event: the row is already in view, and nothing moves. */
+    const scroller = await page.evaluateHandle(() => {
+      let one: HTMLElement | null = document.querySelector<HTMLElement>('#storybook-root [role="listbox"]');
+      while (one && one.scrollHeight <= one.clientHeight) one = one.parentElement;
+      return one;
+    });
     await page.locator('#storybook-root [role="option"]').first().focus();
+    await page.evaluate(() => {
+      const { scrollIntoView } = Element.prototype;
+      Element.prototype.scrollIntoView = function (options) {
+        scrollIntoView.call(this, options);
+        document.body.dataset.scrolledTo = this.textContent.trim();
+      };
+    });
     await page.keyboard.press('ArrowDown');
     const focusedText = await page.evaluate(() => document.activeElement?.textContent?.trim());
-    await page.evaluate(() => {
-      const listbox = document.querySelector<HTMLElement>('#storybook-root [role="listbox"]')!;
-      let scroller: HTMLElement | null = listbox;
-      while (scroller && scroller.scrollHeight <= scroller.clientHeight) scroller = scroller.parentElement;
-      scroller?.scrollTo({ top: scroller.scrollHeight });
-    });
+    const settled = await page.waitForFunction((row) => document.body.dataset.scrolledTo === row, focusedText, { timeout: 5000 }).then(() => true, () => false);
+    record('a virtualizer scrolls to the row the keyboard moved to', settled, 'ArrowDown moved focus, and the list was not asked to scroll to it within 5s');
+    await scroller.evaluate((one) => one?.scrollTo({ top: one.scrollHeight }));
     /* Wait for the window to reach the end rather than for a fixed time. A fixed
        400ms failed two runs in five against storybook-static and once against
        the dev server (R-29): the scroll and the re-render that follows are not
