@@ -1512,6 +1512,11 @@ for (const [id, selector, what] of DISABLED) {
       /* A surface that portals out of the root, such as a held menu, arrives a tick after the story. */
       await page.waitForSelector(selector, { timeout: 3000 }).catch(() => {});
     }
+    /* An arrival moves the material too (c66uh), and a busy machine can still be
+       playing it here. Read the surface once it is at rest. One that never comes
+       to rest is read as it is, and fails below. */
+    await page.waitForFunction(() => document.getAnimations().every((one) =>
+      one.playState !== 'running' || one.effect?.getComputedTiming().endTime === Infinity), undefined, { timeout: 5000 }).catch(() => {});
     const seen = await page.evaluate(([selector, classes, PROPS, LAYER, RED]: [string, string, string[], string[], boolean]) => {
       const mine = document.querySelector<HTMLElement>(selector);
       if (!mine) return null;

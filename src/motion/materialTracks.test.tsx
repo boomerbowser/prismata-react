@@ -5,7 +5,7 @@ import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import motionRecipes from '@prismata/core/motion-recipes' with { type: 'json' };
 import { renderWithPrismata } from '../test/render.js';
-import { surfaceOf } from './materialTracks.js';
+import { restingOn, surfaceOf } from './materialTracks.js';
 import { useMotion } from './useMotion.js';
 
 const bending = motionRecipes.recipes.filter((recipe) => !recipe.loop && (recipe.tracks?.bend || recipe.tracks?.depth));
@@ -50,5 +50,13 @@ describe('the material moves with the movement', () => {
     const recipe = bending.find((one) => one.id === 'list-in')!;
     expect(surfaceOf(container.querySelector<HTMLElement>('[data-testid=box]')!, recipe)?.element.className).toBe('pr-resin');
     expect(surfaceOf(container.querySelector('p')!, recipe)).toBeNull();
+  });
+
+  it('settles an arrival on the surface itself, and leaves from it', () => {
+    const depth = (id: string): unknown => restingOn(bending.find((one) => one.id === id)! as never).tracks?.depth;
+    expect(depth('toast-in')).toEqual(['flat', 'rest']);
+    expect(depth('drawer-in')).toEqual(['flat', 'float', 'rest']);
+    expect(depth('menu-out')).toEqual(['rest', 'content', 'flat']);
+    expect(depth('reorder')).toEqual(['rest', 'content', 'rest']);
   });
 });

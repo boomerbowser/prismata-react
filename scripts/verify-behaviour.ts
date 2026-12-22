@@ -2286,6 +2286,48 @@ for (const mode of ['light', 'dark']) {
     }
     return found;
   }, bending);
+  /* The frames hand over to the stylesheet when they end, so the end at rest has to be
+     the surface as it is drawn. A toast once gained its highlight in one jump here. */
+  /* A movement into another state ends on that state's shading, which is its own check. */
+  const staying = recipeList.filter((one) => bending.includes(one.id) && !(one.tracks?.bend?.at(-1)?.amount));
+  const jumps = await page.evaluate(async (recipes: { id: string; leaves: boolean }[]) => {
+    const { animate } = Element.prototype;
+    /* A layer nobody can see is only there to line the lists up. */
+    const seen = (shadow: string): string => (shadow.match(/rgba?\([^)]*\)[^,]*/g) ?? []).map((one) => {
+      const [r = 0, g = 0, b = 0, a = 1] = one.slice(one.indexOf('(') + 1, one.indexOf(')')).split(',').map(Number);
+      return a < 0.004 ? '' : `${[r, g, b].map(Math.round).join(' ')} ${a.toFixed(2)}${one.slice(one.indexOf(')') + 1)}`;
+    }).filter(Boolean).join(', ');
+    const found: string[] = [];
+    for (const { id, leaves } of recipes) {
+      const card = document.querySelector(`[aria-labelledby="recipe-${id}"]`);
+      const pairs: [string, string][] = [];
+      /* A shading no elevation of core's has, so ending on one shows. */
+      const box = card?.querySelector<HTMLElement>('div > div');
+      if (box) box.style.boxShadow = 'inset 0 3px 0 rgba(10, 20, 30, 0.5), 0 7px 9px rgba(40, 50, 60, 0.5)';
+      Element.prototype.animate = function (frames, timing) {
+        const pseudo = typeof timing === 'object' ? timing.pseudoElement : undefined;
+        const own = getComputedStyle(this, pseudo).boxShadow;
+        const running = animate.call(this, frames, timing);
+        const list = running.effect instanceof KeyframeEffect ? running.effect.getKeyframes() : [];
+        const end = list.at(leaves ? 0 : -1)?.['boxShadow'];
+        /* A button rests on core's longer list, and reads the same once it is drawn. */
+        if (typeof end === 'string' && !this.matches('.pr-button')) {
+          const probe = document.createElement('i'); probe.style.boxShadow = end; document.body.append(probe);
+          pairs.push([seen(own), seen(getComputedStyle(probe).boxShadow)]); probe.remove();
+        }
+        return running;
+      };
+      [...(card?.querySelectorAll('button') ?? [])].at(-1)?.click();
+      const began = performance.now();
+      while (!pairs.length && performance.now() - began < 1500) await new Promise(requestAnimationFrame);
+      if (!pairs.length || pairs.some(([own, end]) => own !== end)) found.push(`${id}${pairs.length ? ` (${pairs.map((one) => one.join(' -> ')).join(' | ').slice(0, 160)})` : ' (no frames)'}`);
+      for (const one of document.getAnimations()) if (one.effect?.getComputedTiming().endTime !== Infinity) one.finish();
+      await new Promise(requestAnimationFrame);
+    }
+    Element.prototype.animate = animate;
+    return found;
+  }, staying.map((one) => ({ id: one.id, leaves: one.tracks?.depth?.at(-1) === 'flat' && one.tracks.depth[0] !== 'flat' })));
+  record(`every animation hands its material over without a jump, in ${mode}`, staying.length > 30 && jumps.length === 0, `${jumps.length} of ${staying.length}: ${jumps.join('; ')}`);
   record(`every animation bends its material as it moves, in ${mode}`, bending.length > 40 && still.length === 0, `${still.length} of ${bending.length} moved with a still edge: ${still.join(', ')}`);
 }
 
