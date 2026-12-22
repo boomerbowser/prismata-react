@@ -43,6 +43,8 @@ export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title
   urgent?: boolean;
   onDismiss?: () => void;
   dismissLabel?: string;
+  /** Hold core's focus ring on the dismiss control, for display, as a button's `state` does. */
+  dismissState?: 'focus';
   /**
    * Where focus goes after the dismiss control removes itself. Without it,
    * focus falls to the document body and a keyboard reader starts again from
@@ -53,7 +55,7 @@ export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title
 
 export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner({
   status = 'info', children, action, urgent = false,
-  onDismiss, dismissLabel = 'Dismiss this message', returnFocusTo, className, ...props
+  onDismiss, dismissLabel = 'Dismiss this message', dismissState, returnFocusTo, className, ...props
 }, ref): ReactNode {
   const id = useId();
   /* Inside `AnimatePresence`, a banner arrives with `toast-in` and leaves with
@@ -83,6 +85,7 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner({
         <IconButton
           variant="quiet"
           className={cx(styles['dismiss'])}
+          {...(dismissState ? { state: dismissState } : {})}
           label={dismissLabel}
           icon={<Glyph name="close" />}
           onPress={() => {

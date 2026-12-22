@@ -25,6 +25,7 @@
 import { useRef, type ReactNode } from 'react';
 import { Popover, PopoverTrigger } from '../Popover/Popover.js';
 import { Button } from '../Button/Button.js';
+import { cx } from '../../styles/cx.js';
 import styles from './Popconfirm.module.scss';
 
 export interface PopconfirmProps {
@@ -65,32 +66,35 @@ export function Popconfirm({
       {...(onOpenChange ? { onOpenChange } : {})}
     >
       {children}
-      <Popover label={label} hasArrow className={styles['popconfirm'] ?? ''}>
+      <Popover label={label} hasArrow reading={false} padded={false} className={styles['popconfirm'] ?? ''}>
         <div className={styles['body']}>
-          <p className={styles['question']}>{label}</p>
+          {/* The question sits on a raised Haze fill of its own, and the actions sit
+              under it in the frame (build.js popconfirmCell). */}
+          <p className={cx('pr-haze raised', styles['question'])}>{label}</p>
           {description ? <p className={styles['description']}>{description}</p> : null}
           <div className={styles['actions']}>
             <Button
               ref={cancel}
               autoFocus
-              variant="quiet"
-              isDisabled={pending}
-              onPress={() => onCancel?.()}
               slot="close"
+              onPress={() => onCancel?.()}
             >
               {cancelLabel}
             </Button>
+            {/* Held while it is in flight (R-6): the loading ring opens in the
+                button, which is never drawn disabled, and a second press does
+                nothing. The label stays; the status line below says why. */}
             <Button
               variant={destructive ? 'danger' : 'primary'}
-              isDisabled={pending}
-              onPress={() => onConfirm?.()}
+              isPending={pending}
+              onPress={() => { if (!pending) onConfirm?.(); }}
               /* Both controls close it. Without this an uncontrolled caller
                  confirms and the popover stays open, still asking. In the
                  controlled case React Aria routes through `onOpenChange`, so a
                  caller holding it open while `pending` still can. */
               slot="close"
             >
-              {pending ? pendingLabel : confirmLabel}
+              {confirmLabel}
             </Button>
           </div>
           {/* Announced as well as drawn. The label on the button changed, and

@@ -32,16 +32,22 @@ describe('Popconfirm', () => {
     expect(onConfirm).toHaveBeenCalledOnce();
   });
 
-  /* A confirmation that can be pressed twice has confirmed twice. */
-  it('disables both controls while it is in flight', async () => {
+  /* A confirmation that can be pressed twice has confirmed twice. A held button
+     (R-6) is never drawn disabled: it is busy, and a second press does nothing. */
+  it('holds the confirm button while it is in flight', async () => {
+    const onConfirm = vi.fn();
     renderWithPrismata(
-      <Popconfirm label="Delete this project?" pending>
+      <Popconfirm label="Delete this project?" pending onConfirm={onConfirm}>
         <Button>Delete</Button>
       </Popconfirm>,
     );
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
-    expect(await screen.findByRole('button', { name: 'Cancel' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Working' })).toBeDisabled();
+    const confirm = await screen.findByRole('button', { name: 'Confirm' });
+    expect(confirm).toHaveAttribute('aria-busy', 'true');
+    expect(confirm).not.toBeDisabled();
+    expect(screen.getByRole('dialog')).toHaveTextContent('Working');
+    await userEvent.click(confirm);
+    expect(onConfirm).not.toHaveBeenCalled();
   });
 
   /* Both controls close it. Without `slot="close"` on confirm, an uncontrolled

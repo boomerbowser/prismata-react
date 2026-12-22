@@ -26,6 +26,9 @@
   color: var(--pr-text);
 
   &::after {
+    /* The board's reading fill is Haze raised (framedContent('Haze', 'Frost')):
+       core's own raised shadow list on the fill core paints here. */
+    box-shadow: var(--pr-shadow-raised);
     inset-inline-end: calc(var(--pr-floor-nest) + var(--_end));
     @if $pill { border-radius: $pr-action-radius; }
   }
@@ -45,4 +48,35 @@
   } @else {
     inset-block-start: var(--pr-floor-nest);
   }
+}
+
+/* The frame the board draws for an empty state and a result (build.js
+ * outcomeCell): a Frost frame, a raised Haze fill the nest floor in holding the
+ * glyph, the title and the message, and the action under the fill in the frame,
+ * centred. The fill is a real `.pr-haze.raised`, since it ends above the action. */
+@mixin outcome-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--pr-floor-beside);
+  padding: var(--pr-floor-nest);
+  color: var(--pr-text);
+  text-align: center;
+}
+
+@mixin outcome-fill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $pr-spacing-xs;
+  /* 18: the frame's radius less the nest floor, as the board draws it. */
+  border-radius: $pr-overlay-tooltip-radius;
+  padding: var(--pr-floor-edge) var(--pr-floor-text-edge);
+}
+
+@mixin outcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--pr-floor-beside);
 }

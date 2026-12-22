@@ -59,7 +59,7 @@ import styles from './CommandPalette.module.scss';
 import { OverlayWash, washHolder } from '../../overlays/OverlayWash.js';
 
 /* The query well's magnifier is drawn at 16pt, 24 in its box (R-65). */
-const SearchIcon = <Glyph name="search" />;
+const SearchIcon = <Glyph name="search" size={24} />; /* prismata-allow-literal: the magnifier's 24 box (build.js IBOX(16)) */
 
 export interface Command {
   id: string;
@@ -191,6 +191,9 @@ export function CommandPalette({
                      region can be reached by keyboard (axe: scrollable-region-focusable). */
                   <div className={cx(viewport.className, 'pr-scroll-contain')} tabIndex={0}>
                   <ListBox
+                    /* The first result is the active one as the palette opens, as the
+                       board draws it (build.js paletteCell: Result / highlighted). */
+                    autoFocus="first"
                     className={cx(styles['results'])}
                     aria-label={label}
                     /* Each row runs its command. Nothing stays selected, because

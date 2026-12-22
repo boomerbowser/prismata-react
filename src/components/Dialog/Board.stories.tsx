@@ -43,7 +43,7 @@ function Scene({ open = true, anchor, tall, wide, children }: { open?: boolean; 
   const [host, setHost] = useState<HTMLElement | null>(null);
   return (
     <div className="pr-plastic board-scene" style={{ ...SCENE, ...(tall ? { blockSize: 330 } : {}), ...(wide ? { inlineSize: 480 } : {}) }} inert>
-      <style>{'.board-scene [class*="scrim"]{padding-block-start:24px}'}</style>{/* prismata-allow-literal: a specimen scene, not the library */}
+      <style>{'.board-scene [class*="scrim"]{padding-block-start:24px;padding-inline:16px}.board-scene .board-drawer{inline-size:176px!important}'}</style>{/* prismata-allow-literal: a specimen scene, not the library */}
       {anchor ? <span ref={anchor} style={{ position: 'absolute', insetInlineStart: 150, insetBlockStart: 90, inlineSize: 1, blockSize: 1 }} /> : null}
       <div className="pr-resin panel" style={{ position: 'absolute', insetInline: 12, insetBlockStart: 12, blockSize: 112, paddingBlock: 0, borderRadius: 'var(--pr-radius)' }}>
         <div className="pr-haze" style={{ position: 'absolute', inset: 16, paddingBlock: 14, paddingInline: 24 }}>
@@ -79,6 +79,13 @@ function Row({ name, children }: { name: string; children: ReactNode }): React.J
   );
 }
 
+/* A menu, a popover or a hover card opens on whichever side has room in the window the story
+   is scrolled in, so each cell keeps room for it on both sides and no state covers its
+   neighbour. */
+const Room = ({ above, below, children }: { above: number; below: number; children: ReactNode }): React.JSX.Element => (
+  <div style={{ paddingBlock: `${above}px ${below}px` }}>{children}</div>
+);
+
 const settles = 'Settles to this form';
 const leaves = 'Leaves from this form';
 
@@ -93,8 +100,8 @@ const DialogCell = ({ note }: { note?: string }): React.JSX.Element => (
 );
 
 const DrawerCell = (): React.JSX.Element => (
-  <Scene wide>{(host) => (
-    <Drawer isOpen onOpenChange={noop} title="Filters" isDismissable={false} UNSTABLE_portalContainer={host} closes="the filters">
+  <Scene>{(host) => (
+    <Drawer className="board-drawer" isOpen onOpenChange={noop} title="Filters" isDismissable={false} UNSTABLE_portalContainer={host} closes="the filters">
       <div style={{ display: 'grid', gap: 16, fontWeight: 600 }}><span>Status</span><span>Owner</span><span>Date</span></div>
     </Drawer>
   )}</Scene>
@@ -168,26 +175,26 @@ export const EveryState: Story = {
         <Cell label="dragging · content" note="Follows the finger; lets go to open or closed. Not drawn: the drawer has no drag yet."><span /></Cell>
       </Row>
       <Row name="Menu">
-        <Cell label="closed · rest" height={230}>{actionsMenu(false)}</Cell>
-        <Cell label="open · rest" height={230}>{actionsMenu(true)}</Cell>
-        <Cell label="highlighted · convex" height={230}>{actionsMenu(true, { highlight: true })}</Cell>
-        <Cell label="disabled-item · quiet" height={230}>{actionsMenu(true, { disabled: true })}</Cell>
-        <Cell label="checked-item · content" height={230}>{actionsMenu(true, { checked: true })}</Cell>
+        <Cell label="closed · rest"><Room above={190} below={190}>{actionsMenu(false)}</Room></Cell>
+        <Cell label="open · rest"><Room above={190} below={190}>{actionsMenu(true)}</Room></Cell>
+        <Cell label="highlighted · convex"><Room above={190} below={190}>{actionsMenu(true, { highlight: true })}</Room></Cell>
+        <Cell label="disabled-item · quiet"><Room above={190} below={190}>{actionsMenu(true, { disabled: true })}</Room></Cell>
+        <Cell label="checked-item · content"><Room above={190} below={190}>{actionsMenu(true, { checked: true })}</Room></Cell>
       </Row>
       <Row name="Context menu">
-        <Cell label="closed · rest"><Scene open={false} /></Cell>
-        <Cell label="open · rest"><ContextCell open /></Cell>
+        <Cell label="closed · rest"><Room above={100} below={0}><Scene open={false} /></Room></Cell>
+        <Cell label="open · rest"><Room above={100} below={0}><ContextCell open /></Room></Cell>
       </Row>
       <Row name="Popover">
-        <Cell label="closed · rest" height={200}><PopoverCell open={false} /></Cell>
-        <Cell label="open · rest" height={200}><PopoverCell open /></Cell>
-        <Cell label="repositioned · content" height={200} note="Flipped to stay in view"><div style={{ paddingBlockStart: 130 }}><PopoverCell open flipped /></div></Cell>
+        <Cell label="closed · rest"><Room above={130} below={130}><PopoverCell open={false} /></Room></Cell>
+        <Cell label="open · rest"><Room above={130} below={130}><PopoverCell open /></Room></Cell>
+        <Cell label="repositioned · content" note="Flipped to stay in view"><Room above={130} below={130}><PopoverCell open flipped /></Room></Cell>
       </Row>
       <Row name="Hover card">
-        <Cell label="closed · rest" height={190}><Anchor href="#">Meridian Digital</Anchor></Cell>
-        <Cell label="opening · content" height={190} note={settles}><HoverCard isOpen trigger={<Anchor href="#">Meridian Digital</Anchor>} label="Meridian Digital"><span aria-hidden style={{ display: 'inline-block', inlineSize: 28, blockSize: 28, borderRadius: '50%', background: 'var(--pr-primary-soft)', marginInlineEnd: 12, verticalAlign: 'middle' }} /><strong>Meridian Digital</strong><br /><span style={caption}>Design studio · 12 members</span></HoverCard></Cell>
-        <Cell label="open · rest" height={190}><HoverCard isOpen trigger={<Anchor href="#">Meridian Digital</Anchor>} label="Meridian Digital"><span aria-hidden style={{ display: 'inline-block', inlineSize: 28, blockSize: 28, borderRadius: '50%', background: 'var(--pr-primary-soft)', marginInlineEnd: 12, verticalAlign: 'middle' }} /><strong>Meridian Digital</strong><br /><span style={caption}>Design studio · 12 members</span></HoverCard></Cell>
-        <Cell label="closing · content" height={190} note={leaves}><HoverCard isOpen trigger={<Anchor href="#">Meridian Digital</Anchor>} label="Meridian Digital"><span aria-hidden style={{ display: 'inline-block', inlineSize: 28, blockSize: 28, borderRadius: '50%', background: 'var(--pr-primary-soft)', marginInlineEnd: 12, verticalAlign: 'middle' }} /><strong>Meridian Digital</strong><br /><span style={caption}>Design studio · 12 members</span></HoverCard></Cell>
+        <Cell label="closed · rest"><Room above={150} below={150}><Anchor href="#">Meridian Digital</Anchor></Room></Cell>
+        <Cell label="opening · content"  note={settles}><Room above={150} below={150}><HoverCard isOpen trigger={<Anchor href="#">Meridian Digital</Anchor>} label="Meridian Digital"><span aria-hidden style={{ display: 'inline-block', inlineSize: 28, blockSize: 28, borderRadius: '50%', background: 'var(--pr-primary-soft)', marginInlineEnd: 12, verticalAlign: 'middle' }} /><strong>Meridian Digital</strong><br /><span style={caption}>Design studio · 12 members</span></HoverCard></Room></Cell>
+        <Cell label="open · rest" ><Room above={150} below={150}><HoverCard isOpen trigger={<Anchor href="#">Meridian Digital</Anchor>} label="Meridian Digital"><span aria-hidden style={{ display: 'inline-block', inlineSize: 28, blockSize: 28, borderRadius: '50%', background: 'var(--pr-primary-soft)', marginInlineEnd: 12, verticalAlign: 'middle' }} /><strong>Meridian Digital</strong><br /><span style={caption}>Design studio · 12 members</span></HoverCard></Room></Cell>
+        <Cell label="closing · content"  note={leaves}><Room above={150} below={150}><HoverCard isOpen trigger={<Anchor href="#">Meridian Digital</Anchor>} label="Meridian Digital"><span aria-hidden style={{ display: 'inline-block', inlineSize: 28, blockSize: 28, borderRadius: '50%', background: 'var(--pr-primary-soft)', marginInlineEnd: 12, verticalAlign: 'middle' }} /><strong>Meridian Digital</strong><br /><span style={caption}>Design studio · 12 members</span></HoverCard></Room></Cell>
       </Row>
       <Row name="Tooltip">
         <Cell label="hidden · content" height={140}><Tip visible={false} /></Cell>
@@ -237,7 +244,8 @@ export const EveryState: Story = {
       </Row>
       <Row name="Submenu">
         {(['closed · rest', 'open · rest', 'focus-visible · focus'] as const).map((label) => (
-          <Cell key={label} label={label} height={220}>
+          <Cell key={label} label={label}>
+            <Room above={200} below={200}>
             <MenuTrigger isOpen onOpenChange={noop}>
               <Button>Item</Button>
               <Menu label="Item">
@@ -248,6 +256,7 @@ export const EveryState: Story = {
                 <MenuItem id="archive">Archive</MenuItem>
               </Menu>
             </MenuTrigger>
+            </Room>
           </Cell>
         ))}
       </Row>

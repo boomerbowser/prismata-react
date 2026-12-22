@@ -29,15 +29,6 @@
   place-items: center;
 }
 
-/* The card under the loader is `.pr-resin-haze`, and its pad, 17 by 24 with
-   the boundary, and its radius are core's. This only lays the ring and the
-   words in a row. */
-.card {
-  display: inline-flex;
-  align-items: center;
-}
-
 @media (forced-colors: active) {
-  .card { border: 1px solid CanvasText; background: Canvas; }
   .scrim { background: Canvas; border: 1px solid CanvasText; }
 }

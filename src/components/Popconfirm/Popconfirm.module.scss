@@ -1,13 +1,30 @@
 @use '../../styles/tokens' as *;
 
-.popconfirm { max-inline-size: 40ch; }
+/* The board's inline confirm (build.js popconfirmCell): a Frost panel the nest
+   floor in on every side, the question on a raised Haze pill of its own, and the
+   two buttons under it in the frame. */
+.popconfirm { inline-size: 300px; max-inline-size: min(92vw, 300px); } /* prismata-allow-literal: the board's 300pt confirm */
 
-.body { display: flex; flex-direction: column; gap: $pr-spacing-xs; }
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pr-floor-beside);
+  padding: var(--pr-floor-nest);
+}
 
-.question { margin: 0; font-weight: 750; }
+.question {
+  margin: 0;
+  min-block-size: 44px; /* prismata-allow-literal: the board's 44pt question fill */
+  display: flex;
+  align-items: center;
+  border-radius: 22px; /* prismata-allow-literal: half the board's 44pt fill, a pill */
+  padding-inline: var(--pr-floor-text-edge);
+  font-weight: 600;
+}
 
 .description {
   margin: 0;
+  padding-inline: var(--pr-floor-text-edge);
   font-size: var(--pr-text-caption-size);
   color: var(--pr-muted);
 }
@@ -17,9 +34,8 @@
    so the way out comes before the way on. */
 .actions {
   display: flex;
-  justify-content: flex-end;
-  gap: $pr-spacing-xs;
-  margin-block-start: $pr-spacing-2xs;
+  justify-content: flex-start;
+  gap: var(--pr-floor-beside);
 }
 
 .announcement {

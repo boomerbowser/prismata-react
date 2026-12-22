@@ -5,6 +5,10 @@
    hole in the scrim lets the target be seen, not reached. */
 .tour { position: fixed; inset: 0; z-index: 1100; }
 
+/* Held inside a region rather than over the page: it covers that region, which the
+   caller has made the containing block. */
+.tour[data-contained] { position: absolute; z-index: auto; }
+
 /* The overlay, with the step's target cut out of it. One element instead of a ring
    drawn over the page, because a ring has to out-stack everything between it
    and the viewport, and a hole does not. */
@@ -34,15 +38,25 @@
   inset-block-start: 50%;
   inset-inline-start: 50%;
   translate: -50% -50%;
-  inline-size: min(92vw, 40ch);
+  inline-size: min(92vw, 40ch, calc(100% - 2 * var(--pr-floor-nest)));
   padding: $pr-spacing-md;
   color: var(--pr-text);
 }
 
-/* Anchored under its target, once there is one to anchor to. */
-.panel[data-anchored] {
+/* Under its target when there is little room beside it. */
+.panel[data-anchored='below'] {
   inset-block-start: calc(var(--panel-top) + #{$pr-spacing-sm});
   inset-inline-start: var(--panel-left);
+  translate: none;
+}
+
+/* Beside its target, as the board draws the step: to the side, top-aligned with
+   the target, and as wide as the room left. */
+.panel[data-anchored='beside'] {
+  inset-block-start: var(--panel-beside-top);
+  inset-inline-start: calc(var(--panel-beside-left) + var(--pr-floor-nest));
+  inline-size: auto;
+  max-inline-size: calc(100% - var(--panel-beside-left) - 2 * var(--pr-floor-nest));
   translate: none;
 }
 
@@ -73,6 +87,7 @@
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: $pr-spacing-xs;
   margin-block-start: $pr-spacing-md;
