@@ -194,7 +194,7 @@ export interface PrismataProviderProps extends PrismataThemeInput {
    *
    * - `baseline` (the default): the approved appearance.
    * - `full`: for desktops with a hardware GPU, integrated included. Resin
-   *   gains Liquid Glass edge lensing with rim dispersion (Chromium) and a
+   *   gains edge lensing with rim dispersion (Chromium) and a
    *   specular highlight that follows the pointer while it is over a control.
    * - `lite`: for devices that cannot afford live backdrop blur. Frost and
    *   free-standing Resin are painted from a frozen copy of Plastic's

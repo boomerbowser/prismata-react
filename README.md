@@ -10,8 +10,8 @@ repository.
 
 ## Status
 
-Version `1.0.0-alpha.1`, published to npm under the `alpha` tag and licensed
-under MIT (see `LICENSE`):
+Version `1.0.0-alpha.1` in this branch, not yet published; npm's `alpha` tag is
+still `0.2.0-alpha.1`. Licensed under MIT (see `LICENSE`):
 
 ```bash
 npm install @prismata/react@alpha @prismata/core
@@ -110,7 +110,7 @@ const brand = generatePalette({ seed: '#00C2A8', companion: '#3D45E5', tint: 0.4
 - **`<Button variant="secondary">`** and **`<ThemeIcon variant="secondary">`**
   use that pair, for an action of lower rank beside the one primary.
 - **`atmosphereStyle`** chooses where Plastic's light falls.
-- **`fidelity`** spends a desktop GPU on Liquid Glass rim lensing and a pointer
+- **`fidelity`** spends a desktop GPU on rim lensing and a pointer
   highlight (`full`), or removes live blur for weak devices (`lite`). Read the
   result with `usePrismataFidelity()`.
 
