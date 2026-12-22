@@ -1,4 +1,3 @@
-// @ts-nocheck Strict types pending: see docs/2026-12-21-react-4-plan.md, "Scripts in TypeScript".
 /* Props for the component pages' API tables, read from this repository's own
  * source (../../src), so a table cannot disagree with the component.
  *
@@ -19,7 +18,9 @@ const here = dirname(fileURLToPath(import.meta.url));
 const REACT_LIB = resolve(here, '../../..');
 
 /* Component name → the interfaces its page documents. */
-const DOCUMENTED = {
+/* A documented interface, or [source interface, name shown, the interface it extends]. */
+type Documented = string | [string, string?, string?];
+const DOCUMENTED: Record<string, Documented[]> = {
   Button: ['ButtonProps'],
   Tabs: ['TabsProps', 'TabItem'],
   /* RadioGroupProps is React Aria's interface joined to the library's own
@@ -31,7 +32,7 @@ const DOCUMENTED = {
   SettingsBlock: ['SettingsBlockProps'],
 };
 
-function walk(dir, out = []) {
+function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) walk(p, out);
@@ -41,9 +42,9 @@ function walk(dir, out = []) {
 }
 
 const files = walk(resolve(REACT_LIB, 'src'));
-const sources = files.map((f) => [f, readFileSync(f, 'utf8')]);
+const sources = files.map((f): [string, string] => [f, readFileSync(f, 'utf8')]);
 
-function findInterface(name, hint) {
+function findInterface(name: string, hint: string | undefined): { file: string; head: string; body: string } | null {
   /* The exporting file first: two modules can declare an interface of the same
      name (a chart's MarkProps and Highlight's), and the table must be the one
      beside the component. */
@@ -62,13 +63,14 @@ function findInterface(name, hint) {
   return null;
 }
 
-const clean = (doc) => doc
+const clean = (doc: string): string => doc
   .replace(/^\/\*\*?|\*\/$/g, '')
-  .split('\n').map((l) => l.replace(/^\s*\*\s?/, '')).join(' ')
+  .split('\n').map((l: string) => l.replace(/^\s*\*\s?/, '')).join(' ')
   .replace(/\s+/g, ' ').trim();
 
-function parseMembers(body) {
-  const members = [];
+interface Member { name: string; type: string; required: boolean; doc: string; default: string | null }
+function parseMembers(body: string): Member[] {
+  const members: Member[] = [];
   /* One member: optional JSDoc, a name, optional `?`, a type up to the `;` at depth 0. */
   let i = 0, doc = '';
   while (i < body.length) {
@@ -86,7 +88,7 @@ function parseMembers(body) {
     if (!m) { i++; continue; }
     let j = m[0].length, depth = 0;
     for (; j < rest.length; j++) {
-      const c = rest[j];
+      const c = rest[j] ?? '';
       if ('{(<['.includes(c)) depth++;
       else if ('})>]'.includes(c) && !(c === '>' && rest[j - 1] === '=')) depth--;
       else if (c === ';' && depth === 0) break;
@@ -94,7 +96,7 @@ function parseMembers(body) {
     }
     const type = rest.slice(m[0].length, j).replace(/\s+/g, ' ').trim();
     const defaultMatch = doc.match(/[Dd]efaults? (?:to )?`([^`]+)`/);
-    members.push({ name: m[2].replace(/'/g, ''), type, required: !m[3], doc, default: defaultMatch ? defaultMatch[1] : null });
+    members.push({ name: (m[2] ?? '').replace(/'/g, ''), type, required: !m[3], doc, default: defaultMatch?.[1] ?? null });
     doc = '';
     i += j + 1;
   }
@@ -103,17 +105,17 @@ function parseMembers(body) {
 
 /* A member typed by a local alias (`variant?: ButtonVariant`) takes its values
    and, when it has no JSDoc of its own, the alias's first paragraph. */
-function findAlias(name) {
+function findAlias(name: string): { doc: string; value: string } | null {
   for (const [, text] of sources) {
     const m = text.match(new RegExp(`(/\\*\\*(?:(?!\\*/)[\\s\\S])*\\*/\\s*)?export type ${name}\\s*=\\s*([^;]+);`));
-    if (m) return { doc: m[1] ? clean(m[1].trim()) : '', value: m[2].replace(/\s+/g, ' ').trim() };
+    if (m) return { doc: m[1] ? clean(m[1].trim()) : '', value: (m[2] ?? '').replace(/\s+/g, ' ').trim() };
   }
   return null;
 }
 
 /* Defaults are read from the component's destructuring, where they live. */
-function defaultsOf(component) {
-  const found = {};
+function defaultsOf(component: string): Record<string, string> {
+  const found: Record<string, string> = {};
   for (const [, text] of sources) {
     const at = text.search(new RegExp(`(function ${component}\\s*\\(\\s*\\{)`));
     if (at < 0) continue;
@@ -123,13 +125,13 @@ function defaultsOf(component) {
       if (text[end] === '{') depth++;
       else if (text[end] === '}' && --depth === 0) break;
     }
-    for (const m of text.slice(open + 1, end).matchAll(/(\w+)\s*=\s*('[^']*'|"[^"]*"|-?[\d.]+|true|false)/g)) found[m[1]] = m[2];
+    for (const m of text.slice(open + 1, end).matchAll(/(\w+)\s*=\s*('[^']*'|"[^"]*"|-?[\d.]+|true|false)/g)) if (m[1] && m[2]) found[m[1]] = m[2];
     break;
   }
   return found;
 }
 
-const HINTS = {};
+const HINTS: Record<string, string> = {};
 /* Every other exported component documents its own `…Props` interface, so a
    page can name any component and get its table. The hand-listed entries
    above win where they say more. */
@@ -137,16 +139,17 @@ for (const [file, text] of sources) {
   if (!/src\/(components|charts|form|overlays|feedback|commerce|theme|motion|media|editor)\//.test(file)) continue;
   for (const m of text.matchAll(/export (?:const|function) ([A-Z]\w+)/g)) {
     const name = m[1];
+    if (!name) continue;
     if (DOCUMENTED[name] || !new RegExp(`interface ${name}Props\\b`).test(text)) continue;
     DOCUMENTED[name] = [`${name}Props`];
     HINTS[name] = file;
   }
 }
 
-const out = {};
+const out: Record<string, unknown[]> = {};
 for (const [component, names] of Object.entries(DOCUMENTED)) {
   out[component] = names.map((entry) => {
-    const [source, name = entry, inherits = null] = Array.isArray(entry) ? entry : [entry];
+    const [source, name = source, inherits = null] = Array.isArray(entry) ? entry : [entry];
     const found = findInterface(source, HINTS[component]);
     if (!found) return { name, missing: true };
     const ext = found.head.match(/extends\s+(?:Omit<\s*)?([A-Za-z]+)/);
@@ -170,10 +173,10 @@ console.log(`props for ${Object.keys(out).length} components`);
 
 /* Every PascalCase name the library exports from its main and blocks entries,
    so generated pages show a real import line or none at all. */
-const exported = new Set();
+const exported = new Set<string>();
 for (const [file, text] of sources) {
   if (!/src\/(components|charts|form|overlays|feedback|commerce|theme|motion)\//.test(file)) continue;
-  for (const m of text.matchAll(/export (?:const|function|class) ([A-Z]\w+)/g)) exported.add(m[1]);
+  for (const m of text.matchAll(/export (?:const|function|class) ([A-Z]\w+)/g)) if (m[1]) exported.add(m[1]);
 }
 writeFileSync(resolve(here, '../lib/exports.generated.json'), JSON.stringify([...exported].sort(), null, 0) + '\n');
 console.log('exports', exported.size);
