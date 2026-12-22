@@ -22,14 +22,16 @@
 import {
   forwardRef, useId, useMemo, type HTMLAttributes, type ReactNode, type RefObject,
 } from 'react';
-import { STATUS_RECIPE, STATUS_SYMBOL, type FeedbackStatus } from '../../feedback/status.js';
+import { STATUS_RECIPE, type FeedbackStatus } from '../../feedback/status.js';
 import { cx } from '../../styles/cx.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { usePlayOnChange } from '../../motion/useChangeMotion.js';
 import { usePresenceMotion } from '../../motion/ListPresence.js';
 import styles from './Banner.module.scss';
-import { DismissGlyph } from '../../feedback/DismissGlyph.js';
+import { StatusGlyph } from '../../feedback/StatusGlyph.js';
+import { IconButton } from '../IconButton/IconButton.js';
+import { Glyph } from '../../icons/Glyph.js';
 
 export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   status?: FeedbackStatus;
@@ -71,26 +73,26 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner({
       ref={merged as never}
       role={urgent ? 'alert' : 'status'}
       data-status={status}
-      className={cx('pr-haze inset', styles['banner'], className)}
+      data-dismissible={onDismiss ? '' : undefined}
+      className={cx('pr-frost reading', styles['banner'], className)}
     >
-      <span aria-hidden="true" className={styles['well']}>{STATUS_SYMBOL[status]}</span>
+      <span aria-hidden="true" className={styles['well']}><StatusGlyph status={status} /></span>
       <p className={styles['message']} id={`${id}-message`}>{children}</p>
       {action ? <div className={styles['action']}>{action}</div> : null}
       {onDismiss ? (
-        <button
-          type="button"
-          className={cx(styles['dismiss'], 'pr-bare')}
-          aria-label={dismissLabel}
-          onClick={() => {
+        <IconButton
+          variant="quiet"
+          className={cx(styles['dismiss'])}
+          label={dismissLabel}
+          icon={<Glyph name="close" />}
+          onPress={() => {
             onDismiss();
             /* Focus moves after the handler. The caller's handler removes this
                control, and moving focus first would move it away from a button
                that takes it back on the same tick. */
             returnFocusTo?.current?.focus();
           }}
-        >
-          <DismissGlyph />
-        </button>
+        />
       ) : null}
     </div>
   );

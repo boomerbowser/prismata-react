@@ -17,7 +17,8 @@
  * blocked.
  */
 import { forwardRef, useMemo, type HTMLAttributes, type ReactNode } from 'react';
-import { STATUS_SYMBOL, type FeedbackStatus } from '../../feedback/status.js';
+import { type FeedbackStatus } from '../../feedback/status.js';
+import { StatusGlyph } from '../../feedback/StatusGlyph.js';
 import { cx } from '../../styles/cx.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { useMotion } from '../../motion/useMotion.js';
@@ -70,7 +71,7 @@ export const Result = forwardRef<HTMLDivElement, ResultProps>(function Result({
       className={cx('pr-haze inset', styles['result'], className)}
     >
       {outcome === 'success' ? <Arrival play={play} recipe="success" /> : null}
-      <span aria-hidden="true" className={styles['well']}>{STATUS_SYMBOL[status]}</span>
+      <span aria-hidden="true" className={styles['well']}><StatusGlyph status={status} size={27} /></span>
       <Heading className={styles['title']}>{title}</Heading>
       {children ? <div className={styles['body']}>{children}</div> : null}
       {actions ? <div className={styles['actions']}>{actions}</div> : null}

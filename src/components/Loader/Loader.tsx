@@ -83,12 +83,9 @@ function Mark({ variant, size, still }: { variant: LoaderVariant; size: number; 
         </svg>
       );
     default:
-      return (
-        <svg {...state} className={styles['spinner']} viewBox="0 0 48 48" width={size} height={size} aria-hidden="true" focusable="false">
-          <circle className={styles['spinnerTrack']} cx="24" cy="24" r="20" />
-          <circle className={styles['spinnerArc']} cx="24" cy="24" r="20" />
-        </svg>
-      );
+      /* Core's `.pr-loader`: the loading ring on its own, turning for as long as
+         it is there, in the surrounding material's ink. */
+      return <span {...state} className="pr-loader" aria-hidden="true" style={{ '--pr-loader-size': `${size}px` } as CSSProperties} />;
   }
 }
 

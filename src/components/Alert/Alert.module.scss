@@ -1,30 +1,23 @@
 @use '../../styles/tokens' as *;
 @use '../../styles/status';
+@use '../../styles/feedback';
 
-/* "Content radius; 12px minimum from content to the feathered edge." The
-   element wears Prismata's `.pr-haze.inset` (2.7.0): the Haze fill is inset by
-   `--pr-haze-inset`, so the padding is measured from the element and the
-   feather sits inside it. `$pr-spacing-sm` is that 12px. */
+/* The board's alert (build.js alertCell): a Frost frame holding a Haze reading
+   fill, the symbol well the edge floor in, the title and message the gap beside
+   it, and the dismiss on the frame, outside the fill. */
 .alert {
-  display: flex;
-  align-items: flex-start;
-  gap: $pr-spacing-sm;
-  padding: $pr-spacing-md;
-  border-radius: $pr-shape-content-radius;
-  color: var(--pr-text);
+  @include feedback.panel;
+
+  &[data-dismissible] { @include feedback.with-control; }
 }
 
 @include status.status-pairs('.alert');
 
-.well {
-  @include status.status-well($pr-icon-action);
-
-  margin-block-start: $pr-spacing-2xs;
-}
+.well { @include status.status-well(calc(var(--pr-floor-edge) * 2)); }
 
 .content { display: flex; flex-direction: column; gap: $pr-spacing-2xs; min-inline-size: 0; flex: 1; }
 
-.title { margin: 0; font-weight: 750; }
+.title { margin: 0; font-weight: 700; }
 
 .body {
   font-size: var(--pr-text-body-size);
@@ -32,30 +25,11 @@
   color: var(--pr-muted);
 }
 
-.actions { display: flex; flex-wrap: wrap; gap: $pr-spacing-xs; margin-block-start: $pr-spacing-2xs; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--pr-floor-beside); margin-block-start: $pr-spacing-2xs; }
 
-/* A pill, and a real target. The glyph is small; what a fingertip meets is not. */
-.dismiss {
-
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  inline-size: $pr-action-min-target;
-  block-size: $pr-action-min-target;
-  margin: calc(-1 * #{$pr-spacing-xs});
-  border: 0;
-  border-radius: $pr-action-radius;
-  background: transparent;
-  color: var(--pr-muted);
-  cursor: pointer;
-  font-size: var(--pr-text-body-size);
-}
-
-.dismiss:hover { color: var(--pr-text); background: var(--pr-surface-alt); }
-.dismiss svg { inline-size: $pr-icon-size; block-size: $pr-icon-size; }
+.dismiss { @include feedback.control; }
 
 @media (forced-colors: active) {
   .alert { border: 1px solid CanvasText; background: Canvas; }
   .body { color: CanvasText; }
-  .dismiss { color: ButtonText; }
 }

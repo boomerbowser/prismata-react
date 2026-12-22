@@ -1,0 +1,48 @@
+@use 'tokens' as *;
+
+/* The frame the board draws for an alert, a toast, a notification and a banner
+ * (build.js alertCell, toastBody, notificationCell, bannerCell): a Frost frame,
+ * `.pr-frost.reading`, whose Haze reading fill sits the nest floor in, holding
+ * the content the edge floor in again, with the text starting the text-edge
+ * floor from the fill's edge. The quiet round control stands outside the fill,
+ * on the frame, and the fill gives up the width it takes (`--_end`).
+ *
+ * The frame's radius, rim and shadow are core's. This sets only where things
+ * start, and the fill's end and its roundness, on the pseudo-element core
+ * paints it on.
+ */
+@mixin panel($pill: false) {
+  --pr-frost-reading-inset: var(--pr-floor-nest);
+  --_end: 0px; /* prismata-allow-literal: no control reserved */
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--pr-floor-gap);
+  padding:
+    calc(var(--pr-floor-nest) + var(--pr-floor-edge))
+    calc(var(--pr-floor-nest) + var(--pr-floor-text-edge) + var(--_end))
+    calc(var(--pr-floor-nest) + var(--pr-floor-edge))
+    calc(var(--pr-floor-nest) + var(--pr-floor-edge));
+  color: var(--pr-text);
+
+  &::after {
+    inset-inline-end: calc(var(--pr-floor-nest) + var(--_end));
+    @if $pill { border-radius: $pr-action-radius; }
+  }
+}
+
+/* The width a trailing quiet control takes from the fill. */
+@mixin with-control { --_end: calc(#{$pr-action-min-target} + var(--pr-floor-beside)); }
+
+/* The control sits on the frame at the top, or centred for a single line. */
+@mixin control($centred: false) {
+  position: absolute;
+  inset-inline-end: var(--pr-floor-nest);
+  @if $centred {
+    /* Centred without a height: the control keeps core's own size. */
+    inset-block-start: 50%;
+    translate: 0 -50%;
+  } @else {
+    inset-block-start: var(--pr-floor-nest);
+  }
+}

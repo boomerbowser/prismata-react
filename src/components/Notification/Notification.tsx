@@ -20,13 +20,15 @@
  * guessing at both.
  */
 import { forwardRef, useId, useMemo, type HTMLAttributes, type ReactNode } from 'react';
-import { STATUS_SYMBOL, type FeedbackStatus } from '../../feedback/status.js';
+import { type FeedbackStatus } from '../../feedback/status.js';
 import { cx } from '../../styles/cx.js';
 import { useOverlayMaterial } from '../../overlays/surface.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { usePresenceMotion } from '../../motion/ListPresence.js';
 import styles from './Notification.module.scss';
-import { DismissGlyph } from '../../feedback/DismissGlyph.js';
+import { StatusGlyph } from '../../feedback/StatusGlyph.js';
+import { IconButton } from '../IconButton/IconButton.js';
+import { Glyph } from '../../icons/Glyph.js';
 
 export interface NotificationProps extends Omit<HTMLAttributes<HTMLLIElement>, 'title'> {
   status?: FeedbackStatus;
@@ -67,13 +69,15 @@ export const Notification = forwardRef<HTMLLIElement, NotificationProps>(functio
       className={cx(styles['notification'], material === 'frost' ? 'pr-frost reading' : 'pr-haze', className)}
       data-status={status}
       data-unread={unread ? '' : undefined}
+      data-dismissible={onDismiss ? '' : undefined}
       aria-labelledby={`${id}-title`}
     >
-      <span aria-hidden="true" className={styles['well']}>{STATUS_SYMBOL[status]}</span>
+      <span aria-hidden="true" className={styles['well']}><StatusGlyph status={status} /></span>
       <div className={styles['content']}>
         <p className={styles['title']} id={`${id}-title`}>
           {/* Said in words. The weight is the visual treatment and the words
               are what a screen reader gets. Neither is a mark beside the label. */}
+          {unread ? <span aria-hidden="true" className={styles['mark']} /> : null}
           {unread ? <span className={styles['said']}>{`${unreadLabel}. `}</span> : null}
           {title}
         </p>
@@ -84,14 +88,13 @@ export const Notification = forwardRef<HTMLLIElement, NotificationProps>(functio
         {actions ? <div className={styles['actions']}>{actions}</div> : null}
       </div>
       {onDismiss ? (
-        <button
-          type="button"
-          className={cx(styles['dismiss'], 'pr-bare')}
-          aria-label={dismissLabel ?? (typeof title === 'string' ? `Dismiss: ${title}` : 'Dismiss')}
-          onClick={onDismiss}
-        >
-          <DismissGlyph />
-        </button>
+        <IconButton
+          variant="quiet"
+          className={cx(styles['dismiss'])}
+          label={dismissLabel ?? (typeof title === 'string' ? `Dismiss: ${title}` : 'Dismiss')}
+          icon={<Glyph name="close" />}
+          onPress={onDismiss}
+        />
       ) : null}
     </li>
   );

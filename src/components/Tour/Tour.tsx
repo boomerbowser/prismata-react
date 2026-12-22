@@ -78,6 +78,11 @@ export interface TourProps {
   nextLabel?: string;
   finishLabel?: string;
   closeLabel?: string;
+  /**
+   * Where the tour is drawn. Defaults to the theme's overlay container. A
+   * specimen or a region that confines its own overlays names its own.
+   */
+  container?: Element | (() => Element | null) | null;
 }
 
 interface Box { top: number; left: number; width: number; height: number; radius: number }
@@ -89,7 +94,7 @@ const HALO = 8;
 export function Tour({
   steps, isOpen, step = 0, onStepChange, onClose,
   formatPosition = (at, total) => `Step ${at + 1} of ${total}`,
-  backLabel = 'Back', nextLabel = 'Next', finishLabel = 'Done', closeLabel = 'End tour',
+  backLabel = 'Back', nextLabel = 'Next', finishLabel = 'Done', closeLabel = 'End tour', container,
 }: TourProps): ReactNode {
   const id = useId();
   const panel = useRef<HTMLDivElement>(null);
@@ -175,7 +180,7 @@ export function Tour({
   return (
     <AnimatePresence>
       {isOpen && current ? (
-        <Portal key="tour">
+        <Portal key="tour" {...(container === undefined ? {} : { container })}>
           <div
             className={styles['tour']}
             onKeyDown={(event) => {

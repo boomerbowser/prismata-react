@@ -1,5 +1,6 @@
 @use '../../styles/tokens' as *;
 @use '../../styles/status';
+@use '../../styles/feedback';
 
 /* The stack. Fixed to the region's end corner, newest nearest the edge. It is a
    list because each toast is a separate item. */
@@ -26,25 +27,26 @@
    takes Frost. Meridian moved it to Frost with the others, and the catalogue
    says so as of Prismata 2.2.0. */
 .toast {
-  /* The element wears Prismata's `.pr-frost.reading` (2.7.0): the Frost panel
-     with the Haze reading fill under the text, the catalogue's "Frost panel
-     with Haze reading fill", needed because Frost has no pad of its own. The
-     fill is on `::after`, because `.pr-frost` paints its grain on `::before`. */
-  display: flex;
-  align-items: flex-start;
-  gap: $pr-spacing-sm;
-  padding: $pr-spacing-sm $pr-spacing-md;
-  border-radius: $pr-shape-content-radius;
-  color: var(--pr-text);
+  /* The element wears `.pr-frost.reading`. The board's toast (build.js
+     toastBody) is a Frost frame holding a round Haze fill, the message the
+     text-edge floor in, and the quiet controls on the frame at the end. */
+  @include feedback.panel(true);
+  @include feedback.with-control;
+  align-items: center;
+  /* The message is never squeezed by the controls on its frame: the toast is at
+     least as wide as its content and both controls. */
+  min-inline-size: max-content;
+  /* A line of text, not a block: the nest floor above and below the fill's own
+     edge floor would make the toast taller than the board's 76. */
+  padding-block: calc(var(--pr-floor-nest) + var(--pr-floor-mark) * 3);
+
+  /* The close control and an action about twice its width. */
+  &[data-action] { --_end: calc(#{$pr-action-min-target} * 3 + var(--pr-floor-beside) * 2); }
 }
 
 @include status.status-pairs('.toast');
 
-.well {
-  @include status.status-well($pr-icon-size);
-
-  margin-block-start: $pr-spacing-2xs;
-}
+.well { @include status.status-well(calc(var(--pr-floor-edge) * 2)); }
 
 /* The live regions. Off the screen, present from the first render. */
 .announcement {
@@ -58,7 +60,7 @@
 
 .content { flex: 1; min-inline-size: 0; }
 
-.title { margin: 0; font-weight: 750; }
+.title { margin: 0; font-weight: 600; }
 
 .description {
   margin: $pr-spacing-2xs 0 0;
@@ -66,27 +68,10 @@
   color: var(--pr-muted);
 }
 
-.action { flex: none; align-self: center; }
+.action { @include feedback.control(true); inset-inline-end: calc(var(--pr-floor-nest) + #{$pr-action-min-target} + var(--pr-floor-beside)); }
 
-.dismiss {
-
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  inline-size: $pr-action-min-target;
-  block-size: $pr-action-min-target;
-  margin: calc(-1 * #{$pr-spacing-xs});
-  border: 0;
-  border-radius: $pr-action-radius;
-  background: transparent;
-  color: var(--pr-muted);
-  cursor: pointer;
-}
-
-.dismiss:hover { color: var(--pr-text); background: var(--pr-surface-alt); }
-.dismiss svg { inline-size: $pr-icon-size; block-size: $pr-icon-size; }
+.dismiss { @include feedback.control(true); }
 
 @media (forced-colors: active) {
   .description { color: CanvasText; }
-  .dismiss { color: ButtonText; }
 }

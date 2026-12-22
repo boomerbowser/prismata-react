@@ -60,8 +60,11 @@ export const MeterGroup = forwardRef<HTMLDivElement, MeterGroupProps>(function M
   return (
     <div {...props} ref={ref} className={cx(styles['group'], className)} aria-labelledby={`${id}-label`} role="group">
       <p className={styles['heading']} id={`${id}-label`}>{label}</p>
-      <div className={styles['track']}>
-        {segments.map((segment, index) => (
+      {/* Core's `.pr-meter`: the track is Haze's fill and the segments meet
+          without gaps in the chart series' order, each reading its share from
+          `--pr-meter-value`. */}
+      <div className={cx('pr-meter', styles['track'])}>
+        {segments.map((segment) => (
           <MovingSegment
             key={segment.name}
             value={segment.value}
@@ -71,7 +74,7 @@ export const MeterGroup = forwardRef<HTMLDivElement, MeterGroupProps>(function M
             aria-valuemin={0}
             aria-valuemax={whole}
             aria-valuetext={segment.valueLabel ?? `${format(segment.value)} of ${format(whole)}`}
-            className={styles['segment']}
+            className={cx('pr-meter-segment', styles['segment'])}
             data-status={segment.status}
             /* The colour arrives as a custom property instead of a
                `background`, so the forced-colours rules in the stylesheet can
@@ -79,8 +82,7 @@ export const MeterGroup = forwardRef<HTMLDivElement, MeterGroupProps>(function M
                including the one that replaces it when the operating system
                takes the palette away. The charts do the same. */
             style={{
-              inlineSize: `${share(segment.value) * 100}%`,
-              ...(segment.status ? {} : { '--segment-colour': seriesColour(index) }),
+              '--pr-meter-value': `${share(segment.value) * 100}%`,
             } as CSSProperties}
           />
         ))}
