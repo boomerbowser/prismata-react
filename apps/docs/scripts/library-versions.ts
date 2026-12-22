@@ -1,4 +1,3 @@
-// @ts-nocheck Strict types pending: see docs/2026-12-21-react-4-plan.md, "Scripts in TypeScript".
 /* The versions this site states, resolved from the npm registry.
  *
  * The list of Prismata's component libraries is Prismata's
@@ -20,17 +19,17 @@ import { fileURLToPath } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, '../lib/library-versions.json');
 const require = createRequire(import.meta.url);
-const { libraries } = require('@prismata/core/libraries');
+const { libraries } = require('@prismata/core/libraries') as { libraries: { package?: string }[] };
 
 /* The `latest` tag, or, for a package published only under a pre-release tag
    (an alpha), that tag's version. */
-function published(name) {
+function published(name: string): string | null {
   const tags = JSON.parse(execFileSync('npm', ['view', name, 'dist-tags', '--json'], { encoding: 'utf8' }));
   return tags.latest ?? Object.values(tags)[0] ?? null;
 }
 
-const packages = {};
-for (const name of ['@prismata/core', ...libraries.map((l) => l.package).filter(Boolean)]) packages[name] = published(name);
+const packages: Record<string, string | null> = {};
+for (const name of ['@prismata/core', ...libraries.map((l) => l.package).filter((name): name is string => Boolean(name))]) packages[name] = published(name);
 const next = `${JSON.stringify({ $description: 'Published versions of Prismata and its component libraries, from the npm registry. Written by scripts/library-versions.ts; refreshed by follow-prismata.yml. Never edit by hand.', packages }, null, 2)}\n`;
 let previous = '';
 try { previous = readFileSync(OUT, 'utf8'); } catch { /* first run */ }

@@ -1,4 +1,3 @@
-// @ts-nocheck Strict types pending: see docs/2026-12-21-react-4-plan.md, "Scripts in TypeScript".
 /* Fail when the exported site carries the catalogue's parity data.
  *
  * The catalogue's `parity` field records which other libraries a component
@@ -18,7 +17,7 @@ const OUT = join(dirname(fileURLToPath(import.meta.url)), '../out');
    serialised data. */
 const PATTERN = /["']?(parity|equivalentTo)["']?\s*:|\b(mantine|mui|antd|primereact|chakra):/i;
 
-const files = (dir) => readdirSync(dir).flatMap((name) => {
+const files = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
   const path = join(dir, name);
   return statSync(path).isDirectory() ? files(path) : /\.(html|js|json|txt)$/.test(name) ? [path] : [];
 });

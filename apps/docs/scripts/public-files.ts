@@ -1,4 +1,3 @@
-// @ts-nocheck Strict types pending: see docs/2026-12-21-react-4-plan.md, "Scripts in TypeScript".
 /* Publish the library's machine-readable files from the site, without the
  * catalogue's parity data.
  *
@@ -28,7 +27,7 @@ for (const f of ['component-manifest.json', 'llms.txt']) {
   }
 }
 
-const strip = (v) => {
+const strip = (v: unknown): unknown => {
   if (Array.isArray(v)) return v.map(strip);
   if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).filter(([k]) => !INTERNAL.has(k)).map(([k, x]) => [k, strip(x)]));
   return v;

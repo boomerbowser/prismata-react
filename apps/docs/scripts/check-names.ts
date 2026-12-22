@@ -1,4 +1,3 @@
-// @ts-nocheck Strict types pending: see docs/2026-12-21-react-4-plan.md, "Scripts in TypeScript".
 /* Fail the build on a name the installed @prismata/core does not publish.
  *
  * Every fact the site states about Prismata is generated from the package, but a
@@ -18,13 +17,13 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
 const require = createRequire(import.meta.url);
 const coreCss = readFileSync(require.resolve('@prismata/core/css'), 'utf8');
-const vocabulary = require('@prismata/core/surfaces').surfaces;
-const catalogue = require('@prismata/core/catalogue');
+const vocabulary = (require('@prismata/core/surfaces') as { surfaces: { id: string }[] }).surfaces;
+const catalogue = require('@prismata/core/catalogue') as { version: string; categories: { components: { id: string; surface?: string[] }[] }[] };
 
 const published = new Set([...coreCss.matchAll(/\.(pr-[a-z0-9-]+)/g)].map((m) => m[1]));
 const surfaceIds = new Set(vocabulary.map((s) => s.id));
 
-const files = (dir) => readdirSync(dir).flatMap((name) => {
+const files = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
   const path = join(dir, name);
   return statSync(path).isDirectory() ? files(path) : /\.(tsx?|mdx)$/.test(name) ? [path] : [];
 });
@@ -36,17 +35,17 @@ for (const path of [...files(join(ROOT, 'app')), ...files(join(ROOT, 'lib'))]) {
     if (!published.has(name)) failures.push(`${relative(ROOT, path)}: class "${name}" is not in @prismata/core's stylesheet`);
   }
   for (const [, id] of code.matchAll(/\b(?:surface|madeOf)\(\s*'([a-z-]+)'\s*\)/g)) {
-    if (!surfaceIds.has(id)) failures.push(`${relative(ROOT, path)}: surface "${id}" is not in @prismata/core's vocabulary`);
+    if (id && !surfaceIds.has(id)) failures.push(`${relative(ROOT, path)}: surface "${id}" is not in @prismata/core's vocabulary`);
   }
 }
 for (const category of catalogue.categories) for (const entry of category.components) {
-  for (const id of entry.surface) if (!surfaceIds.has(id)) failures.push(`catalogue ${entry.id}: surface "${id}" is not in the vocabulary`);
+  for (const id of entry.surface ?? []) if (!surfaceIds.has(id)) failures.push(`catalogue ${entry.id}: surface "${id}" is not in the vocabulary`);
 }
 /* A family groups a sub-element onto its parent's page (lib/families.json).
    Both have to be entries the catalogue publishes, or the page and its search
    entries point at nothing. */
 const entryIds = new Set(catalogue.categories.flatMap((c) => c.components.map((e) => e.id)));
-const { families } = JSON.parse(readFileSync(join(ROOT, 'lib/families.json'), 'utf8'));
+const { families } = JSON.parse(readFileSync(join(ROOT, 'lib/families.json'), 'utf8')) as { families: Record<string, { members: string[] }> };
 for (const [parent, family] of Object.entries(families)) {
   for (const id of [parent, ...family.members]) {
     if (!entryIds.has(id)) failures.push(`lib/families.json: "${id}" is not in the catalogue`);
