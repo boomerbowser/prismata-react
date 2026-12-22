@@ -20,6 +20,13 @@
 
 .chip {
   white-space: nowrap;
+  /* The board's chip is one pill 32 high: the Haze face 3 inside the rim, the
+     label 16 from the face's sides (build.js chipCell, inputGeometry.chip.h).
+     Core's tag is the 48px floor, which the baseline does not draw for a chip. */
+  min-block-size: 32px; /* prismata-allow-literal: the board's chip (inputGeometry.chip.h) */
+  padding-block: 0;
+  padding-inline: $pr-spacing-md;
+  --pr-haze-inset: 3px; /* prismata-allow-literal: the board's face inset (build.js chipCell k) */
 }
 
 .pressable { cursor: pointer; }
@@ -42,7 +49,7 @@
 
 .chip[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
 
-.removable { padding-inline-end: $pr-spacing-sm; }
+.removable { padding-inline-end: $pr-spacing-xs; }
 
 /* A chip that is both: the label half fills the pill up to the remove control,
    so the whole of it presses. The pill gives up its start and block padding,

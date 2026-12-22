@@ -39,7 +39,7 @@
 }
 .opener:focus-visible { outline: none; }
 
-.placeholder { flex: 1; color: var(--pr-muted); padding-inline: $pr-spacing-2xs; }
+.placeholder { flex: 1; color: var(--pr-muted); padding-inline: var(--pr-floor-small-text-edge) $pr-spacing-2xs; }
 .spacer { flex: 1; min-inline-size: $pr-spacing-lg; }
 
 .disclosure { @include field.glyph-box; display: flex; align-items: center; padding-inline-end: calc(var(--pr-floor-edge) - var(--pr-floor-corner)); color: var(--pr-text); }

@@ -1,0 +1,73 @@
+@use '../../styles/tokens' as *;
+@use '../../styles/field' as field;
+
+/* A cell picker: a Frost panel with a Resin band inside it, the Haze cells on the
+   band (build.js cellsCell): the panel nest 16 around the band, the band's nest 16
+   around the head and the cells, the cells pills 40 high and a floor apart. */
+
+.field { display: inline-grid; gap: var(--pr-floor-corner); color: var(--pr-text); }
+.field[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
+.label { @include field.label; }
+
+.panel { display: inline-block; padding: var(--pr-floor-nest); border-radius: var(--pr-radius); }
+.band { display: grid; gap: var(--pr-floor-nest); padding: var(--pr-floor-nest); border-radius: var(--pr-radius); }
+
+.head { display: flex; align-items: center; justify-content: space-between; gap: var(--pr-floor-gap); padding-inline: var(--pr-floor-corner); }
+.heading { margin: 0; font-size: var(--pr-text-caption-size); font-weight: 650; }
+.nav { display: flex; gap: var(--pr-floor-corner); }
+.navButton {
+  display: grid;
+  place-items: center;
+  inline-size: $pr-action-min-target;
+  block-size: $pr-action-min-target;
+  margin-block: calc(#{$pr-action-min-target} / -2 + 12px); /* prismata-allow-literal: the paging button's hit area, so the head stays one line high */
+  border-radius: $pr-action-radius;
+  color: var(--pr-text);
+  cursor: pointer;
+}
+.navButton svg { inline-size: 22px; block-size: 22px; margin: 0; } /* prismata-allow-literal: the field glyph box */
+.navButton[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
+.navButton[data-focus-visible] {
+  outline: $pr-focus-core-width solid var(--pr-focus-core);
+  outline-offset: calc(#{$pr-focus-core-offset} * -1);
+  box-shadow: var(--pr-focus-ring);
+}
+
+.cells {
+  display: grid;
+  grid-template-columns: repeat(4, 40px); /* prismata-allow-literal: the board's cell (build.js cellsCell cw) */
+  gap: var(--pr-floor-gap);
+  justify-content: center;
+}
+.cells.scrolls { padding-inline: var(--pr-floor-nest); padding-block: var(--pr-floor-corner); } /* room for core's bar 8 in from the edge, and for the cells' ring */
+.cells.wide { grid-template-columns: repeat(4, 46px); } /* prismata-allow-literal: the board's year and clock cell */
+
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-block-size: 40px; /* prismata-allow-literal: the board's cell (build.js cellsCell ch) */
+  border-radius: 999px; /* prismata-allow-literal: a pill */
+  font-size: var(--pr-text-caption-size);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  outline: none;
+}
+/* A chosen cell dips under the selected tint, as a calendar's day does. */
+.cell[data-selected]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 99px var(--pr-selected-tint), var(--pr-shadow-dipped); /* prismata-allow-literal: core's selected tint over the dip */
+}
+.cell[data-focus-visible] { outline: $pr-focus-core-width solid var(--pr-focus-core); outline-offset: 2px; box-shadow: var(--pr-focus-ring); } /* prismata-allow-literal: the board's ring sits outside the cell */
+.cell[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
+
+.description { @include field.message; color: var(--pr-muted); }
+
+@media (forced-colors: active) {
+  .cell[data-selected] { outline: 2px solid Highlight; }
+}

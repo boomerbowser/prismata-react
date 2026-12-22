@@ -108,12 +108,9 @@
   outline-offset: $pr-focus-core-offset;
 }
 
-/* A range is the two ends dipped and tinted, and the days between them dipped
-   with the soft fill (the board's complete range). */
+/* A range is dipped and tinted from end to end (the board's in-range patch): the
+   days between wear the same dip and tint as the two ends. */
 .range .cell[data-selected] { font-weight: 650; }
-.range .cell[data-selected]:not([data-selection-start], [data-selection-end])::after {
-  box-shadow: var(--pr-shadow-dipped);
-}
 
 @media (forced-colors: active) {
   /* Selection is a Highlight ring, never a fill: Chromium's text backplate

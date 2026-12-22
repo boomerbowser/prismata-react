@@ -30,7 +30,7 @@ import {
   ColorWheel as AriaColorWheel,
   ColorField, ColorSwatch as AriaColorSwatch,
   ColorSwatchPicker as AriaColorSwatchPicker, ColorSwatchPickerItem,
-  ColorThumb, SliderTrack, ColorWheelTrack, Label, Input, Text,
+  ColorThumb, SliderTrack, SliderOutput, ColorWheelTrack, Label, Input, Text,
   parseColor, type Color,
 } from 'react-aria-components';
 import prismataFlat from '@prismata/core/flat' with { type: 'json' };
@@ -214,7 +214,11 @@ export function ColorSlider({
       {...(onChange ? { onChange } : {})}
       className={cx(styles['field'], className)}
     >
-      {label ? <Label className={cx(styles['label'])}>{label}</Label> : null}
+      {/* The board's head: the label, and the channel's reading at the end. */}
+      <div className={cx(styles['header'])}>
+        {label ? <Label className={cx(styles['label'])}>{label}</Label> : null}
+        <SliderOutput className={cx(styles['output'])} />
+      </div>
       <SliderTrack className={cx(styles['track'])}>
         <ResinThumb />
       </SliderTrack>
@@ -235,13 +239,13 @@ export function ColorWheel({
   return (
     <AriaColorWheel
       outerRadius={size / 2}
-      innerRadius={size / 2 - 24}
+      innerRadius={0}
       {...(value !== undefined ? { value } : {})}
       {...(defaultValue !== undefined ? { defaultValue } : {})}
       {...(onChange ? { onChange } : {})}
       className={cx(styles['wheel'], className)}
     >
-      <ColorWheelTrack />
+      <ColorWheelTrack className={cx(styles['wheelTrack'])} />
       <ResinThumb />
     </AriaColorWheel>
   );
@@ -257,8 +261,8 @@ export interface ColorSwatchProps {
 /** One colour, with its name as text beside it. */
 export function ColorSwatch({ color, name, className }: ColorSwatchProps): React.JSX.Element {
   return (
-    <span className={className}>
-      <AriaColorSwatch color={color} className={cx(styles['swatch'])} style={swatchColour} />
+    <span className={cx(styles['standaloneRow'], className)}>
+      <AriaColorSwatch color={color} className={cx(styles['swatch'], styles['standalone'])} style={swatchColour} />
       {/* The name is content, not a tooltip or a title. */}
       <span className={cx(styles['name'])}>{name}</span>
     </span>

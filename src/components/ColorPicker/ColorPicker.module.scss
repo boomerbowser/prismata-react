@@ -21,14 +21,10 @@
    (`--pr-swatch`, handed over from React Aria's background colour, which the
    chequerboard would otherwise cover). */
 @mixin chequered {
+  /* The board's chequer: two grey quarters on the diagonal (build.js swatchAt). */
   background-image:
     linear-gradient(var(--pr-swatch, transparent), var(--pr-swatch, transparent)),
-    linear-gradient(45deg, var(--pr-surface-alt) 25%, transparent 25%),
-    linear-gradient(-45deg, var(--pr-surface-alt) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, var(--pr-surface-alt) 75%),
-    linear-gradient(-45deg, transparent 75%, var(--pr-surface-alt) 75%);
-  background-size: 100% 100%, $pr-spacing-xs $pr-spacing-xs, $pr-spacing-xs $pr-spacing-xs, $pr-spacing-xs $pr-spacing-xs, $pr-spacing-xs $pr-spacing-xs;
-  background-position: 0 0, 0 0, 0 #{$pr-spacing-2xs}, #{$pr-spacing-2xs} calc(-1 * #{$pr-spacing-2xs}), calc(-1 * #{$pr-spacing-2xs}) 0;
+    conic-gradient(transparent 25%, #C8C8C8 0 50%, transparent 0 75%, #C8C8C8 0); /* prismata-allow-literal: the board's chequer grey, not a palette colour */
 }
 
 .swatch {
@@ -41,18 +37,50 @@
   @include chequered;
 }
 
+/* The area, the track and the wheel are dipped wells (build.js dialCell,
+   sliderCell): the colour is the well's fill and the thumb rides it. */
+:global(.pr-field-shell) { position: relative; }
+
+/* In a field the swatch sits inside the well, 12 from its start, and the text
+   clears it (build.js fieldCell). */
+:global(.pr-field-shell) > .swatch {
+  position: absolute;
+  inset-inline-start: calc(var(--pr-floor-text-edge) + 12px); /* prismata-allow-literal: the board's inset inside the well (build.js fieldCell) */
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  margin: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+:global(.pr-field-shell) > .swatch + .control { padding-inline-start: calc(12px + 26px + 12px); } /* prismata-allow-literal: inset, swatch, gap (build.js fieldCell) */
+
+.standalone {
+  margin-inline-start: 0;
+  inline-size: 44px; /* prismata-allow-literal: the board's swatch (build.js swatchCell s) */
+  block-size: 44px; /* prismata-allow-literal: the board's swatch (build.js swatchCell s) */
+  border: 0;
+  border-radius: 14px; /* prismata-allow-literal: the board's swatch radius (build.js swatchAt) */
+}
+.standaloneRow { display: inline-flex; flex-direction: column; align-items: flex-start; gap: $pr-spacing-xs; padding: 4px; } /* prismata-allow-literal: the board's inset (build.js swatchCell x + 4) */
+
 .area {
-  inline-size: 100%;
-  block-size: calc(#{$pr-action-min-target} * 4);
-  border-radius: var(--pr-radius);
-  border: 1px solid var(--pr-edge);
+  inline-size: 200px; /* prismata-allow-literal: the board's colour area (build.js dialCell) */
+  max-inline-size: 100%;
+  block-size: 100px; /* prismata-allow-literal: the board's colour area (build.js dialCell) */
+  border-radius: 14px; /* prismata-allow-literal: the board's colour area (build.js dialCell) */
+  box-shadow: var(--pr-shadow-dipped);
 }
 
+.header { display: flex; align-items: baseline; justify-content: space-between; gap: $pr-spacing-sm; }
+.output { font-size: var(--pr-text-caption-size); font-variant-numeric: tabular-nums; color: var(--pr-muted); }
+
 .track {
-  block-size: $pr-slider-thumb-size;
-  border-radius: $pr-slider-thumb-size;
-  border: 1px solid var(--pr-edge);
+  block-size: 14px; /* prismata-allow-literal: the board's colour track (build.js sliderCell th) */
+  border-radius: 14px; /* prismata-allow-literal: a pill */
+  box-shadow: var(--pr-shadow-dipped);
 }
+
+.wheelTrack { box-shadow: var(--pr-shadow-dipped); border-radius: 50%; }
 
 .wheel { flex: none; }
 
@@ -89,11 +117,11 @@
   outline-offset: $pr-focus-core-offset;
 }
 
-.swatchGrid { display: flex; flex-wrap: wrap; gap: $pr-spacing-xs; }
+.swatchGrid { display: flex; flex-wrap: wrap; gap: 10px; padding: 4px; } /* prismata-allow-literal: the board's gap and inset between swatches (build.js swatchCell) */
 
 .swatchOption {
-  inline-size: $pr-action-min-target;
-  block-size: $pr-action-min-target;
+  inline-size: 44px; /* prismata-allow-literal: the board's swatch (build.js swatchCell s) */
+  block-size: 44px; /* prismata-allow-literal: the board's swatch (build.js swatchCell s) */
   border-radius: 14px; /* prismata-allow-literal: the board's swatch radius (build.js swatchAt) */
   cursor: pointer;
 }

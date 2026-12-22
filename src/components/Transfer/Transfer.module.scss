@@ -32,13 +32,13 @@
 
 .panelCount { font-weight: 400; color: var(--pr-muted); }
 
-.list { display: grid; gap: var(--pr-floor-corner); flex: 1; min-block-size: calc(#{$pr-action-min-target} * 4); outline: none; }
+.list { display: grid; grid-auto-rows: min-content; align-content: start; gap: var(--pr-floor-beside); flex: 1; min-block-size: calc(44px * 3 + var(--pr-floor-beside) * 2); outline: none; } /* prismata-allow-literal: the board's list, three rows of 44 (build.js formCell transfer) */
 
 .item {
   position: relative;
   display: flex;
   align-items: center;
-  min-block-size: $pr-action-min-target;
+  min-block-size: 44px; /* prismata-allow-literal: the board's row (build.js formCell rh) */
   padding-inline: var(--pr-floor-text-edge);
   border-radius: 999px; /* prismata-allow-literal: the board's row is a pill */
   font-weight: 650;
@@ -59,7 +59,7 @@
 
 .empty { display: flex; align-items: center; justify-content: center; min-block-size: calc(#{$pr-action-min-target} * 2); color: var(--pr-muted); font-size: var(--pr-text-caption-size); }
 
-.controls { display: flex; flex-direction: column; justify-content: center; gap: $pr-spacing-xs; }
+.controls { display: flex; flex-direction: column; justify-content: center; }
 
 /* Below the md breakpoint the two panels stack and the controls turn, because
    three columns are unusable at a phone's width. */

@@ -19,7 +19,9 @@ import { MaskInput } from '../MaskInput/MaskInput.js';
 import { JsonInput } from '../JsonInput/JsonInput.js';
 import { PinInput } from '../PinInput/PinInput.js';
 import { TagsInput, TokenField } from '../TagsInput/TagsInput.js';
-import { DateInput, TimeInput, DatePicker, DateRangePicker } from '../DatePicker/DatePicker.js';
+import { DateInput, TimeInput, DatePicker, DateRangePicker, DateTimePicker, MonthPicker, YearPicker, DigitalClock } from '../DatePicker/DatePicker.js';
+import { Calendar, RangeCalendar } from '../Calendar/Calendar.js';
+import { CalendarDate, CalendarDateTime, Time } from '@internationalized/date';
 import { ColorInput, ColorArea, ColorSlider, ColorWheel, ColorSwatch, ColorSwatchPicker } from '../ColorPicker/ColorPicker.js';
 import { Select, NativeSelect } from '../Select/Select.js';
 import { ComboBox, Autocomplete } from '../ComboBox/ComboBox.js';
@@ -97,7 +99,7 @@ export const TextFields: Story = {
       rows={[
         { name: 'Text input', component: TextInput, columns: fieldStates({ defaultValue: 'Meridian' }).map((c) => ({ ...c, props: { label: 'Name', placeholder: 'Your name', ...c.props } })) },
         { name: 'Textarea', component: TextArea, columns: fieldStates({ defaultValue: 'Ships on Friday after the copy review.' }).map((c) => ({ ...c, props: { label: 'Notes', placeholder: 'Notes', ...c.props } })) },
-        { name: 'Number input', component: NumberInput, columns: fieldStates({ defaultValue: 4 }).map((c) => ({ ...c, props: { label: 'Seats', minValue: 0, maxValue: 9, ...c.props } })) },
+        { name: 'Number input', component: NumberInput, columns: fieldStates({ defaultValue: 4 }).map((c) => ({ ...c, props: { label: 'Seats', minValue: 0, maxValue: 9, placeholder: '0', ...c.props } })) },
         { name: 'Password input', component: PasswordInput, columns: fieldStates({ defaultValue: 'hunter2hunter2' }).map((c) => ({ ...c, props: { label: 'Password', placeholder: 'Password', ...c.props } })) },
         {
           name: 'Search input',
@@ -107,7 +109,7 @@ export const TextFields: Story = {
             { name: 'loading · held', props: { label: 'Search', defaultValue: 'Portugal', isLoading: true } },
           ],
         },
-        { name: 'Mask input', component: MaskInput, columns: fieldStates({ defaultValue: '4111 1111 1111 1111' }).map((c) => ({ ...c, props: { label: 'Card', mask: '#### #### #### ####', ...c.props } })) },
+        { name: 'Mask input', component: MaskInput, columns: fieldStates({ defaultValue: '4111 1111 1111 1111' }).map((c) => ({ ...c, props: { label: 'Card', mask: '#### #### #### ####', placeholder: '0000 0000 0000 0000', ...c.props } })) },
         { name: 'JSON input', component: JsonInput, columns: fieldStates({ defaultValue: '{ "ok": true }' }).map((c) => ({ ...c, props: { label: 'Payload', ...c.props } })) },
         { name: 'PIN input', component: PinInput, columns: [{ name: 'idle · rest', props: { label: 'Code', length: 4 } }, { name: 'filled · content', props: { label: 'Code', length: 4, defaultValue: '1234' } }, { name: 'invalid · signal', props: { label: 'Code', length: 4, defaultValue: '1234', isInvalid: true, errorMessage: SIGNAL } }, { name: 'disabled · quiet', props: { label: 'Code', length: 4, isDisabled: true } }] },
         { name: 'Tags input', component: TagsInput, columns: [{ name: 'idle · rest', props: { label: 'Labels', placeholder: 'Add a label' } }, { name: 'filled · content', props: { label: 'Labels', defaultValue: ['Design', 'Web'] } }, { name: 'invalid · signal', props: { label: 'Labels', defaultValue: ['Design', 'Web'], isInvalid: true, errorMessage: SIGNAL } }, { name: 'disabled · quiet', props: { label: 'Labels', defaultValue: ['Design'], isDisabled: true } }] },
@@ -197,26 +199,119 @@ export const Choices: Story = {
         { name: 'Chip', component: Chip, columns: [{ name: 'default · rest', props: { children: 'Design' } }, { name: 'selected · dipped', props: { children: 'Design', isSelectable: true, defaultSelected: true } }, { name: 'removable · content', props: { children: 'Design', onRemove: () => undefined, removeLabel: 'Remove Design' } }, { name: 'disabled · quiet', props: { children: 'Design', isSelectable: true, isDisabled: true } }] },
         { name: 'Rating', component: Rating, columns: [{ name: 'empty · content', props: { label: 'Rate', defaultValue: 0 } }, { name: 'filled · content', props: { label: 'Rate', defaultValue: 4 } }, { name: 'read-only · content', props: { label: 'Rate', value: 3.5, isReadOnly: true } }, { name: 'disabled · quiet', props: { label: 'Rate', defaultValue: 2, isDisabled: true } }] },
         { name: 'Colour swatch', component: ColorSwatch, columns: [{ name: 'at-rest · rest', props: { color: '#6E5BFFB3', name: 'Violet' } }] }, // prismata-allow-literal: a colour a person picked, not a design value
-        { name: 'Colour swatch picker', component: ColorSwatchPicker, columns: [{ name: 'selected · dipped', props: { label: 'Colour', defaultValue: '#00A3A3', colors: ['#6E5BFF', '#00A3A3', '#F25F5C', '#F2C14E'] } }] }, // prismata-allow-literal: a colour a person picked, not a design value
+        { name: 'Colour swatch picker', component: ColorSwatchPicker, columns: [{ name: 'idle · rest', props: { label: 'Colour', defaultValue: '#6E5BFF', colors: [{ value: '#6E5BFF', name: 'Violet' }, { value: '#00A3A3', name: 'Teal' }, { value: '#F25F5C', name: 'Coral' }, { value: '#F2C14ECC', name: 'Amber' }] } }, { name: 'selected · dipped', props: { label: 'Colour', defaultValue: '#00A3A3', colors: [{ value: '#6E5BFF', name: 'Violet' }, { value: '#00A3A3', name: 'Teal' }, { value: '#F25F5C', name: 'Coral' }, { value: '#F2C14ECC', name: 'Amber' }] } }] }, // prismata-allow-literal: a colour a person picked, not a design value
       ]}
     />
   ),
 };
+
+const DAY = new CalendarDate(2026, 12, 16);
+const SPAN = { start: new CalendarDate(2026, 12, 14), end: new CalendarDate(2026, 12, 18) };
 
 export const Pickers: Story = {
   render: () => (
     <Board
       rows={[
-        { name: 'Date picker', component: DatePicker, columns: [{ name: 'idle · rest', props: { label: 'Meeting' } }, { name: 'focus · focus', props: { label: 'Meeting', state: 'focus' } }, { name: 'invalid · signal', props: { label: 'Meeting', isInvalid: true, errorMessage: SIGNAL } }, { name: 'disabled · quiet', props: { label: 'Meeting', isDisabled: true } }] },
-        { name: 'Date range picker', component: DateRangePicker, columns: [{ name: 'idle · rest', props: { label: 'Stay' } }, { name: 'disabled · quiet', props: { label: 'Stay', isDisabled: true } }] },
+        {
+          name: 'Date picker',
+          note: 'Resin surface, Haze day cells, primary-soft on the selection',
+          component: Calendar,
+          columns: [
+            { name: 'default · rest', props: { 'aria-label': 'Date' } },
+            { name: 'selected · dipped', props: { 'aria-label': 'Date', defaultValue: DAY } },
+            { name: 'unavailable · quiet', props: { 'aria-label': 'Date', isDateUnavailable: (d: CalendarDate) => d.day < 9 } },
+            { name: 'disabled · quiet', props: { 'aria-label': 'Date', isDisabled: true } },
+            { name: 'read-only · content', props: { 'aria-label': 'Date', defaultValue: DAY, isReadOnly: true } },
+          ],
+        },
+        {
+          name: 'Date range picker',
+          note: 'Primary-soft span between the endpoints',
+          component: RangeCalendar,
+          columns: [
+            { name: 'empty · content', props: { 'aria-label': 'Stay' } },
+            { name: 'complete · content', props: { 'aria-label': 'Stay', defaultValue: SPAN } },
+            { name: 'disabled · quiet', props: { 'aria-label': 'Stay', defaultValue: SPAN, isDisabled: true } },
+          ],
+        },
+        {
+          name: 'Month picker',
+          note: 'Frost panel with Haze cells',
+          component: MonthPicker,
+          columns: [
+            { name: 'at-rest · rest', props: { label: 'Month' } },
+            { name: 'selected · dipped', props: { label: 'Month', defaultValue: DAY } },
+            { name: 'disabled · quiet', props: { label: 'Month', defaultValue: DAY, isDisabled: true } },
+          ],
+        },
+        {
+          name: 'Year picker',
+          note: 'Frost panel with Haze cells',
+          component: YearPicker,
+          columns: [
+            { name: 'at-rest · rest', props: { label: 'Year' } },
+            { name: 'selected · dipped', props: { label: 'Year', defaultValue: DAY } },
+            { name: 'disabled · quiet', props: { label: 'Year', defaultValue: DAY, isDisabled: true } },
+          ],
+        },
+        {
+          name: 'Digital clock',
+          note: 'Frost panel with the times as Haze cells',
+          component: DigitalClock,
+          columns: [
+            { name: 'at-rest · rest', props: { label: 'Time' } },
+            { name: 'selected · dipped', props: { label: 'Time', defaultValue: new Time(9, 30) } },
+            { name: 'disabled · quiet', props: { label: 'Time', defaultValue: new Time(9, 30), isDisabled: true } },
+          ],
+        },
+        {
+          name: 'Date and time picker',
+          note: 'Haze field, Frost panel',
+          component: DateTimePicker,
+          columns: [
+            { name: 'at-rest · rest', props: { label: 'Meeting' } },
+            { name: 'focus · focus', props: { label: 'Meeting', state: 'focus' } },
+            { name: 'filled · content', props: { label: 'Meeting', defaultValue: new CalendarDateTime(2026, 12, 12, 9, 30) } },
+            { name: 'invalid · signal', props: { label: 'Meeting', defaultValue: new CalendarDateTime(2026, 12, 12, 9, 30), isInvalid: true, errorMessage: SIGNAL } },
+            { name: 'disabled · quiet', props: { label: 'Meeting', isDisabled: true } },
+          ],
+        },
+        {
+          name: 'Date field',
+          note: 'The pickers\' fields, closed',
+          component: DatePicker,
+          columns: [
+            { name: 'idle · rest', props: { label: 'Meeting' } },
+            { name: 'invalid · signal', props: { label: 'Meeting', isInvalid: true, errorMessage: SIGNAL } },
+          ],
+        },
+        {
+          name: 'Date range field',
+          component: DateRangePicker,
+          columns: [
+            { name: 'idle · rest', props: { label: 'Stay' } },
+            { name: 'disabled · quiet', props: { label: 'Stay', isDisabled: true } },
+          ],
+        },
       ]}
     />
   ),
 };
 
+/* The open lists and calendars, one at a time: each is a popup on its own plane. */
 export const PickerOpen: Story = {
   name: 'Date picker, open',
   render: () => <div className={styles['open']}><DatePicker label="Meeting" /></div>,
+  play: async ({ canvasElement }) => { canvasElement.querySelector('button')?.click(); },
+};
+export const RangePickerOpen: Story = {
+  name: 'Date range picker, open',
+  render: () => <div className={styles['open']}><DateRangePicker label="Stay" /></div>,
+  play: async ({ canvasElement }) => { canvasElement.querySelector('button')?.click(); },
+};
+export const DateTimePickerOpen: Story = {
+  name: 'Date and time picker, open',
+  render: () => <div className={styles['open']}><DateTimePicker label="Meeting" defaultValue={new CalendarDateTime(2026, 12, 12, 9, 30)} /></div>,
   play: async ({ canvasElement }) => { canvasElement.querySelector('button')?.click(); },
 };
 
@@ -226,15 +321,20 @@ export const SlidersAndDials: Story = {
       rows={[
         { name: 'Slider', component: Slider, columns: [{ name: 'idle · rest', props: { label: 'Volume', defaultValue: 60 } }, { name: 'disabled · quiet', props: { label: 'Volume', defaultValue: 60, isDisabled: true } }] },
         { name: 'Range slider', component: RangeSlider, columns: [{ name: 'idle · rest', props: { label: 'Price', defaultValue: [30, 75] } }, { name: 'collapsed · content', props: { label: 'Price', defaultValue: [50, 50] } }] },
-        { name: 'Colour slider', component: ColorSlider, columns: [{ name: 'idle · rest', props: { channel: 'hue', defaultValue: 'hsl(216, 100%, 50%)' } }] }, // prismata-allow-literal: a colour a person picked, not a design value
+        { name: 'Colour slider', component: ColorSlider, columns: [{ name: 'idle · rest', props: { label: 'Hue', channel: 'hue', defaultValue: 'hsb(216, 100%, 100%)' } }] }, // prismata-allow-literal: a colour a person picked, not a design value
         { name: 'Angle slider', component: AngleSlider, columns: [{ name: 'idle · rest', props: { label: 'Angle', defaultValue: 45, formatValue: (v: number) => `${v}°` } }, { name: 'disabled · quiet', props: { label: 'Angle', defaultValue: 45, isDisabled: true } }] },
         { name: 'Knob', component: Knob, columns: [{ name: 'idle · rest', props: { label: 'Level', defaultValue: 62, minValue: 0, maxValue: 100 } }, { name: 'disabled · quiet', props: { label: 'Level', defaultValue: 62, minValue: 0, maxValue: 100, isDisabled: true } }] },
         { name: 'Colour area', component: ColorArea, columns: [{ name: 'idle · rest', props: { defaultValue: 'hsb(250, 70%, 100%)' } }] },
-        { name: 'Colour wheel', component: ColorWheel, columns: [{ name: 'idle · rest', props: { defaultValue: 'hsb(250, 70%, 100%)' } }] },
+        { name: 'Colour wheel', component: ColorWheel, columns: [{ name: 'idle · rest', props: { size: 92, defaultValue: 'hsb(250, 70%, 100%)' } }] },
       ]}
     />
   ),
 };
+
+/* The library's field well around a native input, which is what a FormField wraps. */
+function ShellInput(props: React.InputHTMLAttributes<HTMLInputElement>): React.JSX.Element {
+  return <span className="pr-field-shell block"><input {...props} /></span>;
+}
 
 const FILES = [{ id: 'a', name: 'report.pdf', size: 482_000 }];
 
@@ -243,12 +343,12 @@ export const FilesAndForms: Story = {
     <Board
       rows={[
         { name: 'File input', component: FileInput, columns: [{ name: 'idle · rest', props: { label: 'Attachment' } }, { name: 'disabled · quiet', props: { label: 'Attachment', isDisabled: true } }] },
-        { name: 'Upload', component: Upload, columns: [{ name: 'selected · content', props: { label: 'Attachment', files: FILES } }, { name: 'uploading · held', props: { label: 'Attachment', files: [{ id: 'a', name: 'report.pdf', size: 482_000, progress: 0.4 }] } }, { name: 'error · signal', props: { label: 'Attachment', files: [{ id: 'a', name: 'report.pdf', size: 482_000, error: 'Too large' }] } }] },
-        { name: 'Dropzone', component: DropZone, columns: [{ name: 'idle · rest', props: { label: 'Files' } }, { name: 'invalid · signal', props: { label: 'Files', errorMessage: 'File type not accepted' } }] },
-        { name: 'Upload zone', component: UploadZone, columns: [{ name: 'with files · content', props: { label: 'Files', files: FILES } }] },
-        { name: 'Form field', component: FormField, columns: [{ name: 'default · rest', props: { label: 'Company', hint: 'As it appears on invoices', children: <input placeholder="Company name" /> } }, { name: 'required · signal', props: { label: 'Company', isRequired: true, children: <input placeholder="Company name" /> } }, { name: 'invalid · signal', props: { label: 'Company', error: 'Already registered', children: <input defaultValue="Meridian" aria-invalid="true" /> } }] },
-        { name: 'Fieldset', component: Fieldset, columns: [{ name: 'default · rest', props: { legend: 'Shipping', variant: 'panelled', children: <TextInput label="Street" placeholder="Street" /> } }] },
-        { name: 'Helper text', component: HelperText, columns: [{ name: 'default · rest', props: { children: 'We’ll never share it' } }, { name: 'invalid · signal', props: { tone: 'danger', children: 'Enter a valid email' } }] },
+        { name: 'Upload', component: Upload, columns: [{ name: 'idle · rest', props: { label: 'Attachment', files: [] } }, { name: 'selected · content', props: { label: 'Attachment', files: FILES, onRemove: () => {} } }, { name: 'uploading · held', props: { label: 'Attachment', files: [{ id: 'a', name: 'report.pdf', size: 482_000, progress: 0.4 }], onRemove: () => {} } }, { name: 'succeeded · signal', props: { label: 'Attachment', files: [{ id: 'a', name: 'report.pdf', complete: true }], onRemove: () => {} } }, { name: 'error · signal', props: { label: 'Attachment', files: [{ id: 'a', name: 'report.pdf', size: 482_000, error: 'Too large' }], onRemove: () => {} } }] },
+        { name: 'Dropzone', component: DropZone, columns: [{ name: 'idle · rest', props: { label: 'Files' } }, { name: 'uploading · held', props: { label: 'Files', isUploading: true, children: 'Uploading 2 files' } }, { name: 'rejected · signal', props: { label: 'Files', errorMessage: 'PDF files only' } }, { name: 'disabled · quiet', props: { label: 'Files', isDisabled: true } }] },
+        { name: 'Upload zone', component: UploadZone, columns: [{ name: 'with files · content', props: { label: 'Files', files: FILES, onRemove: () => {} } }] },
+        { name: 'Form field', component: FormField, columns: [{ name: 'default · rest', props: { label: 'Company', description: 'As it appears on invoices', children: <ShellInput placeholder="Company name" /> } }, { name: 'required · signal', props: { label: 'Company', isRequired: true, children: <ShellInput placeholder="Company name" /> } }, { name: 'invalid · signal', props: { label: 'Company', errorMessage: 'Already registered', children: <ShellInput defaultValue="Meridian" /> } }, { name: 'disabled · quiet', props: { label: 'Company', isDisabled: true, description: 'As it appears on invoices', children: <ShellInput placeholder="Company name" /> } }] },
+        { name: 'Fieldset', component: Fieldset, columns: [{ name: 'default · rest', props: { legend: 'Shipping', panelled: true, children: <ShellInput aria-label="Street" placeholder="Street" /> } }, { name: 'disabled · quiet', props: { legend: 'Shipping', panelled: true, isDisabled: true, children: <ShellInput aria-label="Street" placeholder="Street" /> } }, { name: 'invalid · signal', props: { legend: 'Shipping', panelled: true, children: <><ShellInput aria-label="Street" defaultValue="Rua Augusta" aria-invalid="true" /><HelperText isError>Add a postcode</HelperText></> } }] },
+        { name: 'Helper text', component: HelperText, columns: [{ name: 'default · rest', props: { children: 'We’ll never share it' } }, { name: 'error · signal', props: { isError: true, children: 'Enter a valid email' } }] },
       ]}
     />
   ),
