@@ -175,6 +175,12 @@ async function worker(): Promise<void> {
     try {
       await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });
       await page.waitForSelector('#storybook-root > *', { state: 'attached', timeout: 10_000 });
+      /* A story can act once it is drawn: open a palette, type, close it again. Text
+         measured during that is read against whatever has moved under it since. */
+      await page.waitForFunction(() => {
+        const phase = (window as unknown as { __STORYBOOK_PREVIEW__?: { currentRender?: { phase?: string } } }).__STORYBOOK_PREVIEW__?.currentRender?.phase;
+        return phase === undefined || ['completed', 'finished', 'aborted', 'errored'].includes(phase);
+      }, undefined, { timeout: 20_000 });
       await page.addStyleTag({ content: '*,*::before,*::after { transition: none !important; animation: none !important; caret-color: transparent !important; } [data-hide-text] *:not(#x) { -webkit-text-fill-color: transparent !important; text-shadow: none !important; text-decoration-color: transparent !important; } [data-hide-text] svg text, [data-hide-text] svg tspan { fill: transparent !important; }' });
       if (PLANT) await page.addStyleTag({ content: '.pr-button { color: color-mix(in srgb, var(--pr-surface), var(--pr-text) 20%) !important; }' });
       for (const palette of PALETTES) for (const mode of MODES) {

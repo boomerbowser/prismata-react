@@ -44,6 +44,7 @@
    magnifier, icon.field), its glyph the edge floor in. Held, the ring stands
    where the glyph does. */
 .field {
+  flex: none;
   display: flex;
   align-items: center;
   min-block-size: 50px; /* prismata-allow-literal: icon.field, the well that holds its 1.5x glyph */
@@ -70,11 +71,26 @@
   &::placeholder { color: var(--pr-muted); }
 }
 
-/* The results sit the nest floor under the well and run its width. Core's
-   drawn scroll area holds them (`DrawnScroll`). */
+/* Core's drawn scroll area (`DrawnScroll`) holds the results. It reaches the reading
+   fill's own edges, 14 further out than the rows, so a raised row's shadow is not cut
+   off and the bar has room beside the rows. In a short window it is the part that
+   gives way, and the keys stay inside the panel. */
+.region {
+  --_out: calc(var(--pr-floor-nest) - 2px); /* prismata-allow-literal: from the content to the fill's edge, core's 30 less its 16 */
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-block-size: 0;
+  margin-inline: calc(-1 * var(--_out));
+  margin-block-end: calc(-1 * var(--pr-floor-nest));
+}
+.region > :global(.pr-scroll-area-viewport) { min-block-size: 0; }
+
+/* The results sit the nest floor under the well and run its width. */
 .results {
   margin-block-start: var(--pr-floor-nest);
-  padding: 0;
+  padding-inline: var(--_out);
+  padding-block-end: var(--pr-floor-nest);
   outline: none;
 }
 
@@ -85,6 +101,7 @@
 
 /* The list holds focus on behalf of its active row, so the ring belongs to the
    row and not to the box around it. */
+.region:not([data-scroll-area='none']) .results { padding-inline-end: calc(var(--_out) + var(--pr-floor-corner)); }
 .results { @include overlay.composite-focus; }
 
 .section { display: block; }
@@ -137,6 +154,8 @@
 
 /* The keys, at the foot: two short captions the text-edge floor in. */
 .hints {
+  position: relative;
+  flex: none;
   display: flex;
   padding: var(--pr-floor-nest) calc(var(--pr-floor-text-edge) - var(--pr-floor-nest)) 0;
   font-size: var(--pr-text-caption-size);
