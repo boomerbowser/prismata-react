@@ -37,6 +37,7 @@ import prismataFlat from '@prismata/core/flat' with { type: 'json' };
 import { cx } from '../../styles/cx.js';
 import { FieldGroupShell } from '../FormField/FieldShell.js';
 import { useChangeMotion, entered } from '../../motion/useChangeMotion.js';
+import { ErrorText } from '../FormField/Message.js';
 import styles from './ColorPicker.module.scss';
 
 function toColour(colour: string | Color | undefined): Color | null {
@@ -119,7 +120,7 @@ export function ColorInput({
       {description ? (
         <Text slot="description" className={cx(styles['description'])}>{description}</Text>
       ) : null}
-      {errorMessage ? <span role="alert" className={cx(styles['error'])}>{errorMessage}</span> : null}
+      {errorMessage ? <ErrorText role="alert">{errorMessage}</ErrorText> : null}
       </>
       )}
     </ColorField>

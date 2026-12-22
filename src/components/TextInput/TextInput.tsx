@@ -19,12 +19,12 @@ import {
   Label,
   Input,
   Text,
-  FieldError,
   type TextFieldProps as AriaTextFieldProps,
 } from 'react-aria-components';
 import { cx } from '../../styles/cx.js';
 import { FieldShell } from '../FormField/FieldShell.js';
 import { declaredInvalid } from '../FormField/useInvalidMotion.js';
+import { ErrorMessage } from '../FormField/Message.js';
 import styles from './TextInput.module.scss';
 
 export interface TextInputProps extends Omit<AriaTextFieldProps, 'className' | 'style' | 'children'> {
@@ -78,7 +78,7 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function T
               it from native validation and from a `Form`'s errors, so a required
               field left empty explains itself without the caller wiring
               anything. */}
-          <FieldError className={cx(styles['error'])}>{errorMessage}</FieldError>
+          <ErrorMessage>{errorMessage}</ErrorMessage>
         </>
       )}
     </AriaTextField>

@@ -21,6 +21,7 @@
 import { useCallback, useId, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { cx } from '../../styles/cx.js';
 import { useFieldMotion } from '../FormField/useInvalidMotion.js';
+import { ErrorText } from '../FormField/Message.js';
 import styles from './PinInput.module.scss';
 import { useDistributedErrors } from '../FormField/useDistributedErrors.js';
 import { FormValue } from '../FormField/FormValue.js';
@@ -154,7 +155,7 @@ export function PinInput({
       ) : null}
       <FormValue name={name} value={current} />
       {validation.message ? (
-        <span id={errorId} role="alert" className={cx(styles['error'])}>{validation.message}</span>
+        <ErrorText id={errorId} role="alert">{validation.message}</ErrorText>
       ) : null}
     </div>
   );

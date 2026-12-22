@@ -28,14 +28,14 @@ import {
   TimeField,
   DatePicker as AriaDatePicker, DateRangePicker as AriaDateRangePicker,
   Calendar, RangeCalendar,
-  Label, Button,  Dialog, Text, FieldError,
-  type DateValue,
+  Label, Button,  Dialog, Text, type DateValue,
 } from 'react-aria-components';
 import { CalendarBody } from '../Calendar/CalendarBody.js';
 import { cx } from '../../styles/cx.js';
 import { ArrivingPopover } from '../../overlays/ArrivingPopover.js';
 import { declaredInvalid } from '../FormField/useInvalidMotion.js';
 import { FieldGroupShell } from '../FormField/FieldShell.js';
+import { ErrorMessage } from '../FormField/Message.js';
 import styles from './DatePicker.module.scss';
 
 const CalendarIcon = (
@@ -89,7 +89,7 @@ export function DateInput({
         {segments}
       </FieldGroupShell>
       {description ? <Text slot="description" className={cx(styles['description'])}>{description}</Text> : null}
-      <FieldError className={cx(styles['error'])}>{errorMessage}</FieldError>
+      <ErrorMessage>{errorMessage}</ErrorMessage>
       </>
       )}
     </DateField>
@@ -120,7 +120,7 @@ export function TimeInput({
           whatever the source of the error. */}
       <FieldGroupShell isInvalid={isInvalid} className={cx(styles['shell'], 'pr-field-shell block')}>{segments}</FieldGroupShell>
       {description ? <Text slot="description" className={cx(styles['description'])}>{description}</Text> : null}
-      <FieldError className={cx(styles['error'])}>{errorMessage}</FieldError>
+      <ErrorMessage>{errorMessage}</ErrorMessage>
       </>
       )}
     </TimeField>
@@ -149,7 +149,7 @@ export function DatePicker({
         <Button className={cx(styles['trigger'], 'pr-bare')}>{CalendarIcon}</Button>
       </FieldGroupShell>
       {description ? <Text slot="description" className={cx(styles['description'])}>{description}</Text> : null}
-      <FieldError className={cx(styles['error'])}>{errorMessage}</FieldError>
+      <ErrorMessage>{errorMessage}</ErrorMessage>
       <ArrivingPopover recipe="menu-in" exit="menu-out" className={cx(styles['popover'], 'pr-frost reading')}>
         <Dialog>
           <Calendar {...(isDateUnavailable ? { isDateUnavailable } : {})}>
@@ -204,7 +204,7 @@ export function DateRangePicker({
         <Button className={cx(styles['trigger'], 'pr-bare')}>{CalendarIcon}</Button>
       </FieldGroupShell>
       {description ? <Text slot="description" className={cx(styles['description'])}>{description}</Text> : null}
-      <FieldError className={cx(styles['error'])}>{errorMessage}</FieldError>
+      <ErrorMessage>{errorMessage}</ErrorMessage>
       <ArrivingPopover recipe="menu-in" exit="menu-out" className={cx(styles['popover'], 'pr-frost reading')}>
         <Dialog>
           <RangeCalendar {...(isDateUnavailable ? { isDateUnavailable } : {})}>

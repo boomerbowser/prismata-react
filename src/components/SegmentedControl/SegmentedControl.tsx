@@ -15,11 +15,12 @@
  */
 import type { ReactNode } from 'react';
 import {
-  RadioGroup, Radio, Label, Text, FieldError, type RadioGroupProps,
+  RadioGroup, Radio, Label, Text, type RadioGroupProps,
 } from 'react-aria-components';
 import { cx } from '../../styles/cx.js';
 import { useTravelMotion } from '../../motion/useTravelMotion.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
+import { ErrorMessage } from '../FormField/Message.js';
 import styles from './SegmentedControl.module.scss';
 
 export interface SegmentedOption {
@@ -68,7 +69,7 @@ export function SegmentedControl({
       {description ? (
         <Text slot="description" className={cx(styles['description'])}>{description}</Text>
       ) : null}
-      <FieldError className={cx(styles['error'])}>{errorMessage}</FieldError>
+      <ErrorMessage>{errorMessage}</ErrorMessage>
     </RadioGroup>
   );
 }

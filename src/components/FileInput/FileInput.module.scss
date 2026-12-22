@@ -86,9 +86,8 @@
 .remove:hover { color: var(--pr-text); background: var(--pr-surface); }
 .remove svg { inline-size: $pr-icon-size; block-size: $pr-icon-size; }
 
-.description, .error { @include field.message; }
+.description { @include field.message; }
 .description { color: var(--pr-muted); }
-.error { color: var(--pr-danger-ink); font-weight: 700; }
 
 @media (forced-colors: active) {
   .zone { border-color: CanvasText; }

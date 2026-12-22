@@ -29,10 +29,8 @@
 }
 
 .cell:focus { outline: none; }
-.well[data-invalid] { border-color: var(--pr-danger-ink); }
 
-.description, .error { @include field.message; }
+.description { @include field.message; }
 .description { color: var(--pr-muted); }
-.error { color: var(--pr-danger-ink); font-weight: 700; }
 
 .field[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }

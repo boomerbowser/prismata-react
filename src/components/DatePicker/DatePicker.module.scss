@@ -34,12 +34,6 @@
 }
 
 .segment[data-focused] { background: var(--pr-primary-soft); color: var(--pr-on-primary-soft); }
-/* Two selectors for one state. The shell carries `data-invalid` when this
-   component set it. The field wrapper carries it when React Aria worked it out,
-   from a native constraint or an error a `Form` distributed from a server.
-   Both are styled, so a field announced as invalid is also drawn as invalid. */
-.shell[data-invalid],
-.field[data-invalid] .shell { border-color: var(--pr-danger-ink); }
 
 .trigger { @include field.inline-action; }
 .trigger svg { inline-size: $pr-icon-size; block-size: $pr-icon-size; }
@@ -58,9 +52,8 @@
    `CalendarBody` inside its popover, which already carries the material, so
    nothing about the grid is duplicated here. */
 
-.description, .error { @include field.message; }
+.description { @include field.message; }
 .description { color: var(--pr-muted); }
-.error { color: var(--pr-danger-ink); font-weight: 700; }
 
 .field[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
 

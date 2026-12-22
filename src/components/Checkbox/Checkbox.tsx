@@ -21,8 +21,7 @@ import { forwardRef, useEffect, useRef, type ReactNode } from 'react';
 import {
   Checkbox as AriaCheckbox, CheckboxGroup as AriaCheckboxGroup,
   Radio as AriaRadio, RadioGroup as AriaRadioGroup,
-  Label, Text, FieldError,
-  type CheckboxProps as AriaCheckboxProps,
+  Label, Text, type CheckboxProps as AriaCheckboxProps,
   type CheckboxGroupProps as AriaCheckboxGroupProps,
   type RadioProps as AriaRadioProps,
   type RadioGroupProps as AriaRadioGroupProps,
@@ -31,6 +30,8 @@ import { cx } from '../../styles/cx.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { declaredInvalid } from '../FormField/useInvalidMotion.js';
 import { FieldShell } from '../FormField/FieldShell.js';
+import { ChoiceBox } from './ChoiceBox.js';
+import { ErrorMessage } from '../FormField/Message.js';
 import styles from './Checkbox.module.scss';
 
 /* Plays `check` when the value becomes true and `check-off` when it returns to
@@ -57,18 +58,6 @@ function ChoiceMotion({ isSelected, play }: {
   return null;
 }
 
-const CheckMark = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true" className={cx(styles['mark'])}>
-    <path d="M5 13l4 4L19 7" />
-  </svg>
-);
-
-const DashMark = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true" className={cx(styles['mark'])}>
-    <path d="M6 12h12" />
-  </svg>
-);
-
 export interface CheckboxProps extends Omit<AriaCheckboxProps, 'className' | 'style' | 'children'> {
   children?: ReactNode;
   className?: string;
@@ -82,15 +71,19 @@ export const Checkbox = forwardRef<HTMLLabelElement, CheckboxProps>(function Che
   const [scope, play] = useMotion();
   return (
     <AriaCheckbox {...props} ref={ref} className={cx(styles['choice'], className)}>
-      {({ isIndeterminate, isSelected }) => (
+      {({ isIndeterminate, isSelected, isInvalid }) => (
         <>
-          <span ref={scope as never} className={cx('pr-choice', styles['box'])}>
-            {/* Prismata's own checkbox: the Resin box with a well inside it,
-                outlined in the primary until it is checked, then filled with
-                the mark. Driven by React Aria's state and not by a class, so
-                the drawn mark and the announced one cannot disagree. */}
-            <span className={styles['well']}>{isIndeterminate ? DashMark : CheckMark}</span>
-          </span>
+          {/* Prismata's own checkbox: core's Resin box, its dipped Haze well, the
+              selected tint and the mark over it. Driven by React Aria's state and
+              not by a class, so the drawn mark and the announced one cannot
+              disagree. */}
+          <ChoiceBox
+            ref={scope as never}
+            kind="checkbox"
+            isSelected={isSelected}
+            isIndeterminate={isIndeterminate}
+            isInvalid={isInvalid}
+          />
           <span>{children}</span>
           <ChoiceMotion isSelected={isSelected} play={play} />
         </>
@@ -111,11 +104,9 @@ export const Radio = forwardRef<HTMLLabelElement, RadioProps>(function Radio(
   const [scope, play] = useMotion();
   return (
     <AriaRadio {...props} ref={ref} className={cx(styles['choice'], className)}>
-      {({ isSelected }) => (
+      {({ isSelected, isInvalid }) => (
         <>
-          <span ref={scope as never} className={cx('pr-choice radio', styles['box'], styles['circle'])}>
-            <span className={cx(styles['well'], styles['round'])} />
-          </span>
+          <ChoiceBox ref={scope as never} kind="radio" isSelected={isSelected} isInvalid={isInvalid} />
           <span>{children}</span>
           <ChoiceMotion isSelected={isSelected} play={play} />
         </>
@@ -161,7 +152,7 @@ export function CheckboxGroup({
       ) : null}
       {/* The error describes the set. "Choose at least one" attached to the
           first checkbox would describe only that checkbox. */}
-      <FieldError className={cx(styles['error'])}>{errorMessage}</FieldError>
+      <ErrorMessage>{errorMessage}</ErrorMessage>
       </>
       )}
     </AriaCheckboxGroup>
@@ -193,7 +184,7 @@ export function RadioGroup({
       {description ? (
         <Text slot="description" className={cx(styles['description'])}>{description}</Text>
       ) : null}
-      <FieldError className={cx(styles['error'])}>{errorMessage}</FieldError>
+      <ErrorMessage>{errorMessage}</ErrorMessage>
       </>
       )}
     </AriaRadioGroup>

@@ -20,20 +20,17 @@
 import type { ReactNode } from 'react';
 import {
   ComboBox as AriaComboBox, Label, Input, Button,  ListBox, ListBoxItem,
-  Text, FieldError,
-  type ComboBoxProps as AriaComboBoxProps,
+  Text, type ComboBoxProps as AriaComboBoxProps,
 } from 'react-aria-components';
 import { cx } from '../../styles/cx.js';
 import { ArrivingPopover } from '../../overlays/ArrivingPopover.js';
+import { DrawnScroll } from '../ScrollArea/DrawnScroll.js';
+import { Glyph } from '../../icons/Glyph.js';
+import { OptionContent, optionClass } from '../FormField/OptionRow.js';
 import { declaredInvalid } from '../FormField/useInvalidMotion.js';
 import { FieldGroupShell } from '../FormField/FieldShell.js';
+import { ErrorMessage } from '../FormField/Message.js';
 import styles from './ComboBox.module.scss';
-
-const ChevronIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M6 9l6 6 6-6" />
-  </svg>
-);
 
 export interface ComboBoxOption {
   value: string;
@@ -94,38 +91,48 @@ function Field({
         {/* Focus never leaves this input. The highlighted row is named through
             `aria-activedescendant`, which React Aria maintains. */}
         <Input className={cx(styles['control'])} {...(placeholder ? { placeholder } : {})} />
-        <Button className={cx(styles['trigger'], 'pr-bare')}>{ChevronIcon}</Button>
+        <Button className={cx(styles['trigger'], 'pr-bare')}><Glyph name="chevron" /></Button>
       </FieldGroupShell>
       {description ? (
         <Text slot="description" className={cx(styles['description'])}>{description}</Text>
       ) : null}
-      <FieldError className={cx(styles['error'])}>{errorMessage}</FieldError>
-      <ArrivingPopover recipe="popover-in" exit="popover-out" className={cx(styles['popover'], 'pr-frost', 'pr-scroll-frost', 'pr-scroll-contain')}>
+      <ErrorMessage>{errorMessage}</ErrorMessage>
+      <ArrivingPopover recipe="popover-in" exit="popover-out" className={cx(styles['popover'], 'pr-frost')}>
         {isLoading ? (
           /* In words. A reader who cannot see a spinner would get no sign that
              anything is happening. */
           <div role="status" aria-live="polite" className={cx(styles['state'])}>Loading suggestions</div>
         ) : (
-          <ListBox
-            className={cx(styles['list'])}
-            renderEmptyState={() => (
-              <div className={cx(styles['state'])}>{emptyMessage}</div>
-            )}
-          >
-            {(option: ComboBoxOption) => (
-              <ListBoxItem
-                id={option.value}
-                textValue={option.label}
-                isDisabled={option.isDisabled ?? false}
-                className={cx(styles['option'])}
+          <DrawnScroll maxBlockSize="40vh">
+            {(viewport) => (
+              <ListBox
+                className={cx(viewport.className, styles['list'])}
+                renderEmptyState={() => (
+                  <div className={cx(styles['state'])}>{emptyMessage}</div>
+                )}
               >
-                <span>{option.label}</span>
-                {option.description ? (
-                  <span className={cx(styles['optionDescription'])}>{option.description}</span>
-                ) : null}
-              </ListBoxItem>
+                {(option: ComboBoxOption) => (
+                  <ListBoxItem
+                    id={option.value}
+                    textValue={option.label}
+                    isDisabled={option.isDisabled ?? false}
+                    className={(state) => optionClass(styles['option'], state)}
+                  >
+                    {({ isSelected }) => (
+                      <OptionContent isSelected={isSelected} checkClassName={styles['check']}>
+                        <span className={cx(styles['optionText'])}>
+                          <span>{option.label}</span>
+                          {option.description ? (
+                            <span className={cx(styles['optionDescription'])}>{option.description}</span>
+                          ) : null}
+                        </span>
+                      </OptionContent>
+                    )}
+                  </ListBoxItem>
+                )}
+              </ListBox>
             )}
-          </ListBox>
+          </DrawnScroll>
         )}
       </ArrivingPopover>
       </>

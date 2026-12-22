@@ -13,27 +13,27 @@
  * enforce it on most platforms. Prismata owns the shell around it and keeps the
  * platform's disclosure arrow uncovered.
  *
- * `Select` is React Aria's listbox, where selection is label weight and never a
- * check mark. In Prismata a check mark means validated or informational. The
- * popover is Frost, because a transient overlay is Frost and never Resin.
+ * `Select` is React Aria's listbox. The selected option carries a check at its
+ * end, which is the one place a check marks a choice (core 5.1.0); the option
+ * under the pointer or the keyboard is a Haze pill. The popover is Frost,
+ * because a transient overlay is Frost and never Resin, and its list scrolls in
+ * core's drawn scroll area. A native select's popup belongs to the platform, so
+ * its scrolling cannot be reached from here.
  */
 import { forwardRef, useId, type ReactNode, type SelectHTMLAttributes } from 'react';
 import {
   Select as AriaSelect, SelectValue, Label,  ListBox, ListBoxItem,
-  Text, FieldError,
-  type SelectProps as AriaSelectProps,
+  Text, type SelectProps as AriaSelectProps,
 } from 'react-aria-components';
 import { cx } from '../../styles/cx.js';
 import { ArrivingPopover } from '../../overlays/ArrivingPopover.js';
+import { DrawnScroll } from '../ScrollArea/DrawnScroll.js';
+import { Glyph } from '../../icons/Glyph.js';
+import { OptionContent, optionClass } from '../FormField/OptionRow.js';
 import { declaredInvalid } from '../FormField/useInvalidMotion.js';
 import { FieldButtonShell } from '../FormField/FieldShell.js';
+import { ErrorMessage, ErrorText } from '../FormField/Message.js';
 import styles from './Select.module.scss';
-
-const ChevronIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M6 9l6 6 6-6" />
-  </svg>
-);
 
 export interface SelectOption {
   value: string;
@@ -63,7 +63,7 @@ export function Select({
       <Label className={cx(styles['label'])}>{label}</Label>
       {/* The validity React Aria resolved, not the one the caller declared, so a
           server's rejection moves the field exactly as a local rule would. */}
-      <FieldButtonShell isInvalid={isInvalid} className={cx(styles['shell'], 'pr-field-shell block', styles['trigger'])}>
+      <FieldButtonShell isInvalid={isInvalid} className={cx(styles['shell'], 'pr-field-shell block')} triggerClassName={cx(styles['trigger'])}>
         <SelectValue className={cx(styles['value'])}>
           {({ selectedText, isPlaceholder }) => (
             <span className={cx(isPlaceholder ? styles['placeholder'] : undefined)}>
@@ -71,26 +71,33 @@ export function Select({
             </span>
           )}
         </SelectValue>
-        <span className={cx(styles['disclosure'])} aria-hidden="true">{ChevronIcon}</span>
+        <span className={cx(styles['disclosure'])} aria-hidden="true"><Glyph name="chevron" /></span>
       </FieldButtonShell>
       {description ? (
         <Text slot="description" className={cx(styles['description'])}>{description}</Text>
       ) : null}
-      <FieldError className={cx(styles['error'])}>{errorMessage}</FieldError>
+      <ErrorMessage>{errorMessage}</ErrorMessage>
       {/* Frost: a transient overlay is Frost, never Resin. */}
-      <ArrivingPopover recipe="menu-in" exit="menu-out" className={cx(styles['popover'], 'pr-frost', 'pr-scroll-frost', 'pr-scroll-contain')}>
-        <ListBox items={options} className={cx(styles['list'])}>
-          {(option) => (
-            <ListBoxItem
-              id={option.value}
-              textValue={typeof option.label === 'string' ? option.label : option.value}
-              isDisabled={option.isDisabled ?? false}
-              className={cx(styles['option'])}
-            >
-              {option.label}
-            </ListBoxItem>
+      <ArrivingPopover recipe="menu-in" exit="menu-out" className={cx(styles['popover'], 'pr-frost')}>
+        {/* Core's drawn scrollbar, on the list that scrolls. */}
+        <DrawnScroll maxBlockSize="40vh">
+          {(viewport) => (
+            <ListBox items={options} className={cx(viewport.className, styles['list'])}>
+              {(option) => (
+                <ListBoxItem
+                  id={option.value}
+                  textValue={typeof option.label === 'string' ? option.label : option.value}
+                  isDisabled={option.isDisabled ?? false}
+                  className={(state) => optionClass(styles['option'], state)}
+                >
+                  {({ isSelected }) => (
+                    <OptionContent isSelected={isSelected} checkClassName={styles['check']}>{option.label}</OptionContent>
+                  )}
+                </ListBoxItem>
+              )}
+            </ListBox>
           )}
-        </ListBox>
+        </DrawnScroll>
       </ArrivingPopover>
       </>
       )}
@@ -131,7 +138,7 @@ export const NativeSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(fun
   return (
     <div className={cx(styles['field'], className)}>
       <label htmlFor={fieldId} className={cx(styles['label'])}>{label}</label>
-      <div className={cx(styles['shell'], 'pr-field-shell block')} {...(invalid ? { 'data-invalid': true } : {})}>
+      <div className={cx(styles['shell'], 'pr-field-shell block')} {...(invalid ? { 'data-invalid': true, 'data-prismata-signal': 'danger' } : {})}>
         {/* `appearance: auto` keeps the platform's own disclosure, and the
             trailing padding leaves room for it so nothing is drawn over it. */}
         <select
@@ -146,7 +153,7 @@ export const NativeSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(fun
         </select>
       </div>
       {description ? <span id={descriptionId} className={cx(styles['description'])}>{description}</span> : null}
-      {errorMessage ? <span id={errorId} role="alert" className={cx(styles['error'])}>{errorMessage}</span> : null}
+      {errorMessage ? <ErrorText id={errorId} role="alert">{errorMessage}</ErrorText> : null}
     </div>
   );
 });

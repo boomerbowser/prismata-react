@@ -22,6 +22,7 @@ import { forwardRef, useId, useState, type ReactNode } from 'react';
 import { IMaskInput } from 'react-imask';
 import { cx } from '../../styles/cx.js';
 import { useFieldMotion } from '../FormField/useInvalidMotion.js';
+import { ErrorText } from '../FormField/Message.js';
 import styles from '../TextInput/TextInput.module.scss';
 import { useDistributedErrors } from '../FormField/useDistributedErrors.js';
 
@@ -107,7 +108,7 @@ export const MaskInput = forwardRef<HTMLInputElement, MaskInputProps>(function M
         <span id={descriptionId} className={cx(styles['description'])}>{description}</span>
       ) : null}
       {validation.message ? (
-        <span id={errorId} role="alert" className={cx(styles['error'])}>{validation.message}</span>
+        <ErrorText id={errorId} role="alert">{validation.message}</ErrorText>
       ) : null}
     </div>
   );

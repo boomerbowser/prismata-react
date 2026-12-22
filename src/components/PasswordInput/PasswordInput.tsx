@@ -22,12 +22,13 @@
  */
 import { forwardRef, useState, type ReactNode } from 'react';
 import {
-  TextField as AriaTextField, Label, Input, Button, Text, FieldError,
-  type TextFieldProps as AriaTextFieldProps,
+  TextField as AriaTextField, Label, Input, Button, Text, type TextFieldProps as AriaTextFieldProps,
 } from 'react-aria-components';
 import { cx } from '../../styles/cx.js';
 import { declaredInvalid } from '../FormField/useInvalidMotion.js';
 import { FieldGroupShell } from '../FormField/FieldShell.js';
+import { ErrorMessage } from '../FormField/Message.js';
+import { Glyph } from '../../icons/Glyph.js';
 import styles from './PasswordInput.module.scss';
 
 /** What the product decided about the value. Prismata renders it and scores nothing. */
@@ -59,14 +60,6 @@ const TONE_COLOUR: Record<NonNullable<PasswordStrength['tone']>, string> = {
   success: 'var(--pr-success-ink)',
   neutral: 'var(--pr-muted)',
 };
-
-const EyeIcon = ({ open }: { open: boolean }) => (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z" />
-    <circle cx="12" cy="12" r="3" />
-    {open ? null : <path d="M4 20L20 4" />}
-  </svg>
-);
 
 export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(function PasswordInput(
   { label, description, errorMessage, placeholder, reveals = 'the password', strength, className, style, ...props },
@@ -103,7 +96,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(fu
           onPress={() => setRevealed((was) => !was)}
           className={cx(styles['inlineAction'], 'pr-bare')}
         >
-          <EyeIcon open={revealed} />
+          <Glyph name={revealed ? 'eye-off' : 'eye'} />
         </Button>
       </FieldGroupShell>
       {strength ? (
@@ -124,7 +117,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(fu
       {description ? (
         <Text slot="description" className={cx(styles['description'])}>{description}</Text>
       ) : null}
-      <FieldError className={cx(styles['error'])}>{errorMessage}</FieldError>
+      <ErrorMessage>{errorMessage}</ErrorMessage>
       </>
       )}
     </AriaTextField>

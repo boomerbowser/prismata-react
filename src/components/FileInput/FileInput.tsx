@@ -30,6 +30,7 @@ import { useChangeMotion } from '../../motion/useChangeMotion.js';
 import { ListPresence, PresenceItem } from '../../motion/ListPresence.js';
 import { Button } from '../Button/Button.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
+import { ErrorText } from '../FormField/Message.js';
 import styles from './FileInput.module.scss';
 
 const UploadIcon = (
@@ -97,7 +98,7 @@ export function FileInput({
         <Button>{chooseLabel}</Button>
       </FileTrigger>
       {description ? <span className={cx(styles['description'])}>{description}</span> : null}
-      {errorMessage ? <span role="alert" className={cx(styles['error'])}>{errorMessage}</span> : null}
+      {errorMessage ? <ErrorText role="alert">{errorMessage}</ErrorText> : null}
     </div>
   );
 }
@@ -162,7 +163,7 @@ export function DropZone({
         </FileTrigger>
       </AriaDropZone>
       {description ? <span className={cx(styles['description'])}>{description}</span> : null}
-      {errorMessage ? <span role="alert" className={cx(styles['error'])}>{errorMessage}</span> : null}
+      {errorMessage ? <ErrorText role="alert">{errorMessage}</ErrorText> : null}
     </div>
   );
 }

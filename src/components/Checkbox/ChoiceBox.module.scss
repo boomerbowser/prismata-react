@@ -1,0 +1,47 @@
+@use '../../styles/tokens' as *;
+
+/* The mark over core's tinted well, as core draws it on a native input: a check
+   of 14px at weight 800, a 10px by 2px dash, a 10px dot, all in
+   on-primary-soft. The box, the well and the tint are `.pr-choice`'s. */
+
+.box { /* the mark sits in the box's one grid cell, over the well */ }
+
+/* Keyboard focus, on the box: React Aria marks the label it is in. */
+:global([data-focus-visible]) > .box {
+  outline: $pr-focus-core-width solid var(--pr-focus-core);
+  outline-offset: $pr-focus-core-offset;
+}
+
+.check {
+  display: grid;
+  place-items: center;
+  inline-size: 14px; /* prismata-allow-literal: core's native checkbox mark */
+  block-size: 14px; /* prismata-allow-literal: core's native checkbox mark */
+  color: var(--pr-on-primary-soft);
+}
+
+.check svg {
+  inline-size: 14px; /* prismata-allow-literal: core's native checkbox mark */
+  block-size: 14px; /* prismata-allow-literal: core's native checkbox mark */
+  margin: 0;
+}
+
+.dash {
+  inline-size: 10px; /* prismata-allow-literal: core's native indeterminate bar */
+  block-size: 2px; /* prismata-allow-literal: core's native indeterminate bar */
+  border-radius: 1px; /* prismata-allow-literal: core's native indeterminate bar */
+  background: var(--pr-on-primary-soft);
+}
+
+.dot {
+  inline-size: 10px; /* prismata-allow-literal: core's native radio dot */
+  block-size: 10px; /* prismata-allow-literal: core's native radio dot */
+  border-radius: 50%;
+  background: var(--pr-on-primary-soft);
+}
+
+@media (forced-colors: active) {
+  :global([data-focus-visible]) > .box { outline-color: Highlight; }
+  .check, .dash, .dot { forced-color-adjust: none; color: CanvasText; }
+  .dash, .dot { background: CanvasText; }
+}

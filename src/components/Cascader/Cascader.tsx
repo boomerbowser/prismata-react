@@ -26,19 +26,11 @@ import { cx } from '../../styles/cx.js';
 import { ArrivingPopover } from '../../overlays/ArrivingPopover.js';
 import { useFieldMotion } from '../FormField/useInvalidMotion.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
+import { DrawnScroll } from '../ScrollArea/DrawnScroll.js';
+import { Glyph } from '../../icons/Glyph.js';
+import { optionClass } from '../FormField/OptionRow.js';
+import { ErrorText } from '../FormField/Message.js';
 import styles from './Cascader.module.scss';
-
-const ChevronIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M9 6l6 6-6 6" />
-  </svg>
-);
-
-const DownIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M6 9l6 6 6-6" />
-  </svg>
-);
 
 export interface CascaderNode {
   value: string;
@@ -135,24 +127,30 @@ export function Cascader({
     <div className={cx(styles['field'], className)}>
       <span id={labelId} className={cx(styles['label'])}>{label}</span>
       <DialogTrigger>
-        <Button
+        <div
           ref={shellScope as never}
-          aria-labelledby={labelId}
-          isDisabled={isDisabled}
           onFocus={() => { void playShell('field-focus'); }}
-          {...(isInvalid ? { 'data-invalid': true } : {})}
-          className={cx(styles['shell'], 'pr-field-shell block', styles['trigger'])}
+          {...(isInvalid ? { 'data-invalid': true, 'data-prismata-signal': 'danger' } : {})}
+          className={cx(styles['shell'], 'pr-field-shell block')}
         >
-          <span className={cx(styles['value'], shown ? undefined : styles['placeholder'])}>
-            {shown || placeholder}
-          </span>
-          <span className={cx(styles['disclosure'])} aria-hidden="true">{DownIcon}</span>
-        </Button>
-        <ArrivingPopover recipe="menu-in" exit="menu-out" className={cx(styles['popover'], 'pr-frost reading')}>
-          <Dialog aria-labelledby={labelId}>
+          <Button
+            aria-labelledby={labelId}
+            isDisabled={isDisabled}
+            {...(isInvalid ? { 'data-invalid': true } : {})}
+            className={cx(styles['trigger'])}
+          >
+            <span className={cx(styles['value'], shown ? undefined : styles['placeholder'])}>
+              {shown || placeholder}
+            </span>
+            <span className={cx(styles['disclosure'])} aria-hidden="true"><Glyph name="chevron" /></span>
+          </Button>
+        </div>
+        <ArrivingPopover recipe="menu-in" exit="menu-out" className={cx(styles['popover'], 'pr-frost')}>
+          <Dialog aria-labelledby={labelId} className={cx(styles['columns'])}>
             {columns.map((column, depth) => (
+              <DrawnScroll key={depth} maxBlockSize="40vh" className={cx(styles['scroll'])}>
+              {(viewport) => (
               <ListBox
-                key={depth}
                 aria-label={columnName(depth)}
                 items={column}
                 selectionMode="single"
@@ -163,7 +161,7 @@ export function Cascader({
                   set([...path.slice(0, depth), String(chosen)]);
                 }}
                 disabledKeys={column.filter((node) => node.isDisabled).map((node) => node.value)}
-                className={cx(styles['column'], 'pr-scroll-frost', 'pr-scroll-contain')}
+                className={cx(viewport.className, styles['column'])}
               >
                 {(node: CascaderNode) => {
                   const isBranch = Boolean(node.children?.length);
@@ -173,7 +171,7 @@ export function Cascader({
                       /* `textValue` keeps typeahead on the label alone, so typing
                          "Uni" still finds it. */
                       textValue={node.label}
-                      className={cx(styles['option'])}
+                      className={(state) => optionClass(styles['option'], state)}
                     >
                       <span>{node.label}</span>
                       {/* A branch says in its name that it opens something, so
@@ -184,19 +182,21 @@ export function Cascader({
                       {isBranch ? (
                         <>
                           <VisuallyHidden as="span">, opens a further list</VisuallyHidden>
-                          <span className={cx(styles['branch'])} aria-hidden="true">{ChevronIcon}</span>
+                          <span className={cx(styles['branch'])} aria-hidden="true"><Glyph name="chevron-right" size={27} /></span>
                         </>
                       ) : null}
                     </ListBoxItem>
                   );
                 }}
               </ListBox>
+              )}
+              </DrawnScroll>
             ))}
           </Dialog>
         </ArrivingPopover>
       </DialogTrigger>
       {description ? <span className={cx(styles['description'])}>{description}</span> : null}
-      {errorMessage ? <span role="alert" className={cx(styles['error'])}>{errorMessage}</span> : null}
+      {errorMessage ? <ErrorText role="alert">{errorMessage}</ErrorText> : null}
     </div>
   );
 }
