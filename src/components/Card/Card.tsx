@@ -6,6 +6,9 @@
  * Prismata's catalogue assigns Card no recipe, and the library must not add
  * motion the design system did not specify.
  *
+ * It is Frost with a raised Haze reading fill inside it, as the baseline draws a
+ * card that is read.
+ *
  * It renders a `section` when given an accessible name and a `div` otherwise,
  * because a landmark without a name is noise in a screen reader's landmark list.
  */
@@ -33,7 +36,7 @@ export const Card = forwardRef<HTMLElement, CardProps>(function Card(
 ) {
   const named = Boolean(props['aria-label'] ?? props['aria-labelledby']);
   const Element = named ? 'section' : 'div';
-  const classes = cx(styles['card'], 'pr-haze', className);
+  const classes = cx(styles['card'], 'pr-frost reading', className);
 
   /* In a product's `ListPresence`, this arrives with `list-in` when it is
      added and leaves with `list-out` when it is removed. Anywhere else it

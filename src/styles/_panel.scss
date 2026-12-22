@@ -1,0 +1,32 @@
+@use 'tokens' as *;
+
+/* The panel the board draws around content that is read (build.js cardCell,
+ * statCell, descriptionCell): Frost, with a raised Haze reading fill the nest
+ * floor in. The words start the text-edge floor from the fill's side and the
+ * edge floor from its top.
+ *
+ * The element wears core's `.pr-frost.reading`, which draws both. This sets how
+ * far in the fill sits, and gives it the raised shadow the board has it in.
+ */
+@mixin reading {
+  --pr-frost-reading-inset: var(--pr-floor-nest);
+  padding:
+    calc(var(--pr-floor-nest) + var(--pr-floor-edge))
+    calc(var(--pr-floor-nest) + var(--pr-floor-text-edge));
+  color: var(--pr-text);
+
+  &::after {
+    border-radius: $pr-overlay-tooltip-radius; /* the frame's radius less the nest floor */
+    box-shadow: var(--pr-shadow-raised);
+  }
+}
+
+/* The Resin frame around a tile, with its Haze fill as an element of its own,
+   since the fill takes states and the frame does not. */
+@mixin frame { padding: var(--pr-floor-nest); }
+
+@mixin fill {
+  padding: var(--pr-floor-edge) var(--pr-floor-text-edge);
+  border-radius: $pr-overlay-tooltip-radius;
+  color: var(--pr-text);
+}

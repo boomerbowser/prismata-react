@@ -1,6 +1,7 @@
+@use '../../styles/panel';
 @use '../../styles/tokens' as *;
 
-/* KpiTile. Card's Haze fill, plus Prismata's own bar.
+/* KpiTile. A Haze fill in a Resin frame, plus Prismata's own bar.
  *
  * `prismata.css` styles the range control's progress as an 8px band at the pill
  * radius with the primary fill over the soft one. That is what a filled bar
@@ -13,14 +14,24 @@
  * use it to make a red bar.
  */
 
-.tile {
+.tile { @include panel.frame; }
+
+/* Off target is quiet, and the words say so. */
+.tile[data-state='off-target'] .fill { opacity: $pr-action-disabled-opacity; }
+
+.fill {
+  @include panel.fill;
+
   display: flex;
   flex-direction: column;
   gap: $pr-spacing-xs;
 }
 
+.target svg { margin: 0; color: var(--pr-success-ink); }
+
 .target {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: $pr-spacing-2xs $pr-spacing-xs;
   margin: 0;
