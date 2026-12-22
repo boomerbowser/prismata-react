@@ -41,10 +41,8 @@
 
    This rule lays out the row so it fills the rail, and keeps its words clear of the
    location dot, as in NavLink. */
-.item {
-  display: flex;
-  padding-inline-end: 34px; /* prismata-allow-literal: the dot's 16 and 6, and 12 clear */
-}
+.item { display: flex; }
+.rail:not([data-narrow]) .item { padding-inline-end: 34px; } /* prismata-allow-literal: the dot's 16 and 6, and 12 clear */
 
 .rail[data-collapsed] .item {
   justify-content: center;
@@ -60,7 +58,7 @@
 .rail:is([data-collapsed], [data-narrow]) .item::before { content: none; }
 
 .rail[data-narrow] { min-inline-size: 0; inline-size: 108px; } /* prismata-allow-literal: the board's narrow rail */
-.rail[data-narrow] .item { min-inline-size: 0; min-block-size: 72px; padding-inline: $pr-spacing-2xs; } /* prismata-allow-literal: the board's stacked entry */
+.rail[data-narrow] .item { min-inline-size: 0; min-block-size: 72px; } /* prismata-allow-literal: the board's stacked entry */
 
 .icon { display: inline-flex; flex: none; }
 
