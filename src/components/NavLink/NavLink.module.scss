@@ -19,12 +19,15 @@
  * in, and it has slots for an icon and a trailing count.
  */
 
+/* Core puts the location dot 16px from the end and the label's padding ends at 24,
+   so an entry as wide as its words had the dot against them. The room is there
+   whether or not the entry is current, so nothing moves with the page. */
 .navLink {
   display: flex;
+  padding-inline-end: 34px; /* prismata-allow-literal: the dot's 16 and 6, and 12 clear */
 }
 
 .icon { display: inline-flex; flex: none; }
-.icon svg { inline-size: $pr-icon-size; block-size: $pr-icon-size; }
 
 .label { min-inline-size: 0; }
 .trailing { margin-inline-start: auto; }

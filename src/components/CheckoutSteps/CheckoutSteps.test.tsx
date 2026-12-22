@@ -34,8 +34,7 @@ describe('CheckoutSteps', () => {
      already there. A reader hearing both would get "tick, complete". */
   it('hides the check mark from anything that reads', () => {
     const { container } = renderWithPrismata(<CheckoutSteps steps={steps} />);
-    const ticks = [...container.querySelectorAll('*')]
-      .filter((one) => one.textContent === '✓' && one.children.length === 0);
+    const ticks = [...container.querySelectorAll('[data-pr-glyph="check"]')];
     expect(ticks.length).toBeGreaterThan(0);
     expect(ticks.every((one) => one.closest('[aria-hidden="true"]') !== null)).toBe(true);
   });

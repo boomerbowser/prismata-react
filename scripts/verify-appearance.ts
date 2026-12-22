@@ -1318,7 +1318,9 @@ for (const [id, selector, what] of DISABLED) {
  */
 {
   const DOCKS: [string, string, string, string[]?][] = [
-    ['navigation-tabs-and-breadcrumbs--tab-strip', '[role=tablist]', '[role=tab]'],
+    /* The board draws a tab strip slimmer than the dock (52px, a 40px face), so its
+       material and ink are the dock's and its measures are its own. */
+    ['navigation-tabs-and-breadcrumbs--tab-strip', '[role=tablist]', '[role=tab]', ['color', 'fontWeight']],
     ['navigation-tabs-and-breadcrumbs--the-same-strip-with-different-semantics', '[role=radiogroup] [class*="_strip_"]', 'label'],
     ['utility-toolbar-and-transition--floating', '[role=toolbar][class*="_resin_"]', 'bare'],
     ['screens-commandbar--default', '[role=toolbar]', 'bare'],
@@ -1341,7 +1343,7 @@ for (const [id, selector, what] of DISABLED) {
         strip.parentElement!.append(planted);
         const differs = [];
         const a = getComputedStyle(strip), b = getComputedStyle(planted);
-        for (const k of ['backgroundColor', 'backdropFilter', 'borderTopColor', 'borderTopWidth', 'boxShadow', 'borderTopLeftRadius']) {
+        for (const k of ['backgroundColor', 'backdropFilter', 'borderTopColor', 'borderTopWidth', 'boxShadow', ...(only ? [] : ['borderTopLeftRadius'])]) {
           if (a[k as 'color'] !== b[k as 'color']) differs.push(`plane ${k} ${a[k as 'color']} (Prismata ${b[k as 'color']})`);
         }
         for (const k of ['content', 'backgroundColor', 'filter', 'inset']) {
@@ -1448,7 +1450,7 @@ for (const [id, selector, what] of DISABLED) {
     ['haze flat', 'data-display-accordion--default', '[class*="_row_"]', 'pr-haze flat'],
     ['haze flat sunken', 'data-display-image--default', '[class*="_image_"]', 'pr-haze flat sunken'],
     ['haze raised', 'overlays-command-palette--palette', '[class*="_palette_"]', 'pr-haze raised', 'button'],
-    ['frost pane flat', 'navigation-rails-and-bars--rail', '[class*="_rail_"]', 'pr-frost pane flat'],
+    ['frost', 'navigation-rails-and-bars--rail', '[class*="_rail_"]', 'pr-frost'],
     ['frost docked flat', 'application-shell--shell', '[class*="_appBar_"]', 'pr-frost docked flat'],
     ['frost sheet flat', 'overlays-drawer--modal-focus', '[class*="_panel_"]', 'pr-frost sheet flat', 'button:has-text("Open the end drawer")'],
     ['frost reading', 'feedback-toast--success', '[class*="_toast_"]', 'pr-frost reading'],

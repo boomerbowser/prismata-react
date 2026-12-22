@@ -85,6 +85,8 @@ interface Drawn {
   coreDifference: string | null;
   /* The density in force on the element: a story can pin its own. */
   density: Density | null;
+  /* A tab strip, which wears the dock's material at its own measure. */
+  strip: boolean;
   selector: string; id: string; label: string; height: number;
   top: number; right: number; bottom: number; left: number; border: number; iconOnly: boolean;
   /* How far the outermost ink sits from the surface's outer edge, and whether it is
@@ -147,6 +149,7 @@ async function measure(page: Page, checks: { id: string; selector: string }[]): 
         out.push({
           coreDifference: samePadding ? 'bare core has the same padding' : null,
           density: pinned === 'compact' || pinned === 'comfortable' ? pinned : null,
+          strip: element.matches('.pr-dock[role=tablist]'),
           selector, id, label: name || element.className.toString().slice(0, 40),
           height: box.height,
           top: px(style.paddingTop), right: px(style.paddingRight), bottom: px(style.paddingBottom), left: px(style.paddingLeft),
@@ -189,6 +192,14 @@ function judge(drawn: Drawn, density: Density): string[] {
   const label = small ? 'small ' : '';
   /* A surface that holds another (S-6): its padding, every side. */
   if (m.all) {
+    /* The board draws a tab strip slimmer than the dock: exactly 6px around the
+       tabs' faces, its rim included (05 Navigation, Tabs). */
+    if (drawn.strip) {
+      for (const [side, value] of Object.entries(sides)) {
+        if (Math.abs(value + drawn.border - 6) > 0.5) found.push(`${side} rim ${value + drawn.border}px around a tab strip, where the board draws 6px`);
+      }
+      return found;
+    }
     for (const [side, value] of Object.entries(sides)) {
       if (value < table[m.all] - 0.5) found.push(`${side} padding ${value}px, under the ${label}${m.all} floor ${table[m.all]}px`);
     }

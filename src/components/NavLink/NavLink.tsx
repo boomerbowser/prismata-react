@@ -17,14 +17,15 @@
  * neither colour nor shape.
  *
  * Both are Prismata's. The link takes `.pr-nav-item`, which since 2.3.0 draws
- * the dot itself (D-22): flat, primary, on `aria-current` only, inside the
- * entry's own inline-start padding, so the label is at the same pixel whether
- * or not the entry is current. This component draws no dot of its own, because
+ * the dot itself (D-22): flat, primary, on `aria-current` only, at the
+ * entry's end, so the label is at the same pixel whether or not the entry is
+ * current. This component draws no dot of its own, because
  * under 2.3.0 that would be two dots (R-26).
  */
 import type { ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-aria-components';
 import { cx } from '../../styles/cx.js';
+import { prismataStateProps, type PrismataStateFamily } from '../../theme/state.js';
 import styles from './NavLink.module.scss';
 
 export interface NavLinkProps extends Omit<LinkProps, 'className' | 'style' | 'children' | 'href'> {
@@ -37,17 +38,20 @@ export interface NavLinkProps extends Omit<LinkProps, 'className' | 'style' | 'c
   trailing?: ReactNode;
   /** This is the page you are on. */
   isCurrent?: boolean;
+  /** A state family to draw, as `data-prismata-state` (R4-2). */
+  state?: PrismataStateFamily;
   className?: string;
 }
 
 export function NavLink({
-  href, children, icon, trailing, isCurrent = false, className, ...props
+  href, children, icon, trailing, isCurrent = false, state, className, ...props
 }: NavLinkProps): React.JSX.Element {
   return (
     <Link
       {...props}
       href={href}
       {...(isCurrent ? { 'aria-current': 'page' as const } : {})}
+      {...prismataStateProps(state)}
       className={cx(styles['navLink'], 'pr-nav-item', className)}
     >
       {icon ? <span className={cx(styles['icon'])} aria-hidden="true">{icon}</span> : null}

@@ -65,8 +65,7 @@ describe('TreeView', () => {
     renderWithPrismata(<TreeView label="Files" items={items} defaultExpandedKeys={expanded} />);
     const depthOf = (name: RegExp) => {
       const item = screen.getByRole('row', { name });
-      const row = item.querySelector<HTMLElement>('[style*="--pr-tree-level"]');
-      return Number(row?.style.getPropertyValue('--pr-tree-level'));
+      return Number(item.style.getPropertyValue('--pr-tree-level'));
     };
     expect(depthOf(/^src/)).toBe(0);
     expect(depthOf(/^components/)).toBe(1);
@@ -155,5 +154,12 @@ describe('TreeView', () => {
     await user.click(screen.getByRole('row', { name: /README/ }));
     expect(onSelectionChange).toHaveBeenCalledOnce();
     expect([...onSelectionChange.mock.calls[0]![0] as Set<string>]).toEqual(['readme']);
+  });
+
+  it('says a loading row is busy, and turns the ring in it', () => {
+    renderWithPrismata(<TreeView label="Files" items={[{ id: 'a', label: 'Loading…', isLoading: true }, { id: 'b', label: 'Ready' }]} />);
+    const busy = screen.getByRole('row', { name: /Loading/ }).querySelector('[aria-busy="true"]');
+    expect(busy?.querySelector(':scope > .pr-loading-ring')).not.toBeNull();
+    expect(screen.getByRole('row', { name: /Ready/ }).querySelector('[aria-busy]')).toBeNull();
   });
 });
