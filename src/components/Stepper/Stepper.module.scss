@@ -87,8 +87,14 @@ button.control { cursor: pointer; }
    is never the only carrier: the complete marker also takes a tick and the
    error marker an exclamation, which is the shape half of the pair. */
 .step[data-state='current'] .label { font-weight: 800; }
-.step[data-state='current'] .marker { border-color: var(--pr-primary); color: var(--pr-primary); }
-.step[data-state='complete'] .marker { color: var(--pr-primary); }
+/* As the board draws them (05 Navigation): the current marker dips under the
+   selected tint, and its number and a done step's tick take on-primary-soft. */
+.step[data-state='current'] .marker { color: var(--pr-on-primary-soft); }
+.stepper[data-shape='marker'] .step[data-state='current'] .marker {
+  background: linear-gradient(var(--pr-selected-tint), var(--pr-selected-tint));
+  box-shadow: var(--pr-shadow-dipped);
+}
+.step[data-state='complete'] .marker { color: var(--pr-on-primary-soft); }
 .step[data-state='error'] .marker { border-color: var(--pr-danger-ink); color: var(--pr-danger-ink); }
 .step[data-state='upcoming'] .label { color: var(--pr-muted); }
 

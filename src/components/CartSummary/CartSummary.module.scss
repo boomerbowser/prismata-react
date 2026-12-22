@@ -31,9 +31,9 @@
 
 .empty { margin: 0; color: var(--pr-muted); }
 
-/* While updating, the figures stay visible and fade. They are not replaced by a
-   spinner. */
-.summary[data-updating] .lines { opacity: 0.72; }
+/* While updating, the figures stay at full strength (R-6), and core's loading
+   ring turns before the total being worked out. */
+.amount[aria-busy] { display: inline-flex; align-items: center; gap: $pr-spacing-xs; }
 
 .announcement {
   position: absolute;

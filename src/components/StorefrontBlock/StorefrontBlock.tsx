@@ -91,7 +91,9 @@ export function StorefrontBlock({
 
         <div className={cx(styles['results'])} aria-busy={state === 'loading' || filtering || undefined}>
           <div className={cx(styles['bar'])}>
-            <p className={cx(styles['count'])}>{state === 'loading' ? '' : countLabel(resultCount)}</p>
+            <p className={cx(styles['count'])} {...(filtering ? { 'aria-busy': true } : {})}>
+              {filtering ? <span className="pr-loading-ring" aria-hidden="true" /> : null}
+              {state === 'loading' ? '' : countLabel(resultCount)}</p>
             <SortSelect {...sort} className={cx(styles['sort'])} />
           </div>
 

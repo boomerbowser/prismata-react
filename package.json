@@ -62,6 +62,7 @@
     "verify:bundled": "node scripts/verify-bundled-consumer.ts",
     "verify:theme": "node scripts/verify-theme.ts",
     "verify:spacing": "node scripts/verify-spacing.ts",
+    "verify:contrast": "node scripts/verify-contrast.ts",
     "verify:materials": "node scripts/verify-materials.ts",
     "verify:appearance": "node scripts/verify-appearance.ts",
     "test:jest": "jest",

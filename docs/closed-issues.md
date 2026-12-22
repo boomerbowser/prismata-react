@@ -1231,8 +1231,9 @@ cache that will not clear.
 Crystal paints a protective Haze fill inside every Resin surface, under the
 content. Crystal React paints it on four surfaces out of twenty.
 
-References, captured side by side, in
-[`references/2026-09-19-resin-haze-fill/`](references/2026-09-19-resin-haze-fill/README.md).
+The two were captured side by side on 19 September 2026. Those pictures showed
+Prismata 3 and are no longer kept: the Sketch baseline is the only reference
+(Meridian, 21 December 2026).
 
 ### What Crystal does
 
@@ -1278,7 +1279,7 @@ why the tab strip reads as one flat wash.
 
 Third, the dock adds `.cr-dock-inner` at `--cr-label-fill`. That is the 55%
 label veil, a different token from the Haze fill, and it is the bright inner
-band visible in `standard-crystal-dock.png`.
+band of the dock.
 
 ### What Crystal React does
 

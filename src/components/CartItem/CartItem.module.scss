@@ -28,10 +28,10 @@
 .quantity { inline-size: auto; }
 .subtotal { margin: 0; font-weight: 750; margin-inline-start: auto; }
 
-/* Updating: the line dims and keeps its figures. A basket line being
-   recalculated is still a line, and a spinner over the top would hide the only
-   numbers the reader has. */
-.item[data-updating] { opacity: 0.72; }
+/* Updating: the line is held, not dimmed (R-6). It keeps its figures at full
+   strength, and core's loading ring turns before the subtotal being worked out. */
+.ring { margin-inline-start: auto; }
+.ring + .subtotal { margin-inline-start: 0; }
 
 .announcement {
   position: absolute;
