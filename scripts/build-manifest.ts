@@ -1,4 +1,3 @@
-// @ts-nocheck Strict types pending: see docs/2026-12-21-react-4-plan.md, "Scripts in TypeScript".
 /* Generate the machine-readable component manifest and llms.txt.
  *
  * Meridian's brief asks that the library "can be integrated with … LLMs". That
@@ -39,14 +38,27 @@ if (!SOURCE) {
 }
 console.error(`core: ${SOURCE === CANDIDATES[0] ? `${join(ROOT, 'node_modules/@prismata/core')} (installed package)` : `${LOCAL} (local checkout)`}`);
 
-const catalogue = JSON.parse(readFileSync(SOURCE, 'utf8'));
+/* The parts of core's catalogue and surface vocabulary this script reads. */
+interface CatalogueEntry {
+  id: string; name: string; status?: string; why?: string; anatomy?: string; states?: string[]; material?: string;
+  surface?: string[]; geometry?: string; semantics?: string; prismata?: string; product?: string; parity?: string[];
+}
+interface Catalogue { categories: { id: string; name: string; description: string; components: CatalogueEntry[] }[] }
+interface SurfaceEntry { id: string; name: string; materials?: string[]; class?: string; also?: string[]; use?: string }
+interface MotionUse { recipes: string[]; presets: string[]; renders?: string[] }
+interface ManifestEntry extends Partial<MotionUse> {
+  id: string; name: string; category: string; status: string; composedRecipes?: string[];
+  [field: string]: unknown;
+}
+
+const catalogue = JSON.parse(readFileSync(SOURCE, 'utf8')) as Catalogue;
 
 /* The closed vocabulary every catalogue entry's `surface` is drawn from, beside
    the catalogue it describes. Prismata's build fails closed on an entry whose
    surface is not in it, so this fails closed too rather than writing an
    unexplained name into the manifest. */
 const SURFACES_SOURCE = SOURCE.replace('catalogue.json', 'surfaces.json');
-const surfaces = existsSync(SURFACES_SOURCE) ? JSON.parse(readFileSync(SURFACES_SOURCE, 'utf8')).surfaces : [];
+const surfaces = existsSync(SURFACES_SOURCE) ? (JSON.parse(readFileSync(SURFACES_SOURCE, 'utf8')) as { surfaces: SurfaceEntry[] }).surfaces : [];
 const surfaceIds = new Set(surfaces.map((surface) => surface.id));
 const unknown = catalogue.categories.flatMap((category) => category.components)
   .flatMap((component) => (component.surface ?? []).filter((id) => !surfaceIds.has(id)).map((id) => `${component.id}: ${id}`));
@@ -64,7 +76,7 @@ const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
    a file, so a directory scan would miss Group. A component is implemented when
    a consumer can import it. */
 const componentsDir = join(ROOT, 'src/components');
-const exported = new Set();
+const exported = new Set<string>();
 /* The theme provider is a catalogue component but lives with the theme, so its
    barrel is read alongside the component barrels. */
 const barrels = [join(ROOT, 'src/theme/index.ts')];
@@ -77,7 +89,7 @@ for (const entry of existsSync(componentsDir) ? readdirSync(componentsDir) : [])
 for (const barrel of barrels) {
   if (!existsSync(barrel)) continue;
   for (const match of readFileSync(barrel, 'utf8').matchAll(/export\s*\{([^}]*)\}/g)) {
-    for (const name of match[1].split(',')) {
+    for (const name of (match[1] ?? '').split(',')) {
       const symbol = name.trim().split(/\s+as\s+/).pop()?.trim();
       if (symbol && /^[A-Z]/.test(symbol)) exported.add(symbol);
     }
@@ -87,7 +99,7 @@ for (const barrel of barrels) {
    exports; this table only translates names where the library's vocabulary is
    better than the catalogue's generic one. `PrismataProvider` is the theme
    provider, and also exporting `ThemeProvider` would give one thing two names. */
-const NAMED_DIFFERENTLY = {
+const NAMED_DIFFERENTLY: Record<string, string | string[]> = {
   PrismataProvider: 'theme-provider',
   /* The component is the element; the transition is what it does to it. */
   SharedElement: 'shared-element-transition',
@@ -123,10 +135,10 @@ const implemented = new Set([...exported].flatMap((name) => {
    instead of guessing at call syntax. Matching `play('name')` literally would
    miss `play(invalid ? 'field-invalid' : 'field-valid')`. */
 const RECIPE_IDS = new Set(
-  JSON.parse(readFileSync(
-    CANDIDATES.map((p) => p.replace('catalogue.json', 'motion-recipes.json')).find(existsSync),
+  (JSON.parse(readFileSync(
+    CANDIDATES.map((p) => p.replace('catalogue.json', 'motion-recipes.json')).find(existsSync) ?? '',
     'utf8',
-  )).recipes.map((recipe) => recipe.id),
+  )) as { recipes: { id: string }[] }).recipes.map((recipe) => recipe.id),
 );
 const PRESET_IDS = new Set(['plastic', 'frost', 'resin', 'haze', 'stone', 'mirage', 'mirage-out', 'dismiss']);
 
@@ -136,12 +148,12 @@ const PRESET_IDS = new Set(['plastic', 'frost', 'resin', 'haze', 'stone', 'mirag
 /* catalogue id -> the export that implements it, the inverse of the table above,
    so `textarea` is looked for as `TextArea` and not as a `Textarea` that does
    not exist. */
-const EXPORT_FOR = Object.fromEntries(Object.entries(NAMED_DIFFERENTLY)
+const EXPORT_FOR: Record<string, string> = Object.fromEntries(Object.entries(NAMED_DIFFERENTLY)
   .flatMap(([name, ids]) => (Array.isArray(ids) ? ids : [ids]).map((id) => [id, name])));
 
-function motionUsed(componentId) {
+function motionUsed(componentId: string): MotionUse {
   const pascal = EXPORT_FOR[componentId]
-    ?? componentId.split('-').map((p) => p[0].toUpperCase() + p.slice(1)).join('');
+    ?? componentId.split('-').map((p) => (p[0] ?? '').toUpperCase() + p.slice(1)).join('');
   /* A component may live in a neighbour's directory (Group is in Stack's), so
      the source is found by looking for the directory that exports it. */
   /* A directory named after it counts only if it has a barrel. An empty
@@ -156,12 +168,12 @@ function motionUsed(componentId) {
         && existsSync(join(candidate, 'index.ts'))
         && new RegExp(`\\b${pascal}\\b`).test(readFileSync(join(candidate, 'index.ts'), 'utf8'))) ?? '');
   if (!dir || !existsSync(dir)) return { recipes: [], presets: [] };
-  const recipes = new Set();
-  const presets = new Set();
+  const recipes = new Set<string>();
+  const presets = new Set<string>();
   /* The neighbouring components it renders, by directory, for composition
      credit (below). Recorded here and credited separately, so `recipes` keeps
      meaning "what this component's own source plays". */
-  const renders = new Set();
+  const renders = new Set<string>();
   /* A component's own files, and one level of what they import from the library's
      shared modules. Motion that plays through a shared piece is still this
      component's: the loader turns through `feedback/ActivityArc`, and three charts
@@ -171,12 +183,12 @@ function motionUsed(componentId) {
   const files = readdirSync(dir)
     .filter((file) => /\.tsx?$/.test(file) && !/\.(test|stories)\./.test(file))
     .map((file) => join(dir, file));
-  const shared = new Set();
-  const resolveFrom = (from, spec) => ['.tsx', '.ts'].map((extension) => join(dirname(from), spec + extension)).find(existsSync);
+  const shared = new Set<string>();
+  const resolveFrom = (from: string, spec: string): string | undefined => ['.tsx', '.ts'].map((extension) => join(dirname(from), spec + extension)).find(existsSync);
   for (const file of files) {
     const source = readFileSync(file, 'utf8');
     for (const [, spec] of source.matchAll(/from '(\.\.\/\.\.\/(?:feedback|charts|media|overlays|commerce|form)\/[^']+)\.js'/g)) {
-      const found = resolveFrom(file, spec);
+      const found = spec ? resolveFrom(file, spec) : undefined;
       if (found) shared.add(found);
     }
     /* A helper in a neighbour's directory, such as `../FormField/FieldShell`
@@ -195,13 +207,14 @@ function motionUsed(componentId) {
        names are in the caller and already read there, and following the module
        for it would credit callers such as a dialog, a hint or an onboarding
        sequence with a collection's arrival they never play. */
-    const followListPresence = (from) => {
+    const followListPresence = (from: string) => {
       const found = resolveFrom(from, from.includes('/components/') ? '../../motion/ListPresence' : '../motion/ListPresence');
       const imported = /import\s*\{([^}]*)\}\s*from '[./]*\/?motion\/ListPresence\.js'/.exec(readFileSync(from, 'utf8'))?.[1] ?? '';
       if (found && /\b(ListPresence|PresenceItem|useListItemMotion)\b/.test(imported)) shared.add(found);
     };
     followListPresence(file);
     for (const [, neighbour, name] of source.matchAll(/from '\.\.\/([A-Z]\w*)\/(\w+)\.js'/g)) {
+      if (!neighbour || !name) continue;
       if (name === neighbour) { renders.add(neighbour); continue; }
       const helper = resolveFrom(file, `../${neighbour}/${name}`);
       if (!helper) continue;
@@ -211,7 +224,7 @@ function motionUsed(componentId) {
          the players' settings menu is `MediaControls/MediaSettings`, which
          renders `Menu`. */
       for (const [, child, childName] of readFileSync(helper, 'utf8').matchAll(/from '\.\.\/([A-Z]\w*)\/(\w+)\.js'/g)) {
-        if (child === childName) renders.add(child);
+        if (child && child === childName) renders.add(child);
       }
       for (const [, local] of readFileSync(helper, 'utf8').matchAll(/from '\.\/(\w+)\.js'/g)) {
         const next = resolveFrom(helper, `./${local}`);
@@ -236,8 +249,8 @@ function motionUsed(componentId) {
        way. Double-quoted names count only as a `recipe=` attribute, so
        `slot="selection"` is not read as a binding. */
     const names = [
-      ...[...source.matchAll(/'([a-z][a-z-]*)'/g)].map((match) => match[1]),
-      ...[...source.matchAll(/\brecipe="([a-z][a-z-]*)"/g)].map((match) => match[1]),
+      ...[...source.matchAll(/'([a-z][a-z-]*)'/g)].map((match) => match[1] ?? ''),
+      ...[...source.matchAll(/\brecipe="([a-z][a-z-]*)"/g)].map((match) => match[1] ?? ''),
     ];
     for (const name of names) {
       if (playsRecipes && RECIPE_IDS.has(name)) recipes.add(name);
@@ -247,8 +260,8 @@ function motionUsed(componentId) {
   return { recipes: [...recipes].sort(), presets: [...presets].sort(), renders: [...renders].sort() };
 }
 
-const components = catalogue.categories.flatMap((category) =>
-  category.components.map((component) => ({
+const components: ManifestEntry[] = catalogue.categories.flatMap((category) =>
+  category.components.map((component): ManifestEntry => ({
     id: component.id,
     name: component.name,
     category: category.id,
@@ -278,19 +291,19 @@ const components = catalogue.categories.flatMap((category) =>
    components it renders play, and what they render in turn, so a reader can tell the two
    apart and the coverage counts both. */
 {
-  const byDirectory = new Map();
+  const byDirectory = new Map<string, ManifestEntry>();
   for (const component of components) {
     if (!component.recipes) continue;
     const pascal = EXPORT_FOR[component.id]
-      ?? component.id.split('-').map((p) => p[0].toUpperCase() + p.slice(1)).join('');
+      ?? component.id.split('-').map((p) => (p[0] ?? '').toUpperCase() + p.slice(1)).join('');
     byDirectory.set(pascal, component);
   }
   /* Followed through, not one level only: the product gallery renders the
      gallery, which renders the lightbox, which plays `media-in`, so the product
      gallery plays it too (R-A4). A component already on the path is not entered
      again. */
-  const played = (component, path) => {
-    const found = new Set();
+  const played = (component: ManifestEntry, path: Set<ManifestEntry>): Set<string> => {
+    const found = new Set<string>();
     for (const neighbour of component.renders ?? []) {
       const child = byDirectory.get(neighbour);
       if (!child || path.has(child)) continue;
@@ -307,7 +320,7 @@ const components = catalogue.categories.flatMap((category) =>
   for (const component of components) delete component.renders;
 }
 
-const counts = components.reduce((acc, component) => {
+const counts = components.reduce<Record<string, number>>((acc, component) => {
   acc[component.status] = (acc[component.status] ?? 0) + 1;
   return acc;
 }, {});
@@ -330,7 +343,7 @@ const manifest = {
 mkdirSync(join(ROOT, 'dist'), { recursive: true });
 writeFileSync(join(ROOT, 'dist/component-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 
-const byStatus = (status) => components.filter((component) => component.status === status);
+const byStatus = (status: string): ManifestEntry[] => components.filter((component) => component.status === status);
 const done = byStatus('implemented');
 
 const llms = `# ${pkg.name}
