@@ -13,10 +13,21 @@
 .note { padding-inline: 4px; color: var(--pr-muted); font-size: var(--pr-text-caption-size); } /* prismata-allow-literal: the board's note inset (build.js fileCell) */
 
 /* The zone's message is its own button, so the well reads as one target. */
-.browse { font-weight: 600; background: transparent; box-shadow: none; backdrop-filter: none; }
-.browse::before,
-.browse::after,
-.browse :global(.pr-button-face)::before { display: none; }
+.browse {
+  min-block-size: $pr-action-min-target;
+  padding-inline: var(--pr-floor-edge);
+  border: 0;
+  border-radius: 999px; /* prismata-allow-literal: a pill, for its focus ring */
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.browse[data-focus-visible] {
+  outline: $pr-focus-core-width solid var(--pr-focus-core);
+  outline-offset: $pr-focus-core-offset;
+}
+.browse[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
 .rejected { color: var(--pr-danger-ink); font-size: var(--pr-text-caption-size); font-weight: 600; }
 
 /* Rejected and accepting zones and their rows take the signal's surface and ink

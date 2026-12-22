@@ -165,7 +165,9 @@ export function RichTextSurface({
           {(viewport) => (
             <div
               className={cx(viewport.className, 'pr-editor', styles['surface'], surfaceClassName)}
-              {...(isReadOnly ? { 'data-readonly': true, 'aria-readonly': true } : {})}
+              /* `readonly` is what core's rule reads. `aria-readonly` belongs to the
+                 textbox inside, and is not allowed on an element with no role. */
+              {...(isReadOnly ? { 'data-readonly': true, readOnly: true } : {})}
             >
               {children}
             </div>

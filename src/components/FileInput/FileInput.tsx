@@ -22,7 +22,7 @@
  */
 import { useId, useState, type HTMLAttributes, type ReactNode } from 'react';
 import {
-  FileTrigger, DropZone as AriaDropZone, Text, isFileDropItem, type DropZoneProps as AriaDropZoneProps,
+  Button as AriaButton, FileTrigger, DropZone as AriaDropZone, Text, isFileDropItem, type DropZoneProps as AriaDropZoneProps,
 } from 'react-aria-components';
 import { Glyph } from '../../icons/Glyph.js';
 import { cx } from '../../styles/cx.js';
@@ -180,9 +180,9 @@ export function DropZone({
               allowsMultiple={allowsMultiple}
               {...(onSelect ? { onSelect } : {})}
             >
-              <Button variant="quiet" shape="pill" isDisabled={isDisabled} className={cx(styles['browse'])}>
+              <AriaButton isDisabled={isDisabled} className={cx('pr-bare', styles['browse'])}>
                 <Text slot="label">{children ?? chooseLabel}</Text>
-              </Button>
+              </AriaButton>
             </FileTrigger>
           )}
         </div>

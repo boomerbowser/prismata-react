@@ -1465,7 +1465,8 @@ for (const [id, selector, what] of DISABLED) {
     ['native', 'inputs-text-and-choice--choice-family', 'select[class*="_native_"]', ''],
     /* The material variants (core 2.7.0 and 2.8.0, R-28): one component for each,
        wearing the variant in place of the rule it used to write by hand. */
-    ['haze inset', 'feedback-empty-state--truly-empty', '[class*="_empty_"]', 'pr-haze inset'],
+    ['haze inset', 'commerce-cart-summary--default', '[class*="_summary_"]', 'pr-haze inset'],
+    ['frost outcome', 'feedback-empty-state--truly-empty', '[class*="_empty_"]', 'pr-frost'],
     ['haze flush', 'media-gallery--a-set', '[class*="_thumb_"]:not([aria-selected="true"])', 'pr-haze flush'],
     ['haze flat', 'data-display-accordion--default', '[class*="_row_"]', 'pr-haze flat'],
     ['haze flat sunken', 'data-display-image--default', '[class*="_image_"]', 'pr-haze flat sunken'],
@@ -1477,7 +1478,8 @@ for (const [id, selector, what] of DISABLED) {
     ['frost app bar', 'application-shell--shell', '[class*="_appBar_"]', 'pr-frost'],
     ['frost sheet flat', 'overlays-drawer--modal-focus', '[class*="_panel_"]', 'pr-frost sheet flat', 'button:has-text("Open the end drawer")'],
     ['frost reading', 'feedback-toast--success', '[class*="_toast_"]', 'pr-frost reading'],
-    ['resin flat', 'inputs-choice-and-range--ranges', '[class*="_dial_"]', 'pr-resin flat'],
+    ['resin flat', 'inputs-choice-and-range--ranges', '[class*="_body_"]', 'pr-resin flat'],
+    ['resin dial', 'inputs-choice-and-range--ranges', '[class*="_dial_"]', 'pr-resin'],
     ['resin divider', 'application-shell--resizing', '[class*="_handle_"]', 'pr-resin divider'],
     /* Prismata 2.0's box, not the outlined platform box (R-36, 22 November 2026). */
     ['choice', 'inputs-choice-and-range--choices', '[class*="_choice_"]:not([data-selected]) [class*="_box_"]', 'pr-choice'],
@@ -1495,6 +1497,12 @@ for (const [id, selector, what] of DISABLED) {
     },
     'frost reading': {
       '::after inset': 'the board nests the reading fill the nest floor in (16) and gives up the width of the close and action controls on the frame; core\'s 8 is a core gap, listed in the plan (build.js alertCell, toastBody)',
+    },
+    compact: {
+      '::before inset': 'the board\'s chip is 32 high with its face 3 inside the rim (build.js chipCell), where core\'s tag is the 48 floor',
+    },
+    'frost reading': {
+      '::after boxShadow': 'the board raises the reading fill of a message (build.js readingFill), where core\'s lies flat',
     },
     'haze raised': {
       borderTopColor: 'the palette\'s own `--pr-edge` boundary, outside the Haze recipe (R-28)',
