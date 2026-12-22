@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { MenuTrigger, Menu, MenuItem, Popover } from 'react-aria-components';
 import type { ReactNode } from 'react';
 import { Anchor } from '../Anchor/Anchor.js';
 import { BottomNavigation } from '../BottomNavigation/BottomNavigation.js';
@@ -7,6 +6,7 @@ import { Breadcrumbs } from '../Breadcrumbs/Breadcrumbs.js';
 import { Burger } from '../Burger/Burger.js';
 import { Button } from '../Button/Button.js';
 import { Dock } from '../Dock/Dock.js';
+import { Menu, MenuItem, MenuTrigger } from '../Menu/index.js';
 import { Menubar } from '../Menubar/Menubar.js';
 import { NavLink } from '../NavLink/NavLink.js';
 import { NavRail } from './NavRail.js';
@@ -146,7 +146,7 @@ export const EveryState: Story = {
           {['File', 'Edit', 'View'].map((name) => (
             <MenuTrigger key={name}>
               <Button>{name}</Button>
-              <Popover><Menu aria-label={name}><MenuItem>Undo</MenuItem></Menu></Popover>
+              <Menu label={name}><MenuItem id="undo">Undo</MenuItem></Menu>
             </MenuTrigger>
           ))}
         </Menubar>

@@ -43,6 +43,7 @@ $clear: 4px; /* prismata-allow-literal: between a marker and its connector */
 
   .control {
     flex-direction: column;
+    align-self: flex-start;
     gap: $pr-spacing-xs;
     text-align: center;
   }
@@ -159,7 +160,9 @@ button.control { cursor: pointer; }
   button.control[data-hovered] .marker { background: var(--pr-button-hover-convex), var(--pr-resin-fill); box-shadow: var(--pr-button-hover-shadow); }
 }
 
-.step[data-disabled] .control { opacity: $pr-action-disabled-opacity; }
+/* Quiet, as the board draws a step that cannot be reached yet. A step the flow
+   has reached keeps its strength, whether or not it can be returned to. */
+.stepper[data-shape='marker'] .step[data-disabled][data-state='upcoming'] .control { opacity: $pr-action-disabled-opacity; }
 
 button.control[data-focus-visible] {
   outline: $pr-focus-core-width solid var(--pr-focus-core);

@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Menu, MenuItem, MenuTrigger, Popover } from 'react-aria-components';
 import { only } from '../../../.storybook/environment.js';
 import { Menubar } from './Menubar.js';
+import { Menu, MenuItem, MenuTrigger } from '../Menu/index.js';
 import { Button } from '../Button/Button.js';
 import { NavigationMenu } from '../NavigationMenu/NavigationMenu.js';
 import { Burger } from '../Burger/Burger.js';
@@ -42,12 +42,10 @@ const sections = [
 
 const triggers = Object.entries(menus).map(([name, items]) => (
   <MenuTrigger key={name}>
-    <Button variant="quiet">{name}</Button>
-    <Popover>
-      <Menu aria-label={name}>
-        {items.map((item) => <MenuItem key={item} id={item}>{item}</MenuItem>)}
-      </Menu>
-    </Popover>
+    <Button>{name}</Button>
+    <Menu label={name}>
+      {items.map((item) => <MenuItem key={item} id={item}>{item}</MenuItem>)}
+    </Menu>
   </MenuTrigger>
 ));
 
