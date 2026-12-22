@@ -36,6 +36,7 @@ const KNOWN = new Map<string, string>([
   ['circle | border-top-left-radius | pr-choice', 'waits for inputs: the radio'],
   ['content[data-pinned] | border-top-left-radius | pr-resin', 'on purpose: a pinned bar is a panel, not a pill'],
   ['control | background-color | pr-haze', 'waits for navigation: the stepper\'s control'],
+  ['dialog | width | pr-dialog', 'on purpose: the surface fills the scrim\'s measure up to its reading width, where core shrinks it to its content (seen when the content is narrow, as on the overlays board)'],
   ['delta[data-state="negative"] | color | pr-haze', 'on purpose: the ink of the signal it reports'],
   ['delta[data-state="neutral"] | color | pr-haze', 'on purpose: the ink of the signal it reports'],
   ['delta[data-state="positive"] | color | pr-haze', 'on purpose: the ink of the signal it reports'],
