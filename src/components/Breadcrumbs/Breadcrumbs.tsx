@@ -135,7 +135,7 @@ export function Breadcrumbs({
                 {/* A React Aria `Button`. `MenuTrigger` hands its press
                     behaviour down through context, and a plain `<button>`
                     never receives it, so the menu would not open. */}
-                <IconButton
+                <IconButton variant="bare"
                   label={collapsedLabel(hidden.length)}
                   icon={EllipsisIcon}
                   className={cx(styles['disclosure'])}

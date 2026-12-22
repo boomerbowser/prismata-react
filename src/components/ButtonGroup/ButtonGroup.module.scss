@@ -15,9 +15,8 @@
  * Prismata does not specify.
  */
 
-/* The disclosure half of a split button is narrower than a full action but still
-   meets the target floor on its own, which the catalogue asks for explicitly. */
-.disclosure {
-  min-inline-size: $pr-action-min-target;
-  padding-inline: $pr-spacing-sm;
+/* A split button bends as one plane (04 Split button, hover), so its halves do
+   not also raise faces of their own. */
+@media (hover: hover) {
+  .split > button:hover { background-image: none; box-shadow: none; }
 }

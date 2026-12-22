@@ -13,7 +13,6 @@ export default function Toggle() {
     <IconButton
       label="Favourite"
       icon={star}
-      variant="resin"
       isSelected={starred}
       onPress={() => setStarred((was) => !was)}
     />

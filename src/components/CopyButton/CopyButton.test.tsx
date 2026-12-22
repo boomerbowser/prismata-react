@@ -18,15 +18,27 @@ describe('CopyButton', () => {
     });
   });
 
-  /* Claiming a copy that did not happen is worse than a control that appears not
-     to have worked. The value is still on screen to select. */
-  it('claims nothing when the clipboard refuses', async () => {
+  /* 04 Copy button, copied and error: the pad takes the status's pair. */
+  it('signals success while it says it has copied', async () => {
+    Object.assign(navigator, { clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } });
+    renderWithPrismata(<CopyButton value="x" />);
+    await userEvent.click(screen.getByRole('button', { name: 'Copy' }));
+    const done = await screen.findByRole('button', { name: 'Copied' });
+    expect(done.dataset['prismataSignal']).toBe('success');
+    expect(done.querySelector('[data-pr-glyph=check]')).not.toBeNull();
+  });
+
+  /* Claiming a copy that did not happen is the one thing it must never do. It says
+     that it failed, because a control that shows nothing appears broken. */
+  it('says so when the clipboard refuses, and never claims a copy', async () => {
     Object.assign(navigator, { clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) } });
 
     renderWithPrismata(<CopyButton value="x" label="Copy" copiedLabel="Copied" />);
     await userEvent.click(screen.getByRole('button', { name: 'Copy' }));
 
-    expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
-    expect(screen.getByRole('status').textContent).toBe('');
+    const failed = await screen.findByRole('button', { name: 'Couldn’t copy' });
+    expect(failed.dataset['prismataSignal']).toBe('danger');
+    expect(screen.queryByText('Copied')).toBeNull();
+    expect(screen.getByRole('status').textContent).toContain('Couldn’t copy');
   });
 });

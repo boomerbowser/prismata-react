@@ -6,7 +6,7 @@ export default function Panel() {
   return (
     <Group gap="md" align="center">
       <CloseButton closes="the filters panel" />
-      <CloseButton closes="the filters panel" variant="resin" />
+      <CloseButton closes="the filters panel" variant="neutral" />
     </Group>
   );
 }

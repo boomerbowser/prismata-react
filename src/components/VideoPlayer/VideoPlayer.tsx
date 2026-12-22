@@ -374,7 +374,7 @@ export const VideoPlayer = forwardRef<HTMLVideoElement, VideoPlayerProps>(functi
             onSkip={(by) => media.seek(media.currentTime + by)}
           >
             {hasCaptions ? (
-              <IconButton
+              <IconButton variant="bare"
                 label={captionsLabel}
                 icon={CaptionsIcon}
                 isSelected={captionsOn}
@@ -400,7 +400,7 @@ export const VideoPlayer = forwardRef<HTMLVideoElement, VideoPlayerProps>(functi
               words={{ ...words, off: given?.off ?? 'Off' }}
             />
             {allowPictureInPicture && media.canPictureInPicture ? (
-              <IconButton
+              <IconButton variant="bare"
                 label={words.pictureInPicture}
                 icon={PictureInPictureIcon}
                 isSelected={media.isPictureInPicture}
@@ -408,7 +408,7 @@ export const VideoPlayer = forwardRef<HTMLVideoElement, VideoPlayerProps>(functi
               />
             ) : null}
             {canFullScreen ? (
-              <IconButton
+              <IconButton variant="bare"
                 label={words.fullScreen}
                 icon={FullScreenIcon}
                 isSelected={isFullScreen}

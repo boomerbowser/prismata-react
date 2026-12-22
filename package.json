@@ -44,7 +44,7 @@
     "./llms.txt": "./dist/llms.txt"
   },
   "scripts": {
-    "tokens": "node scripts/build-tokens.ts",
+    "tokens": "node scripts/build-tokens.ts && node scripts/build-glyphs.ts",
     "build": "pnpm run tokens && vite build && tsc -p tsconfig.build.json --emitDeclarationOnly && node scripts/check-bundle.ts && pnpm run manifest",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.config.json && tsc -p scripts && tsc -p apps/docs/scripts",
     "test:scripts": "node --test scripts/core-checkout.test.ts",

@@ -1514,6 +1514,23 @@ for (const [id, selector, what] of DISABLED) {
   }
 }
 
+/* ------------------------------------------ a glyph sits in the middle of its control
+ *
+ * An icon in an inline box stands on the text baseline, a few pixels high, and
+ * nothing about its size, colour or name changes. */
+for (const id of ['actions-icon-group-and-floating--icons', 'actions-icon-group-and-floating--every-state', 'media-video-player--with-settings', 'overlays-drawer--not-modal']) {
+  await open(id, '#storybook-root button svg');
+  const off = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('button')].flatMap((button) => {
+    const glyph = button.querySelector('svg');
+    if (!glyph || (button.textContent ?? '').trim() !== '') return [];
+    const a = button.getBoundingClientRect(), b = glyph.getBoundingClientRect();
+    if (!a.width || !b.width) return [];
+    const x = (b.left + b.right - a.left - a.right) / 2, y = (b.top + b.bottom - a.top - a.bottom) / 2;
+    return Math.abs(x) > 1 || Math.abs(y) > 1 ? [`${button.getAttribute('aria-label') ?? 'a button'} by ${x.toFixed(1)}, ${y.toFixed(1)}`] : [];
+  }));
+  record(`every glyph is centred in its control (${id})`, off.length === 0, off.join('; '));
+}
+
 await browser.close();
 
 console.log(JSON.stringify({

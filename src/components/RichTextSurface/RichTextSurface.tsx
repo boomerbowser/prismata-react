@@ -141,7 +141,7 @@ export function RichTextSurface({
               /* aria-pressed, not a class. A bold button that looks pressed but
                  announces as an ordinary button leaves a reader unable to tell
                  whether their selection is already bold. */
-              <IconButton
+              <IconButton variant="bare"
                 key={action.id}
                 label={action.label}
                 icon={action.icon}

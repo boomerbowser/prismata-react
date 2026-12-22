@@ -245,7 +245,7 @@ function LinkControl({ editor, isActive, isOpen, onOpenChange }: {
 
   return (
     <DialogTrigger isOpen={isOpen} onOpenChange={onOpenChange}>
-      <IconButton label="Link" icon={MARKS.find((mark) => mark.id === 'link')!.icon} isSelected={isActive} />
+      <IconButton variant="bare" label="Link" icon={MARKS.find((mark) => mark.id === 'link')!.icon} isSelected={isActive} />
       <Popover label="Link" placement="bottom">
         <form
           className={styles['link']}
@@ -497,7 +497,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       ) : null}
       {blockTypes.length > 1 && (marks.length || offered.has('link')) ? <span role="separator" aria-orientation="vertical" /> : null}
       {marks.map((mark) => (
-        <IconButton
+        <IconButton variant="bare"
           key={mark.id}
           label={mark.label}
           icon={mark.icon}
@@ -510,7 +510,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       ) : null}
       {lists.length ? <span role="separator" aria-orientation="vertical" /> : null}
       {lists.map((list) => (
-        <IconButton
+        <IconButton variant="bare"
           key={list.id}
           label={list.label}
           icon={list.icon}
@@ -519,7 +519,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
         />
       ))}
       {structure.map((format) => (
-        <IconButton
+        <IconButton variant="bare"
           key={format.id}
           label={format.label}
           icon={format.icon}
@@ -534,7 +534,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       ))}
       {history.length ? <span role="separator" aria-orientation="vertical" /> : null}
       {history.map((format) => (
-        <IconButton
+        <IconButton variant="bare"
           key={format.id}
           label={format.label}
           icon={format.icon}
@@ -598,7 +598,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
             onKeyDown={(event) => { if (event.key === 'Escape') { event.preventDefault(); editor.commands.focus(); } }}
           >
             {quick.map((mark) => (
-              <IconButton
+              <IconButton variant="bare"
                 key={mark.id}
                 label={mark.label}
                 icon={mark.icon}
@@ -607,7 +607,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
               />
             ))}
             {offered.has('link') ? (
-              <IconButton
+              <IconButton variant="bare"
                 label="Link"
                 icon={MARKS.find((mark) => mark.id === 'link')!.icon}
                 isSelected={state.active['link'] === true}
