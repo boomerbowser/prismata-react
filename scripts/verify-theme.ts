@@ -18,10 +18,14 @@
  *      reports missing properties that are present in the source, which looks
  *      the same as a real defect unless the served page is checked.
  *
+ * It asks in every palette, light and dark: a custom property can be written for
+ * one mode alone.
+ *
  *   node scripts/verify-theme.ts
  *   STORYBOOK_ORIGIN=http://127.0.0.1:6006 node scripts/verify-theme.ts
  */
 import { readFileSync, readdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 
@@ -52,86 +56,99 @@ for (const file of stylesheetsUnder(resolve(process.cwd(), 'src'))) {
 }
 const names = [...read].sort();
 
-const failures = [];
+const failures: string[] = [];
+const flat = createRequire(import.meta.url)('@prismata/core/flat') as { palettes: Record<string, unknown> };
+const themes = Object.keys(flat.palettes).flatMap((palette) => ['light', 'dark'].map((mode) => [palette, mode] as const));
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+const computed: Record<string, Record<string, string>> = {};
 
-/* A story with an overlay open, so both the scope and the portalled container
-   exist at the same moment and can be asked the same question. */
-await page.goto(
-  `${ORIGIN}/iframe.html?id=overlays-command-palette--palette&viewMode=story`,
-  { waitUntil: 'networkidle' },
-);
-/* The requirement is an overlay on screen, by whatever route, so the click is
- * conditional. This story must not carry a `play` function: one that opened the
- * palette on load would put the scrim under this click. `verify-stories` fails
- * any story that a measurement gate probes and that carries a play. */
-const dialog = page.locator('[role="dialog"]');
-if (await dialog.count() === 0) {
-  await page.getByRole('button', { name: 'Open the palette' }).click();
-}
-await dialog.first().waitFor({ timeout: 10000 });
-
-const result = await page.evaluate((wanted: string[]) => {
-  const scope = document.querySelector<HTMLElement>('#storybook-root [data-prismata-scope]')!;
-  const overlays = document.querySelector<HTMLElement>('[data-prismata-overlays]')!;
-  const missing: { scope: string[]; overlays: string[] } = { scope: [], overlays: [] };
-  if (!scope) return { error: 'no themed scope in the story' };
-  if (!overlays) return { error: 'no overlay container, though an overlay is open' };
-
-  const scopeStyle = getComputedStyle(scope);
-  const overlayStyle = getComputedStyle(overlays);
-  for (const name of wanted) {
-    if (!scopeStyle.getPropertyValue(name).trim()) missing.scope.push(name);
-    if (!overlayStyle.getPropertyValue(name).trim()) missing.overlays.push(name);
+for (const [palette, mode] of themes) {
+  const where = `${palette} ${mode}`;
+  /* A story with an overlay open, so both the scope and the portalled container
+     exist at the same moment and can be asked the same question. */
+  await page.goto(
+    `${ORIGIN}/iframe.html?id=overlays-command-palette--palette&viewMode=story&globals=palette:${palette};mode:${mode}`,
+    { waitUntil: 'networkidle' },
+  );
+  /* The palette asked for must be the one drawn, or sixteen passes prove one. */
+  if (!await page.locator(`#storybook-root [data-prismata-palette="${palette}"][data-prismata-mode="${mode}"]`).count()) {
+    failures.push(`${where}: the story did not take the palette and mode it was given`);
+    continue;
   }
-  return { missing, counted: wanted.length };
-}, names);
-
-if ('error' in result) {
-  failures.push(result.error);
-} else {
-  if (result.missing.scope.length) {
-    failures.push(
-      `${result.missing.scope.length} propert(ies) the stylesheets read resolve to nothing on `
-      + `the themed scope: ${result.missing.scope.join(', ')}`,
-    );
+  /* The requirement is an overlay on screen, by whatever route, so the click is
+   * conditional. This story must not carry a `play` function: one that opened the
+   * palette on load would put the scrim under this click. `verify-stories` fails
+   * any story that a measurement gate probes and that carries a play. */
+  const dialog = page.locator('[role="dialog"]');
+  if (await dialog.count() === 0) {
+    await page.getByRole('button', { name: 'Open the palette' }).click();
   }
-  if (result.missing.overlays.length) {
-    failures.push(
-      `${result.missing.overlays.length} propert(ies) resolve to nothing on the overlay `
-      + `container, so every portalled surface loses them: ${result.missing.overlays.join(', ')}`,
-    );
-  }
-}
+  await dialog.first().waitFor({ timeout: 10000 });
 
-/* The materials, computed rather than declared. A `backdrop-filter` built from a
-   property that does not resolve is a syntax error, and the surface renders as a
-   flat translucent fill with no diffusion at all. Writing
-   `-webkit-backdrop-filter` beside the standard property lets the minifier keep
-   the wrong one, which only a computed value shows. */
-const materials = await page.evaluate(() => {
-  const palette = document.querySelector<HTMLElement>('[role="dialog"]')!;
-  const field = palette?.querySelector<HTMLElement>('[class*="field"]');
-  /* The wash is the palette's sibling, not its parent (R-37). */
-  const scrim = palette?.closest<HTMLElement>('[class*="scrim"]')?.querySelector<HTMLElement>(':scope > [data-pr-wash]');
-  const filterOf = (el: Element | null | undefined, pseudo?: string): string => (el ? getComputedStyle(el, pseudo).backdropFilter : 'no element');
-  return {
-    resin: filterOf(field),
-    /* Core 4.0 paints an overlay on its ::before, the element itself carrying none. */
-    overlay: filterOf(scrim, '::before'),
-    haze: palette ? getComputedStyle(palette, '::before').filter : 'no element',
-  };
-});
+  const result = await page.evaluate((wanted: string[]) => {
+    const scope = document.querySelector<HTMLElement>('#storybook-root [data-prismata-scope]')!;
+    const overlays = document.querySelector<HTMLElement>('[data-prismata-overlays]')!;
+    const missing: { scope: string[]; overlays: string[] } = { scope: [], overlays: [] };
+    if (!scope) return { error: 'no themed scope in the story' };
+    if (!overlays) return { error: 'no overlay container, though an overlay is open' };
 
-for (const [material, value] of Object.entries(materials)) {
-  const usable = value !== 'none' && value !== '' && !value.includes('var(');
-  if (!usable) {
-    failures.push(
-      `${material} computed to "${value}" — a filter built from a property that does not `
-      + 'resolve is a syntax error, and the surface renders flat with no diffusion at all',
-    );
+    const scopeStyle = getComputedStyle(scope);
+    const overlayStyle = getComputedStyle(overlays);
+    for (const name of wanted) {
+      if (!scopeStyle.getPropertyValue(name).trim()) missing.scope.push(name);
+      if (!overlayStyle.getPropertyValue(name).trim()) missing.overlays.push(name);
+    }
+    return { missing, counted: wanted.length };
+  }, names);
+
+  if ('error' in result) {
+    failures.push(`${where}: ${result.error}`);
+  } else {
+    if (result.missing.scope.length) {
+      failures.push(
+        `${where}: ${result.missing.scope.length} propert(ies) the stylesheets read resolve to nothing on `
+        + `the themed scope: ${result.missing.scope.join(', ')}`,
+      );
+    }
+    if (result.missing.overlays.length) {
+      failures.push(
+        `${where}: ${result.missing.overlays.length} propert(ies) resolve to nothing on the overlay `
+        + `container, so every portalled surface loses them: ${result.missing.overlays.join(', ')}`,
+      );
+    }
   }
+
+  /* The materials, computed rather than declared. A `backdrop-filter` built from a
+     property that does not resolve is a syntax error, and the surface renders as a
+     flat translucent fill with no diffusion at all. Writing
+     `-webkit-backdrop-filter` beside the standard property lets the minifier keep
+     the wrong one, which only a computed value shows. */
+  const materials = await page.evaluate(() => {
+    const surface = document.querySelector<HTMLElement>('[role="dialog"]')!;
+    const field = surface?.querySelector<HTMLElement>('[class*="field"]');
+    /* The wash is the palette's sibling, not its parent (R-37). */
+    const scrim = surface?.closest<HTMLElement>('[class*="scrim"]')?.querySelector<HTMLElement>(':scope > [data-pr-wash]');
+    const filterOf = (el: Element | null | undefined, pseudo?: string): string => (el ? getComputedStyle(el, pseudo).backdropFilter : 'no element');
+    return {
+      resin: filterOf(field),
+      /* Core 4.0 paints an overlay on its ::before, the element itself carrying none. */
+      overlay: filterOf(scrim, '::before'),
+      haze: surface ? getComputedStyle(surface, '::before').filter : 'no element',
+    };
+  });
+
+  for (const [material, value] of Object.entries(materials)) {
+    const usable = value !== 'none' && value !== '' && !value.includes('var(');
+    if (!usable) {
+      failures.push(
+        `${where}: ${material} computed to "${value}" — a filter built from a property that does not `
+        + 'resolve is a syntax error, and the surface renders flat with no diffusion at all',
+      );
+    }
+  }
+
+  computed[where] = materials;
 }
 
 await browser.close();
@@ -139,7 +156,8 @@ await browser.close();
 console.log(JSON.stringify({
   suite: 'theme at runtime',
   propertiesRead: names.length,
-  materials,
+  themes: themes.length,
+  materials: computed['prism light'],
   failures,
 }, null, 2));
 

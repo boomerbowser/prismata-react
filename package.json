@@ -64,6 +64,7 @@
     "verify:spacing": "node scripts/verify-spacing.ts",
     "verify:contrast": "node scripts/verify-contrast.ts",
     "verify:materials": "node scripts/verify-materials.ts",
+    "verify:overrides": "node scripts/verify-overrides.ts",
     "verify:appearance": "node scripts/verify-appearance.ts",
     "test:jest": "jest",
     "sync:slice-r": "node scripts/sync-slice-r.ts"
@@ -121,7 +122,7 @@
   "dependencies": {
     "@internationalized/date": "^3.12.4",
     "@internationalized/number": "^3.6.8",
-    "@prismata/core": "^5.1.0",
+    "@prismata/core": "^5.2.0",
     "d3-geo": "^3.1.1",
     "d3-hierarchy": "^3.1.2",
     "d3-sankey": "^0.12.3",

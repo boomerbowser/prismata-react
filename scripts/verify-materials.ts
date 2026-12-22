@@ -18,15 +18,21 @@
  *
  *   node scripts/verify-materials.ts                 # Storybook on 6006
  *   STORYBOOK_ORIGIN=… node scripts/verify-materials.ts
- *   VERIFY_PLANT_RED=1 node scripts/verify-materials.ts   # must fail: every specimen painted red
+ *   VERIFY_PLANT_RED=1 node scripts/verify-materials.ts   # must catch it: every specimen painted red
  */
+import { createRequire } from 'node:module';
 import { chromium, type Page } from 'playwright';
 
 const STORYBOOK = process.env['STORYBOOK_ORIGIN'] ?? 'http://127.0.0.1:6006';
 const PLANT = process.env['VERIFY_PLANT_RED'] === '1';
 
-/* Pinned to core's defaults, so a reviewer's toolbar cannot turn a measurement
-   into a failure. */
+/* Every palette, light and dark: a rule of this library's can agree with core in
+   Prism light and part from it in dark, where core paints each material anew. */
+const flat = createRequire(import.meta.url)('@prismata/core/flat') as { palettes: Record<string, unknown> };
+const THEMES = Object.keys(flat.palettes).flatMap((palette) => ['light', 'dark'].map((mode) => ({ palette, mode })));
+
+/* Everything else is core's default, so a reviewer's toolbar cannot turn a
+   measurement into a failure. */
 const STORY = 'materials-parity--every-material';
 
 /* What is compared on the element: the material. */
@@ -72,9 +78,10 @@ const KNOWN = new Map<string, string>([]);
 
 type Reading = { react: Record<string, string>; core: Record<string, string> } | null;
 
-async function compare(page: Page, story: string, pairs: Pair[]): Promise<Record<string, Reading>> {
-  await page.goto(`${STORYBOOK}/iframe.html?id=${story}&viewMode=story`, { waitUntil: 'networkidle' });
+async function compare(page: Page, story: string, pairs: Pair[], theme: { palette: string; mode: string }): Promise<Record<string, Reading>> {
+  await page.goto(`${STORYBOOK}/iframe.html?id=${story}&viewMode=story&globals=palette:${theme.palette};mode:${theme.mode}`, { waitUntil: 'networkidle' });
   await page.waitForSelector('#storybook-root > *', { timeout: 10_000 });
+  await page.waitForSelector(`[data-prismata-palette="${theme.palette}"][data-prismata-mode="${theme.mode}"]`, { timeout: 10_000 });
   await page.waitForTimeout(600);
   if (PLANT) await page.addStyleTag({ content: '[data-material], #storybook-root .pr-frost { background-color: rgb(255, 0, 0) !important; }' });
   return page.evaluate(({ list, material, layerProps }) => {
@@ -114,26 +121,28 @@ async function compare(page: Page, story: string, pairs: Pair[]): Promise<Record
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-const readings: Record<string, Reading> = { ...(await compare(page, STORY, PAIRS)) };
-for (const worn of WORN) Object.assign(readings, await compare(page, worn.story, worn.pairs));
-await browser.close();
-
 const failures: string[] = [];
 const allowed: string[] = [];
 let compared = 0;
-for (const [material, reading] of Object.entries(readings)) {
-  if (!reading) { failures.push(`${material}: no specimen renders it`); continue; }
-  for (const [property, mine] of Object.entries(reading.react)) {
-    compared += 1;
-    const core = reading.core[property];
-    if (mine === core) continue;
-    const key = `${material}.${property}`;
-    const detail = `${key} differs from core\n      core:  ${core}\n      React: ${mine}`;
-    const known = KNOWN.get(key);
-    if (known) allowed.push(`${detail}\n      known: ${known}`);
-    else failures.push(detail);
+for (const theme of PLANT ? THEMES.slice(0, 1) : THEMES) {
+  const readings: Record<string, Reading> = { ...(await compare(page, STORY, PAIRS, theme)) };
+  for (const worn of WORN) Object.assign(readings, await compare(page, worn.story, worn.pairs, theme));
+  const where = `${theme.palette} ${theme.mode}`;
+  for (const [material, reading] of Object.entries(readings)) {
+    if (!reading) { failures.push(`${where}: ${material}: no specimen renders it`); continue; }
+    for (const [property, mine] of Object.entries(reading.react)) {
+      compared += 1;
+      const core = reading.core[property];
+      if (mine === core) continue;
+      const key = `${material}.${property}`;
+      const detail = `${where}: ${key} differs from core\n      core:  ${core}\n      React: ${mine}`;
+      const known = KNOWN.get(key);
+      if (known) allowed.push(`${detail}\n      known: ${known}`);
+      else failures.push(detail);
+    }
   }
 }
+await browser.close();
 
 if (PLANT) {
   const caught = failures.some((line) => line.includes('background-color'));
@@ -141,7 +150,7 @@ if (PLANT) {
   process.exit(caught ? 0 : 1);
 }
 
-console.log(JSON.stringify({ suite: 'material parity with core', comparisons: compared, allowed, failures }, null, 2));
+console.log(JSON.stringify({ suite: 'material parity with core', themes: THEMES.length, comparisons: compared, allowed, failures }, null, 2));
 if (failures.length) {
   console.error('\nA material renders differently here than core renders it: one of this library\'s');
   console.error('rules overrides core\'s. Core follows the Sketch baseline, so the difference is a defect');

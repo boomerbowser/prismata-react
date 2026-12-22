@@ -19,12 +19,15 @@
  * soon as its rule disappears.
  *
  *   node scripts/verify-appearance.ts
+ *   STORYBOOK_GLOBALS='palette:prism;mode:dark' node scripts/verify-appearance.ts
  */
 import { chromium } from 'playwright';
 
 const ORIGIN = process.env['STORYBOOK_ORIGIN'] ?? 'http://127.0.0.1:6006';
 
-const story = (id: string): string => `${ORIGIN}/iframe.html?id=${id}&viewMode=story`;
+const GLOBALS = process.env['STORYBOOK_GLOBALS'] ?? '';
+
+const story = (id: string): string => `${ORIGIN}/iframe.html?id=${id}&viewMode=story${GLOBALS && `&globals=${GLOBALS}`}`;
 
 const failures: string[] = [];
 const checks = [];

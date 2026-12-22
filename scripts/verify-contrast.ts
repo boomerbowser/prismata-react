@@ -1,6 +1,6 @@
 /* Whether text can be read, in every palette and both modes.
  *
- * Every other gate renders the Prism palette in light. A label and the paint
+ * Every other gate once rendered the Prism palette in light. A label and the paint
  * under it can come from two rules that agree there, or that nobody compared:
  * core 4.0 gave a selected tab dark ink and left its pill the solid primary, and
  * the label read at 1.1 to 2.9:1 in all eight palettes with every gate green.

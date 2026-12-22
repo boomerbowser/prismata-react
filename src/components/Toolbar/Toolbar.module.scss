@@ -10,10 +10,12 @@
 .toolbar {
   display: flex;
   align-items: center;
-  gap: var(--pr-toolbar-gap, #{$pr-action-gap});
   min-block-size: $pr-action-min-target;
   min-width: 0;
 }
+
+/* The dock spaces its own controls. */
+.toolbar:not(.resin) { gap: var(--pr-toolbar-gap, #{$pr-action-gap}); }
 
 .vertical { flex-direction: column; align-items: stretch; }
 

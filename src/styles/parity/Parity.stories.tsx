@@ -10,15 +10,15 @@ import { Button } from '../../components/Button/Button.js';
  * its own decisions (a button's radius, a card's padding), and the comparison
  * would measure those instead.
  *
- * The environment is pinned instead of left to the toolbar, so a reviewer who
- * left the palette in Ion cannot turn a measurement into a failure. It uses
- * Prismata's own defaults.
+ * The environment is pinned to Prismata's own defaults instead of left to the
+ * toolbar, except the palette and the mode: the gate asks for each of the eight
+ * palettes in light and dark by name.
  */
 const meta = {
   title: 'Materials/Parity',
   parameters: {
     prismata: {
-      palette: 'prism', mode: 'light', density: 'comfortable', direction: 'ltr',
+      density: 'comfortable', direction: 'ltr',
       effects: 'full', atmosphere: 100, translucency: 35, elevation: 125, radius: 28,
       ground: 'plastic',
     },
