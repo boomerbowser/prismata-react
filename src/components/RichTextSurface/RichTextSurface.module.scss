@@ -31,7 +31,7 @@
   align-items: stretch;
   inline-size: 100%;
   min-inline-size: 0;
-  padding: calc(var(--pr-field-rim, 12px) - 1px);
+  padding: calc(var(--pr-field-rim) - 1px);
   border-radius: var(--pr-radius);
 }
 .scroll { min-block-size: 0; }

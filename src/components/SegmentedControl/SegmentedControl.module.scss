@@ -29,7 +29,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-inline-size: 68px;
+  min-inline-size: 68px; /* prismata-allow-literal: the board's segment width (build.js segmentedCell sw) */
   min-block-size: 48px; /* prismata-allow-literal: the board's control height (SEED.control.height) */
   padding-inline: var(--pr-floor-edge);
   font-weight: 650;
@@ -37,7 +37,7 @@
      a pill's ends (core squares the interior corners of a group's children). */
   border-radius: 999px; /* prismata-allow-literal: a pill */
   cursor: pointer;
-} /* prismata-allow-literal: the board's segment width (build.js segmentedCell sw) */
+}
 
 .segment[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
 

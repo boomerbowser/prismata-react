@@ -98,7 +98,7 @@ $field-height: calc(#{$field-control-floor} + 2 * var(--pr-field-rim));
 /* A well that grows to hold a glyph (R-67): `icon.field`, and 52 where the
    glyph is the calendar. Core grows it by finding the sprite's `use` in the
    shell; a glyph drawn inline has none, so the control asks for the height. */
-@mixin icon-well { min-block-size: var(--pr-icon-field, 50px); }
+@mixin icon-well { min-block-size: $pr-icon-field; }
 @mixin calendar-well { min-block-size: max(var(--pr-icon-field, 50px), 52px); } /* prismata-allow-literal: core's calendar well */
 
 /* The inline padding a text field's input has inside the shell, for the value

@@ -63,7 +63,7 @@ describe('useTravelMotion', () => {
     const { container } = render(
       <SegmentedControl label="View" defaultValue="day" options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }]} />,
     );
-    const pill = container.querySelector('.pr-dock > .pr-indicator.pill');
+    const pill = container.querySelector('.pr-group > .pr-indicator.pill');
     expect(pill?.tagName).toBe('SPAN');
     expect(screen.getAllByRole('radio')).toHaveLength(2);
   });
