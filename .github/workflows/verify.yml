@@ -195,10 +195,17 @@ jobs:
           # field in this library and defined by nothing, no control painted a
           # focus ring and every test passed.
           pnpm run verify:appearance
+          # Again in the dark: a state drawn for one mode alone passes the other.
+          STORYBOOK_GLOBALS='palette:prism;mode:dark' pnpm run verify:appearance
+
+          # Every module declaration that beats core's on core's own class, over
+          # every story. The list of those that stay only gets shorter.
+          pnpm run verify:overrides
 
           # Material parity: each specimen beside a twin that wears only core's
           # classes, on the same page. Core paints the twin, so a difference is
-          # one of this library's rules overriding core's.
+          # one of this library's rules overriding core's. All eight palettes, light
+          # and dark, as verify:theme is.
           pnpm run verify:materials
         env:
           STORYBOOK_ORIGIN: http://127.0.0.1:6006
@@ -214,7 +221,7 @@ jobs:
           if-no-files-found: ignore
 
   # Whether text can be read (WCAG 1.4.3): every story in the eight palettes,
-  # light and dark. Every other gate renders Prism light. It takes sixteen
+  # light and dark. It takes sixteen
   # pictures of each story, so it runs beside the other gates, shared out.
   contrast:
     name: Readable text (${{ matrix.part }} of 3)

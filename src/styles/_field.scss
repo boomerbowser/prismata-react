@@ -82,8 +82,8 @@ $field-height: calc(#{$field-control-floor} + 2 * var(--pr-field-rim));
   flex: 1;
   min-width: 0;
   /* A trigger is its own shell, so it takes the height a shell reaches around a
-     44px control: Prismata's 8px inset on each side and the 1px rim. The inset
-     and the 20px radius are the shell's, as written. The padding a text field's
+     44px control: the control and the field rim on each side. The rim and the
+     radius are the shell's, as written. The padding a text field's
      input adds inside that inset, the trigger's contents add with
      `trigger-content`. */
   min-height: $field-height;

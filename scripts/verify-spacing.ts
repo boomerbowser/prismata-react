@@ -16,7 +16,7 @@
  *   node scripts/verify-spacing.ts                 # Storybook on 6006
  *   STORYBOOK_ORIGIN=… node scripts/verify-spacing.ts
  *   SPACING_STORIES=inputs- node scripts/verify-spacing.ts   # only stories whose id starts so
- *   SPACING_PLANT=1 node scripts/verify-spacing.ts            # must fail: proves the gate catches a fault
+ *   SPACING_PLANT=1 node scripts/verify-spacing.ts            # must catch it: proves the gate sees a fault
  */
 import { createRequire } from 'node:module';
 import { chromium, type Page } from 'playwright';

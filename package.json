@@ -64,6 +64,7 @@
     "verify:spacing": "node scripts/verify-spacing.ts",
     "verify:contrast": "node scripts/verify-contrast.ts",
     "verify:materials": "node scripts/verify-materials.ts",
+    "verify:overrides": "node scripts/verify-overrides.ts",
     "verify:appearance": "node scripts/verify-appearance.ts",
     "test:jest": "jest",
     "sync:slice-r": "node scripts/sync-slice-r.ts"

@@ -7,7 +7,7 @@
  * pair: `.pr-resin-haze` carries the coat (the Resin shell, the Haze pad inset
  * by `--pr-haze-inset`, the sheen and the float shadow) and `.pr-tag` the
  * geometry (the pill, the 48px floor and the label type). The chip wears both.
- * This file keeps only what a tag does not have: the gap, the remove control,
+ * This file keeps only what a tag does not have: the remove control,
  * the two-control layout and selection on a chip that is not itself a button.
  *
  * At 48px the chip is its own target, so it needs no hit-target box around it.
@@ -19,20 +19,15 @@
  */
 
 .chip {
-  gap: $pr-spacing-2xs;
   white-space: nowrap;
 }
 
 .pressable { cursor: pointer; }
 
-/* Selection is label weight, here as everywhere; the selected tint over the pad
-   is the second signal (R-31). A selectable chip is a button and core paints it.
+/* Selection is the selected tint over the pad and core's own label weight (R-31). A selectable chip is a button and core paints it.
    One that is also removable is a container around two buttons, which core's
    selected rule does not reach, so its pad takes the same tint here. */
-.chip[data-selected] {
-  font-weight: 800;
-  color: var(--pr-text);
-}
+.chip[data-selected] { color: var(--pr-text); }
 
 .chip[data-selected]::before {
   background: linear-gradient(var(--pr-selected-tint), var(--pr-selected-tint)), var(--pr-haze-fill);
@@ -76,8 +71,6 @@
 @media (max-width: 600px) { /* prismata-allow-literal: Prismata's own tag breakpoint */
   .chipLabel { padding-inline-start: 15px; } /* prismata-allow-literal: Prismata's tag padding on a phone */
 }
-
-.chipLabel[data-selected] { font-weight: 800; }
 
 .chipLabel[data-focus-visible] {
   outline: $pr-focus-core-width solid var(--pr-focus-core);
