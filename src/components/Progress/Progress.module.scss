@@ -40,6 +40,7 @@
 .value[data-prismata-signal='success'] { color: var(--pr-success-ink); }
 .value[data-prismata-signal='danger'] { color: var(--pr-danger-ink); }
 
-/* Paused is the quiet family: the whole bar and its words at the disabled
-   opacity (the board's 'Part / paused'). */
-.progress[data-state='paused'] { opacity: var(--pr-action-disabled-opacity); }
+/* Paused is the quiet family: the bar at the disabled opacity (the board's
+   'Part / paused'). The words stay at full strength, since they must still read
+   at 4.5:1 and say what is paused. */
+.progress[data-state='paused'] :global(.pr-progress) { opacity: var(--pr-action-disabled-opacity); }

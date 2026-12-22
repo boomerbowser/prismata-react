@@ -87,14 +87,14 @@ export const EveryState: Story = {
           <Cell label="attention · signal" width={350}><Alert status="attention" title="Storage almost full">2 GB of 20 GB left.</Alert></Cell>
           <Cell label="danger · signal" width={350}><Alert status="danger" title="Couldn't save">Check your connection.</Alert></Cell>
           <Cell label="info · signal" width={350}><Alert status="info" title="New version ready">Restart to update.</Alert></Cell>
-          <Cell label="dismissible · content" width={350}><Alert status="info" title="New version ready" dismissible>Restart to update.</Alert></Cell>
+          <Cell label="dismissible · content" width={350}><Alert status="info" title="Update available" dismissible>Restart to update.</Alert></Cell>
         </Row>
         <Row name="Toast">
-          <Cell label="entering · content" note="Settles to this form · core gives this movement no recipe" width={420}><Toast title="Report published" action={undo} onDismiss={noop} /></Cell>
-          <Cell label="visible · rest" width={420}><Toast title="Report published" action={undo} onDismiss={noop} /></Cell>
-          <Cell label="leaving · content" note="Leaves from this form · core gives this movement no recipe" width={420}><Toast title="Report published" action={undo} onDismiss={noop} /></Cell>
-          <Cell label="persistent · rest" note="Stays until dismissed" width={420}><Toast title="Report published" onDismiss={noop} /></Cell>
-          <Cell label="stacked · content" width={420}><Toast title="Report published" action={undo} onDismiss={noop} /></Cell>
+          <Cell label="entering · content" note="Settles to this form · core gives this movement no recipe" width={420}><ul style={{ margin: 0, padding: 0, listStyle: 'none' }}><Toast title="Report published" action={undo} onDismiss={noop} /></ul></Cell>
+          <Cell label="visible · rest" width={420}><ul style={{ margin: 0, padding: 0, listStyle: 'none' }}><Toast title="Report published" action={undo} onDismiss={noop} /></ul></Cell>
+          <Cell label="leaving · content" note="Leaves from this form · core gives this movement no recipe" width={420}><ul style={{ margin: 0, padding: 0, listStyle: 'none' }}><Toast title="Report published" action={undo} onDismiss={noop} /></ul></Cell>
+          <Cell label="persistent · rest" note="Stays until dismissed" width={420}><ul style={{ margin: 0, padding: 0, listStyle: 'none' }}><Toast title="Report published" onDismiss={noop} /></ul></Cell>
+          <Cell label="stacked · content" width={420}><ul style={{ margin: 0, padding: 0, listStyle: 'none' }}><Toast title="Report published" action={undo} onDismiss={noop} /></ul></Cell>
         </Row>
         <Row name="Notification">
           <Cell label="unread · signal" width={330}>
