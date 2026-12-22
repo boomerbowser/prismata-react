@@ -24,7 +24,7 @@
 .trigger[aria-expanded='true'] { @include trigger.open; }
 
 .panel {
-  /* The element wears Prismata's `.pr-frost.pane.flat` (2.7.0): the Frost panel at the content radius, without grain, with Prismata's fallbacks. */
+  /* The element wears Prismata's `.pr-frost`. */
   position: absolute;
   inset-block-start: 100%;
   inset-inline-start: 0;
