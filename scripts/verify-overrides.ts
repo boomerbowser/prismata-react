@@ -31,8 +31,7 @@ const PAGES = Math.max(2, Math.min(6, cpus().length - 2));
 /* `module class | property | core class`, and why it stays. */
 const KNOWN = new Map<string, string>([
   ['trigger | min-height | pr-field-shell', 'a trigger is the shell and the control at once, so it takes the height a shell reaches around its control'],
-  ['card | padding-bottom | pr-resin-haze', 'waits for feedback: the padding leaves out core\'s 1px boundary'],
-  ['card | padding-top | pr-resin-haze', 'waits for feedback: the padding leaves out core\'s 1px boundary'],
+  ['circle | border-top-left-radius | pr-choice', 'waits for inputs: the radio'],
   ['content[data-pinned] | border-top-left-radius | pr-resin', 'on purpose: a pinned bar is a panel, not a pill'],
   ['control | background-color | pr-haze', 'waits for commerce: checkout steps'],
   ['dialog | width | pr-dialog', 'on purpose: the surface fills the scrim\'s measure up to its reading width, where core shrinks it to its content (seen when the content is narrow, as on the overlays board)'],

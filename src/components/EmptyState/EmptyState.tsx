@@ -26,6 +26,7 @@ import {
 } from 'react';
 import { useMotion } from '../../motion/useMotion.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
+import { Glyph, type GlyphName } from '../../icons/Glyph.js';
 import { cx } from '../../styles/cx.js';
 import styles from './EmptyState.module.scss';
 
@@ -42,6 +43,13 @@ export interface EmptyStateProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
   /** Decoration. Always hidden from assistive technology. */
   illustration?: ReactNode;
 }
+
+const GLYPH: Partial<Record<string, GlyphName>> = {
+  empty: 'folder',
+  'no-results': 'search',
+  error: 'attention',
+  unauthorised: 'attention',
+};
 
 export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(function EmptyState({
   state, title, children, actions, illustration, className, ...props
@@ -64,9 +72,12 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(function E
       data-state={state}
       className={cx('pr-haze inset', styles['empty'], className)}
     >
-      {illustration ? (
-        <div aria-hidden="true" className={styles['illustration']}>{illustration}</div>
-      ) : null}
+      {/* The board draws a glyph above the title: a folder for nothing here, a
+          magnifier for nothing found, the status symbol for a fault. A caller's
+          illustration replaces it. */}
+      <div aria-hidden="true" className={styles['illustration']}>
+        {illustration ?? <Glyph name={GLYPH[state] ?? 'folder'} size={40} />}
+      </div>
       <p className={styles['title']} id={`${id}-title`}>{title}</p>
       {children ? <div className={styles['body']}>{children}</div> : null}
       {actions ? <div className={styles['actions']}>{actions}</div> : null}

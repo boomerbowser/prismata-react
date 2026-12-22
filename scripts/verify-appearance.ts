@@ -656,47 +656,34 @@ for (const [id, selector, what] of DISABLED) {
  * frozen at two fifths of the track reads as forty per cent, a measurement
  * nobody took, so the rule fills the track instead, and this checks that rule. */
 {
-  await open('feedback-ring-progress--indeterminate', '#storybook-root svg path');
-  const escapes = [];
-  for (let sample = 0; sample < 6; sample += 1) {
-    escapes.push(await page.evaluate(() => {
-      const svg = document.querySelector<HTMLElement>('#storybook-root svg')!;
-      const paths = [...svg.querySelectorAll<HTMLElement>('path')];
-      const arc = paths[paths.length - 1]!.getBoundingClientRect();
-      const box = svg.getBoundingClientRect();
-      return Math.max(box.x - arc.x, box.y - arc.y, arc.right - box.right, arc.bottom - box.bottom);
-    }));
-    await page.waitForTimeout(140);
-  }
-  const worst = Math.round(Math.max(...escapes));
-  record(
-    'a turning arc stays inside the ring it is drawn on',
-    worst <= 2,
-    `the arc leaves the canvas by ${worst}px at its worst. An arc that orbits its own ring `
-    + 'is a transform-origin resolved against the SVG viewport instead of the user space the '
-    + 'arc was drawn in',
-  );
-
+  /* The ring and the bar are core's now (`.pr-progress-ring`, `.pr-progress`), and
+     so are the turning arc and the still segment under reduced motion (the
+     baseline holds a 40% segment centred). What this component owns is that it
+     hands an unknown length to core: no value, and core's class on the element. */
   const motion = await browser.newContext({
     viewport: { width: 1280, height: 900 },
     reducedMotion: 'reduce',
   });
   const still = await motion.newPage();
-  await still.goto(story('feedback-progress--indeterminate'), { waitUntil: 'networkidle' });
-  await still.waitForSelector('#storybook-root [role="progressbar"]');
-  const filled = await still.evaluate(() => {
-    const bar = document.querySelector<HTMLElement>('#storybook-root [role="progressbar"]')!;
-    const fill = bar?.firstElementChild;
-    if (!bar || !fill) return null;
-    return fill.getBoundingClientRect().width / bar.getBoundingClientRect().width;
-  });
-  record(
-    'a bar that has stopped moving does not read as a number',
-    filled !== null && filled > 0.95,
-    `the indeterminate fill covers ${Math.round((filled ?? 0) * 100)}% of the track under `
-    + 'prefers-reduced-motion: reduce. A travelling segment frozen part-way along reports a '
-    + 'measurement nobody took',
-  );
+  for (const [what, id, cls] of [
+    ['ring', 'feedback-ring-progress--indeterminate', 'pr-progress-ring'],
+    ['bar', 'feedback-progress--indeterminate', 'pr-progress'],
+  ] as const) {
+    await still.goto(story(id), { waitUntil: 'networkidle' });
+    await still.waitForSelector(`#storybook-root [role="progressbar"].${cls}`);
+    const seen = await still.evaluate(() => {
+      const el = document.querySelector<HTMLElement>('#storybook-root [role="progressbar"]')!;
+      return {
+        value: el.getAttribute('aria-valuenow'),
+        moving: el.getAnimations({ subtree: true }).some((one) => one.playState === 'running'),
+      };
+    });
+    record(
+      `an indeterminate ${what} is core's and holds still under reduced motion`,
+      seen.value === null && !seen.moving,
+      `saw ${JSON.stringify(seen)}; the element carries no value and nothing on it runs`,
+    );
+  }
   await motion.close();
 }
 
@@ -1472,6 +1459,9 @@ for (const [id, selector, what] of DISABLED) {
     },
     'resin divider': {
       '::after': 'the handle\'s transparent 44px hit target, not a paint layer (R-28)',
+    },
+    'frost reading': {
+      '::after inset': 'the board nests the reading fill the nest floor in (16) and gives up the width of the close and action controls on the frame; core\'s 8 is a core gap, listed in the plan (build.js alertCell, toastBody)',
     },
     'haze raised': {
       borderTopColor: 'the palette\'s own `--pr-edge` boundary, outside the Haze recipe (R-28)',
