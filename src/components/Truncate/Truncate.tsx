@@ -21,9 +21,9 @@ import {
   forwardRef, useCallback, useEffect, useId, useRef, useState,
   type CSSProperties, type HTMLAttributes, type ReactNode,
 } from 'react';
+import { Button } from 'react-aria-components';
 import { cx } from '../../styles/cx.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
-import { Button } from '../Button/Button.js';
 import styles from './Truncate.module.scss';
 
 export interface TruncateProps extends HTMLAttributes<HTMLDivElement> {
@@ -77,7 +77,7 @@ export const Truncate = forwardRef<HTMLDivElement, TruncateProps>(function Trunc
           still costs a keyboard user a tab stop. */}
       {overflows && (!expanded || collapseLabel) ? (
         <Button
-          variant="quiet"
+          className={cx('pr-bare', styles['toggle'])}
           onPress={() => setExpanded((was) => !was)}
           aria-expanded={expanded}
           aria-controls={bodyId}

@@ -26,6 +26,9 @@ export interface CopyButtonProps extends Omit<ButtonProps, 'onPress' | 'children
   value: string;
   /** What the control does, naming the thing. Also its accessible name. */
   label?: string;
+  /** What is copied, such as "the TypeScript sample". Heard after the label and in the
+   *  confirmation, for a button whose place already shows it. */
+  subject?: string;
   /** What it says once copied. */
   copiedLabel?: string;
   /** What it says when the clipboard refused. */
@@ -35,7 +38,7 @@ export interface CopyButtonProps extends Omit<ButtonProps, 'onPress' | 'children
 }
 
 export function CopyButton({
-  value, label = 'Copy', copiedLabel = 'Copied', errorLabel = 'Couldn’t copy', resetAfterMs = 2000, ...props
+  value, label = 'Copy', subject, copiedLabel = 'Copied', errorLabel = 'Couldn’t copy', resetAfterMs = 2000, ...props
 }: CopyButtonProps): React.JSX.Element {
   const [outcome, setOutcome] = useState<'copied' | 'failed' | null>(null);
   const copied = outcome === 'copied';
@@ -75,11 +78,12 @@ export function CopyButton({
       >
         <Glyph name={copied ? 'check' : outcome ? 'alert' : 'copy'} />
         {copied ? copiedLabel : outcome ? errorLabel : label}
+        {subject && !outcome ? <>{' '}<VisuallyHidden as="span">{subject}</VisuallyHidden></> : null}
       </Button>
       {/* Announced as well as drawn. A label change is visual only, so the
           live region speaks it. */}
       <VisuallyHidden as="div" role="status" aria-live="polite">
-        {outcome ? `${copied ? copiedLabel : errorLabel}: ${label}` : ''}
+        {outcome ? `${copied ? copiedLabel : errorLabel}: ${subject ?? label}` : ''}
       </VisuallyHidden>
     </>
   );

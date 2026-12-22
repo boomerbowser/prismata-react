@@ -95,7 +95,7 @@ export function Highlight({
       {parts.map((part, index) => (
         matches.has(ignoreCase ? part.toLowerCase() : part)
           // eslint-disable-next-line react/no-array-index-key
-          ? <Mark key={`${generation}:${index}`} arriving={settled.current}>{part}</Mark>
+          ? <Mark key={`${generation}:${index}`} arriving={settled.current} className={cx('pr-haze', styles['match'])}>{part}</Mark>
           // eslint-disable-next-line react/no-array-index-key
           : <span key={index}>{part}</span>
       ))}
