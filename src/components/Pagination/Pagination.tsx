@@ -27,6 +27,8 @@
 import { Button, type ButtonProps } from 'react-aria-components';
 import { useChangeMotion, entered } from '../../motion/useChangeMotion.js';
 import { cx } from '../../styles/cx.js';
+import { Glyph } from '../../icons/Glyph.js';
+import { prismataStateProps } from '../../theme/state.js';
 import styles from './Pagination.module.scss';
 
 export interface PaginationProps {
@@ -84,9 +86,9 @@ export function Pagination({
         aria-label={previousLabel}
         isDisabled={page <= 1}
         onPress={() => onPageChange(page - 1)}
-        className={cx(styles['arrow'])}
+        className={cx('pr-button icon-only', styles['control'])}
       >
-        <span aria-hidden="true">‹</span>
+        <span className={cx('pr-button-face', styles['arrow'])}><Glyph name="chevron-left" /></span>
       </Button>
 
       <ul className={cx(styles['pages'])}>
@@ -101,11 +103,12 @@ export function Pagination({
               <PageButton
                 isCurrent={entry === page}
                 aria-label={pageLabel(entry)}
-                {...(entry === page ? { 'aria-current': 'page' as const } : {})}
+                /* Core draws no `aria-current` on a button, so the state is named (R4-2). */
+                {...(entry === page ? { 'aria-current': 'page' as const, ...prismataStateProps('selected') } : {})}
                 onPress={() => onPageChange(entry)}
-                className={cx(styles['page'])}
+                className={cx('pr-button icon-only', styles['control'], styles['page'])}
               >
-                {entry}
+                <span className="pr-button-face">{entry}</span>
               </PageButton>
             )}
           </li>
@@ -116,9 +119,9 @@ export function Pagination({
         aria-label={nextLabel}
         isDisabled={page >= total}
         onPress={() => onPageChange(page + 1)}
-        className={cx(styles['arrow'])}
+        className={cx('pr-button icon-only', styles['control'])}
       >
-        <span aria-hidden="true">›</span>
+        <span className={cx('pr-button-face', styles['arrow'])}><Glyph name="chevron-right" /></span>
       </Button>
     </nav>
   );

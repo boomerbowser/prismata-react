@@ -106,4 +106,9 @@ describe('Menubar', () => {
       }
     }
   });
+
+  it('makes each trigger a navigation entry, which has no coat at rest', () => {
+    renderWithPrismata(<Bar />);
+    for (const trigger of screen.getAllByRole('menuitem')) expect(trigger).toHaveClass('pr-nav-item');
+  });
 });

@@ -6,9 +6,9 @@
  * class and has one of that class's own values replaced: it was right when it
  * was written, and stays behind when core moves.
  *
- * For every story, each element wearing a core class is asked which module
- * declarations on it also have a core declaration beneath them. Each is taken
- * away for a moment, and counts only if the computed value then changes.
+ * For every story, each element wearing a core class is asked which properties
+ * both a module and core declare on it. The modules' declarations of one are
+ * taken away for a moment, and count only if the computed value then changes.
  *
  * `.pr-bare` is left out: it is core's control with no coat, for a component to
  * lay out as it needs.
@@ -33,7 +33,7 @@ const KNOWN = new Map<string, string>([
   ['trigger | min-height | pr-field-shell', 'a trigger is the shell and the control at once, so it takes the height a shell reaches around its control'],
   ['circle | border-top-left-radius | pr-choice', 'waits for inputs: the radio'],
   ['content[data-pinned] | border-top-left-radius | pr-resin', 'on purpose: a pinned bar is a panel, not a pill'],
-  ['control | background-color | pr-haze', 'waits for navigation: the stepper\'s control'],
+  ['control | background-color | pr-haze', 'waits for commerce: checkout steps'],
   ['dialog | width | pr-dialog', 'on purpose: the surface fills the scrim\'s measure up to its reading width, where core shrinks it to its content (seen when the content is narrow, as on the overlays board)'],
   ['delta[data-state="negative"] | color | pr-haze', 'on purpose: the ink of the signal it reports'],
   ['delta[data-state="neutral"] | color | pr-haze', 'on purpose: the ink of the signal it reports'],
@@ -41,20 +41,39 @@ const KNOWN = new Map<string, string>([
   ['discount | color | pr-haze', 'on purpose: the ink of the signal it reports'],
   ['event[data-status="current"] .marker | box-shadow | pr-resin', 'waits for data-display'],
   ['handle | border-top-left-radius | pr-resin', 'on purpose: a divider\'s hit area has no corners'],
-  ['item[data-current] .row | color | pr-haze', 'waits for navigation'],
+  ['item[data-current] .row | color | pr-haze', 'waits for data-display: the navigation tree'],
   ['item[data-selected] .node | color | pr-haze', 'waits for data-display'],
   ['kbd | border-top-left-radius | pr-frost-haze', 'waits for data-display'],
   ['kbd | box-shadow | pr-frost-haze', 'waits for data-display'],
   ['option[data-disabled] | color | pr-haze', 'on purpose: a quiet option takes the quiet ink'],
   ['option[data-selected] | border-top-width | pr-haze', 'waits for commerce: 3.x marked a choice with a 2px border, where core dips it'],
-  ['overlaid | color | pr-stone', 'on purpose: a caption over a picture takes the full ink'],
   ['pill | gap | pr-button', 'waits for commerce'],
   ['pill[data-selected] | border-top-width | pr-haze', 'waits for commerce: 3.x marked a choice with a 2px border, where core dips it'],
   ['row[aria-current="true"], .row[aria-pressed="true"], .row[data-selected] | color | pr-haze', 'waits for data-display'],
-  ['stepper[data-shape="marker"] .step[data-state="current"] .marker | box-shadow | pr-resin', 'waits for navigation'],
-  ['stepper[data-shape="pill"] .step[data-state="current"] .control | border-top-width | pr-haze', 'waits for navigation'],
+  ['stepper[data-shape="marker"] .step[data-state="current"] .marker | box-shadow | pr-resin', 'the board: the current step dips'],
+  ['stepper[data-shape="pill"] .step[data-state="current"] .control | border-top-width | pr-haze', 'waits for commerce: checkout steps'],
   ['thumb | box-shadow | pr-resin', 'on purpose: a colour picker\'s thumb needs a ring that shows on any colour'],
   ['variant[data-disabled] | color | pr-haze', 'on purpose: a quiet option takes the quiet ink'],
+  ['item | border-top-left-radius | pr-haze', 'the board: a bottom navigation tile, which core has no recipe for'],
+  ['item | font-weight | pr-haze', 'the board: a bottom navigation tile, which core has no recipe for'],
+  ['item | padding-bottom | pr-haze', 'the board: a bottom navigation tile, which core has no recipe for'],
+  ['item | padding-left | pr-haze', 'the board: a bottom navigation tile, which core has no recipe for'],
+  ['item | padding-right | pr-haze', 'the board: a bottom navigation tile, which core has no recipe for'],
+  ['item | padding-top | pr-haze', 'the board: a bottom navigation tile, which core has no recipe for'],
+  ['item:is(:focus-visible, [data-prismata-state="focus"]) | box-shadow | pr-haze', 'the focus ring, on a tile core gives none'],
+  ['item[data-focus-visible] .row | box-shadow | pr-haze', 'the focus ring, on a tree row core gives none'],
+  ['item[data-selected] .row | box-shadow | pr-haze', 'the board: a chosen tree row'],
+  ['item[data-selected] .row | color | pr-haze', 'the board: a chosen tree row'],
+  ['stepper[data-shape="marker"] .step[data-state="complete"] .marker | box-shadow | pr-resin', 'the board: a finished step is raised'],
+  ['stepper[data-shape="pill"] .control | gap | pr-haze', 'waits for commerce'],
+  ['strip | gap | pr-dock', 'the board: a tab strip is slimmer than the dock'],
+  ['strip | padding-bottom | pr-dock', 'the board: a tab strip is slimmer than the dock'],
+  ['strip | padding-left | pr-dock', 'the board: a tab strip is slimmer than the dock'],
+  ['strip | padding-right | pr-dock', 'the board: a tab strip is slimmer than the dock'],
+  ['strip | padding-top | pr-dock', 'the board: a tab strip is slimmer than the dock'],
+  ['toc | border-top-left-radius | pr-resin', 'the board: a 28px frame'],
+  ['tree | border-top-left-radius | pr-resin', 'the board: a 28px frame'],
+  ['trigger | gap | pr-nav-item', 'the board: a menu trigger\'s label and chevron'],
 ]);
 
 interface Found { selector: string; property: string; core: string; drawn: string; coreDraws: string }
@@ -86,13 +105,20 @@ const audit = (): Found[] => {
     const beneath = core.filter((rule) => on(element, rule)), above = modules.filter((rule) => on(element, rule));
     if (!beneath.length || !above.length) continue;
     const style = getComputedStyle(element);
-    for (const rule of above) for (const property of PROPERTIES) {
-      const value = rule.style.getPropertyValue(property);
-      if (!value || !beneath.some((one) => one.style.getPropertyValue(property))) continue;
-      const priority = rule.style.getPropertyPriority(property), drawn = style.getPropertyValue(property);
-      rule.style.removeProperty(property);
-      const coreDraws = style.getPropertyValue(property);
-      rule.style.setProperty(property, value, priority);
+    for (const property of PROPERTIES) {
+      if (!beneath.some((one) => one.style.getPropertyValue(property))) continue;
+      const set = above.filter((one) => one.style.getPropertyValue(property))
+        .map((rule) => ({ rule, value: rule.style.getPropertyValue(property), priority: rule.style.getPropertyPriority(property) }));
+      const drawn = style.getPropertyValue(property);
+      let rule: CSSStyleRule | undefined, coreDraws = drawn;
+      for (const one of set) {
+        one.rule.style.removeProperty(property);
+        const now = style.getPropertyValue(property);
+        /* The one whose going changed the value is the one that was winning. */
+        if (now !== coreDraws) { rule ??= one.rule; coreDraws = now; }
+      }
+      for (const one of set) one.rule.style.setProperty(property, one.value, one.priority);
+      if (!rule) continue;
       if (drawn === coreDraws) continue;
       /* Two values that draw the same thing: a colour on a border with no width,
          and two radii that both round the element all the way. */

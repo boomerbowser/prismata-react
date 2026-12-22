@@ -33,6 +33,7 @@
  */
 import { Button } from 'react-aria-components';
 import { cx } from '../../styles/cx.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { useChangeMotion, entered } from '../../motion/useChangeMotion.js';
 import styles from './Stepper.module.scss';
 
@@ -99,7 +100,7 @@ export function Stepper({
         const body = (
           <>
             <span className={cx(shape === 'marker' && 'pr-resin flat', styles['marker'])} aria-hidden="true">
-              {state === 'complete' ? '✓' : state === 'error' ? '!' : index + 1}
+              {state === 'complete' ? <Glyph name="check" /> : state === 'error' ? <Glyph name="alert" /> : index + 1}
             </span>
             <span className={cx(styles['text'])}>
               <span className={cx(styles['label'])}>{step.label}</span>
@@ -113,6 +114,7 @@ export function Stepper({
             key={step.id}
             isCurrent={state === 'current'}
             data-state={state}
+            data-disabled={step.isDisabled || undefined}
             {...(state === 'current' ? { 'aria-current': 'step' as const } : {})}
             className={cx(styles['step'])}
           >
@@ -134,7 +136,7 @@ export function Stepper({
 
 /* A step. It plays `selection` when it becomes the current one because the flow
    moved on or back, and not on the render that first shows it current. */
-function StepItem({ isCurrent, ...props }: React.LiHTMLAttributes<HTMLLIElement> & { isCurrent: boolean; 'data-state'?: string }): React.JSX.Element {
+function StepItem({ isCurrent, ...props }: React.LiHTMLAttributes<HTMLLIElement> & { isCurrent: boolean; 'data-state'?: string; 'data-disabled'?: boolean | undefined }): React.JSX.Element {
   const scope = useChangeMotion(isCurrent, entered('selection'));
   return <li ref={scope as never} {...props} />;
 }

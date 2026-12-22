@@ -39,23 +39,12 @@ import {
 import { cx } from '../../styles/cx.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { Arrival } from '../../motion/Arrival.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { Menu, MenuItem, MenuTrigger } from '../Menu/index.js';
 import { IconButton } from '../IconButton/index.js';
 import styles from './Breadcrumbs.module.scss';
 
-const SeparatorIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M9 6l6 6-6 6" />
-  </svg>
-);
-
-const EllipsisIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <circle cx="5" cy="12" r="1.5" />
-    <circle cx="12" cy="12" r="1.5" />
-    <circle cx="19" cy="12" r="1.5" />
-  </svg>
-);
+const SeparatorIcon = <Glyph name="chevron-right" />;
 
 export interface Crumb {
   /** Identifies the crumb. Stable across renders. */
@@ -137,7 +126,7 @@ export function Breadcrumbs({
                     never receives it, so the menu would not open. */}
                 <IconButton variant="bare"
                   label={collapsedLabel(hidden.length)}
-                  icon={EllipsisIcon}
+                  icon="…"
                   className={cx(styles['disclosure'])}
                 />
                 <Menu label={collapsedLabel(hidden.length)}>

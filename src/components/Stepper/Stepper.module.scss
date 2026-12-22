@@ -1,15 +1,18 @@
 @use '../../styles/tokens' as *;
 
-/* Resin step markers on a Haze track, as the catalogue's material line says. The
-   track is the connector between the steps, and it is Haze because it sits
-   under the markers rather than floating beside them. */
+/* Resin step markers on a track, as the board draws them (05 Navigation,
+   Stepper): a 32px marker over its label, and a 2px line from each marker to the
+   next. */
+$marker: 32px; /* prismata-allow-literal: the board's marker */
+$track: 2px; /* prismata-allow-literal: the board's connector */
+$clear: 4px; /* prismata-allow-literal: between a marker and its connector */
+
 .stepper {
   display: flex;
   gap: $pr-spacing-md;
   margin: 0;
   padding: 0;
   list-style: none;
-  counter-reset: step;
 }
 
 .stepper[data-orientation='vertical'] { flex-direction: column; }
@@ -21,39 +24,58 @@
   min-inline-size: 0;
 }
 
-/* The connector. It is drawn from each step to the next, never after the last,
-   because a line leading out of the final step says there is more. It is a
-   2px line in the Haze colour on the step's own `::after`, not a surface: a
-   pseudo-element cannot wear a class, and a line has no fill to feather. So it
-   keeps the token (R-28). */
+/* The connector, from each step to the next and never after the last, because a
+   line leading out of the final step says there is more. Behind a finished step
+   it takes the primary, so the line fills as the flow moves on. */
 .step:not(:last-child)::after {
   content: '';
   position: absolute;
   z-index: 0;
-  background: var(--pr-haze-fill);
+  background: var(--pr-edge);
 }
 
-.stepper[data-orientation='horizontal'] .step:not(:last-child)::after {
-  inset-inline-start: calc(#{$pr-action-min-target} + #{$pr-spacing-xs});
-  inset-inline-end: calc(#{$pr-spacing-md} * -1);
-  inset-block-start: calc(#{$pr-action-min-target} / 2);
-  block-size: $pr-indicator-line-width;
+.step[data-state='complete']:not(:last-child)::after { background: var(--pr-primary); }
+
+.stepper[data-shape='marker'][data-orientation='horizontal'] {
+  gap: 0;
+
+  .step { justify-content: center; }
+
+  .control {
+    flex-direction: column;
+    align-self: flex-start;
+    gap: $pr-spacing-xs;
+    text-align: center;
+  }
+
+  .text { align-items: center; padding-inline: $pr-spacing-2xs; }
+
+  .step:not(:last-child)::after {
+    inset-inline-start: calc(50% + #{$marker} / 2 + #{$clear});
+    inset-inline-end: calc(-50% + #{$marker} / 2 + #{$clear});
+    inset-block-start: calc((#{$marker} - #{$track}) / 2);
+    block-size: $track;
+  }
 }
 
-.stepper[data-orientation='vertical'] .step:not(:last-child)::after {
-  inset-block-start: calc(#{$pr-action-min-target} + #{$pr-spacing-xs});
-  inset-block-end: calc(#{$pr-spacing-md} * -1);
-  inset-inline-start: calc(#{$pr-action-min-target} / 2);
-  inline-size: $pr-indicator-line-width;
+.stepper[data-shape='marker'][data-orientation='vertical'] {
+  .control { align-items: flex-start; }
+  .text { padding-block-start: calc((#{$marker} - 1lh) / 2); }
+
+  .step:not(:last-child)::after {
+    inset-block-start: calc(#{$marker} + #{$clear});
+    inset-block-end: calc(#{$clear} - #{$pr-spacing-md});
+    inset-inline-start: calc((#{$marker} - #{$track}) / 2);
+    inline-size: $track;
+  }
 }
 
 .control {
-
   position: relative;
   z-index: 1;
   display: flex;
   align-items: center;
-  gap: $pr-action-gap;
+  gap: $pr-spacing-sm;
   min-inline-size: 0;
   padding: 0;
   border: 0;
@@ -64,46 +86,88 @@
 
 button.control { cursor: pointer; }
 
-/* Resin markers: the marker shape's marker wears Prismata's `.pr-resin.flat`
-   (2.7.0), a Resin plane that is a mark rather than a control, so it has no
-   sheen. The circle is its geometry. */
+/* The marker wears Prismata's `.pr-resin.flat` (2.7.0), a Resin plane that is a
+   mark rather than a control, so it has no sheen. */
 .marker {
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  inline-size: $pr-action-min-target;
-  block-size: $pr-action-min-target;
-  border-radius: 50%;
-  font-weight: 650;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
-.text { display: flex; flex-direction: column; min-inline-size: 0; }
-.label { font-weight: 550; }
+.marker svg {
+  inline-size: $pr-icon-size;
+  block-size: $pr-icon-size;
+  margin: 0;
+}
+
+.stepper[data-shape='marker'] .marker {
+  inline-size: $marker;
+  block-size: $marker;
+  border-radius: 50%;
+}
+
+.text { display: flex; flex-direction: column; min-inline-size: 0; font-size: var(--pr-text-caption-size); }
+.label { font-weight: 600; }
 .description { color: var(--pr-muted); }
 
-/* State is weight and material, and it is said in the accessible name. Colour
-   is never the only carrier: the complete marker also takes a tick and the
-   error marker an exclamation, which is the shape half of the pair. */
+/* State is weight and material, and it is said in the accessible name. Colour is
+   never the only carrier: a finished marker also takes a check and an error an
+   exclamation mark. */
 .step[data-state='current'] .label { font-weight: 800; }
-/* As the board draws them (05 Navigation): the current marker dips under the
-   selected tint, and its number and a done step's tick take on-primary-soft. */
-.step[data-state='current'] .marker { color: var(--pr-on-primary-soft); }
-.stepper[data-shape='marker'] .step[data-state='current'] .marker {
-  background: linear-gradient(var(--pr-selected-tint), var(--pr-selected-tint));
-  box-shadow: var(--pr-shadow-dipped);
-}
-.step[data-state='complete'] .marker { color: var(--pr-on-primary-soft); }
-.step[data-state='error'] .marker { border-color: var(--pr-danger-ink); color: var(--pr-danger-ink); }
-.step[data-state='upcoming'] .label { color: var(--pr-muted); }
+.step[data-state='upcoming'] :is(.label, .marker) { color: var(--pr-muted); }
+.step[data-state='error'] .label { color: var(--pr-danger-ink); }
 
-button.control[data-hovered] .marker { background: var(--pr-surface-alt); }
+/* The current marker is the Resin shell dipped, with the selected tint 3px inside
+   it. A finished one is brought up to the reader, the one state the board draws
+   raised (c11n9). The shell's own fill moves to the element, because core paints
+   it on a layer that would cover a shadow cast inwards. */
+.stepper[data-shape='marker'] {
+  .marker { position: relative; isolation: isolate; }
+  .step:is([data-state='current'], [data-state='complete']) .marker::before { content: none; }
+
+  .step[data-state='current'] .marker {
+    background: var(--pr-resin-fill);
+    box-shadow: var(--pr-shadow-dipped);
+    color: var(--pr-on-primary-soft);
+  }
+
+  .step[data-state='current'] .marker::after {
+    content: '';
+    display: block;
+    position: absolute;
+    inset: 2px; /* prismata-allow-literal: 3px inside the shell, its 1px rim included */
+    z-index: -1;
+    border-radius: 50%;
+    background: var(--pr-selected-tint);
+    filter: none;
+    opacity: 1;
+  }
+
+  .step[data-state='complete'] .marker {
+    background: var(--pr-button-hover-convex), var(--pr-resin-fill);
+    box-shadow: var(--pr-button-hover-shadow);
+    color: var(--pr-primary);
+  }
+
+  .step[data-state='error'] .marker {
+    border: 1.5px solid var(--pr-danger-ink); /* prismata-allow-literal: the board's */
+    color: var(--pr-danger-ink);
+  }
+
+  button.control[data-hovered] .marker { background: var(--pr-button-hover-convex), var(--pr-resin-fill); box-shadow: var(--pr-button-hover-shadow); }
+}
+
+/* Quiet, as the board draws a step that cannot be reached yet. A step the flow
+   has reached keeps its strength, whether or not it can be returned to. */
+.stepper[data-shape='marker'] .step[data-disabled][data-state='upcoming'] .control { opacity: $pr-action-disabled-opacity; }
 
 button.control[data-focus-visible] {
   outline: $pr-focus-core-width solid var(--pr-focus-core);
   outline-offset: $pr-focus-core-offset;
-  border-radius: $pr-action-radius;
+  border-radius: $pr-spacing-md;
   box-shadow: var(--pr-focus-ring);
 }
 
@@ -138,6 +202,8 @@ button.control[data-focus-visible] {
   min-block-size: $pr-action-min-target;
   color: inherit;
 }
+
+.stepper[data-shape='pill'] .text { font-size: inherit; }
 
 /* The pill's marker is a glyph, not a disc: it wears no Resin. */
 .stepper[data-shape='pill'] .marker {

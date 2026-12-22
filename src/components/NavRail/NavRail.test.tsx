@@ -56,4 +56,11 @@ describe('NavRail', () => {
        nothing between it. */
     expect(screen.getByRole('link', { name: 'Inbox 12' })).toBeTruthy();
   });
+
+  it('keeps its words when narrow, stacks its entries, and drops the badge', () => {
+    render(<NavRail items={items} currentId="home" isNarrow />);
+    const inbox = screen.getByRole('link', { name: 'Inbox' });
+    expect(inbox).toHaveClass('pr-nav-item', 'stacked');
+    expect(screen.getByText('Inbox')).toBeVisible();
+  });
 });

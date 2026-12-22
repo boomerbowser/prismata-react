@@ -1,83 +1,48 @@
 @use '../../styles/tokens' as *;
 
-.pagination {
-  display: flex;
-  align-items: center;
-  gap: $pr-spacing-2xs;
-}
-
+/* One row of 44px round controls, 8px apart (05 Navigation, Pagination). Each is
+   core's own button; the current page is that button dipped under the selected
+   tint. */
+.pagination,
 .pages {
   display: flex;
   align-items: center;
-  gap: $pr-spacing-2xs;
+  gap: $pr-spacing-xs;
+}
+
+.pages {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Resin shells with a Haze fill. That is the catalogue's material line for
-   this component and the construction every Prismata control uses: Resin
-   diffuses what is behind it, so the number needs something stable to sit on. */
-.page,
-.arrow {
-  /* An arrow is a `<button>`, and Prismata already paints it. This rule sets
-     only the component's geometry: a square-ish target with tabular figures
-     beside it. */
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-inline-size: $pr-action-min-target;
-  min-block-size: $pr-action-min-target;
+.control {
+  min-inline-size: 44px; /* prismata-allow-literal: the board's control, 44 where a button is 48 */
+  min-block-size: 44px; /* prismata-allow-literal: as above */
+  inline-size: 44px; /* prismata-allow-literal: as above */
+  block-size: 44px; /* prismata-allow-literal: as above */
+}
+
+/* A page of three digits widens instead of touching the edge. */
+.page {
+  inline-size: auto;
   padding-inline: $pr-spacing-sm;
-  border-radius: $pr-action-radius;
-  color: var(--pr-text);
-  font-weight: 550;
   font-variant-numeric: tabular-nums;
-  cursor: pointer;
 }
 
-/* Where you are, in weight. Nothing is drawn beside the number. */
-.page[aria-current] { font-weight: 800; }
+.arrow svg { inline-size: 18px; block-size: 18px; margin: 0; } /* prismata-allow-literal: the board's page arrow */
+[dir='rtl'] .arrow svg { scale: -1 1; }
 
-/* The elided range. It has the width of a control so the row's rhythm holds,
-   and none of a control's behaviour. */
+/* The elided range: words in the row, and none of a control's behaviour. */
 .gap {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-inline-size: $pr-action-min-target;
-  min-block-size: $pr-action-min-target;
+  display: inline-block;
+  min-inline-size: 28px; /* prismata-allow-literal: the board's */
   color: var(--pr-muted);
+  text-align: center;
 }
-
-.page[data-hovered],
-.arrow[data-hovered] { background: var(--pr-surface-alt); }
-
-.page[data-focus-visible],
-.arrow[data-focus-visible] {
-  outline: $pr-focus-core-width solid var(--pr-focus-core);
-  outline-offset: $pr-focus-core-offset;
-  box-shadow: var(--pr-focus-ring);
-}
-
-/* Disabled and still present. A control that disappears at the edge changes
-   the row's shape and moves every other target. */
-.arrow[data-disabled] {
-  opacity: $pr-action-disabled-opacity;
-  cursor: not-allowed;
-}
-
-/* Opaque and reduced transparency are Prismata's routes for a `<button>`. */
 
 @media (forced-colors: active) {
-  .page, .arrow {
-    background: Canvas;
-    border-color: CanvasText;
-    backdrop-filter: none;
-  }
-  .page::before, .arrow::before { content: none; }
   /* A fill is erased by Chromium's text backplate, so the current page is a
      ring. */
   .page[aria-current] { outline: 2px solid Highlight; color: CanvasText; }
-  .arrow[data-disabled] { color: GrayText; }
 }

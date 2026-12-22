@@ -1,4 +1,5 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/trigger' as trigger;
 
 /* The bar inherits, and the panel is Frost, because a panel of links is a
    reading surface that appears in the page, not a control plane floating over
@@ -8,7 +9,7 @@
 .bar {
   display: flex;
   align-items: center;
-  gap: $pr-spacing-2xs;
+  gap: $pr-spacing-xs;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -16,41 +17,21 @@
 
 .section { position: relative; }
 
-.trigger {
-
-  display: inline-flex;
-  align-items: center;
-  gap: $pr-spacing-2xs;
-  min-block-size: $pr-action-min-target;
-  padding: $pr-action-padding-block $pr-action-padding-inline;
-  border: 1px solid transparent;
-  border-radius: $pr-action-radius;
-  background: none;
-  color: var(--pr-text);
-  font: inherit;
-  font-weight: 550;
-  cursor: pointer;
-}
-
-.trigger[aria-expanded='true'] { font-weight: 800; }
-
-.trigger:hover { background: var(--pr-surface-alt); }
-
-.trigger:focus-visible {
-  outline: $pr-focus-core-width solid var(--pr-focus-core);
-  outline-offset: $pr-focus-core-offset;
-  box-shadow: var(--pr-focus-ring);
-}
+/* Prismata's navigation entry, `.pr-nav-item`: no coat at rest, the convex face on
+   hover, the ring on focus. */
+.trigger { gap: $pr-spacing-md; padding-inline: $pr-spacing-lg $pr-spacing-md; }
+.trigger svg { inline-size: 18px; block-size: 18px; margin: 0; } /* prismata-allow-literal: core's navigation glyph */
+.trigger[aria-expanded='true'] { @include trigger.open; }
 
 .panel {
-  /* The element wears Prismata's `.pr-frost.pane.flat` (2.7.0): the Frost panel at the content radius, without grain, with Prismata's fallbacks. */
+  /* The element wears Prismata's `.pr-frost`. */
   position: absolute;
   inset-block-start: 100%;
   inset-inline-start: 0;
   z-index: 1;
   min-inline-size: $pr-layout-sidebar-width;
-  margin-block-start: $pr-spacing-2xs;
-  padding: $pr-spacing-md;
+  margin-block-start: $pr-spacing-md;
+  padding: $pr-spacing-lg;
 }
 
 @media (forced-colors: active) {
