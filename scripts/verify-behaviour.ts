@@ -36,7 +36,7 @@ declare global {
 /* How long to wait for a recipe to have finished: its own duration as core
    publishes it, and room for the frame it settles on. A wait written as a number
    goes stale when core changes a recipe (R-42 doubled them all). */
-const recipeList = (createRequire(import.meta.url)('@prismata/core/motion-recipes') as { recipes: { id: string; duration: number }[] }).recipes;
+const recipeList = (createRequire(import.meta.url)('@prismata/core/motion-recipes') as { recipes: { id: string; duration: number; loop?: boolean; tracks?: { bend?: { amount: number }[]; depth?: string[] } }[] }).recipes;
 const settled = (id: string): number => {
   const recipe = recipeList.find((one) => one.id === id);
   if (!recipe) throw new Error(`core publishes no recipe called ${id}`);
@@ -2253,6 +2253,130 @@ for (const [id, trigger, surface] of ([
       `focused ${JSON.stringify(focusedText)}; after scrolling to the end, focus is on ${kept.active} ${JSON.stringify(kept.text)}; the last row rendered: ${kept.bottom}; its neighbours recycled: ${kept.recycled}`,
     );
   }
+}
+
+/* ---------------------------------------------------------- the material moves with the movement */
+
+/* c66uh: no animation may move an element with a still edge. Every recipe core
+   gives a bend or a change of depth is played in the catalogue, in light and dark,
+   and its edge read on every frame. `STILL_PLANT=1` takes the shadow frames away. */
+for (const mode of ['light', 'dark']) {
+  await page.goto(`${ORIGIN}/iframe.html?id=foundations-motion-catalogue--everything&viewMode=story&globals=mode:${mode}`, { waitUntil: 'networkidle' });
+  if (process.env['STILL_PLANT'] === '1') {
+    await page.evaluate(() => {
+      const { animate } = Element.prototype;
+      Element.prototype.animate = function (frames, timing) { return animate.call(this, JSON.stringify(frames).includes('boxShadow') ? [] : frames, timing); };
+    });
+  }
+  const bending = recipeList.filter((one) => !one.loop && (one.tracks?.bend?.some((at) => at.amount > 0) || new Set(one.tracks?.depth ?? []).size > 1)).map((one) => one.id);
+  const still = await page.evaluate(async (ids: string[]) => {
+    const found: string[] = [];
+    for (const id of ids) {
+      const card = document.querySelector(`[aria-labelledby="recipe-${id}"]`);
+      const box = card?.querySelector<HTMLElement>('div > div');
+      if (!card || !box) { found.push(`${id} (not in the catalogue)`); continue; }
+      /* A sample drawn with no edge has none to move, so it is given one. */
+      if (getComputedStyle(box).boxShadow === 'none' && getComputedStyle(box, '::before').boxShadow === 'none') box.style.boxShadow = '0 7px 9px rgba(40, 50, 60, 0.5)';
+      const edge = (): string => getComputedStyle(box).boxShadow + getComputedStyle(box, '::before').boxShadow;
+      const seen = new Set([edge()]);
+      [...card.querySelectorAll('button')].at(-1)?.click();
+      const began = performance.now();
+      while (seen.size < 4 && performance.now() - began < 1500) { await new Promise(requestAnimationFrame); seen.add(edge()); }
+      if (seen.size < 4) found.push(id);
+    }
+    return found;
+  }, bending);
+  /* The frames hand over to the stylesheet when they end, so the end at rest has to be
+     the surface as it is drawn. A toast once gained its highlight in one jump here. */
+  /* A movement into another state ends on that state's shading, which is its own check. */
+  const staying = recipeList.filter((one) => bending.includes(one.id) && !(one.tracks?.bend?.at(-1)?.amount));
+  const jumps = await page.evaluate(async (recipes: { id: string; leaves: boolean }[]) => {
+    const { animate } = Element.prototype;
+    /* A layer nobody can see is only there to line the lists up. */
+    const seen = (shadow: string): string => (shadow.match(/rgba?\([^)]*\)[^,]*/g) ?? []).map((one) => {
+      const [r = 0, g = 0, b = 0, a = 1] = one.slice(one.indexOf('(') + 1, one.indexOf(')')).split(',').map(Number);
+      return a < 0.004 ? '' : `${[r, g, b].map(Math.round).join(' ')} ${a.toFixed(2)}${one.slice(one.indexOf(')') + 1)}`;
+    }).filter(Boolean).join(', ');
+    const found: string[] = [];
+    for (const { id, leaves } of recipes) {
+      const card = document.querySelector(`[aria-labelledby="recipe-${id}"]`);
+      const pairs: [string, string][] = [];
+      /* A shading no elevation of core's has, so ending on one shows. */
+      const box = card?.querySelector<HTMLElement>('div > div');
+      if (box) box.style.boxShadow = 'inset 0 3px 0 rgba(10, 20, 30, 0.5), 0 7px 9px rgba(40, 50, 60, 0.5)';
+      Element.prototype.animate = function (frames, timing) {
+        const pseudo = typeof timing === 'object' ? timing.pseudoElement : undefined;
+        const own = getComputedStyle(this, pseudo).boxShadow;
+        const running = animate.call(this, frames, timing);
+        const list = running.effect instanceof KeyframeEffect ? running.effect.getKeyframes() : [];
+        const end = list.at(leaves ? 0 : -1)?.['boxShadow'];
+        /* A button rests on core's longer list, and reads the same once it is drawn. */
+        if (typeof end === 'string' && !this.matches('.pr-button')) {
+          const probe = document.createElement('i'); probe.style.boxShadow = end; document.body.append(probe);
+          pairs.push([seen(own), seen(getComputedStyle(probe).boxShadow)]); probe.remove();
+        }
+        return running;
+      };
+      [...(card?.querySelectorAll('button') ?? [])].at(-1)?.click();
+      const began = performance.now();
+      while (!pairs.length && performance.now() - began < 1500) await new Promise(requestAnimationFrame);
+      if (!pairs.length || pairs.some(([own, end]) => own !== end)) found.push(`${id}${pairs.length ? ` (${pairs.map((one) => one.join(' -> ')).join(' | ').slice(0, 160)})` : ' (no frames)'}`);
+      for (const one of document.getAnimations()) if (one.effect?.getComputedTiming().endTime !== Infinity) one.finish();
+      await new Promise(requestAnimationFrame);
+    }
+    Element.prototype.animate = animate;
+    return found;
+  }, staying.map((one) => ({ id: one.id, leaves: one.tracks?.depth?.at(-1) === 'flat' && one.tracks.depth[0] !== 'flat' })));
+  record(`every animation hands its material over without a jump, in ${mode}`, staying.length > 30 && jumps.length === 0, `${jumps.length} of ${staying.length}: ${jumps.join('; ')}`);
+  record(`every animation bends its material as it moves, in ${mode}`, bending.length > 40 && still.length === 0, `${still.length} of ${bending.length} moved with a still edge: ${still.join(', ')}`);
+}
+
+/* ---------------------------------------------------------- a control makes room for what is in it */
+
+/* c67pj: a control grows and shrinks with what comes and goes inside it. Core's
+   model says which do (`grows`), and the button's loading ring is the first the
+   baseline draws. Its width is read on every frame: it has to pass through sizes
+   between the two, and end on its own. A growth joins this list when core models it. */
+{
+  const id = 'actions-button--neutral';
+  await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });
+  const widths = async (updatedArgs: Record<string, unknown>): Promise<number[]> => page.evaluate(async ({ storyId, updatedArgs }) => {
+    const button = document.querySelector<HTMLElement>('#storybook-root button')!;
+    const seen = [button.offsetWidth];
+    window.__STORYBOOK_PREVIEW__.channel.emit('updateStoryArgs', { storyId, updatedArgs });
+    const began = performance.now();
+    while (performance.now() - began < 1200) {
+      await new Promise(requestAnimationFrame);
+      if (seen.at(-1) !== button.offsetWidth) seen.push(button.offsetWidth);
+    }
+    return seen;
+  }, { storyId: id, updatedArgs });
+  const cases: [string, Record<string, unknown>][] = [
+    ['starting to load, never told before that it could', { isPending: true }],
+    ['the loading ring leaving', { isPending: false }],
+  ];
+  for (const [what, args] of cases) {
+    const seen = await widths(args);
+    const from = seen[0]!, to = seen.at(-1)!, between = seen.filter((one) => one > Math.min(from, to) + 1 && one < Math.max(from, to) - 1).length;
+    const steps = seen.slice(1).map((one, at) => Math.abs(one - seen[at]!));
+    record(`a button grows and shrinks with ${what}`, from !== to && between >= 3 && Math.max(...steps) < Math.abs(to - from) * 0.6, `its width went ${seen.join(', ')}`);
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });
+  const seen = await widths({ isPending: true });
+  record('under reduced motion a button makes room for its ring at once', seen.length === 2, `its width went ${seen.join(', ')}`);
+  await page.emulateMedia({ reducedMotion: null });
+}
+
+/* ---------------------------------------------------------- a tab's panel arrives when it is chosen */
+
+{
+  await page.goto(`${ORIGIN}/iframe.html?id=navigation-tabs-and-breadcrumbs--tab-strip&viewMode=story`, { waitUntil: 'networkidle' });
+  const name = (): Promise<string | null> => page.locator('[role=tabpanel]').first().getAttribute('data-pr-motion-name');
+  const loaded = await name();
+  await page.getByRole('tab').nth(1).click();
+  await page.waitForTimeout(200);
+  record('a tab\'s panel plays `tab-in` when it is chosen, and not when the page loads', loaded === null && await name() === 'tab-in', `on load: ${loaded}; once chosen: ${await name()}`);
 }
 
 /* ---------------------------------------------------------- an onboarding step changes page */

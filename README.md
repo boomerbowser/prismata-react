@@ -126,6 +126,10 @@ Prismata's generated export and writes `src/styles/_tokens.scss` and
 `src/theme/tokens.generated.ts`. Both files are gitignored. `pnpm lint:tokens`
 fails on a hard-coded colour or length anywhere else in the source.
 
+## Changing how something looks or moves
+
+A change starts in Prismata's baseline, then goes into `@prismata/core` if core needs it, and comes here last. This library draws what core publishes. If the baseline hasn't drawn a state or a movement yet, ask for it there and leave it out here until it exists.
+
 ## Decisions
 
 **React Aria Components.** Radix ships no date picker, calendar, combobox, table,
