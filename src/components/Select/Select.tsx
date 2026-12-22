@@ -25,6 +25,7 @@ import {
   Select as AriaSelect, SelectValue, Label,  ListBox, ListBoxItem,
   Text, type SelectProps as AriaSelectProps,
 } from 'react-aria-components';
+import type { PrismataStateFamily } from '../../theme/state.js';
 import { cx } from '../../styles/cx.js';
 import { ArrivingPopover } from '../../overlays/ArrivingPopover.js';
 import { DrawnScroll } from '../ScrollArea/DrawnScroll.js';
@@ -50,10 +51,12 @@ export interface SelectProps extends Omit<AriaSelectProps<SelectOption>, 'classN
   errorMessage?: ReactNode;
   placeholder?: string;
   className?: string;
+  /** Draws a state family on purpose, where no DOM state says it (R4-2). */
+  state?: PrismataStateFamily;
 }
 
 export function Select({
-  label, options, description, errorMessage, placeholder = 'Choose one', className, ...props
+  label, options, description, errorMessage, placeholder = 'Choose one', className, state, ...props
 }: SelectProps): React.JSX.Element {
 
   return (
@@ -63,7 +66,7 @@ export function Select({
       <Label className={cx(styles['label'])}>{label}</Label>
       {/* The validity React Aria resolved, not the one the caller declared, so a
           server's rejection moves the field exactly as a local rule would. */}
-      <FieldButtonShell isInvalid={isInvalid} className={cx(styles['shell'], 'pr-field-shell block')} triggerClassName={cx(styles['trigger'])}>
+      <FieldButtonShell isInvalid={isInvalid} {...(state ? { state } : {})} className={cx(styles['shell'], 'pr-field-shell block')} triggerClassName={cx(styles['trigger'])}>
         <SelectValue className={cx(styles['value'])}>
           {({ selectedText, isPlaceholder }) => (
             <span className={cx(isPlaceholder ? styles['placeholder'] : undefined)}>

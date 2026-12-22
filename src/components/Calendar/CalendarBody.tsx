@@ -20,15 +20,12 @@ import {
   CalendarStateContext, RangeCalendarStateContext, Button, Heading,
 } from 'react-aria-components';
 import type { CalendarDate } from '@internationalized/date';
+import { Glyph } from '../../icons/Glyph.js';
 import { cx } from '../../styles/cx.js';
 import { useChangeMotion, entered } from '../../motion/useChangeMotion.js';
 import styles from './Calendar.module.scss';
 
-const Chevron = ({ back }: { back: boolean }): ReactNode => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-    <path d={back ? 'm14 8-4 4 4 4' : 'm10 8 4 4-4 4'} strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
+const Chevron = ({ back }: { back: boolean }): ReactNode => <Glyph name={back ? 'chevron-left' : 'chevron-right'} />;
 
 /**
  * The header and the grid, without a surface of its own.
@@ -85,6 +82,6 @@ function MonthGrid({ children }: { children: React.ReactElement[] }): React.JSX.
 function Day({ date }: { date: CalendarDate }): React.JSX.Element {
   const state = useCalendarState();
   const scope = useChangeMotion(state?.isSelected(date) ?? false, entered('selection'));
-  return <CalendarCell ref={scope as never} date={date} className={cx(styles['cell'])} />;
+  return <CalendarCell ref={scope as never} date={date} className={cx('pr-haze', styles['cell'])} />;
 }
 

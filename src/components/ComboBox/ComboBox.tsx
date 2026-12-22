@@ -22,6 +22,7 @@ import {
   ComboBox as AriaComboBox, Label, Input, Button,  ListBox, ListBoxItem,
   Text, type ComboBoxProps as AriaComboBoxProps,
 } from 'react-aria-components';
+import type { PrismataStateFamily } from '../../theme/state.js';
 import { cx } from '../../styles/cx.js';
 import { ArrivingPopover } from '../../overlays/ArrivingPopover.js';
 import { DrawnScroll } from '../ScrollArea/DrawnScroll.js';
@@ -59,11 +60,13 @@ export interface ComboBoxProps
    */
   isFiltered?: boolean;
   className?: string;
+  /** Draws a state family on purpose, where no DOM state says it (R4-2). */
+  state?: PrismataStateFamily;
 }
 
 function Field({
   label, options, description, errorMessage, placeholder, isLoading = false,
-  emptyMessage = 'No matches', isFiltered = false, className, allowsCustomValue, ...props
+  emptyMessage = 'No matches', isFiltered = false, className, state, allowsCustomValue, ...props
 }: ComboBoxProps): React.JSX.Element {
 
   return (
@@ -87,7 +90,7 @@ function Field({
       <Label className={cx(styles['label'])}>{label}</Label>
       {/* The validity React Aria resolved, not the one the caller declared, so a
           server's rejection moves the field exactly as a local rule would. */}
-      <FieldGroupShell isInvalid={isInvalid} className={cx(styles['shell'], 'pr-field-shell block')}>
+      <FieldGroupShell isInvalid={isInvalid} {...(state ? { state } : {})} className={cx(styles['shell'], 'pr-field-shell block')}>
         {/* Focus never leaves this input. The highlighted row is named through
             `aria-activedescendant`, which React Aria maintains. */}
         <Input className={cx(styles['control'])} {...(placeholder ? { placeholder } : {})} />

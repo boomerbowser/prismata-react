@@ -6,6 +6,9 @@
  * changes colour as well as the thumb moving. A switch distinguished only by
  * which end its thumb is at is unreadable in greyscale and at a glance. It is
  * the most common accessibility failure in this control.
+ *
+ * The track is core's `.pr-choice`: a Resin box with a dipped well 3px inside it,
+ * tinted when `aria-checked` is true (the board's switchCell). The thumb sits on it.
  */
 
 .switch {
@@ -28,8 +31,8 @@
    thumb stays the opaque surface with its contact shadow and only moves (R-31):
    on is the track's tint. The track's colour changes as the thumb travels, so
    position is never the only signal. */
-$switch-thumb-inset: 2px; /* prismata-allow-literal: core's native switch thumb inset */
-$switch-thumb-gap: 6px;   /* prismata-allow-literal: core's native switch, thumb = track height - 6px */
+$switch-thumb-inset: 4px; /* prismata-allow-literal: the board's switch thumb inset (build.js switchCell) */
+$switch-thumb-gap: 8px;   /* prismata-allow-literal: the board's switch, thumb = track height - 8px (build.js switchCell) */
 
 .track {
   /* The track wears Prismata's `.pr-choice` (2.8.0), the native switch's box on
@@ -37,7 +40,6 @@ $switch-thumb-gap: 6px;   /* prismata-allow-literal: core's native switch, thumb
   display: block;
   inline-size: $pr-switch-track-width;
   block-size: $pr-switch-track-height;
-  border-radius: $pr-action-radius;
 }
 
 .thumb {
@@ -47,15 +49,15 @@ $switch-thumb-gap: 6px;   /* prismata-allow-literal: core's native switch, thumb
   inline-size: calc(#{$pr-switch-track-height} - #{$switch-thumb-gap});
   block-size: calc(#{$pr-switch-track-height} - #{$switch-thumb-gap});
   border-radius: 50%;
+  z-index: 1;
   background: var(--pr-surface);
+  border: 1px solid var(--pr-rim);
   box-shadow: 0 2px 4px var(--pr-control-edge), 0 4px 8px var(--pr-shadow-contact); /* prismata-allow-literal: core's native switch thumb shadow, published only as a rule */
   transition: translate var(--pr-state) var(--pr-ease-settle);
 }
 
-.switch[data-selected] .track { background: var(--pr-primary-soft); }
-
 .switch[data-selected] .thumb {
-  translate: calc(#{$pr-switch-track-width} - #{$pr-switch-track-height}) 0;
+  translate: calc(#{$pr-switch-track-width} - #{$pr-switch-track-height}) 0; /* the board's travel: track width less height */
 }
 
 /* `translate` is physical, so right to left it runs the other way. The thumb
@@ -80,7 +82,6 @@ $switch-thumb-gap: 6px;   /* prismata-allow-literal: core's native switch, thumb
 }
 
 @media (forced-colors: active) {
-  .switch[data-selected] .track { background: Highlight; border-color: Highlight; }
   .thumb { background: FieldText; }
   .switch[data-selected] .thumb { background: HighlightText; }
   .switch[data-focus-visible] .track { outline-color: Highlight; }

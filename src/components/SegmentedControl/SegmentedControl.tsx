@@ -63,7 +63,7 @@ export function SegmentedControl({
       {labelHidden
         ? (hiddenStringLabel ? null : <VisuallyHidden as="span"><Label>{label}</Label></VisuallyHidden>)
         : <Label className={cx(styles['legend'])}>{label}</Label>}
-      <div ref={planeRef} className={cx(styles['strip'], 'pr-dock')}>
+      <div ref={planeRef} className={cx(styles['strip'], 'pr-group')}>
         {options.map((option) => <Segment key={option.value} option={option} />)}
       </div>
       {description ? (
@@ -82,7 +82,7 @@ function Segment({ option }: { option: SegmentedOption }): React.JSX.Element {
     <Radio
       value={option.value}
       isDisabled={option.isDisabled ?? false}
-      className={cx(styles['segment'])}
+      className={cx(styles['segment'], 'pr-control')}
     >
       {option.label}
     </Radio>

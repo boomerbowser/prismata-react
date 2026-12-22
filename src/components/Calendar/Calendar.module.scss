@@ -13,10 +13,11 @@
  */
 
 .panel {
-  /* The panel wears Prismata's `.pr-frost.flat` (2.7.0): Frost without grain, with Prismata's fallbacks. Its radius is the content radius plus the cell inset, so the cells nest. */
+  /* The panel is core's `.pr-resin`, the date picker's own surface (build.js
+     cellsCell): the Haze day cells sit on it, 16 inside its edge. */
   display: inline-block;
-  padding: var(--pr-space);
-  border-radius: calc(var(--pr-radius) + #{$pr-spacing-2xs});
+  padding: var(--pr-floor-nest);
+  border-radius: var(--pr-radius);
   color: var(--pr-text);
 }
 
@@ -25,10 +26,11 @@
   align-items: center;
   justify-content: space-between;
   gap: $pr-spacing-sm;
-  margin-block-end: $pr-spacing-sm;
+  margin-block-end: var(--pr-floor-nest);
+  padding-inline: var(--pr-floor-corner);
 }
 
-.heading { font-weight: 750; font-size: var(--pr-text-subheading-size); }
+.heading { font-weight: 650; font-size: var(--pr-text-caption-size); }
 
 .navButton {
 
@@ -45,7 +47,7 @@
 }
 
 .navButton:hover { background: var(--pr-surface-alt); }
-.navButton svg { inline-size: $pr-icon-size; block-size: $pr-icon-size; }
+.navButton svg { inline-size: 22px; block-size: 22px; margin: 0; } /* prismata-allow-literal: the field glyph box */
 
 .navButton[data-focus-visible] {
   outline: $pr-focus-core-width solid var(--pr-focus-core);
@@ -53,8 +55,9 @@
   box-shadow: var(--pr-focus-ring);
 }
 
-.grid { border-collapse: collapse; }
-/* No padding round the cells, so a range's days meet and the bar is unbroken. */
+/* Cells are Haze circles 40 across (build.js cellsCell), 8 apart so seven of
+   them fit a phone; the board draws four, 16 apart. */
+.grid { border-collapse: separate; border-spacing: var(--pr-floor-corner); }
 .grid td { padding: 0; }
 
 .weekday {
@@ -65,81 +68,56 @@
 }
 
 /* React Aria puts the class on a `div` inside the `td`, so the cell centres its
-   own number. `vertical-align` on a `div` does nothing. */
+   own number. The cell wears core's `.pr-haze`. */
 .cell {
   position: relative;
   display: grid;
   place-items: center;
-  inline-size: $pr-action-min-target;
-  block-size: $pr-action-min-target;
-  border-radius: $pr-action-radius;
-  font-weight: 550;
+  inline-size: 40px; /* prismata-allow-literal: the board's day cell (build.js cellsCell) */
+  block-size: 40px; /* prismata-allow-literal: the board's day cell (build.js cellsCell) */
+  border-radius: 50%;
+  font-size: var(--pr-text-caption-size);
+  font-weight: 650;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  transition: background-color #{$pr-motion-duration-state} #{$pr-motion-easing-enter}, border-radius #{$pr-motion-duration-state} #{$pr-motion-easing-enter};
 }
 
-/* Selection is label weight and a soft fill, as everywhere. */
-.cell[data-selected] { font-weight: 800; background: var(--pr-primary-soft); color: var(--pr-on-primary-soft); }
-.cell[data-hovered]:not([data-selected]) { background: var(--pr-surface-alt); }
-.cell[data-outside-month] { color: var(--pr-muted); opacity: 0.6; }
+/* A chosen day dips, with the tint over the dip (R-31): the same layers a
+   selected segment draws, on the Haze cell's own pseudo-element. */
+.cell[data-selected]::after,
+.range .cell[data-selected]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 99px var(--pr-selected-tint), var(--pr-shadow-dipped); /* prismata-allow-literal: core's selected tint over the dip */
+}
+.cell[data-selected] { color: var(--pr-on-primary-soft); }
+.cell[data-hovered]:not([data-selected]) { transform: translateY(-1px); }
+.cell[data-outside-month] { opacity: $pr-action-disabled-opacity; }
 .cell[data-unavailable] { color: var(--pr-muted); text-decoration: line-through; cursor: not-allowed; }
 .cell[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
 
-/* Today is marked with a dot beneath the number instead of a fill, so it
-   cannot be mistaken for the selected day. With two fills, a reader would have
-   to tell them apart by shade. The dot is centred under the number. */
-.cell[data-today]::after {
-  content: '';
-  position: absolute;
-  inset-block-end: 6px; /* prismata-allow-literal: the dot's place under the number */
-  inset-inline-start: 50%;
-  inline-size: $pr-spacing-2xs;
-  block-size: $pr-spacing-2xs;
-  margin-inline-start: calc(#{$pr-spacing-2xs} / -2);
-  border-radius: 50%;
-  background: var(--pr-primary);
-}
+/* Today is the info surface and its ink (the board's `today`), so it cannot be
+   mistaken for the chosen day, which is a dip. */
+.cell[data-today]:not([data-selected]) { color: var(--pr-info-ink); }
+.cell[data-today]:not([data-selected])::before { background: var(--pr-info-surface); }
 
 .cell[data-focus-visible] {
   outline: $pr-focus-core-width solid var(--pr-focus-core);
-  outline-offset: calc(-1 * #{$pr-focus-core-offset});
+  outline-offset: $pr-focus-core-offset;
 }
 
-/* A range is one continuous bar: the days inside it are square and meet, and
-   only the two ends and the ends of each week are rounded. The bar grows and
-   shrinks with a short fade as the range is drawn, held still for a reader who
-   asks for reduced motion. */
-.range .cell[data-selected] { border-radius: 0; }
-.range .cell[data-selection-start],
-.range td:first-child .cell[data-selected] {
-  border-start-start-radius: $pr-action-radius;
-  border-end-start-radius: $pr-action-radius;
-}
-.range .cell[data-selection-end],
-.range td:last-child .cell[data-selected] {
-  border-start-end-radius: $pr-action-radius;
-  border-end-end-radius: $pr-action-radius;
-}
-.range .cell[data-selection-start], .range .cell[data-selection-end] { font-weight: 800; }
-/* The two ends carry a full-strength disc over the bar, so where the range
-   starts and stops reads at a glance. */
-.range .cell[data-selection-start],
-.range .cell[data-selection-end] {
-  background:
-    radial-gradient(circle closest-side, var(--pr-primary) calc(100% - 1px), transparent 100%),
-    var(--pr-primary-soft);
-  color: var(--pr-on-primary);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cell { transition: none; }
+/* A range is the two ends dipped and tinted, and the days between them dipped
+   with the soft fill (the board's complete range). */
+.range .cell[data-selected] { font-weight: 650; }
+.range .cell[data-selected]:not([data-selection-start], [data-selection-end])::after {
+  box-shadow: var(--pr-shadow-dipped);
 }
 
 @media (forced-colors: active) {
   /* Selection is a Highlight ring, never a fill: Chromium's text backplate
      erases a filled day's number. */
-  .cell[data-selected] { background: Canvas; color: CanvasText; outline: 2px solid Highlight; }
-  .cell[data-today]::after { background: CanvasText; }
-  .range .cell[data-selection-start], .range .cell[data-selection-end] { background: Canvas; color: CanvasText; }
+  .cell[data-selected] { outline: 2px solid Highlight; color: CanvasText; }
 }

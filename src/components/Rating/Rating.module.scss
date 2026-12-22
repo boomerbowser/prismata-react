@@ -20,7 +20,8 @@
   justify-content: center;
   inline-size: $pr-action-min-target;
   block-size: $pr-action-min-target;
-  color: var(--pr-edge);
+  /* The board's unfilled symbol: muted at 35% (build.js ratingCell). */
+  color: color-mix(in srgb, var(--pr-muted) 35%, transparent); /* prismata-allow-literal: the board's 35% */
   cursor: pointer;
 }
 

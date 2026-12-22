@@ -132,7 +132,7 @@ export function PinInput({
         className={cx(styles['wells'])}
       >
         {Array.from({ length }, (_, index) => (
-          <div key={index} className={cx(styles['well'], 'pr-field-shell block')} {...(invalid ? { 'data-invalid': true } : {})}>
+          <div key={index} className={cx(styles['well'], 'pr-field-shell block')} {...(invalid ? { 'data-invalid': true, 'data-prismata-signal': 'danger' } : {})}>
             <input
               ref={(node) => { cells.current[index] = node; }}
               className={cx(styles['cell'])}

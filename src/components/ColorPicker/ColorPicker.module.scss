@@ -94,8 +94,7 @@
 .swatchOption {
   inline-size: $pr-action-min-target;
   block-size: $pr-action-min-target;
-  border-radius: $pr-choice-box-radius;
-  border: 1px solid var(--pr-edge);
+  border-radius: 14px; /* prismata-allow-literal: the board's swatch radius (build.js swatchAt) */
   cursor: pointer;
 }
 
@@ -108,11 +107,9 @@
   @include chequered;
 }
 
-/* Selection is a ring instead of a fill, because the fill is the value. */
-.swatchOption[data-selected] {
-  outline: $pr-indicator-line-width solid var(--pr-primary);
-  outline-offset: 2px;
-}
+/* Selection is a ring instead of a fill, because the fill is the value: core's
+   `.pr-swatch` draws it (a dip and a 2px primary ring 2px out) once the option
+   reports `aria-checked`. */
 
 .swatchOption[data-focus-visible] {
   outline: $pr-focus-core-width solid var(--pr-focus-core);

@@ -6,7 +6,7 @@
 .field { @include field.field; }
 .label { @include field.label; }
 
-.wells { display: flex; gap: $pr-spacing-xs; }
+.wells { display: flex; gap: var(--pr-floor-gap); }
 
 /* "Square-ish wells at the field radius; 44px minimum." Each well is Prismata's
    field shell, with its 20px radius and 8px inset, around a cell that takes

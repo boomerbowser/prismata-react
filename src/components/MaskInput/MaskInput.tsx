@@ -20,6 +20,7 @@
  */
 import { forwardRef, useId, useState, type ReactNode } from 'react';
 import { IMaskInput } from 'react-imask';
+import type { PrismataStateFamily } from '../../theme/state.js';
 import { cx } from '../../styles/cx.js';
 import { useFieldMotion } from '../FormField/useInvalidMotion.js';
 import { ErrorText } from '../FormField/Message.js';
@@ -43,6 +44,8 @@ export interface MaskInputProps {
   isInvalid?: boolean;
   name?: string;
   className?: string;
+  /** Draws a state family on purpose, where no DOM state says it (R4-2). */
+  state?: PrismataStateFamily;
   id?: string;
 }
 

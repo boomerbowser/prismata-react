@@ -28,6 +28,7 @@ import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import {
   TextField as AriaTextField, Label, TextArea as AriaTextArea, Text, type TextFieldProps as AriaTextFieldProps,
 } from 'react-aria-components';
+import type { PrismataStateFamily } from '../../theme/state.js';
 import { cx } from '../../styles/cx.js';
 import { declaredInvalid } from '../FormField/useInvalidMotion.js';
 import { FieldShell } from '../FormField/FieldShell.js';
@@ -52,11 +53,13 @@ export interface TextAreaProps extends Omit<AriaTextFieldProps, 'className' | 's
    */
   onBlur?: React.FocusEventHandler<HTMLTextAreaElement>;
   className?: string;
+  /** Draws a state family on purpose, where no DOM state says it (R4-2). */
+  state?: PrismataStateFamily;
   style?: React.CSSProperties;
 }
 
 export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function TextArea(
-  { label, description, errorMessage, placeholder, rows = 3, autosize = true, maxLength, onBlur, className, style, ...props },
+  { label, description, errorMessage, placeholder, rows = 3, autosize = true, maxLength, onBlur, className, style, state, ...props },
   forwardedRef,
 ) {
   const [length, setLength] = useState((props.value ?? props.defaultValue ?? '').length);
@@ -82,7 +85,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
           declared, so a server's rejection moves the field exactly as a local
           rule would. Over the limit is this component's own judgement and is
           added to it. */}
-      <FieldShell isInvalid={isInvalid || over} className={cx(styles['shell'], 'pr-field-shell block')}>
+      <FieldShell isInvalid={isInvalid || over} {...(state ? { state } : {})} className={cx(styles['shell'], 'pr-field-shell block')}>
         <AriaTextArea
           ref={forwardedRef}
           rows={rows}

@@ -24,6 +24,7 @@ import { useId, type CSSProperties, type HTMLAttributes, type ReactNode } from '
 import {
   FileTrigger, DropZone as AriaDropZone, Text, isFileDropItem, type DropZoneProps as AriaDropZoneProps,
 } from 'react-aria-components';
+import { Glyph } from '../../icons/Glyph.js';
 import { cx } from '../../styles/cx.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { useChangeMotion } from '../../motion/useChangeMotion.js';
@@ -32,18 +33,6 @@ import { Button } from '../Button/Button.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import { ErrorText } from '../FormField/Message.js';
 import styles from './FileInput.module.scss';
-
-const UploadIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M12 16V4M7 9l5-5 5 5M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
-  </svg>
-);
-
-const CrossIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M6 6l12 12M18 6L6 18" />
-  </svg>
-);
 
 /** What the product knows about one file. Prismata renders it and computes none of it. */
 export interface UploadedFile {
@@ -147,11 +136,12 @@ export function DropZone({
       <span className={cx(styles['label'])}>{label}</span>
       <AriaDropZone
         ref={scope as never}
-        className={cx(styles['zone'])}
+        className={cx('pr-resin', styles['zone'])}
         onDropEnter={() => { void play('drag-pickup'); }}
         onDrop={(event) => { void receive(event); }}
       >
-        <span aria-hidden="true">{UploadIcon}</span>
+        <div className={cx(styles['well'])}>
+        <span aria-hidden="true"><Glyph name="upload" /></span>
         <Text slot="label">{children ?? 'Drop files here'}</Text>
         {/* The route that does not require a pointer. */}
         <FileTrigger
@@ -161,6 +151,7 @@ export function DropZone({
         >
           <Button variant="quiet">{chooseLabel}</Button>
         </FileTrigger>
+        </div>
       </AriaDropZone>
       {description ? <span className={cx(styles['description'])}>{description}</span> : null}
       {errorMessage ? <ErrorText role="alert">{errorMessage}</ErrorText> : null}
@@ -188,13 +179,13 @@ function UploadedFiles({ files, onRemove }: {
   return (
     <>
       {files.length > 0 ? (
-        <ul className={cx(styles['files'])}>
+        <ul className={cx('pr-resin', styles['files'])}>
           {/* A file joins the list with `list-in` as it is chosen and leaves with
               `list-out` when it is removed. The files already there when the
               list first renders do neither. */}
           <ListPresence>
             {files.map((file) => (
-              <PresenceItem key={file.id} className={cx(styles['file'])}>
+              <PresenceItem key={file.id} className={cx('pr-haze', styles['file'])}>
                 <span className={cx(styles['fileName'])}>{file.name}</span>
                 {file.size !== undefined ? (
                   <span className={cx(styles['fileSize'])}>{readableSize(file.size)}</span>
@@ -228,7 +219,7 @@ function UploadedFiles({ files, onRemove }: {
                     onClick={() => onRemove(file.id)}
                     className={cx(styles['remove'], 'pr-bare')}
                   >
-                    {CrossIcon}
+                    <Glyph name="close" />
                   </button>
                 ) : null}
               </PresenceItem>

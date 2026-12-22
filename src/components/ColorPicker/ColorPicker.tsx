@@ -295,7 +295,7 @@ export function ColorSwatchPicker({
             /* The name, not the hex. "#7338EF" is not something anybody
                recognises as a colour. */
             aria-label={colour.name}
-            className={cx(styles['swatchOption'])}
+            className={cx('pr-swatch', styles['swatchOption'])}
           >
             {({ isSelected }) => <PickedSwatch isSelected={isSelected} />}
           </ColorSwatchPickerItem>

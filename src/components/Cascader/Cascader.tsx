@@ -171,7 +171,7 @@ export function Cascader({
                       /* `textValue` keeps typeahead on the label alone, so typing
                          "Uni" still finds it. */
                       textValue={node.label}
-                      className={(state) => optionClass(styles['option'], state)}
+                      className={(state) => optionClass(styles['option'], { isFocused: state.isFocused || state.isSelected, isHovered: state.isHovered })}
                     >
                       <span>{node.label}</span>
                       {/* A branch says in its name that it opens something, so

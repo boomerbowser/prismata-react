@@ -25,6 +25,7 @@ import { forwardRef, type ReactNode } from 'react';
 import {
   SearchField, Label, Input, Button, Text, type SearchFieldProps,
 } from 'react-aria-components';
+import type { PrismataStateFamily } from '../../theme/state.js';
 import { cx } from '../../styles/cx.js';
 import { FieldGroupShell } from '../FormField/FieldShell.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
@@ -48,11 +49,13 @@ export interface SearchInputProps extends Omit<SearchFieldProps, 'className' | '
    */
   landmark?: boolean;
   className?: string;
+  /** Draws a state family on purpose, where no DOM state says it (R4-2). */
+  state?: PrismataStateFamily;
   style?: React.CSSProperties;
 }
 
 export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(function SearchInput(
-  { label, description, errorMessage, placeholder, isLoading = false, landmark = false, className, style, ...props },
+  { label, description, errorMessage, placeholder, isLoading = false, landmark = false, className, style, state, ...props },
   forwardedRef,
 ) {
   const field = (

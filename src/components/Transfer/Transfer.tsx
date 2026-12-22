@@ -19,6 +19,7 @@
  */
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ListBox, ListBoxItem, type Selection } from 'react-aria-components';
+import { DrawnScroll } from '../ScrollArea/DrawnScroll.js';
 import { cx } from '../../styles/cx.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { Arrival } from '../../motion/Arrival.js';
@@ -112,7 +113,7 @@ export function Transfer({
     selection: Selection,
     onSelectionChange: (next: Selection) => void,
   ) => (
-    <div className={cx('pr-haze', styles['panel'])}>
+    <div className={cx('pr-resin', styles['panel'])}>
       <div className={cx(styles['panelHead'])}>
         {/* The name is the heading alone. Pointing at the whole row would make
             the list's name "Available 3", which changes every time an item
@@ -120,6 +121,8 @@ export function Transfer({
         <span id={headingId}>{heading}</span>
         <span className={cx(styles['panelCount'])}>{pool.length}</span>
       </div>
+      <DrawnScroll maxBlockSize="40vh">
+      {(viewport) => (
       <ListBox
         aria-labelledby={headingId}
         selectionMode="multiple"
@@ -127,15 +130,17 @@ export function Transfer({
         onSelectionChange={onSelectionChange}
         disabledKeys={pool.filter((item) => item.isDisabled).map((item) => item.value)}
         items={pool}
-        className={cx(styles['list'], 'pr-scroll-frost')}
+        className={cx(viewport.className, styles['list'])}
         renderEmptyState={() => <div className={cx(styles['empty'])}>{emptyMessage}</div>}
       >
         {(item: TransferItem) => (
-          <ListBoxItem id={item.value} textValue={item.label} className={cx(styles['item'])}>
+          <ListBoxItem id={item.value} textValue={item.label} className={cx('pr-haze', styles['item'])}>
             <ItemLabel arriving={isNew(headingId, item.value)}>{item.label}</ItemLabel>
           </ListBoxItem>
         )}
       </ListBox>
+      )}
+      </DrawnScroll>
     </div>
   );
 

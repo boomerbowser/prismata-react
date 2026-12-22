@@ -31,6 +31,7 @@ import { forwardRef, type ReactNode } from 'react';
 import {
   NumberField, Label, Input, Button, Text, type NumberFieldProps,
 } from 'react-aria-components';
+import type { PrismataStateFamily } from '../../theme/state.js';
 import { cx } from '../../styles/cx.js';
 import { declaredInvalid } from '../FormField/useInvalidMotion.js';
 import { FieldGroupShell } from '../FormField/FieldShell.js';
@@ -44,11 +45,13 @@ export interface NumberInputProps extends Omit<NumberFieldProps, 'className' | '
   errorMessage?: ReactNode;
   placeholder?: string;
   className?: string;
+  /** Draws a state family on purpose, where no DOM state says it (R4-2). */
+  state?: PrismataStateFamily;
   style?: React.CSSProperties;
 }
 
 export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(function NumberInput(
-  { label, description, errorMessage, placeholder, className, style, ...props },
+  { label, description, errorMessage, placeholder, className, style, state, ...props },
   forwardedRef,
 ) {
 
@@ -65,7 +68,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
       {/* The validity React Aria resolved, which can differ from the one the
           caller declared, so a server's rejection moves the field exactly as a
           local rule would. */}
-      <FieldGroupShell isInvalid={isInvalid} className={cx(styles['shell'], 'pr-field-shell block')}>
+      <FieldGroupShell isInvalid={isInvalid} {...(state ? { state } : {})} className={cx(styles['shell'], 'pr-field-shell block')}>
         <Input
           ref={forwardedRef}
           className={cx(styles['control'])}
