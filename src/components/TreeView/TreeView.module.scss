@@ -1,81 +1,89 @@
 @use '../../styles/tokens' as *;
 @use '../../styles/overlay' as overlay;
 
-/* TreeView: Haze rows on whatever surface holds them.
- *
- * Haze instead of Resin, because a tree sits in a panel instead of floating
- * above one. A Resin row inside a Resin sidebar would be Resin containing
- * Resin, which Prismata forbids, because two panes of the same glass read as
- * neither pane.
- */
+/* TreeView: Haze rows held in a Resin frame, as the board draws it (05
+ * Navigation, Tree view; R-9, R-10). The tree wears `.pr-resin.flat` and each row
+ * `.pr-haze`, with Prismata's fallbacks; the layout is here. */
+$row: 36px; /* prismata-allow-literal: the board's row */
+$inset: 20px; /* prismata-allow-literal: the board's inset, for a chevron or a label */
 
 .tree {
   display: flex;
   flex-direction: column;
+  gap: $pr-spacing-md;
+  padding: $pr-spacing-md;
+  border-radius: $pr-shape-content-radius;
   outline: none;
 }
 
 /* The focus ring goes on the row, not on the tree. A composite widget holds
    focus on behalf of its active row, so ringing the container would ring the
    whole tree every time somebody pressed an arrow key. */
-.item { @include overlay.composite-focus; }
+.item {
+  @include overlay.composite-focus;
+
+  position: relative;
+  /* One rule for every level. `--pr-tree-level` is 0 at the root. */
+  padding-inline-start: calc(var(--pr-tree-level, 0) * #{$pr-tree-indent-step});
+}
+
+/* The indentation guides, as one repeating gradient instead of one element per
+   level. React Aria renders the tree flat: every row is a sibling, carrying its
+   depth as a number. The gradient draws a line in the middle of every step of the
+   indent, across the gap above as well, so the lines of neighbouring rows meet. */
+.item::before {
+  content: '';
+  position: absolute;
+  inset-block: calc(-1 * #{$pr-spacing-md}) 0;
+  inset-inline-start: 0;
+  inline-size: calc(var(--pr-tree-level, 0) * #{$pr-tree-indent-step});
+  pointer-events: none;
+  background-image: repeating-linear-gradient(to right, transparent 0 9px, var(--pr-edge) 9px 10px, transparent 10px $pr-tree-indent-step); /* prismata-allow-literal: the middle of the step */
+}
+
+/* Right-to-left mirrors the whole construction. The gradient has to run the
+   other way, because `to right` is physical and depth is not. */
+[dir='rtl'] .item::before {
+  background-image: repeating-linear-gradient(to left, transparent 0 9px, var(--pr-edge) 9px 10px, transparent 10px $pr-tree-indent-step); /* prismata-allow-literal: as above */
+}
 
 .row {
   position: relative;
   display: flex;
   align-items: center;
-  gap: $pr-spacing-2xs;
-  min-block-size: $pr-action-min-target;
-  padding-inline-end: $pr-spacing-sm;
-  /* One rule for every level. `--pr-tree-level` is 0 at the root. */
-  padding-inline-start: calc(var(--pr-tree-level, 0) * #{$pr-tree-indent-step});
-  border-radius: calc(var(--pr-radius) - #{$pr-field-well-inset});
+  gap: $pr-spacing-xs;
+  min-block-size: $row;
+  padding-inline: $inset;
+  border: 0;
+  border-radius: calc(#{$row} / 2);
   color: var(--pr-text);
-  font-weight: 550;
+  font-weight: 600;
   cursor: pointer;
 }
 
-/* The indentation guides, as one repeating gradient instead of one element per
-   level. A guide per level would need a wrapper per level, and React Aria
-   renders the tree flat: every row is a sibling, carrying its depth as a
-   number. The gradient draws a line at every step across the indented region
-   and stops where the content starts. */
-.row::before {
+/* The row's target meets its neighbours' halfway across the gap. */
+.row::after {
   content: '';
   position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  inline-size: calc(var(--pr-tree-level, 0) * #{$pr-tree-indent-step});
-  pointer-events: none;
-  background-image: repeating-linear-gradient(
-    to right,
-    var(--pr-control-edge) 0 1px,
-    transparent 1px $pr-tree-indent-step
-  );
+  inset: calc(-1 * #{$pr-spacing-xs}) 0;
 }
 
-/* Right-to-left mirrors the whole construction. The gradient has to run the
-   other way, because `to right` is physical and depth is not. */
-[dir='rtl'] .row::before {
-  background-image: repeating-linear-gradient(
-    to left,
-    var(--pr-control-edge) 0 1px,
-    transparent 1px $pr-tree-indent-step
-  );
-}
+.item[data-hovered]:not([data-selected]) .row::before { box-shadow: var(--pr-shadow-raised); }
 
-.item[data-hovered] .row { background: var(--pr-surface-alt); }
-
-/* Selection is weight. The soft fill is the second signal, never the only one. */
+/* Selection dips the row under the selected tint and takes the weight. */
 .item[data-selected] .row {
-  font-weight: 800;
+  background: none;
+  /* The first shadow is on top: the board lays the tint over the dip. */
+  box-shadow: inset 0 0 0 100vmax var(--pr-selected-tint), var(--pr-shadow-dipped);
   color: var(--pr-on-primary-soft);
-  background: var(--pr-primary-soft);
+  font-weight: 800;
 }
+
+.item[data-selected] .row::before { content: none; }
 
 .item[data-focus-visible] .row {
   outline: $pr-focus-core-width solid var(--pr-focus-core);
-  outline-offset: calc(-1 * #{$pr-focus-core-offset});
+  outline-offset: $pr-focus-core-offset;
   box-shadow: var(--pr-focus-ring);
 }
 
@@ -84,48 +92,46 @@
   cursor: not-allowed;
 }
 
+/* The chevron stands where a label would start, and dips while its branch is
+   open. It turns to point down, so the state never rests on the dip alone, and
+   `aria-expanded` says it in words. */
 .chevron {
-
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  inline-size: $pr-icon-action;
-  block-size: $pr-icon-action;
+  min-inline-size: 0;
+  min-block-size: 0;
+  inline-size: 28px; /* prismata-allow-literal: the board's dip, clear of the glyph (R-66) */
+  block-size: 28px; /* prismata-allow-literal: as above */
+  margin-inline: -14px -4px; /* prismata-allow-literal: the glyph starts 10px in, and the label 8px after it */
   padding: 0;
-  border: 0;
-  border-radius: $pr-action-radius;
-  background: transparent;
-  color: var(--pr-muted);
+  border-radius: 50%;
+  color: inherit;
   cursor: pointer;
 }
 
-/* The chevron points along the reading direction when closed and down when
-   open, so its rotation shows the state without relying on colour.
-   `aria-expanded` also states it in words. */
 .chevron svg {
   inline-size: $pr-icon-size;
   block-size: $pr-icon-size;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  margin: 0;
   transition: rotate var(--pr-state) var(--pr-ease-settle);
 }
 
-.item[data-expanded] > * .chevron svg { rotate: 90deg; }
-[dir='rtl'] .chevron svg { scale: -1 1; }
-
-.chevronEmpty { cursor: default; }
+.item[data-expanded] .chevron { box-shadow: var(--pr-shadow-dipped); }
+.item[data-expanded] .chevron svg { rotate: 90deg; }
+[dir='rtl'] .item:not([data-expanded]) .chevron svg { scale: -1 1; }
 
 .chevron[data-focus-visible] {
   outline: $pr-focus-core-width solid var(--pr-focus-core);
-  outline-offset: calc(-1 * #{$pr-focus-core-offset});
+  outline-offset: $pr-focus-core-offset;
 }
 
 .icon { display: inline-flex; flex: none; color: var(--pr-muted); }
 .icon svg { inline-size: $pr-icon-size; block-size: $pr-icon-size; }
+.item[data-selected] .icon { color: inherit; }
 
 .label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -135,11 +141,5 @@
 
 @media (forced-colors: active) {
   .item[data-selected] .row { background: none; outline: 2px solid Highlight; color: CanvasText; }
-  .row::before {
-    background-image: repeating-linear-gradient(
-      to right,
-      CanvasText 0 1px,
-      transparent 1px $pr-tree-indent-step
-    );
-  }
+  .item::before { background-image: repeating-linear-gradient(to right, transparent 0 9px, CanvasText 9px 10px, transparent 10px $pr-tree-indent-step); } /* prismata-allow-literal: as above */
 }

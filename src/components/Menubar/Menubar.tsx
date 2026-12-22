@@ -22,6 +22,7 @@
  * specifies, which makes a short bar quick.
  */
 import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { ButtonContext } from 'react-aria-components';
 import { cx } from '../../styles/cx.js';
 import styles from './Menubar.module.scss';
 
@@ -90,6 +91,8 @@ export function Menubar({ children, className, ...props }: MenubarProps): React.
   );
 }
 
+const TRIGGER = { className: 'pr-nav-item' };
+
 /* The single tab stop, applied to the DOM instead of threaded through every
    child's props. The children are `MenuTrigger`s whose buttons this component
    does not construct, so it cannot pass them a `tabIndex`. */
@@ -118,5 +121,12 @@ function MenubarRovingIndex({ index, children }: { index: number; children: Reac
   /* `role="none"`, so the bar's children in the accessibility tree are the
      triggers and not this wrapper. A generic element between a `menubar` and
      its `menuitem`s breaks the same required-children rule. */
-  return <div ref={apply} role="none" className={cx(styles['items'])}>{children}</div>;
+  /* Core's navigation entry takes a button's coat off: a trigger is bare until it
+     is pointed at or open. It reaches the caller's buttons through React Aria's
+     context, because this component does not construct them. */
+  return (
+    <div ref={apply} role="none" className={cx(styles['items'])}>
+      <ButtonContext.Provider value={TRIGGER}>{children}</ButtonContext.Provider>
+    </div>
+  );
 }

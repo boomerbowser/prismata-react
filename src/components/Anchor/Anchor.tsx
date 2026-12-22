@@ -21,16 +21,10 @@
 import type { ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-aria-components';
 import { cx } from '../../styles/cx.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
+import { prismataStateProps, type PrismataStateFamily } from '../../theme/state.js';
 import styles from './Anchor.module.scss';
-
-const ExternalIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M14 4h6v6" />
-    <path d="M20 4l-8 8" />
-    <path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
-  </svg>
-);
 
 export interface AnchorProps extends Omit<LinkProps, 'className' | 'style' | 'children' | 'href'> {
   /** Where it goes. Required: a control with no destination is a `Button`. */
@@ -45,11 +39,13 @@ export interface AnchorProps extends Omit<LinkProps, 'className' | 'style' | 'ch
    * it. The icon is decorative; the announcement is text.
    */
   isExternal?: boolean;
+  /** A state family to draw, as `data-prismata-state` (R4-2). */
+  state?: PrismataStateFamily;
   className?: string;
 }
 
 export function Anchor({
-  href, children, isExternal = false, className, ...props
+  href, children, isExternal = false, state, className, ...props
 }: AnchorProps): React.JSX.Element {
   return (
     <Link
@@ -59,12 +55,13 @@ export function Anchor({
          `noreferrer` is the belt to that braces in older engines, which ignore
          `noopener` on a target of `_blank`. */
       {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      {...prismataStateProps(state)}
       className={cx(styles['anchor'], className)}
     >
       {children}
       {isExternal ? (
         <>
-          <span className={cx(styles['external'])} aria-hidden="true">{ExternalIcon}</span>
+          <span className={cx(styles['external'])} aria-hidden="true"><Glyph name="external" /></span>
           <VisuallyHidden as="span">(opens in a new tab)</VisuallyHidden>
         </>
       ) : null}

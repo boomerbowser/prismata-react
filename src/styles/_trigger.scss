@@ -1,0 +1,11 @@
+/* A bar's trigger, for the menu bar and the navigation menu.
+ *
+ * At rest it has no coat, hover raises Resin's convex face and focus rings it:
+ * all of that is core's `.pr-nav-item`, which the trigger wears. Core has no rule
+ * for a trigger whose panel is open, so the board's dipped Resin pill (05
+ * Navigation) is written here, once. */
+@mixin open {
+  border-color: var(--pr-rim);
+  background: var(--pr-resin-fill);
+  box-shadow: var(--pr-button-pressed-shadow);
+}
