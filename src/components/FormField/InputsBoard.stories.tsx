@@ -321,11 +321,11 @@ export const SlidersAndDials: Story = {
       rows={[
         { name: 'Slider', component: Slider, columns: [{ name: 'idle · rest', props: { label: 'Volume', defaultValue: 60 } }, { name: 'disabled · quiet', props: { label: 'Volume', defaultValue: 60, isDisabled: true } }] },
         { name: 'Range slider', component: RangeSlider, columns: [{ name: 'idle · rest', props: { label: 'Price', defaultValue: [30, 75] } }, { name: 'collapsed · content', props: { label: 'Price', defaultValue: [50, 50] } }] },
-        { name: 'Colour slider', component: ColorSlider, columns: [{ name: 'idle · rest', props: { channel: 'hue', defaultValue: 'hsl(216, 100%, 50%)' } }] }, // prismata-allow-literal: a colour a person picked, not a design value
+        { name: 'Colour slider', component: ColorSlider, columns: [{ name: 'idle · rest', props: { label: 'Hue', channel: 'hue', defaultValue: 'hsb(216, 100%, 100%)' } }] }, // prismata-allow-literal: a colour a person picked, not a design value
         { name: 'Angle slider', component: AngleSlider, columns: [{ name: 'idle · rest', props: { label: 'Angle', defaultValue: 45, formatValue: (v: number) => `${v}°` } }, { name: 'disabled · quiet', props: { label: 'Angle', defaultValue: 45, isDisabled: true } }] },
         { name: 'Knob', component: Knob, columns: [{ name: 'idle · rest', props: { label: 'Level', defaultValue: 62, minValue: 0, maxValue: 100 } }, { name: 'disabled · quiet', props: { label: 'Level', defaultValue: 62, minValue: 0, maxValue: 100, isDisabled: true } }] },
         { name: 'Colour area', component: ColorArea, columns: [{ name: 'idle · rest', props: { defaultValue: 'hsb(250, 70%, 100%)' } }] },
-        { name: 'Colour wheel', component: ColorWheel, columns: [{ name: 'idle · rest', props: { defaultValue: 'hsb(250, 70%, 100%)' } }] },
+        { name: 'Colour wheel', component: ColorWheel, columns: [{ name: 'idle · rest', props: { size: 92, defaultValue: 'hsb(250, 70%, 100%)' } }] },
       ]}
     />
   ),

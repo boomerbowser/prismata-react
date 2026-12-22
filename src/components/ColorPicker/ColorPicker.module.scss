@@ -41,18 +41,26 @@
   @include chequered;
 }
 
+/* The area, the track and the wheel are dipped wells (build.js dialCell,
+   sliderCell): the colour is the well's fill and the thumb rides it. */
 .area {
-  inline-size: 100%;
-  block-size: calc(#{$pr-action-min-target} * 4);
-  border-radius: var(--pr-radius);
-  border: 1px solid var(--pr-edge);
+  inline-size: 200px; /* prismata-allow-literal: the board's colour area (build.js dialCell) */
+  max-inline-size: 100%;
+  block-size: 100px; /* prismata-allow-literal: the board's colour area (build.js dialCell) */
+  border-radius: 14px; /* prismata-allow-literal: the board's colour area (build.js dialCell) */
+  box-shadow: var(--pr-shadow-dipped);
 }
 
+.header { display: flex; align-items: baseline; justify-content: space-between; gap: $pr-spacing-sm; }
+.output { font-size: var(--pr-text-caption-size); font-variant-numeric: tabular-nums; color: var(--pr-muted); }
+
 .track {
-  block-size: $pr-slider-thumb-size;
-  border-radius: $pr-slider-thumb-size;
-  border: 1px solid var(--pr-edge);
+  block-size: 14px; /* prismata-allow-literal: the board's colour track (build.js sliderCell th) */
+  border-radius: 14px; /* prismata-allow-literal: a pill */
+  box-shadow: var(--pr-shadow-dipped);
 }
+
+.wheelTrack { box-shadow: var(--pr-shadow-dipped); border-radius: 50%; }
 
 .wheel { flex: none; }
 
