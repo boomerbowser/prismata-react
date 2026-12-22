@@ -16,10 +16,14 @@ import styles from './OverlayArrow.module.scss';
 
 export interface OverlayArrowProps {
   className?: string;
+  /** The material of the overlay it belongs to, when that is not the one the
+   *  surroundings imply: a tooltip is Frost wherever it opens. */
+  material?: 'frost' | 'haze';
 }
 
-export function OverlayArrow({ className }: OverlayArrowProps): React.JSX.Element {
-  const material = useOverlayMaterial();
+export function OverlayArrow({ className, material: given }: OverlayArrowProps): React.JSX.Element {
+  const implied = useOverlayMaterial();
+  const material = given ?? implied;
   return (
     /* The class goes on React Aria's own wrapper. React Aria places the wrapper
        along the overlay's edge and supplies the offset that keeps the arrow
@@ -28,7 +32,7 @@ export function OverlayArrow({ className }: OverlayArrowProps): React.JSX.Elemen
        the wrapper where the document flow puts it, at the bottom corner of the
        surface. */
     <AriaOverlayArrow className={cx(styles['wrap'], className)}>
-      <div aria-hidden="true" {...overlayMaterialProps(material)} className={cx(material === 'frost' ? 'pr-frost flat' : 'pr-haze overlay', styles['arrow'])} />
+      <div aria-hidden="true" {...overlayMaterialProps(material)} className={cx(material === 'frost' ? 'pr-overlay-arrow' : 'pr-haze overlay', styles['arrow'])} />
     </AriaOverlayArrow>
   );
 }

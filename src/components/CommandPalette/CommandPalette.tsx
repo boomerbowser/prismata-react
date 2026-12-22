@@ -50,18 +50,16 @@ import {
 } from 'react-aria-components';
 import { useMotion } from '../../motion/useMotion.js';
 import { usePresetMotion } from '../../motion/usePresetMotion.js';
+import { Glyph } from '../../icons/Glyph.js';
+import { DrawnScroll } from '../ScrollArea/DrawnScroll.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import { cx } from '../../styles/cx.js';
 import { PresenceExit } from '../../motion/PresenceExit.js';
 import styles from './CommandPalette.module.scss';
 import { OverlayWash, washHolder } from '../../overlays/OverlayWash.js';
 
-const SearchIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <circle cx="11" cy="11" r="7" />
-    <path d="M20 20l-4.2-4.2" />
-  </svg>
-);
+/* The query well's magnifier is drawn at 16pt, 24 in its box (R-65). */
+const SearchIcon = <Glyph name="search" />;
 
 export interface Command {
   id: string;
@@ -90,6 +88,12 @@ export interface CommandPaletteProps extends Omit<ModalOverlayProps,
    * empty list looks the same as "nothing matched".
    */
   isLoading?: boolean;
+  /**
+   * A query is out and its answer is still on its way. The ring takes the
+   * magnifier's place and the palette says "Searching…", where an empty list
+   * would read as "nothing matched". The model's `searching` state.
+   */
+  isSearching?: boolean;
   /** What to say when the search matches nothing. */
   emptyMessage?: ReactNode;
   className?: string;
@@ -118,7 +122,7 @@ export function groupCommands(commands: readonly Command[]): { section?: string;
 
 export function CommandPalette({
   commands, onAction, label = 'Run a command', placeholder = 'Search commands',
-  isLoading = false, emptyMessage = 'No matching commands', className, ...props
+  isLoading = false, isSearching = false, emptyMessage = 'No matching commands', className, ...props
 }: CommandPaletteProps): React.JSX.Element {
   /* Locale-aware and accent-insensitive. A plain `toLowerCase().includes` fails
      for every reader whose language has more than one way of writing the same
@@ -146,7 +150,7 @@ export function CommandPalette({
             <AriaDialog
               ref={scope as never}
               aria-label={label}
-              className={cx('pr-haze raised', styles['palette'], className)}
+              className={cx('pr-dialog', styles['palette'], className)}
             >
               <Sweep play={play} />
               {/* And `menu-out` as it closes: the palette is inside
@@ -157,9 +161,18 @@ export function CommandPalette({
                     never both. The two compose into `aria-labelledby` pointing
                     at the input and the label, which gives the field the wrong
                     name. A label element is also the one a click can focus. */}
-                <SearchField className={cx(styles['field'], 'pr-field-shell block')} autoFocus>
+                <SearchField
+                  className={cx(styles['field'], 'pr-haze dipped')}
+                  autoFocus
+                >
                   <VisuallyHidden as="span"><Label>{label}</Label></VisuallyHidden>
-                  <span className={cx(styles['searchIcon'])} aria-hidden="true">{SearchIcon}</span>
+                  {/* Held: the ring stands where the magnifier does (R-6). */}
+                  {isLoading || isSearching
+                    /* React Aria's field does not pass `aria-busy` on, and core's ring
+                       turns when its own parent carries it (`[aria-busy] > .pr-loading-ring`),
+                       so the parent is this slot. */
+                    ? <span className={cx(styles['ringSlot'])} aria-busy="true" aria-hidden="true"><span className="pr-loading-ring" /></span>
+                    : <span className={cx(styles['searchIcon'])} aria-hidden="true">{SearchIcon}</span>}
                   <Input placeholder={placeholder} className={cx(styles['input'])} />
                 </SearchField>
 
@@ -168,9 +181,17 @@ export function CommandPalette({
                     are different answers. */}
                 {isLoading ? (
                   <div className={cx(styles['status'])} role="status">Loading commands…</div>
+                ) : isSearching ? (
+                  <div className={cx(styles['status'])} role="status">Searching…</div>
                 ) : (
+                  <DrawnScroll maxBlockSize="40vh">
+                  {(viewport) => (
+                  /* Focus stays in the search field, and the list scrolls to its
+                     active row. Core's viewport takes a tab stop, so a scrolling
+                     region can be reached by keyboard (axe: scrollable-region-focusable). */
+                  <div className={cx(viewport.className, 'pr-scroll-contain')} tabIndex={0}>
                   <ListBox
-                    className={cx(styles['results'], 'pr-scroll-resin', 'pr-scroll-contain')}
+                    className={cx(styles['results'])}
                     aria-label={label}
                     /* Each row runs its command. Nothing stays selected, because
                        a palette runs actions and is not a list you pick from. */
@@ -194,7 +215,7 @@ export function CommandPalette({
                             key={command.id}
                             id={command.id}
                             textValue={command.label}
-                            className={cx(styles['row'])}
+                            className={({ isFocused, isHovered }) => cx(styles['row'], (isFocused || isHovered) && 'pr-haze raised')}
                             {...(command.isDisabled === undefined ? {} : { isDisabled: command.isDisabled })}
                           >
                             {command.icon
@@ -217,8 +238,15 @@ export function CommandPalette({
                       </ListBoxSection>
                     ))}
                   </ListBox>
+                  </div>
+                  )}
+                  </DrawnScroll>
                 )}
               </Autocomplete>
+              {/* The keys the palette answers to, as the board draws them. They
+                  are already the combobox's keys, so a screen reader needs no
+                  second telling. */}
+              <div className={cx(styles['hints'])} aria-hidden="true">↵ open<span className={cx(styles['hintGap'])} />esc close</div>
             </AriaDialog>
           </Modal>
         </ModalOverlay>

@@ -1449,7 +1449,10 @@ for (const [id, selector, what] of DISABLED) {
     ['haze flush', 'media-gallery--a-set', '[class*="_thumb_"]:not([aria-selected="true"])', 'pr-haze flush'],
     ['haze flat', 'data-display-accordion--default', '[class*="_row_"]', 'pr-haze flat'],
     ['haze flat sunken', 'data-display-image--default', '[class*="_image_"]', 'pr-haze flat sunken'],
-    ['haze raised', 'overlays-command-palette--palette', '[class*="_palette_"]', 'pr-haze raised', 'button'],
+    /* The palette is a Resin frame, as a dialog is. The raised Haze plate is the
+       highlighted row of a menu, held at the convex state on the overlays board. */
+    ['palette frame', 'overlays-command-palette--palette', '[class*="_palette_"]', 'pr-dialog', 'button'],
+    ['haze raised', 'overlays-board--every-state', '[role="menuitem"][data-prismata-state="convex"]', 'pr-haze raised'],
     ['frost', 'navigation-rails-and-bars--rail', '[class*="_rail_"]', 'pr-frost'],
     ['frost app bar', 'application-shell--shell', '[class*="_appBar_"]', 'pr-frost'],
     ['frost sheet flat', 'overlays-drawer--modal-focus', '[class*="_panel_"]', 'pr-frost sheet flat', 'button:has-text("Open the end drawer")'],
@@ -1482,6 +1485,9 @@ for (const [id, selector, what] of DISABLED) {
       await page.locator(`#storybook-root ${press}`).first().click();
       await page.waitForSelector(selector, { timeout: 5000 }).catch(() => {});
       await page.waitForTimeout(700);
+    } else {
+      /* A surface that portals out of the root, such as a held menu, arrives a tick after the story. */
+      await page.waitForSelector(selector, { timeout: 3000 }).catch(() => {});
     }
     const seen = await page.evaluate(([selector, classes, PROPS, LAYER, RED]: [string, string, string[], string[], boolean]) => {
       const mine = document.querySelector<HTMLElement>(selector);

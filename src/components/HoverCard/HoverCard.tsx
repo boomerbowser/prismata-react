@@ -49,17 +49,21 @@ export interface HoverCardProps {
   openDelay?: number;
   /** How long it waits after the pointer leaves both trigger and card. */
   closeDelay?: number;
+  /** Holds the card open, for a page or a specimen that draws it. A card opens
+   *  and closes on intent otherwise. */
+  isOpen?: boolean;
   className?: string;
 }
 
 export function HoverCard({
-  trigger, label, children, openDelay = 500, closeDelay = 300, className,
+  trigger, label, children, openDelay = 500, closeDelay = 300, isOpen: held, className,
 }: HoverCardProps): React.JSX.Element {
   const material = useOverlayMaterial();
   /* A hover card is a popover that opens on intent: `popover-in`, as the
      catalogue assigns it, on the mount that is the opening. */
   const [scope, play] = useMotion();
-  const [isOpen, setOpen] = useState(false);
+  const [intentOpen, setOpen] = useState(false);
+  const isOpen = held ?? intentOpen;
   /* How many of {trigger, card} the pointer or focus is currently within.
      A boolean would close the card the instant the pointer crossed the gap
      between them. */
@@ -96,7 +100,7 @@ export function HoverCard({
       <AriaPopover
         {...overlayMaterialProps(material)}
         ref={scope as never}
-        className={cx(styles['card'], overlayMaterialClass(material), className)}
+        className={cx(styles['card'], overlayMaterialClass(material), material === 'frost' && 'reading', className)}
       >
         {({ isExiting }) => (
           <>

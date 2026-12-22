@@ -70,15 +70,19 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: $pr-spacing-sm;
+  /* The board sets the two actions at the start, 16 apart (build.js dialogCell:
+     Cancel, then Publish at `beside`). */
+  justify-content: flex-start;
+  gap: var(--pr-floor-beside);
   flex: none;
 }
 
 .title {
-  margin: 0 0 var(--pr-space);
-  font-size: var(--pr-text-heading-size);
-  line-height: var(--pr-text-heading-leading);
-  letter-spacing: var(--pr-text-heading-tracking);
-  font-weight: 750;
+  /* The board's dialog title is a label: body size, weight 700 (build.js
+     dialogCell), and the body caption follows it closely. */
+  margin: 0 0 var(--pr-floor-mark);
+  font-size: var(--pr-text-body-size);
+  line-height: var(--pr-text-body-leading);
+  letter-spacing: var(--pr-text-body-tracking);
+  font-weight: 700;
 }

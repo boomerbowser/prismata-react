@@ -1,19 +1,18 @@
 @use '../../styles/tokens' as *;
 @use '../../styles/overlay' as overlay;
-@use '../../styles/field' as field;
 
-/* CommandPalette: three materials, each named by the catalogue.
- *
- * an overlay under it, Haze for the surface, Resin for the field. The palette is a
- * surface you read and decide from, so it is Haze. The overlay beneath lifts it
- * off the page, with no added elevation. The field inside is a control, so it is
- * Resin. That is the ordinary field stack, and is not Resin inside Resin.
+/* CommandPalette (build.js paletteCell): a Resin frame, `.pr-dialog`, over the
+ * overlay, holding a dipped Haze well for the query, the results beneath it,
+ * and the keys it answers to. The frame's 16 nest floor is core's. The well
+ * and the results both start at it, a heading and a row's text start the
+ * text-edge floor in, and a result is a raised Haze capsule 44 high.
  */
 
 .scrim {
   position: fixed;
   inset: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   align-content: start;
   padding: var(--pr-space);
@@ -27,53 +26,55 @@
 
 .holder { display: contents; }
 
-/* The palette wears Prismata's `.pr-haze.raised` (2.7.0): the feathered Haze
-   fill behind the content, with the float shadow, because it opens over
-   everything. The `--pr-edge` boundary is the palette's own. */
+/* The frame is core's `.pr-dialog`: its padding, rim, radius and float shadow
+   are core's, and this keeps the palette's measure. A palette scrolls its
+   results, so the frame itself never does. */
 .palette {
   display: flex;
   flex-direction: column;
   inline-size: 100%;
   max-inline-size: var(--pr-overlay-max-width);
   max-block-size: 60vh;
-  padding: $pr-spacing-xs;
-  border: 1px solid var(--pr-edge);
-  border-radius: var(--pr-radius);
+  overflow: visible;
   outline: none;
   transform-origin: top center;
 }
 
-/* The field is Resin. The styles go on the shell, so the focus ring traces the
-   control and not the bare text box inside it. */
+/* The query well: Haze, dipped, a capsule 50 high (the field's height with its
+   magnifier, icon.field), its glyph the edge floor in. Held, the ring stands
+   where the glyph does. */
 .field {
-  /* The shell wears Prismata's `.pr-field-shell.block` (2.7.0): the shell as a block that fills its row. */
-  gap: $pr-spacing-xs;
+  display: flex;
+  align-items: center;
+  min-block-size: 50px; /* prismata-allow-literal: icon.field, the well that holds its 1.5x glyph */
+  padding-inline: var(--pr-floor-edge);
+  gap: var(--pr-floor-gap);
 }
+.ringSlot { display: inline-grid; flex: none; }
 
-
-/* This padding sits inside the shell's own 8px inset and positions the glyph. */
-.searchIcon { display: inline-flex; flex: none; padding-inline-start: $pr-spacing-2xs; color: var(--pr-muted); }
-.searchIcon svg {
-  inline-size: $pr-icon-size;
-  block-size: $pr-icon-size;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
+.searchIcon { display: inline-flex; flex: none; color: var(--pr-muted); }
 
 .input {
-  @include field.control;
-  padding-inline: 0;
+  /* The query sits in a well of its own, not a `.pr-field-shell`, so the bare
+     input is unpainted here and takes its text from the well. */
+  flex: 1;
+  min-inline-size: 0;
+  inline-size: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
   outline: none;
+  &::placeholder { color: var(--pr-muted); }
 }
 
-/* "Results list inset 8px", from the field above it and from the surface's own
-   edge, so the rows read as content within the palette. */
+/* The results sit the nest floor under the well and run its width. Core's
+   drawn scroll area holds them (`DrawnScroll`). */
 .results {
-  margin-block-start: $pr-spacing-xs;
+  margin-block-start: var(--pr-floor-nest);
   padding: 0;
-  overflow-y: auto;
   outline: none;
 }
 
@@ -90,16 +91,19 @@
 
 .heading {
   display: block;
-  padding: $pr-spacing-xs $pr-spacing-sm $pr-spacing-2xs;
+  /* The group's name starts the text-edge floor in from the results' edge,
+     where a row's text does. */
+  padding: 0 var(--pr-floor-text-edge) var(--pr-floor-mark);
   font-size: var(--pr-text-caption-size);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--pr-muted);
 }
+.section + .section { margin-block-start: var(--pr-floor-nest); }
 
 .row {
   @include overlay.row;
   @include overlay.row-forced-colors;
-  padding-block: $pr-spacing-2xs;
+  min-block-size: 44px; /* prismata-allow-literal: build.js paletteCell's result, 44 */
 }
 
 .icon { display: inline-flex; flex: none; color: var(--pr-muted); }
@@ -126,14 +130,21 @@
 /* Empty and loading are the same shape so the palette does not jump between
    them. Both are text, because a spinner is not announced. */
 .status {
-  padding: $pr-spacing-md $pr-spacing-sm;
-  text-align: center;
+  padding: var(--pr-floor-nest) calc(var(--pr-floor-text-edge) - var(--pr-floor-nest)) 0;
   font-size: var(--pr-text-caption-size);
   color: var(--pr-muted);
 }
 
+/* The keys, at the foot: two short captions the text-edge floor in. */
+.hints {
+  display: flex;
+  padding: var(--pr-floor-nest) calc(var(--pr-floor-text-edge) - var(--pr-floor-nest)) 0;
+  font-size: var(--pr-text-caption-size);
+  color: var(--pr-muted);
+}
+.hintGap { inline-size: 20px; } /* prismata-allow-literal: build.js paletteCell spaces its two hints with five spaces */
+
 @media (forced-colors: active) {
   .scrim { background: Canvas; }
-  .palette { border-color: CanvasText; }
   .shortcut { border-color: CanvasText; color: CanvasText; }
 }

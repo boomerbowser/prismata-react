@@ -131,10 +131,12 @@ for (const [palette, mode] of themes) {
     const scrim = surface?.closest<HTMLElement>('[class*="scrim"]')?.querySelector<HTMLElement>(':scope > [data-pr-wash]');
     const filterOf = (el: Element | null | undefined, pseudo?: string): string => (el ? getComputedStyle(el, pseudo).backdropFilter : 'no element');
     return {
-      resin: filterOf(field),
+      /* The palette is a Resin frame (`.pr-dialog`, the filter on its ::before)
+         holding a dipped Haze well, whose diffusion is a `filter` on its own ::before. */
+      resin: filterOf(surface, '::before'),
       /* Core 4.0 paints an overlay on its ::before, the element itself carrying none. */
       overlay: filterOf(scrim, '::before'),
-      haze: surface ? getComputedStyle(surface, '::before').filter : 'no element',
+      haze: field ? getComputedStyle(field, '::before').filter : 'no element',
     };
   });
 

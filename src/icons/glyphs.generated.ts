@@ -8,6 +8,8 @@ export const glyphs = {
   "close": "<path d=\"M5 5l14 14M19 5 5 19\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
   "copy": "<path d=\"M 1.632 17.184 a 2.592 2.592 0 0 1 -2.592 -2.592 V 1.632 a 2.592 2.592 0 0 1 2.592 -2.592 h 12.96 a 2.592 2.592 0 0 1 2.592 2.592\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/><rect x=\"6.816\" y=\"6.816\" width=\"18.144\" height=\"18.144\" rx=\"3.888\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
   "external": "<path d=\"M4 20 20 4M8 4h12v12\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
+  "info": "<circle cx=\"12\" cy=\"3.5\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M12 9.5v12\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
+  "search": "<circle cx=\"9.716\" cy=\"9.716\" r=\"9.136\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/><path d=\"M 16.225 16.225 23.42 23.42\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
 } as const;
 
 export type GlyphName = keyof typeof glyphs;
