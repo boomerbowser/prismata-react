@@ -331,6 +331,11 @@ export const SlidersAndDials: Story = {
   ),
 };
 
+/* The library's field well around a native input, which is what a FormField wraps. */
+function ShellInput(props: React.InputHTMLAttributes<HTMLInputElement>): React.JSX.Element {
+  return <span className="pr-field-shell block"><input {...props} /></span>;
+}
+
 const FILES = [{ id: 'a', name: 'report.pdf', size: 482_000 }];
 
 export const FilesAndForms: Story = {
@@ -341,9 +346,9 @@ export const FilesAndForms: Story = {
         { name: 'Upload', component: Upload, columns: [{ name: 'idle · rest', props: { label: 'Attachment', files: [] } }, { name: 'selected · content', props: { label: 'Attachment', files: FILES, onRemove: () => {} } }, { name: 'uploading · held', props: { label: 'Attachment', files: [{ id: 'a', name: 'report.pdf', size: 482_000, progress: 0.4 }], onRemove: () => {} } }, { name: 'succeeded · signal', props: { label: 'Attachment', files: [{ id: 'a', name: 'report.pdf', complete: true }], onRemove: () => {} } }, { name: 'error · signal', props: { label: 'Attachment', files: [{ id: 'a', name: 'report.pdf', size: 482_000, error: 'Too large' }], onRemove: () => {} } }] },
         { name: 'Dropzone', component: DropZone, columns: [{ name: 'idle · rest', props: { label: 'Files' } }, { name: 'uploading · held', props: { label: 'Files', isUploading: true, children: 'Uploading 2 files' } }, { name: 'rejected · signal', props: { label: 'Files', errorMessage: 'PDF files only' } }, { name: 'disabled · quiet', props: { label: 'Files', isDisabled: true } }] },
         { name: 'Upload zone', component: UploadZone, columns: [{ name: 'with files · content', props: { label: 'Files', files: FILES, onRemove: () => {} } }] },
-        { name: 'Form field', component: FormField, columns: [{ name: 'default · rest', props: { label: 'Company', hint: 'As it appears on invoices', children: <input placeholder="Company name" /> } }, { name: 'required · signal', props: { label: 'Company', isRequired: true, children: <input placeholder="Company name" /> } }, { name: 'invalid · signal', props: { label: 'Company', error: 'Already registered', children: <input defaultValue="Meridian" aria-invalid="true" /> } }] },
-        { name: 'Fieldset', component: Fieldset, columns: [{ name: 'default · rest', props: { legend: 'Shipping', variant: 'panelled', children: <TextInput label="Street" placeholder="Street" /> } }] },
-        { name: 'Helper text', component: HelperText, columns: [{ name: 'default · rest', props: { children: 'We’ll never share it' } }, { name: 'invalid · signal', props: { tone: 'danger', children: 'Enter a valid email' } }] },
+        { name: 'Form field', component: FormField, columns: [{ name: 'default · rest', props: { label: 'Company', description: 'As it appears on invoices', children: <ShellInput placeholder="Company name" /> } }, { name: 'required · signal', props: { label: 'Company', isRequired: true, children: <ShellInput placeholder="Company name" /> } }, { name: 'invalid · signal', props: { label: 'Company', errorMessage: 'Already registered', children: <ShellInput defaultValue="Meridian" /> } }, { name: 'disabled · quiet', props: { label: 'Company', isDisabled: true, description: 'As it appears on invoices', children: <ShellInput placeholder="Company name" /> } }] },
+        { name: 'Fieldset', component: Fieldset, columns: [{ name: 'default · rest', props: { legend: 'Shipping', panelled: true, children: <ShellInput aria-label="Street" placeholder="Street" /> } }, { name: 'disabled · quiet', props: { legend: 'Shipping', panelled: true, isDisabled: true, children: <ShellInput aria-label="Street" placeholder="Street" /> } }, { name: 'invalid · signal', props: { legend: 'Shipping', panelled: true, children: <><ShellInput aria-label="Street" defaultValue="Rua Augusta" aria-invalid="true" /><HelperText isError>Add a postcode</HelperText></> } }] },
+        { name: 'Helper text', component: HelperText, columns: [{ name: 'default · rest', props: { children: 'We’ll never share it' } }, { name: 'error · signal', props: { isError: true, children: 'Enter a valid email' } }] },
       ]}
     />
   ),
