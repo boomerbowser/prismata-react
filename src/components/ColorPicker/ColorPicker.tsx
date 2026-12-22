@@ -261,8 +261,8 @@ export interface ColorSwatchProps {
 /** One colour, with its name as text beside it. */
 export function ColorSwatch({ color, name, className }: ColorSwatchProps): React.JSX.Element {
   return (
-    <span className={className}>
-      <AriaColorSwatch color={color} className={cx(styles['swatch'])} style={swatchColour} />
+    <span className={cx(styles['standaloneRow'], className)}>
+      <AriaColorSwatch color={color} className={cx(styles['swatch'], styles['standalone'])} style={swatchColour} />
       {/* The name is content, not a tooltip or a title. */}
       <span className={cx(styles['name'])}>{name}</span>
     </span>
