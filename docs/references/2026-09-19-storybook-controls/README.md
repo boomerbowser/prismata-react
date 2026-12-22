@@ -6,7 +6,7 @@ and the Controls panel reading *"This story has no controls"*:
 > this is where and what we were talking about in terms of how Crystal's
 > controls should be translated to Storybook
 
-`controls-panel-after.png` is the same story afterwards. Fourteen controls under
+The same story then had fourteen controls under
 an **Environment** group, matching Crystal's own "Make it yours" panel:
 
 | Crystal's control | Here |

@@ -1,5 +1,6 @@
 import type { Decorator } from '@storybook/react-vite';
 import { PrismataProvider } from '../src/theme/PrismataProvider.js';
+import { PALETTES, PRISMATA_DEFAULT } from './environment.js';
 import type {
   PrismataDensity, PrismataDirection, PrismataEffects, PrismataModePreference,
   PrismataPalette, PrismataTypeface,
@@ -22,7 +23,7 @@ export const prismataGlobalTypes = {
     description: 'Brand palette',
     toolbar: {
       icon: 'paintbrush',
-      items: ['prism', 'fuchsia', 'cobalt', 'ion', 'amethyst', 'harbor'],
+      items: PALETTES,
       dynamicTitle: true,
     },
   },
@@ -56,16 +57,15 @@ export const prismataGlobalTypes = {
      flat canvas they all render as white, the hierarchy disappears, and every
      control looks like a plain rounded rectangle.
      
-     Colour atmosphere sets how much colour that foundation carries. 90% is
-     Prismata's own default and the value the approved baseline was captured at.
-     15% is the floor; taking a story down to it shows how much of a material's
+     Colour atmosphere sets how much colour that foundation carries. 100% is
+     Prismata's own default. 15% is the floor; taking a story down to it shows how much of a material's
      appearance comes from the foundation. */
   atmosphere: {
     description: 'Colour atmosphere',
     toolbar: {
       icon: 'sun',
       items: [
-        { value: '90', title: 'Atmosphere 90% (Prismata default)' },
+        { value: '100', title: 'Atmosphere 100% (Prismata default)' },
         { value: '60', title: 'Atmosphere 60%' },
         { value: '35', title: 'Atmosphere 35%' },
         { value: '15', title: 'Atmosphere 15% (floor)' },
@@ -246,7 +246,7 @@ export const withPrismata: Decorator = (Story, context) => {
       effects={wantsOpaque ? 'opaque' : ((effects as PrismataEffects) ?? 'full')}
       font={(font as PrismataTypeface) ?? 'manrope'}
       reduceMotion={reduceMotion === true || reduceMotion === 'true'}
-      atmosphere={NUMBER(atmosphere, 90)}
+      atmosphere={NUMBER(atmosphere, PRISMATA_DEFAULT['atmosphere'] as number)}
       translucency={NUMBER(translucency, 35)}
       elevation={NUMBER(elevation, 125)}
       radius={NUMBER(radius, 28)}

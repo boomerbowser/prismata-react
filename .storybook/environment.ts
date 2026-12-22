@@ -10,7 +10,7 @@
  *
  * The toolbar cannot express this panel. `globalTypes` supports only a list of
  * discrete `items`: there is no slider, swatch row or checkbox in it. Prismata's
- * panel is continuous (atmosphere is any value from 15 to 90), so a toolbar
+ * panel is continuous (atmosphere is any value from 15 to 100), so a toolbar
  * turns five sliders into five dropdowns of three or four stops each, and a
  * reviewer cannot reach 73%.
  *
@@ -30,7 +30,7 @@
 import { prismataRanges, prismataChoices } from '../src/theme/PrismataProvider.js';
 import prismataFlat from '@prismata/core/flat' with { type: 'json' };
 
-const PALETTES = Object.keys((prismataFlat as { palettes: Record<string, unknown> }).palettes);
+export const PALETTES = Object.keys((prismataFlat as { palettes: Record<string, unknown> }).palettes);
 
 const range = (
   key: keyof typeof prismataRanges,
@@ -47,15 +47,14 @@ const range = (
   };
 };
 
-/* Prismata's own defaults, read from the token export rather than restated. The
-   approved visual baseline was captured at exactly these values, so a slider
-   that starts anywhere else makes every story a variant. */
-const PRISMATA_DEFAULT = (prismataFlat as { default: Record<string, string | number | boolean> }).default;
+/* Prismata's own defaults, read from the token export rather than restated. A
+   slider that starts anywhere else makes every story a variant. */
+export const PRISMATA_DEFAULT = (prismataFlat as { default: Record<string, string | number | boolean> }).default;
 
 export const environmentArgTypes = {
   palette: {
     name: 'Product palette',
-    description: 'The six brand palettes. Status colours are independent of all of them.',
+    description: 'The eight brand palettes. Status colours are independent of all of them.',
     control: { type: 'inline-radio' as const },
     options: PALETTES,
     table: { category: 'Environment' },
@@ -136,7 +135,7 @@ export const environmentArgTypes = {
   },
 };
 
-/** Prismata's defaults, which is what the approved baseline was captured at. */
+/** Prismata's defaults. */
 export const environmentArgs = {
   palette: PRISMATA_DEFAULT['palette'] as string,
   mode: PRISMATA_DEFAULT['mode'] as string,
@@ -162,7 +161,7 @@ export const ENVIRONMENT_KEYS = Object.keys(environmentArgs) as (keyof typeof en
  *
  * Every story carries the fourteen environment args so the Controls panel has
  * something to show. Storybook's default render spreads args straight onto the
- * component, so without this a `Button` would be handed `atmosphere={90}` and
+ * component, so without this a `Button` would be handed `atmosphere={100}` and
  * React Aria would forward it to the DOM: "React does not recognize the
  * `motionSpeed` prop on a DOM element", once per control, in every story.
  *

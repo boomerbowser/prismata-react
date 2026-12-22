@@ -11,7 +11,7 @@ const palettes = [
   { value: 'fuchsia', label: 'Fuchsia', description: 'Confident magenta' },
   { value: 'cobalt', label: 'Cobalt', description: 'Clear blue, violet undertone' },
   { value: 'ion', label: 'Ion', description: 'Vivid cyan and indigo' },
-  { value: 'amethyst', label: 'Amethyst', description: 'Rich purple, warm edge' },
+  { value: 'ember', label: 'Ember', description: 'Burnt orange, warm edge' },
   { value: 'harbor', label: 'Harbor', description: 'The original palette' },
 ];
 
