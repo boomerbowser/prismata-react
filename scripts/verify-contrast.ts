@@ -22,6 +22,8 @@ import { chromium, type Page } from 'playwright';
 const ORIGIN = process.env['STORYBOOK_ORIGIN'] ?? 'http://127.0.0.1:6006';
 const ONLY = (process.env['CONTRAST_STORIES'] ?? '').split(',');
 const PLANT = process.env['CONTRAST_PLANT'] === '1';
+/* `2/3` measures the second of every three stories, so CI can share them out. */
+const [PART = 1, PARTS = 1] = (process.env['CONTRAST_SHARD'] ?? '1/1').split('/').map(Number);
 const PAGES = 6;
 
 const flat = createRequire(import.meta.url)('@prismata/core/flat') as { palettes: Record<string, unknown> };
@@ -155,7 +157,8 @@ function measure(run: Run, shot: ReturnType<typeof decode>): number {
 }
 
 const index = await fetch(`${ORIGIN}/index.json`).then((response) => response.json() as Promise<{ entries: Record<string, { id: string; type: string }> }>);
-const stories = Object.values(index.entries).filter((entry) => entry.type === 'story' && ONLY.some((start) => entry.id.startsWith(start))).map((entry) => entry.id);
+const stories = Object.values(index.entries).filter((entry) => entry.type === 'story' && ONLY.some((start) => entry.id.startsWith(start))).map((entry) => entry.id)
+  .filter((_id, at) => at % PARTS === PART - 1);
 
 /* One line per story and text, with the palettes and modes it fails in. */
 const under = new Map<string, { worst: number; floor: number; at: string[]; baselineInk: string | null }>();
