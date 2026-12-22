@@ -85,7 +85,8 @@ export const CartSummary = forwardRef<HTMLElement, CartSummaryProps>(
 
             <div className={styles['line']} data-total="">
               <dt className={styles['term']}><strong>{totalLabel}</strong></dt>
-              <dd className={styles['amount']}>
+              <dd className={styles['amount']} {...(isUpdating ? { 'aria-busy': true } : {})}>
+                {isUpdating ? <span className="pr-loading-ring" aria-hidden="true" /> : null}
                 <Price value={total} as="span" />
               </dd>
             </div>

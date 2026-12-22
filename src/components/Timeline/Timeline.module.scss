@@ -56,7 +56,11 @@
 }
 
 .event[data-status='complete'] .marker { background: var(--pr-success-surface); color: var(--pr-success-ink); }
-.event[data-status='current'] .marker { background: var(--pr-primary); color: var(--pr-on-primary); }
+.event[data-status='current'] .marker {
+  background: linear-gradient(var(--pr-selected-tint), var(--pr-selected-tint));
+  box-shadow: var(--pr-shadow-dipped);
+  color: var(--pr-on-primary-soft);
+}
 .event[data-status='error'] .marker { background: var(--pr-danger-surface); color: var(--pr-danger-ink); }
 
 .body { display: flex; flex-direction: column; gap: $pr-spacing-2xs; }

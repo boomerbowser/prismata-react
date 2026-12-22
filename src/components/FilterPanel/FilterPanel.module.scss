@@ -25,9 +25,9 @@
    rules between facets. */
 .facets { display: grid; gap: $pr-spacing-md; }
 
-/* Loading: the panel dims and keeps its controls where they are, so the reader
-   does not lose their place while the counts are recomputed. */
-.panel[data-loading] .facets { opacity: 0.72; }
+/* Loading: the facets are held at full strength (R-6) under core's loading ring,
+   and stay where they are, so the reader does not lose their place while the
+   counts are recomputed. */
 
 .announcement {
   position: absolute;

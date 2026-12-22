@@ -27,5 +27,7 @@
   color: var(--pr-muted);
 }
 
-.expired { opacity: 0.4; }
+/* The code dims, because an expired code must not look scannable. The words that
+   say so do not. */
+.expired > [role='img'] { opacity: 0.4; }
 
