@@ -143,7 +143,7 @@ function TimeList(): React.JSX.Element {
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => { list.current?.querySelector<HTMLElement>('[data-selected]')?.scrollIntoView({ block: 'nearest' }); }, []);
   return (
-    <DrawnScroll maxBlockSize="200px">
+    <DrawnScroll maxBlockSize="200px" /* prismata-allow-literal: the time list shows four rows */>
       {(viewport) => (
         <ListBox
           ref={list}
@@ -397,7 +397,7 @@ export function DigitalClock({
       {...(state ? { state } : {})}
       wide
       heading="Time"
-      maxBlockSize="240px"
+      maxBlockSize="240px" // prismata-allow-literal: the clock list shows four rows (build.js cellsCell)
       cells={cells}
       selectedKey={current ? `${pad(current.hour)}:${pad(current.minute)}` : null}
       onSelect={(key) => {
