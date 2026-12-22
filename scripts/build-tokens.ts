@@ -1,4 +1,3 @@
-// @ts-nocheck Strict types pending: see docs/2026-12-21-react-4-plan.md, "Scripts in TypeScript".
 /* Generate Prismata React's token surfaces from Prismata's generated export.
  *
  * CONTRACT §1: "A hard-coded #7338EF, 40px or 1.95px anywhere in a library is a
@@ -85,14 +84,14 @@ for (const [name, value] of Object.entries(tokenMap)) {
   }
 }
 
-const kebab = (name) => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/\./g, '-').toLowerCase();
+const kebab = (name: string): string => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/\./g, '-').toLowerCase();
 /* Quote everything that is not provably safe bare. The danger status symbol is
    a bare `!`, which SCSS reads as the start of `!important` and refuses, so
    `$pr-feedback-light-danger-symbol: !;` must be quoted. Status symbols, font
    stacks and easing curves are all strings; only numbers, numbers with a unit,
    and hex colours are values SCSS should read literally. */
 const SAFE_BARE = /^(-?\d*\.?\d+[a-z%]*|#[0-9a-fA-F]{3,8})$/;
-const scssValue = (value) => {
+const scssValue = (value: unknown): string => {
   if (typeof value === 'number') return String(value);
   const text = String(value);
   return SAFE_BARE.test(text) ? text : JSON.stringify(text);

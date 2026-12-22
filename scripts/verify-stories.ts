@@ -1,4 +1,3 @@
-// @ts-nocheck Strict types pending: see docs/2026-12-21-react-4-plan.md, "Scripts in TypeScript".
 /* Checks that every story file is reviewable in Storybook: it names a component,
  * reaches the Prismata environment, and has a Controls panel that moves something.
  *
@@ -16,7 +15,7 @@ const ROOT = resolve(process.cwd(), 'src');
 
 /* What the library is at today. Raise these when you add; never lower them to
    make a build pass. */
-const FLOOR = {
+const FLOOR: Record<string, number> = {
   filesWithComponent: 161,
   filesWithArgs: 155,
   filesWithArgTypes: 15,
@@ -30,8 +29,8 @@ const FLOOR = {
    would also excuse the next file that forgets its component. */
 const NOT_A_COMPONENT = new Set(['styles/parity/Parity.stories.tsx']);
 
-function storyFiles(directory) {
-  const found = [];
+function storyFiles(directory: string): string[] {
+  const found: string[] = [];
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const path = join(directory, entry.name);
     if (entry.isDirectory()) found.push(...storyFiles(path));
@@ -64,11 +63,11 @@ if (ARIA_EVENTS.size < LEAST_ARIA_EVENTS) {
 }
 
 /** Event props a story switched on via `ariaArgTypes<…>({ onPress: true })`. */
-function ariaEventArgs(source) {
+function ariaEventArgs(source: string): number {
   let found = 0;
   for (const block of source.matchAll(/ariaArgTypes<[^>]+>\(\{([\s\S]*?)\}\)/g)) {
-    for (const [, name] of block[1].matchAll(/^\s*([A-Za-z][A-Za-z0-9]*): true,/gm)) {
-      if (ARIA_EVENTS.has(name)) found += 1;
+    for (const [, name] of (block[1] ?? '').matchAll(/^\s*([A-Za-z][A-Za-z0-9]*): true,/gm)) {
+      if (name && ARIA_EVENTS.has(name)) found += 1;
     }
   }
   return found;
@@ -108,15 +107,15 @@ const RENDER_ONLY_BY_DESIGN = new Map([
   ['components/Toast/Toast.stories.tsx::AStack', 'the subject is the provider and the stack it owns, which is raised through useToasts rather than rendered by hand'],
 ]);
 
-function renderOnlySingleSubject(source, name) {
+function renderOnlySingleSubject(source: string, name: string): { key: string; meta: string }[] {
   const meta = /^ {2}component: ([A-Za-z0-9_]+),/m.exec(source)?.[1];
   if (!meta) return [];
-  const found = [];
+  const found: { key: string; meta: string }[] = [];
   /* A body stops at the next export. `AtRest: Story = {};` closes on its own
      line, and a lazy match to the next newline-and-`};` ran on through the
      stories after it, reporting one of theirs under its name. */
   for (const story of source.matchAll(/export const ([A-Za-z0-9_]+): Story = \{((?:(?!\nexport const )[\s\S])*?)\n\};/g)) {
-    const [, id, body] = story;
+    const [, id, body = ''] = story;
     if (!/render: \(\) =>/.test(body)) continue;
     /* Exactly one instance. Zero means the component is context rather than
        subject; several means a composition of its own variants. */
@@ -184,9 +183,9 @@ for (const file of files) {
 }
 
 for (const [key, floor] of Object.entries(FLOOR)) {
-  if (counts[key] < floor) {
+  if (counts[key as keyof typeof counts] < floor) {
     failures.push(
-      `${key} fell from ${floor} to ${counts[key]}. This is a ratchet: if the drop `
+      `${key} fell from ${floor} to ${counts[key as keyof typeof counts]}. This is a ratchet: if the drop `
       + 'is deliberate, lower the floor in the same commit and say why.',
     );
   }
@@ -216,8 +215,8 @@ for (const gate of GATES) {
    every run of non-alphanumerics collapsed to a dash. A story with no explicit
    `name` takes its export name split at the capitals, so `TabStrip` becomes
    "Tab Strip" and then `tab-strip`. */
-const slug = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const fromExport = (name) => name.replace(/_+$/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2');
+const slug = (value: string): string => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const fromExport = (name: string): string => name.replace(/_+$/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2');
 
 for (const file of files) {
   const source = readFileSync(file, 'utf8');
@@ -227,8 +226,8 @@ for (const file of files) {
      `play:` is attributed to the story it belongs to rather than to the file. */
   const blocks = [...source.matchAll(/^export const (\w+): Story = \{([\s\S]*?)^\};$/gm)];
   for (const [, exported, body] of blocks) {
-    if (!/^ {2}play: /m.test(body)) continue;
-    const named = /^ {2}name: '([^']+)'/m.exec(body)?.[1] ?? fromExport(exported);
+    if (!body || !/^ {2}play: /m.test(body)) continue;
+    const named = /^ {2}name: '([^']+)'/m.exec(body)?.[1] ?? fromExport(exported ?? '');
     const id = `${slug(title)}--${slug(named)}`;
     if (probed.has(id)) {
       failures.push(

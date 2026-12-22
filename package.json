@@ -61,6 +61,7 @@
     "verify:keyboard:device": "node scripts/verify-keyboard-device.ts",
     "verify:bundled": "node scripts/verify-bundled-consumer.ts",
     "verify:theme": "node scripts/verify-theme.ts",
+    "verify:spacing": "node scripts/verify-spacing.ts",
     "verify:materials": "node scripts/verify-materials.ts",
     "verify:appearance": "node scripts/verify-appearance.ts",
     "test:jest": "jest",

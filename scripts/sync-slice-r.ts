@@ -1,4 +1,3 @@
-// @ts-nocheck Strict types pending: see docs/2026-12-21-react-4-plan.md, "Scripts in TypeScript".
 /* Regenerate Slice R in docs/implementation-plan.md from Prismata's task data.
  *
  * Slice R's tasks, and the decisions they wait on, live in the sibling Prismata
@@ -34,9 +33,15 @@ if (!existsSync(LIB)) {
 }
 const { load, effective } = await import(pathToFileURL(LIB).href);
 const { data, record } = load();
-const { tasks, decisions } = effective(data, record);
+/* The shapes of core's slice R records, as this script reads them. */
+interface Decision { id: string; state: string; ruling: { option: string; date: string } }
+interface Task {
+  id: string; repo: string; area: string; status: string; priority: string; title: string; target: string;
+  depends: string[]; ruledBy?: { decision: string };
+}
+const { tasks, decisions } = effective(data, record) as { tasks: Task[]; decisions: Decision[] };
 
-const STATE = { blocked: ' Blocked.', ruling: ' Needs a ruling.', dropped: ' Dropped by a ruling.' };
+const STATE: Record<string, string> = { blocked: ' Blocked.', ruling: ' Needs a ruling.', dropped: ' Dropped by a ruling.' };
 const lines = [
   '### R: Media, text and recipe parity', '',
   'Added 2 October 2026 from Meridian\'s brief of that day. The proposal is',
@@ -56,10 +61,10 @@ lines.push(ruled.length
   ? `Rulings in force: ${ruled.map((d) => `${d.id} (${d.ruling.option}), ${d.ruling.date}`).join('; ')}. The record is \`core/proposals/2026-10-02-rulings.md\`.`
   : 'No decision has been ruled yet; the record will be `core/proposals/2026-10-02-rulings.md`.', '');
 
-const areas = new Map();
+const areas = new Map<string, Task[]>();
 for (const task of tasks.filter((t) => t.repo === 'react')) {
   if (!areas.has(task.area)) areas.set(task.area, []);
-  areas.get(task.area).push(task);
+  areas.get(task.area)!.push(task);
 }
 for (const [area, list] of areas) {
   lines.push(`**${area}**`, '');

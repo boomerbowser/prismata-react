@@ -1,4 +1,3 @@
-// @ts-nocheck Strict types pending: see docs/2026-12-21-react-4-plan.md, "Scripts in TypeScript".
 // Tests for scripts/core-checkout.ts: how the scripts find core's repository.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,7 +7,7 @@ import { join } from 'node:path';
 import { coreCheckout, corePackage } from './core-checkout.ts';
 
 const ws = () => mkdtempSync(join(tmpdir(), 'core-checkout-'));
-const pkg = (dir, name = '@prismata/core') => {
+const pkg = (dir: string, name = '@prismata/core') => {
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'package.json'), JSON.stringify({ name }));
 };

@@ -1,4 +1,3 @@
-// @ts-nocheck Strict types pending: see docs/2026-12-21-react-4-plan.md, "Scripts in TypeScript".
 /* Every custom property the library reads must resolve, in a browser, on every
  * element that reads it.
  *
@@ -34,8 +33,8 @@ const ORIGIN = process.env['STORYBOOK_ORIGIN'] ?? 'http://127.0.0.1:6006';
    needs checking. */
 const LOCAL = /^--pr-(angle|arc|arc-from|aspect|progress|fraction|strength|strength-colour|clamp-lines|fill-start|fill-size|cell-min|cell-span|cell-span-sm|cell-span-md|grid-columns|grid-gap|masonry-columns|masonry-columns-md|masonry-gap|container-max|shell-sidebar|stack-gap|toolbar-gap|overflow-gap|text-size|text-leading|text-tracking|title-size|title-leading|title-tracking|watermark-image|watermark-opacity|watermark-size|scroll-fade-start|scroll-fade-end|tree-level|toc-level|media-aspect|media-fit|media-transport|keyboard-inset|picked|swatch|carousel-gap|carousel-padding|block-gap|block-padding)$/;
 
-function stylesheetsUnder(directory) {
-  const found = [];
+function stylesheetsUnder(directory: string): string[] {
+  const found: string[] = [];
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const path = join(directory, entry.name);
     if (entry.isDirectory()) found.push(...stylesheetsUnder(path));
@@ -44,11 +43,11 @@ function stylesheetsUnder(directory) {
   return found;
 }
 
-const read = new Set();
+const read = new Set<string>();
 for (const file of stylesheetsUnder(resolve(process.cwd(), 'src'))) {
   const source = readFileSync(file, 'utf8');
   for (const match of source.matchAll(/var\((--pr-[a-z0-9-]+)/g)) {
-    if (!LOCAL.test(match[1])) read.add(match[1]);
+    if (match[1] && !LOCAL.test(match[1])) read.add(match[1]);
   }
 }
 const names = [...read].sort();
@@ -73,10 +72,10 @@ if (await dialog.count() === 0) {
 }
 await dialog.first().waitFor({ timeout: 10000 });
 
-const result = await page.evaluate((wanted) => {
+const result = await page.evaluate((wanted: string[]) => {
   const scope = document.querySelector<HTMLElement>('#storybook-root [data-prismata-scope]')!;
   const overlays = document.querySelector<HTMLElement>('[data-prismata-overlays]')!;
-  const missing = { scope: [], overlays: [] };
+  const missing: { scope: string[]; overlays: string[] } = { scope: [], overlays: [] };
   if (!scope) return { error: 'no themed scope in the story' };
   if (!overlays) return { error: 'no overlay container, though an overlay is open' };
 
@@ -89,7 +88,7 @@ const result = await page.evaluate((wanted) => {
   return { missing, counted: wanted.length };
 }, names);
 
-if (result.error) {
+if ('error' in result) {
   failures.push(result.error);
 } else {
   if (result.missing.scope.length) {
@@ -116,10 +115,11 @@ const materials = await page.evaluate(() => {
   const field = palette?.querySelector<HTMLElement>('[class*="field"]');
   /* The wash is the palette's sibling, not its parent (R-37). */
   const scrim = palette?.closest<HTMLElement>('[class*="scrim"]')?.querySelector<HTMLElement>(':scope > [data-pr-wash]');
-  const filterOf = (el) => (el ? getComputedStyle(el).backdropFilter : 'no element');
+  const filterOf = (el: Element | null | undefined, pseudo?: string): string => (el ? getComputedStyle(el, pseudo).backdropFilter : 'no element');
   return {
     resin: filterOf(field),
-    mirage: filterOf(scrim),
+    /* Core 4.0 paints an overlay on its ::before, the element itself carrying none. */
+    overlay: filterOf(scrim, '::before'),
     haze: palette ? getComputedStyle(palette, '::before').filter : 'no element',
   };
 });

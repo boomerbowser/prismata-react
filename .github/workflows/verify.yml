@@ -205,6 +205,9 @@ jobs:
           pnpm run verify:theme
           pnpm run verify:targets
           pnpm run verify:behaviour
+          # The spacing floors where they are drawn (S-13): every story at both
+          # densities, each core surface against its floor.
+          pnpm run verify:spacing
 
           # Every assertion in this one is a relationship, never a colour: the
           # focused control differs from itself at rest, the selected row is

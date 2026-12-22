@@ -1,4 +1,3 @@
-// @ts-nocheck Strict types pending: see docs/2026-12-21-react-4-plan.md, "Scripts in TypeScript".
 /* Measure what a finger actually lands on, in a real browser.
  *
  * Prismata's floor is 44px, and the catalogue states it per component: "44px
@@ -168,18 +167,18 @@ for (const { story, selector, why, floor = FLOOR } of CASES) {
       /* `elementsFromPoint`, not `elementFromPoint`. A pseudo-element hit is
          reported as its originating element, and a child counts as the control,
          so the control passes if it appears anywhere in the stack at that point. */
-      const hits = (x, y) => document.elementsFromPoint(x, y).some((el) => el === node || node.contains(el));
+      const hits = (x: number, y: number): boolean => document.elementsFromPoint(x, y).some((el) => el === node || node.contains(el));
       /* Growing a hit area is how a small target reaches the floor, and it is
          also how one target starts stealing another's taps. The topmost element
          at each probe point has to belong to this control, because the pointer
          goes to whatever is on top. */
-      const owns = (x, y) => {
+      const owns = (x: number, y: number): boolean => {
         const top = document.elementsFromPoint(x, y)[0];
         if (!top) return false;
         const owner = top.closest<HTMLElement>('a, button, label, [role="tab"], [role="radio"]');
         return owner === null || owner === node || node.contains(owner) || owner.contains(node);
       };
-      const probe = (x, y) => hits(x, y) && owns(x, y);
+      const probe = (x: number, y: number): boolean => hits(x, y) && owns(x, y);
       return {
         name: (node.textContent || node.getAttribute('aria-label') || '?').trim().slice(0, 32),
         box: `${Math.round(r.width)}×${Math.round(r.height)}`,
@@ -194,7 +193,7 @@ for (const { story, selector, why, floor = FLOOR } of CASES) {
 
   for (const r of results) {
     probes += 1;
-    const short = ['top', 'bottom', 'left', 'right'].filter((edge) => !r[edge]);
+    const short = (['top', 'bottom', 'left', 'right'] as const).filter((edge) => !r[edge]);
     if (short.length) {
       failures.push(
         `${story} ${selector} "${r.name}": box ${r.box}, but the ${short.join(' and ')} of a `

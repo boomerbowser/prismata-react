@@ -356,7 +356,7 @@ for (const [id, selector, what] of DISABLED) {
  * looks like every other button.
  *
  * So the assertion is where the paint lands, not what colour it is: the primary
- * button's reading fill differs from a plain Resin button's, and its ink differs
+ * button's reading fill differs from a neutral button's, and its ink differs
  * too. Both are false if the fill moves back to the element, and the first is
  * also false when the fill is a tone so close to the shell around it that nobody
  * can see it.
@@ -375,13 +375,13 @@ for (const [id, selector, what] of DISABLED) {
     });
     return {
       primary: read(named('Primary')),
-      plain: read(named('Resin')),
+      plain: read(named('Neutral')),
       quiet: read(named('Quiet')),
     };
   });
 
   if (!seen.primary || !seen.plain) {
-    record('the button story renders a primary and a plain Resin specimen', false,
+    record('the button story renders a primary and a neutral specimen', false,
       'one of them is missing, so this comparison has nothing to compare');
   } else {
     record(
@@ -395,14 +395,14 @@ for (const [id, selector, what] of DISABLED) {
     record(
       'the primary action takes the ink tested against that fill',
       seen.primary.ink !== seen.plain.ink,
-      `the primary button's colour is ${seen.primary.ink}, the same as a plain Resin `
+      `the primary button's colour is ${seen.primary.ink}, the same as a neutral `
       + 'button\'s. The fill moved and the ink did not follow it, which is the half of '
       + 'this that contrast depends on',
     );
     record(
       'a quiet button has no reading pad, where every other variant does',
       seen.quiet?.pad === 'none' && seen.plain.pad !== 'none',
-      `the quiet button's ::before display is ${seen.quiet?.pad} and a plain Resin `
+      `the quiet button's ::before display is ${seen.quiet?.pad} and a neutral `
       + `button's is ${seen.plain.pad}. Quiet is the one variant that is glass all the `
       + 'way through — the label sits on the material rather than on a protected '
       + 'ground — and the base control rule paints a pad on every button, so one '
@@ -1429,7 +1429,7 @@ for (const [id, selector, what] of DISABLED) {
     ['compact', 'data-display-badge--default', '[class*="_badge_"]', 'pr-resin-haze count'],
     ['group', 'actions-icon-group-and-floating--groups', '.pr-group', 'pr-group'],
     ['stone', 'data-display-caption--overlaid', '[class*="_caption_"]', 'pr-stone'],
-    ['mirage', 'overlays-dialog--default', '[class*="pr-mirage"]', 'pr-mirage', 'button'],
+    ['overlay', 'overlays-dialog--default', '.pr-overlay[data-pr-wash]', 'pr-overlay', 'button'],
     ['dialog', 'overlays-dialog--default', '[role=dialog]', 'pr-dialog', 'button'],
     ['status', 'data-display-status-badge--default', '[class*="_statusBadge_"]', 'pr-status'],
     ['bubble', 'data-display-authored-bubble--default', '[class*="_bubble_"]', 'pr-bubble'],

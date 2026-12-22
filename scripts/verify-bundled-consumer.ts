@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// @ts-nocheck Strict types pending: see docs/2026-12-21-react-4-plan.md, "Scripts in TypeScript".
 /* A consumer with no bundler of its own, bundled with esbuild (R-30).
  *
  * The library is published for bundlers: `dist/` imports Prismata's token and
@@ -74,7 +73,7 @@ let html = '';
 try {
   html = execFileSync(process.execPath, [out], { encoding: 'utf8' });
 } catch (error) {
-  failures.push(`the esbuild bundle did not run in Node: ${String((error as Error).stderr || (error as Error).message).split('\n')[0]}`);
+  failures.push(`the esbuild bundle did not run in Node: ${String((error as Error & { stderr?: unknown }).stderr || (error as Error).message).split('\n')[0]}`);
 }
 if (html) {
   for (const [what, found] of [
@@ -90,7 +89,7 @@ let plainNode = 'imports';
 try {
   execFileSync(process.execPath, ['--input-type=module', '-e', "await import('@prismata/react')"], { cwd: ROOT, stdio: 'pipe' });
 } catch (error) {
-  plainNode = /ERR_IMPORT_ATTRIBUTE_MISSING|ERR_UNKNOWN_FILE_EXTENSION|ERR_/.exec(String((error as Error).stderr))?.[0] ?? 'fails';
+  plainNode = /ERR_IMPORT_ATTRIBUTE_MISSING|ERR_UNKNOWN_FILE_EXTENSION|ERR_/.exec(String((error as Error & { stderr?: unknown }).stderr))?.[0] ?? 'fails';
 }
 
 console.log(JSON.stringify({

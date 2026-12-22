@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// @ts-nocheck Strict types pending: see docs/2026-12-21-react-4-plan.md, "Scripts in TypeScript".
 /* The editor's toolbar above a real keyboard (R-T5).
  *
  * On a touch screen the rich text surface puts its toolbar below the text and
@@ -48,9 +47,10 @@ console.log(`Device: ${MODEL} (${device.serial()}), reaching Storybook on localh
 await device.shell('am force-stop com.android.chrome');
 const context = await device.launchBrowser();
 const tab = await context.newPage();
-const failures = [];
-const steps = [];
+const failures: string[] = [];
+const steps: [string, Measured][] = [];
 
+type Measured = Awaited<ReturnType<typeof measure>>;
 const measure = () => tab.evaluate(() => {
   const viewport = window.visualViewport;
   const toolbar = document.querySelector<HTMLElement>('#storybook-root .pr-editor-toolbar')!;
@@ -65,7 +65,7 @@ const measure = () => tab.evaluate(() => {
     virtualKeyboard: 'virtualKeyboard' in navigator,
     pointerCoarse: matchMedia('(pointer: coarse)').matches,
     inset: toolbar ? getComputedStyle(toolbar).getPropertyValue('--pr-keyboard-inset').trim()
-      || getComputedStyle(toolbar.parentElement).getPropertyValue('--pr-keyboard-inset').trim() : null,
+      || getComputedStyle(toolbar.parentElement!).getPropertyValue('--pr-keyboard-inset').trim() : null,
     placement: toolbar?.closest<HTMLElement>('[data-toolbar]')?.getAttribute('data-toolbar') ?? null,
     position: toolbar ? getComputedStyle(toolbar).position : null,
     toolbar: box ? { top: Math.round(box.top * 10) / 10, bottom: Math.round(box.bottom * 10) / 10, height: Math.round(box.height) } : null,
@@ -78,21 +78,21 @@ const measure = () => tab.evaluate(() => {
    Chrome's toolbar, whose bottom edge is read from the view hierarchy each time
    (it hides as the page scrolls), and a CSS pixel is devicePixelRatio of the
    screen's. */
-const adb = (...args) => execFileSync('adb', ['-s', device.serial(), ...args]).toString();
-const realTap = async (selector) => {
+const adb = (...args: string[]): string => execFileSync('adb', ['-s', device.serial(), ...args]).toString();
+const realTap = async (selector: string): Promise<void> => {
   adb('shell', 'uiautomator', 'dump', '/sdcard/prismata.xml');
   const xml = adb('shell', 'cat', '/sdcard/prismata.xml');
-  const bounds = (id) => xml.match(new RegExp(`resource-id="com.android.chrome:id/${id}"[^>]*?bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`))?.slice(1).map(Number);
+  const bounds = (id: string): number[] | undefined => xml.match(new RegExp(`resource-id="com.android.chrome:id/${id}"[^>]*?bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`))?.slice(1).map(Number);
   const top = bounds('control_container')?.[3] ?? bounds('compositor_view_holder')?.[1] ?? 0;
   const { x, y, ratio } = await tab.evaluate((selector) => {
-    const r = document.querySelector(selector).getBoundingClientRect();
+    const r = document.querySelector(selector)!.getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + Math.min(r.height / 2, 24), ratio: devicePixelRatio };
   }, selector);
   adb('shell', 'input', 'tap', String(Math.round(x * ratio)), String(Math.round(top + y * ratio)));
 };
 /* Typed through the phone's own input, a word at a time, as the keyboard would. */
-const realType = (text) => { for (const word of text.split(' ')) adb('shell', 'input', 'text', `${word.replace(/[^A-Za-z0-9,.]/g, '')}%s`); };
-const keep = async (name) => {
+const realType = (text: string): void => { for (const word of text.split(' ')) adb('shell', 'input', 'text', `${word.replace(/[^A-Za-z0-9,.]/g, '')}%s`); };
+const keep = async (name: string): Promise<void> => {
   if (!KEEP) return;
   writeFileSync(join(KEEP, `${name}.png`), await device.screenshot());
 };
@@ -123,10 +123,10 @@ const typed = await measure();
 steps.push(['after typing', typed]);
 await keep('3-after-typing');
 
-const above = (m) => m.toolbar && m.toolbar.bottom <= m.visibleBottom + 0.5 && m.toolbar.top >= (m.visual?.offsetTop ?? 0) - 0.5;
+const above = (m: Measured): boolean => !!m.toolbar && m.toolbar.bottom <= m.visibleBottom + 0.5 && m.toolbar.top >= (m.visual?.offsetTop ?? 0) - 0.5;
 if (!atRest.pointerCoarse) failures.push('the phone does not report a coarse pointer, so the editor did not take its touch layout');
 if (!open.focused) failures.push('the tap did not focus the editor');
-if (!(open.covered > 40)) failures.push(`no keyboard was measured: the visual viewport covers all but ${open.covered}px of the layout viewport`);
+if (!((open.covered ?? 0) > 40)) failures.push(`no keyboard was measured: the visual viewport covers all but ${open.covered}px of the layout viewport`);
 for (const [name, m] of steps.slice(1)) {
   if (!above(m)) failures.push(`${name}: the toolbar spans ${m.toolbar?.top}–${m.toolbar?.bottom}px and the visible area ends at ${m.visibleBottom}px`);
 }

@@ -1,4 +1,3 @@
-// @ts-nocheck Strict types pending: see docs/2026-12-21-react-4-plan.md, "Scripts in TypeScript".
 /* Fail the build on a hard-coded Prismata value.
  *
  * CONTRACT §1 makes a literal `#7338EF`, `40px` or `1.95px` in library source a
@@ -39,14 +38,14 @@ const GENERATED = new Set(['src/styles/_tokens.scss', 'src/theme/tokens.generate
  *
  * A file here still owes a header saying which release it was copied from and a
  * test that fails when the installed core starts publishing the values itself. */
-const TRANSCRIBED = new Set([]);
+const TRANSCRIBED = new Set<string>([]);
 
 const COLOUR = /#[0-9a-fA-F]{3,8}\b|\brgba?\s*\(|\bhsla?\s*\(/;
 /* A length with a unit that is not a bare 0 or a 1px hairline. */
 const LENGTH = /(?<![\w.$-])(?!0)(\d*\.?\d+)(px|rem|em)(?![\w-])/g;
 const ALLOWED_LENGTHS = new Set(['1px', '0px', '2px']);
 
-function walk(dir, out = []) {
+function walk(dir: string, out: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) walk(full, out);
@@ -55,7 +54,7 @@ function walk(dir, out = []) {
   return out;
 }
 
-const problems = [];
+const problems: string[] = [];
 
 for (const file of walk(SRC)) {
   const rel = relative(ROOT, file);
@@ -79,7 +78,7 @@ for (const file of walk(SRC)) {
       problems.push(`${rel}:${index + 1}  colour literal — use a token or custom property\n      ${(original[index] ?? '').trim()}`);
     }
     for (const match of code.matchAll(LENGTH)) {
-      const literal = match[1] + match[2];
+      const literal = (match[1] ?? '') + (match[2] ?? '');
       if (ALLOWED_LENGTHS.has(literal)) continue;
       problems.push(`${rel}:${index + 1}  length literal "${literal}" — use a token or custom property\n      ${(original[index] ?? '').trim()}`);
     }

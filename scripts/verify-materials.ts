@@ -1,4 +1,3 @@
-// @ts-nocheck Strict types pending: see docs/2026-12-21-react-4-plan.md, "Scripts in TypeScript".
 /* Render the same material in Prismata and in Prismata React, and compare.
  *
  * This is the aesthetic drift check. Token values are covered by `lint:tokens`
@@ -55,7 +54,19 @@ const HAZE_LAYER = ['content', 'backgroundColor', 'filter', 'top', 'right', 'bot
    `.pr-control`, `.pr-field-shell` and every bare `button` with the Resin recipe,
    so the first `.pr-haze` on the playground is a control wearing Haze's class and
    Resin's shadow. Comparing against it reports a mismatched specimen as drift. */
-const PAIRS = [
+/* One comparison: the same material in Prismata's preview and in this library. */
+interface Pair {
+  material: string;
+  prismata?: string;
+  react?: string;
+  any?: boolean;
+  pseudo?: string;
+  props?: string[];
+  prismataMaterial?: string;
+}
+type Measured = Record<string, Record<string, string> | null>;
+
+const PAIRS: Pair[] = [
   {
     material: 'resin',
     prismata: '.pr-resin:not(button):not(.pr-control):not(.pr-field-shell)',
@@ -86,7 +97,7 @@ const PAIRS = [
    variant whose material is a paint layer is compared on that layer as well.
    `any` takes the first match, because a Haze variant's element paints nothing
    itself and the filter for a painted element would skip it. */
-const VARIANTS = [
+const VARIANTS: [string, string?][] = [
   ['haze-inset', '::before'], ['haze-flush', '::before'], ['haze-flat'], ['haze-flat-sunken'], ['haze-raised', '::before'],
   ['frost-pane'], ['frost-flat'], ['frost-docked'], ['frost-sheet'], ['frost-reading', '::after'],
   ['resin-flat'], ['resin-divider'], ['choice'], ['choice-outline'], ['choice-radio'], ['field-block'],
@@ -119,24 +130,24 @@ for (const [name, layer] of VARIANTS) {
  * an allowance is always visible. */
 const KNOWN = new Map([]);
 
-const failures = [];
+const failures: string[] = [];
 const allowed = [];
-const compared = [];
+const compared: string[] = [];
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 
-const measure = async (url, ready, pairs, side) => {
+const measure = async (url: string, ready: string, pairs: Pair[], side: 'prismata' | 'react'): Promise<Measured> => {
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.waitForSelector(ready, { timeout: 10000 });
   await page.waitForTimeout(600);
   return page.evaluate(({ list, props, which }) => {
-    const out = {};
+    const out: Record<string, Record<string, string> | null> = {};
     for (const pair of list) {
       /* The first match that paints. Prismata's preview uses several of these
          classes on bare wrappers that carry the name and no fill, and comparing
          against one of those reports a mismatched specimen as drift. */
-      const element = [...document.querySelectorAll(pair[which])].find((candidate) => {
+      const element = [...document.querySelectorAll<HTMLElement>(pair[which] ?? '')].find((candidate) => {
         if (pair.any) return true;
         const style = getComputedStyle(candidate);
         return style.backgroundColor !== 'rgba(0, 0, 0, 0)' || style.backdropFilter !== 'none';
@@ -145,8 +156,8 @@ const measure = async (url, ready, pairs, side) => {
       /* The pair says which layer it is about. A material pair asks the element;
          a Haze pair asks the `::before` that paints behind the element's label. */
       const style = getComputedStyle(element, pair.pseudo ?? null);
-      const record = {};
-      for (const property of pair.props ?? props) record[property] = style[property];
+      const record: Record<string, string> = {};
+      for (const property of pair.props ?? props) record[property] = style.getPropertyValue(property.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`));
       out[pair.material] = record;
     }
     return out;
@@ -177,7 +188,7 @@ for (const worn of WORN) {
     [{ material: worn.material, react: worn.react }],
     'react',
   );
-  ours[`${worn.name}`] = measured[worn.material];
+  ours[`${worn.name}`] = measured[worn.material] ?? null;
   PAIRS.push({ material: worn.name, prismataMaterial: worn.material });
 }
 for (const pair of PAIRS) {

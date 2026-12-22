@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// @ts-nocheck Strict types pending: see docs/2026-12-21-react-4-plan.md, "Scripts in TypeScript".
 /* Serve a built directory (storybook-static) for the browser gates.
  *
  *   node scripts/serve-static.ts [directory] [port]
@@ -38,7 +37,7 @@ createServer((request, response) => {
     return;
   }
   const headers = {
-    'content-type': TYPES[extname(path).toLowerCase()] ?? 'application/octet-stream',
+    'content-type': (TYPES as Record<string, string>)[extname(path).toLowerCase()] ?? 'application/octet-stream',
     'accept-ranges': 'bytes',
     'cache-control': 'no-store',
   };
