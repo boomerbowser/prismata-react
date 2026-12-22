@@ -65,6 +65,24 @@ export function surfaceOf(element: HTMLElement, recipe: PrismataRecipe): Surface
   return null;
 }
 
+/**
+ * The recipe with its resting ends left to the surface. A depth track names an
+ * elevation, and an elevation is only the outer shadow: core's Haze level has no rim,
+ * so a toast that settled on it gained its highlight in one jump when the frames
+ * ended. An arrival settles on the surface as it is drawn, an exit leaves from it,
+ * and a movement that begins and ends flat does both. The levels between are core's.
+ */
+export function restingOn(recipe: PrismataRecipe): PrismataRecipe {
+  const depth = recipe.tracks?.depth;
+  if (!depth?.length) return recipe;
+  const last = depth.length - 1;
+  const leaves = depth[last] === 'flat';
+  const arrives = !leaves || depth[0] === 'flat';
+  /* Core reads a frame with no level as the resting shadow. */
+  const held = depth.map((level, i) => ((i === last && arrives) || (i === 0 && leaves) ? 'rest' : level));
+  return { ...recipe, tracks: { ...recipe.tracks, depth: held } } as PrismataRecipe;
+}
+
 const EASING = 'cubic-bezier(0.22, 0.65, 0.22, 1)';
 
 /** Play a recipe's material beside its movement. Returns how to stop it, or null
@@ -87,7 +105,7 @@ export function playMaterialTracks(
      and nothing jumps when they hand back to the stylesheet. */
   const own = getComputedStyle(surface.element, surface.layer).boxShadow;
   const rest = surface.element.matches('.pr-button') ? token('--pr-button-default-shadow') || own : own;
-  const frames = core.materialFrames(recipe, {
+  const frames = core.materialFrames(restingOn(recipe), {
     rest,
     convex: token('--pr-button-hover-shadow') || rest,
     dipped: token('--pr-button-pressed-shadow') || rest,
