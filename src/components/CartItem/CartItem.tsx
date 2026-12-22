@@ -111,7 +111,7 @@ export const CartItem = forwardRef<HTMLElement, CartItemProps>(function CartItem
       {...props}
       ref={merged as never}
       aria-label={nameText}
-      {...(isUpdating ? { 'data-updating': '' } : {})}
+      {...(isUpdating ? { 'data-updating': '', 'aria-busy': true } : {})}
       className={cx('pr-haze inset', styles['item'], className)}
     >
       {media ? <div aria-hidden="true" className={styles['media']}>{media}</div> : null}
@@ -134,6 +134,7 @@ export const CartItem = forwardRef<HTMLElement, CartItemProps>(function CartItem
         className={cx(styles['quantity'])}
       />
 
+      {isUpdating ? <span className={cx('pr-loading-ring', styles['ring'])} aria-hidden="true" /> : null}
       <Price value={subtotal} as="p" className={cx(styles['subtotal'])} />
 
       {onRemove ? (

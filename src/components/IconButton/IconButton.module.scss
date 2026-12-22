@@ -1,60 +1,45 @@
 @use '../../styles/tokens' as *;
 
-/* IconButton and CloseButton. One icon, and a target big enough to hit.
+/* IconButton and CloseButton.
  *
- * A 24px icon is a 24px picture and a 48px place to press. The box is the
- * minimum target size and square, and the icon inside it stays the size it
- * was drawn.
- *
- * Prismata paints every `<button>` as a Resin control by element selector, so
- * `resin` declares nothing here (R-19). `quiet` has to remove the whole coat.
- * Setting `background: transparent` alone leaves Prismata's 20px backdrop blur,
- * its float shadow and its 80%-white feathered reading pad in place, as
- * measured in a browser.
- *
- * This file says only what a quiet control is and what Prismata does not
- * specify.
+ * Core paints both: `.pr-button.icon-only` is the round Resin control, `.quiet`
+ * takes its pad off, and a pressed toggle dips under the selected tint. This
+ * file holds the icon's size, the close button's, and the bare control.
  */
 
-.iconButton {
+.icon { display: inline-flex; }
+.round .icon svg { inline-size: $pr-icon-action; block-size: $pr-icon-action; }
+
+/* 04 Close button: 44, the smallest target, where a button is 48. */
+$close-size: 44px; /* prismata-allow-literal: the component model's control.minTarget, which core does not publish as a token */
+.close { min-block-size: $close-size; }
+
+/* Bare: `.pr-bare` removes the rim, the shadow, the blur and both feathered
+   layers, keeps the focus ring, and makes hover a fill. The target comes from the
+   box, so the icon stays the size it was drawn. */
+.bare {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   inline-size: $pr-action-min-target;
   block-size: $pr-action-min-target;
-  /* Square, so the target comes from the box rather than from padding, and the
-     icon stays the size it was drawn. */
   padding: 0;
   border-radius: $pr-action-radius;
+  color: var(--pr-text);
 }
 
-.iconButton svg { inline-size: $pr-icon-action; block-size: $pr-icon-action; }
+.bare svg { inline-size: $pr-icon-action; block-size: $pr-icon-action; }
 
 .circle { border-radius: 50%; }
 
-/* Quiet: the whole coat comes off, the fill included. The control wears
- * Prismata's `.pr-bare`, which removes the rim, the shadow, the blur and both
- * feathered layers, keeps the target and the focus ring, and makes hover a
- * fill. A quiet control sits on the surface it is on. The colour is the text
- * colour, as on every control, not the surrounding ink. */
-.quiet { color: var(--pr-text); }
-
-/* A toggle that is on.
- *
- * Prismata paints this by tinting the reading pad. A quiet control has no pad,
- * the same gap the quiet button has, so the state is a fill here. It takes the
- * selected pair Prismata uses for every selected surface. The resin variant
- * needs none of this: its pad is there, and Prismata tints it. */
-.quiet[aria-pressed='true'] {
+/* A bare toggle that is on has no pad for core to tint, so it takes the selected
+   pair as its fill. */
+.bare[aria-pressed='true'] {
   background: var(--pr-primary-soft);
   color: var(--pr-on-primary-soft);
 }
 
 @media (forced-colors: active) {
-  .iconButton { border-color: ButtonText; background: ButtonFace; color: ButtonText; }
-  .iconButton[aria-pressed='true'] { outline: 2px solid Highlight; }
+  .bare { border-color: ButtonText; background: ButtonFace; color: ButtonText; }
+  .bare[aria-pressed='true'] { outline: 2px solid Highlight; }
 }
-
-/* The icon's own box, so `icon-turn` turns the icon and the control stays
-   still while its chevron moves. */
-.icon { display: inline-flex; }

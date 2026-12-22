@@ -100,7 +100,10 @@ export const FilterPanel = forwardRef<HTMLElement, FilterPanelProps>(function Fi
         </div>
       ) : null}
 
-      <div className={styles['facets']}>{children}</div>
+      <div className={styles['facets']} {...(isLoading ? { 'aria-busy': true } : {})}>
+        {isLoading ? <span className="pr-loading-ring" aria-hidden="true" /> : null}
+        {children}
+      </div>
 
       {/* One polite region. What is applied and how many results it leaves are
           one fact to the reader ("blue, large, 11 results"), and two regions

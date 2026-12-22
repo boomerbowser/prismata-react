@@ -12,14 +12,14 @@ import { Button } from '../../components/Button/Button.js';
  *
  * The environment is pinned instead of left to the toolbar, so a reviewer who
  * left the palette in Ion cannot turn a measurement into a failure. It uses
- * Prismata's own defaults, at which the approved baseline was captured.
+ * Prismata's own defaults.
  */
 const meta = {
   title: 'Materials/Parity',
   parameters: {
     prismata: {
       palette: 'prism', mode: 'light', density: 'comfortable', direction: 'ltr',
-      effects: 'full', atmosphere: 90, translucency: 35, elevation: 125, radius: 28,
+      effects: 'full', atmosphere: 100, translucency: 35, elevation: 125, radius: 28,
       ground: 'plastic',
     },
     docs: {

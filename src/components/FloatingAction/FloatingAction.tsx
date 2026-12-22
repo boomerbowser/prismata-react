@@ -21,18 +21,16 @@
  * region that reports the bar's arrival and the size of the selection together.
  */
 import { forwardRef, useState, type ReactNode } from 'react';
-import { Button as AriaButton, type ButtonProps as AriaButtonProps } from 'react-aria-components';
-import { useMotion } from '../../motion/useMotion.js';
 import { cx } from '../../styles/cx.js';
 import { AnimatePresence } from 'motion/react';
 import { usePresenceMotion } from '../../motion/ListPresence.js';
-import { mergeRefs } from '../../utils/mergeRefs.js';
-import { Button } from '../Button/Button.js';
+import { Button, type ButtonProps } from '../Button/Button.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { Toolbar } from '../Toolbar/Toolbar.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import styles from './FloatingAction.module.scss';
 
-export interface FloatingActionProps extends Omit<AriaButtonProps, 'className' | 'children' | 'style'> {
+export interface FloatingActionProps extends Omit<ButtonProps, 'children' | 'variant' | 'shape' | 'iconOnly' | 'isSelected'> {
   /** What the action does. Required: a circular icon control has no other name. */
   label: string;
   icon: ReactNode;
@@ -41,24 +39,24 @@ export interface FloatingActionProps extends Omit<AriaButtonProps, 'className' |
    * the same control.
    */
   isExtended?: boolean;
-  className?: string;
 }
 
+/* Core's primary button (04 Floating action): round with a glyph alone, a pill
+   with a label. This component only holds it to the corner. */
 export const FloatingAction = forwardRef<HTMLButtonElement, FloatingActionProps>(
   function FloatingAction({ label, icon, isExtended = false, className, ...props }, ref) {
-    const [scope, play] = useMotion();
-
     return (
-      <AriaButton
+      <Button
         {...props}
-        ref={mergeRefs(scope as never, ref)}
+        ref={ref}
+        variant="primary"
+        iconOnly={!isExtended}
         aria-label={label}
-        onPressStart={() => play('press')}
-        className={cx(styles['floating'], isExtended ? styles['extended'] : undefined, className)}
+        className={cx(styles['floating'], className)}
       >
-        <span aria-hidden="true">{icon}</span>
-        {isExtended ? <span>{label}</span> : null}
-      </AriaButton>
+        <span aria-hidden="true" className={styles['icon']}>{icon}</span>
+        {isExtended ? label : null}
+      </Button>
     );
   },
 );
@@ -103,7 +101,9 @@ export function SpeedDial({ actions, label, icon, ...props }: SpeedDialProps): R
       <FloatingAction
         {...props}
         label={label}
-        icon={icon}
+        /* Open, it dips and offers to close (04 Speed dial). */
+        icon={open ? <Glyph name="close" /> : icon}
+        {...(open ? { state: 'dipped' as const } : {})}
         aria-expanded={open}
         onPress={() => setOpen((was) => !was)}
       />
@@ -118,25 +118,39 @@ export interface ActionBarProps {
   selectedCount: number;
   /** What the bar is for. Names the toolbar. */
   label?: string;
+  /** The actions, as `Button`s. They sit on the bar's plane, ruled apart. */
   children?: ReactNode;
+  /** Clears the selection. Given, the bar ends in a round close. */
+  onClear?: () => void;
+  /** The close's name. */
+  clearLabel?: string;
   className?: string;
 }
 
 export function ActionBar({
-  isVisible, selectedCount, label = 'Selection actions', children, className,
+  isVisible, selectedCount, label = 'Selection actions', children, onClear,
+  clearLabel = 'Clear the selection', className,
 }: ActionBarProps): React.JSX.Element | null {
   if (!isVisible) return null;
 
   return (
-    <Toolbar variant="resin" aria-label={label} className={cx(styles['actionBar'], className)}>
-      <span className={cx(styles['count'])}>{selectedCount} selected</span>
-      {children}
+    <>
+      {/* 04 Action bar: one plane, core's `.pr-group`, which rounds its ends and
+          rules a hairline between its own children. So the actions are its direct
+          children, and the announcement is beside it. */}
+      <Toolbar aria-label={label} className={cx('pr-group', styles['actionBar'], className)}>
+        <span className={cx(styles['count'])}>{selectedCount} selected</span>
+        {children}
+        {onClear ? (
+          <Button iconOnly aria-label={clearLabel} onPress={onClear}><Glyph name="close" /></Button>
+        ) : null}
+      </Toolbar>
       {/* Announces the bar's arrival and the size of the selection together,
           for somebody who cannot see the bar. */}
       <VisuallyHidden as="div" role="status" aria-live="polite">
         {`${selectedCount} selected. ${label} available.`}
       </VisuallyHidden>
-    </Toolbar>
+    </>
   );
 }
 

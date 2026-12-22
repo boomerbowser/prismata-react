@@ -14,9 +14,11 @@
  * A single control that behaves differently depending on which half was pressed
  * cannot be described to somebody who cannot see the halves.
  */
-import { forwardRef, type ReactNode } from 'react';
+import { forwardRef, useState, type ReactNode } from 'react';
 import { cx } from '../../styles/cx.js';
 import { Button, type ButtonProps } from '../Button/Button.js';
+import { prismataStateProps, type PrismataStateFamily } from '../../theme/state.js';
+import { Glyph } from '../../icons/Glyph.js';
 import styles from './ButtonGroup.module.scss';
 
 export interface ButtonGroupProps {
@@ -27,16 +29,19 @@ export interface ButtonGroupProps {
    */
   label?: string;
   orientation?: 'horizontal' | 'vertical';
+  /** A state family to draw the whole plane in, as `data-prismata-state` (R4-2). */
+  state?: PrismataStateFamily;
   className?: string;
   children?: ReactNode;
 }
 
 export function ButtonGroup({
-  label, orientation = 'horizontal', className, children,
+  label, orientation = 'horizontal', state, className, children,
 }: ButtonGroupProps): React.JSX.Element {
   return (
     <div
       {...(label ? { role: 'group', 'aria-label': label } : {})}
+      {...prismataStateProps(state)}
       className={cx(
         'pr-group',
         orientation === 'vertical' ? 'vertical' : undefined,
@@ -61,22 +66,31 @@ export interface SplitButtonProps extends Omit<ButtonProps, 'children'> {
   className?: string;
 }
 
-const ChevronIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M6 9l6 6 6-6" />
-  </svg>
-);
-
 export const SplitButton = forwardRef<HTMLButtonElement, SplitButtonProps>(function SplitButton(
-  { children, menuLabel, isOpen = false, onToggleMenu, label, className, variant = 'primary', ...props },
+  { children, menuLabel, isOpen = false, onToggleMenu, label, className, variant = 'neutral', onHoverChange, state, ...props },
   ref,
 ) {
+  /* 04 Split button: the plane bends as one control under a pointer on either
+     half, so the hover is the plane's and not the half's. */
+  const [hovered, setHovered] = useState(false);
+  const plane = state ?? (hovered && !props.isDisabled ? 'convex' : undefined);
   return (
-    <ButtonGroup {...(label ? { label } : {})} {...(className ? { className } : {})}>
+    <ButtonGroup
+      {...(label ? { label } : {})}
+      {...(plane ? { state: plane } : {})}
+      className={cx(styles['split'], className)}
+    >
       {/* Both halves take the same variant. If the disclosure and the action
           differed, they would look like two different controls, which a split
           button must never do. */}
-      <Button {...props} variant={variant} ref={ref}>{children}</Button>
+      <Button
+        {...props}
+        variant={variant}
+        ref={ref}
+        onHoverChange={(is) => { setHovered(is); onHoverChange?.(is); }}
+      >
+        {children}
+      </Button>
       {/* Its own button, its own name, its own target. A split control whose two
           halves share one name cannot be described to somebody who cannot see
           that there are two. */}
@@ -85,10 +99,14 @@ export const SplitButton = forwardRef<HTMLButtonElement, SplitButtonProps>(funct
         aria-label={menuLabel}
         aria-expanded={isOpen}
         aria-haspopup="menu"
+        /* The round action at the plane's end, dipped while its menu is open. */
+        iconOnly
+        {...(isOpen ? { state: 'dipped' as const } : {})}
+        isDisabled={props.isDisabled ?? false}
+        onHoverChange={setHovered}
         onPress={() => onToggleMenu?.()}
-        className={cx(styles['disclosure'])}
       >
-        {ChevronIcon}
+        <Glyph name="chevron" />
       </Button>
     </ButtonGroup>
   );

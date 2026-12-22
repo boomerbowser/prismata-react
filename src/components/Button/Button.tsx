@@ -87,6 +87,9 @@ export interface ButtonProps extends Omit<AriaButtonProps, 'className' | 'style'
   iconOnly?: boolean;
   /** A state family to draw, as `data-prismata-state` (P-40 A). */
   state?: PrismataStateFamily;
+  /** What a transient outcome means (R-30): the pad and the label take that
+   *  status's pair, as a copy button does when it has copied. */
+  signal?: 'success' | 'attention' | 'danger' | 'info';
   className?: string;
   style?: React.CSSProperties;
 }
@@ -114,7 +117,7 @@ const VARIANT_CLASS: Record<ButtonVariant, string | undefined> = {
   resin: undefined,
 };
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { children, variant = 'neutral', shape = 'pill', isSelected, isPending, iconOnly, state, className, style, ...props },
+  { children, variant = 'neutral', shape = 'pill', isSelected, isPending, iconOnly, state, signal, className, style, ...props },
   forwardedRef,
 ) {
   /* `once` coalesces a repeat of the same recipe while it is still running, so a
@@ -155,6 +158,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={mergeRefs<HTMLButtonElement>(scope as never, own, forwardedRef)}
       {...(isSelected === undefined ? {} : { 'aria-pressed': isSelected })}
       {...prismataStateProps(state)}
+      {...(signal ? { 'data-prismata-state': 'signal', 'data-prismata-signal': signal } : {})}
       className={classes}
       {...(style ? { style } : {})}
       onPressStart={(event) => {

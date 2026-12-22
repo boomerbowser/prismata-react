@@ -1,3 +1,4 @@
+import { Glyph } from '../../icons/Glyph.js';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ariaArgTypes } from '../../../.storybook/react-aria.js';
 import type { IconButtonProps } from './IconButton.js';
@@ -76,15 +77,15 @@ export const Icons: Story = {
     return (
       <Group gap="md">
         <IconButton label="Add to favourites" icon={Star} />
-        <IconButton label="Add to favourites" icon={Star} variant="neutral" />
-        <IconButton label="Add to favourites" icon={Star} variant="neutral" circle />
+        <IconButton label="Add to favourites" icon={Star} variant="quiet" />
+        <IconButton label="Add to favourites" icon={Star} variant="bare" />
         <IconButton
           label="Favourite"
           icon={Star}
           isSelected={starred}
           onPress={() => setStarred((was) => !was)}
         />
-        <CloseButton closes="the filters panel" variant="neutral" />
+        <CloseButton closes="the filters panel" />
       </Group>
     );
   },
@@ -99,9 +100,9 @@ export const Groups: Story = {
     return (
       <Stack gap="lg" align="start">
         <ButtonGroup label="Clipboard">
-          <Button variant="quiet">Cut</Button>
-          <Button variant="quiet">Copy</Button>
-          <Button variant="quiet">Paste</Button>
+          <Button>Cut</Button>
+          <Button>Copy</Button>
+          <Button>Paste</Button>
         </ButtonGroup>
         <ButtonGroup label="Formatting" orientation="vertical">
           <IconButton label="Bold" icon={Bold} />
@@ -142,9 +143,9 @@ export const Floating: Story = {
           <Button variant="quiet" onPress={() => setSelected(0)}>Clear</Button>
         </Group>
         <FloatingAction label="New document" icon={Plus} isExtended />
-        <ActionBar isVisible={selected > 0} selectedCount={selected}>
-          <Button variant="quiet">Move</Button>
-          <Button variant="quiet">Delete</Button>
+        <ActionBar isVisible={selected > 0} selectedCount={selected} onClear={() => setSelected(0)}>
+          <Button>Move</Button>
+          <Button>Delete</Button>
         </ActionBar>
       </Stack>
     );
@@ -162,5 +163,62 @@ export const Dial: Story = {
         { id: 'deck', label: 'Presentation', onPress: () => undefined },
       ]}
     />
+  ),
+};
+
+const PlusGlyph = icon('M12 2v20M2 12h20');
+const still = { position: 'static' } as const;
+const states = [['rest', undefined], ['hover', 'convex'], ['pressed', 'dipped'], ['focus', 'focus']] as const;
+
+/** Every component of the category in the states 04 Actions and inputs draws them
+ *  in, held for display, in the board's order: beside the board it shows a missing
+ *  or misplaced part at a glance. */
+export const EveryState: Story = {
+  name: 'Every state, as the board',
+  render: () => (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, max-content)', gap: 'var(--pr-spacing-lg)', alignItems: 'center', justifyItems: 'start' }}>
+      {states.map(([name, state]) => <Button key={name} {...(state ? { state } : {})}>Continue</Button>)}
+      <Button isDisabled>Continue</Button>
+      <Button isPending>Continue</Button>
+
+      {states.map(([name, state]) => <IconButton key={name} label={`Add, ${name}`} icon={PlusGlyph} {...(state ? { state } : {})} />)}
+      <IconButton label="Add, disabled" icon={PlusGlyph} isDisabled />
+      <IconButton label="Add, on" icon={PlusGlyph} isSelected />
+
+      {states.map(([name, state]) => (
+        <ButtonGroup key={name} label={`Range, ${name}`}>
+          <Button>Day</Button><Button {...(state ? { state } : {})}>Week</Button><Button>Month</Button>
+        </ButtonGroup>
+      ))}
+      <ButtonGroup label="Range, disabled" state="quiet"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+      <span />
+
+      <SplitButton menuLabel="More export options">Export</SplitButton>
+      <SplitButton menuLabel="More export options, hover" state="convex">Export</SplitButton>
+      <SplitButton menuLabel="More export options, open" isOpen>Export</SplitButton>
+      <SplitButton menuLabel="More export options, disabled" isDisabled>Export</SplitButton>
+      <span /><span />
+
+      {states.map(([name, state]) => <FloatingAction key={name} label={`New, ${name}`} icon={PlusGlyph} style={still} {...(state ? { state } : {})} />)}
+      <FloatingAction label="New report" icon={PlusGlyph} isExtended style={still} />
+      <span />
+
+      <CopyButton value="x" />
+      <Button signal="success"><Glyph name="check" />Copied</Button>
+      <CopyButton value="x" state="convex" />
+      <CopyButton value="x" state="dipped" />
+      <CopyButton value="x" state="focus" />
+      <Button signal="danger"><Glyph name="alert" />Couldn’t copy</Button>
+
+      {states.map(([name, state]) => <CloseButton key={name} closes={`the panel, ${name}`} {...(state ? { state } : {})} />)}
+      <span /><span />
+
+      {/* A transform makes this the bar's viewport, so it stays in its row. */}
+      <div style={{ gridColumn: 'span 3', transform: 'translate(0)', inlineSize: '100%', minBlockSize: 'calc(var(--pr-space) * 5)' }}>
+        <ActionBar isVisible selectedCount={3} onClear={() => undefined}>
+          <Button>Move</Button>
+        </ActionBar>
+      </div>
+    </div>
   ),
 };

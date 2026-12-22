@@ -63,8 +63,9 @@
 
 .cell { min-inline-size: 0; display: grid; }
 
-/* Filtering keeps the results in place, dimmed, so the page does not reflow
-   under a reader still looking at it. */
-.storefront[data-pr-state='filtering'] .grid { opacity: $pr-action-disabled-opacity; }
+/* Filtering keeps the results in place at full strength (R-6), so the page does
+   not reflow or fade under a reader still looking at it. Core's loading ring
+   turns beside the count. */
+.count[aria-busy] { gap: $pr-spacing-xs; }
 
 .pages { justify-self: center; }

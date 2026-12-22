@@ -52,4 +52,23 @@ describe('CloseButton', () => {
     renderWithPrismata(<CloseButton closes="the filters panel" />);
     expect(screen.getByRole('button', { name: 'Close the filters panel' })).toBeInTheDocument();
   });
+
+  /* 04 Actions: an icon button is core's round control, a close button the same
+     shell with no pad, and a control on another control's plane has no coat. */
+  it('wears core\'s round control by default, and its variants are Button\'s', () => {
+    renderWithPrismata(<><IconButton label="A" icon={<svg />} /><IconButton label="B" icon={<svg />} variant="quiet" /><IconButton label="C" icon={<svg />} variant="bare" /></>);
+    const classes = (name: string) => [...screen.getByRole('button', { name }).classList];
+    expect(classes('A')).toEqual(expect.arrayContaining(['pr-button', 'icon-only']));
+    expect(classes('A')).not.toContain('quiet');
+    expect(classes('B')).toEqual(expect.arrayContaining(['pr-button', 'icon-only', 'quiet']));
+    expect(classes('C')).toContain('pr-bare');
+    expect(classes('C')).not.toContain('pr-button');
+  });
+
+  it('closes with the quiet shell and core\'s glyph', () => {
+    renderWithPrismata(<CloseButton closes="the panel" />);
+    const button = screen.getByRole('button', { name: 'Close the panel' });
+    expect(button.classList.contains('quiet')).toBe(true);
+    expect(button.querySelector('[data-pr-glyph=close]')).not.toBeNull();
+  });
 });

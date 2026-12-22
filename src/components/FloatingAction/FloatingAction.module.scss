@@ -9,43 +9,29 @@
  * component's documentation describes, because this stylesheet cannot set it.
  */
 
+/* 04 Floating action and Speed dial: 56 across, where a button is 48. The board's
+   number, which core does not publish. */
+$floating-size: 56px; /* prismata-allow-literal: 04 Actions, the floating action's drawn size; wants a core token */
+
 .floating {
-  /* A floating action is a `<button>`, so it is Prismata's Resin control: the
-     rim, the Resin fill and blur, the float shadow, the Haze reading pad over
-     whatever content scrolls beneath it, and Prismata's fallbacks. The circle
-     and the pill are its geometry. */
+  /* Core paints the control; this holds it to the corner, at its own size. */
+  min-block-size: $floating-size;
+  min-inline-size: $floating-size;
   position: fixed;
   inset-block-end: max(var(--pr-space), env(safe-area-inset-bottom));
   inset-inline-end: max(var(--pr-space), env(safe-area-inset-right));
   z-index: 20;  /* prismata-allow-literal: stacking order, not a design value */
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: $pr-action-gap;
-  min-inline-size: $pr-action-min-target;
-  min-block-size: $pr-action-min-target;
-  padding: 0;
-  border-radius: 50%;
-  color: var(--pr-text);
-  cursor: pointer;
 }
 
-/* Extended: a pill with a label beside the icon. The circle is the compact form
-   of the same control. */
-.extended {
-  border-radius: $pr-action-radius;
-  padding-inline: $pr-action-padding-inline;
-  font-weight: 700;
-}
-
-.floating svg { inline-size: $pr-icon-action; block-size: $pr-icon-action; }
+.icon { display: inline-flex; }
+.icon svg { inline-size: $pr-icon-action; block-size: $pr-icon-action; }
 
 /* A dial's actions stack above the trigger. They are pills with visible labels,
    never icons alone, because an icon in a set that appeared a moment ago has no
    context to be read from. */
 .dial {
   position: fixed;
-  inset-block-end: calc(max(var(--pr-space), env(safe-area-inset-bottom)) + #{$pr-action-min-target} + #{$pr-spacing-sm});
+  inset-block-end: calc(max(var(--pr-space), env(safe-area-inset-bottom)) + #{$floating-size} + #{$pr-spacing-sm});
   inset-inline-end: max(var(--pr-space), env(safe-area-inset-right));
   z-index: 20;  /* prismata-allow-literal: stacking order, not a design value */
   display: flex;
@@ -57,8 +43,8 @@
 /* An action bar is centred rather than cornered, because it belongs to a
    selection in the content and not to the page. */
 .actionBar {
-  /* The bar is Prismata's dock (`Toolbar`'s `resin` variant wears `.pr-dock`), so
-     these rules only position it. */
+  /* The bar is core's group plane, so these rules only position it. */
+  gap: 0;
   position: fixed;
   inset-block-end: max(var(--pr-space), env(safe-area-inset-bottom));
   inset-inline: 0;
@@ -68,8 +54,11 @@
   max-inline-size: calc(100% - var(--pr-space) * 2);
 }
 
-.count { color: var(--pr-muted); font-size: var(--pr-text-caption-size); }
-
-@media (forced-colors: active) {
-  .floating { background: ButtonFace; border-color: ButtonText; }
+/* The count reads as a segment's label does, and the hairline after it is the
+   plane's: core rules one between controls, and the count is not one. */
+.count {
+  align-self: center;
+  padding-inline: var(--pr-floor-text-edge) var(--pr-floor-gap);
+  font-weight: 700;
 }
+.count + :global(.pr-button):not(:global(.icon-only)) { border-inline-start: 1px solid var(--pr-edge); }

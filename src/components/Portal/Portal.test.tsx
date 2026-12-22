@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { createContext, useContext } from 'react';
+import { PrismataProvider } from '../../theme/PrismataProvider.js';
 import { Portal } from './Portal.js';
 
 /* A context that only reaches the child if the portal keeps the tree.
@@ -28,6 +29,17 @@ describe('Portal', () => {
       </Material.Provider>,
     );
     expect((await screen.findByTestId('reader')).textContent).toBe('resin');
+  });
+
+  /* `body` is outside every theme scope, so content portalled there drew in Prism
+     light whatever the product's palette and mode: the tour and the onboarding
+     block opened a light panel over a dark page. */
+  it('keeps the theme of the scope it is rendered in', async () => {
+    render(<PrismataProvider palette="harbor" mode="dark"><Portal><span data-testid="themed">out</span></Portal></PrismataProvider>);
+    const themed = await screen.findByTestId('themed');
+    const scope = themed.closest('[data-prismata-overlays]');
+    expect(scope?.getAttribute('data-prismata-mode')).toBe('dark');
+    expect(scope?.getAttribute('data-prismata-palette')).toBe('harbor');
   });
 
   it('renders into a container it is given', async () => {

@@ -18,6 +18,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useChangeMotion, entered } from '../../motion/useChangeMotion.js';
 import { Button, type ButtonProps } from '../Button/Button.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 
 export interface CopyButtonProps extends Omit<ButtonProps, 'onPress' | 'children'> {
@@ -27,14 +28,17 @@ export interface CopyButtonProps extends Omit<ButtonProps, 'onPress' | 'children
   label?: string;
   /** What it says once copied. */
   copiedLabel?: string;
+  /** What it says when the clipboard refused. */
+  errorLabel?: string;
   /** How long the confirmation lasts. */
   resetAfterMs?: number;
 }
 
 export function CopyButton({
-  value, label = 'Copy', copiedLabel = 'Copied', resetAfterMs = 2000, variant = 'quiet', ...props
+  value, label = 'Copy', copiedLabel = 'Copied', errorLabel = 'Couldn’t copy', resetAfterMs = 2000, ...props
 }: CopyButtonProps): React.JSX.Element {
-  const [copied, setCopied] = useState(false);
+  const [outcome, setOutcome] = useState<'copied' | 'failed' | null>(null);
+  const copied = outcome === 'copied';
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   /* `copy-confirm` plays when the clipboard write has resolved, never on the
      press, and not when the label reverts. */
@@ -43,27 +47,39 @@ export function CopyButton({
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
   const copy = useCallback(async () => {
+    const settle = (next: 'copied' | 'failed'): void => {
+      setOutcome(next);
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(() => setOutcome(null), resetAfterMs);
+    };
     try {
       await navigator.clipboard.writeText(value);
-      setCopied(true);
-      if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(() => setCopied(false), resetAfterMs);
+      settle('copied');
     } catch {
-      /* Denied permission, or no clipboard at all. The control says nothing,
-         because claiming a copy that did not happen is worse than a control that
-         appears not to have worked, and the value is still on screen to select. */
+      /* Denied permission, or no clipboard at all. It never claims a copy that did
+         not happen, and it says so: a control that shows nothing appears broken.
+         The value is still on screen to select. */
+      settle('failed');
     }
   }, [value, resetAfterMs]);
 
   return (
     <>
-      <Button {...props} ref={confirm as never} variant={variant} onPress={() => void copy()}>
-        {copied ? copiedLabel : label}
+      {/* 04 Copy button: its glyph and label change with the outcome, and the pad
+          takes that status's pair until it resets. */}
+      <Button
+        {...props}
+        ref={confirm as never}
+        {...(outcome ? { signal: copied ? 'success' as const : 'danger' as const } : {})}
+        onPress={() => void copy()}
+      >
+        <Glyph name={copied ? 'check' : outcome ? 'alert' : 'copy'} />
+        {copied ? copiedLabel : outcome ? errorLabel : label}
       </Button>
       {/* Announced as well as drawn. A label change is visual only, so the
           live region speaks it. */}
       <VisuallyHidden as="div" role="status" aria-live="polite">
-        {copied ? `${copiedLabel}: ${label}` : ''}
+        {outcome ? `${copied ? copiedLabel : errorLabel}: ${label}` : ''}
       </VisuallyHidden>
     </>
   );

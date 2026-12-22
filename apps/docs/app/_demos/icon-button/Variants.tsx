@@ -10,8 +10,8 @@ export default function Variants() {
   return (
     <Group gap="md" align="center">
       <IconButton label="Add to favourites" icon={star} />
-      <IconButton label="Add to favourites" icon={star} variant="resin" />
-      <IconButton label="Add to favourites" icon={star} variant="resin" circle />
+      <IconButton label="Add to favourites" icon={star} variant="quiet" />
+      <IconButton label="Add to favourites" icon={star} variant="bare" />
     </Group>
   );
 }

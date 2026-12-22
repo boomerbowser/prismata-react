@@ -298,7 +298,7 @@ function PanelBody({
           ? <Heading slot="title" id={titleId} className={cx(styles['title'])}>{title}</Heading>
           : <h2 id={titleId} className={cx(styles['title'])}>{title}</h2>}
         {hideCloseButton ? null : (
-          <CloseButton
+          <CloseButton variant="bare"
             closes={closes ?? (typeof title === 'string' ? title : 'panel')}
             {...(onClose ? { onPress: onClose } : {})}
           />

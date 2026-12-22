@@ -240,14 +240,14 @@ export function Shell({ children, nav, search, version, componentPages }: {
           <IconButton
             label={dark ? 'Use light appearance' : 'Use dark appearance'}
             icon={<Icon name={dark ? 'sun' : 'moon-star'} />}
-            variant="quiet"
+            variant="bare"
             onPress={() => set({ mode: dark ? 'light' : 'dark' })}
           />
           <span className="env-toggle">
             <IconButton
               label={envOpen && target.kind === 'site' ? 'Close the environment' : 'Open the environment for the whole site'}
               icon={<Icon name="sliders-vertical" />}
-              variant="quiet"
+              variant="bare"
               isSelected={envOpen}
               aria-controls="env-sidebar"
               aria-expanded={envOpen}

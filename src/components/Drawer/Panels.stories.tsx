@@ -3,6 +3,7 @@ import { ariaArgTypes } from '../../../.storybook/react-aria.js';
 import type { DrawerProps } from './Drawer.js';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { useState } from 'react';
+import { getRecipe } from '../../motion/useMotion.js';
 import { Drawer, type DrawerPlacement } from './Drawer.js';
 import { Button } from '../Button/Button.js';
 import { Stack, Group } from '../Stack/Stack.js';
@@ -120,7 +121,9 @@ export const ModalFocus: Story = {
       await userEvent.keyboard('{Escape}');
       await waitFor(async () => {
         await expect(document.querySelector('[role="dialog"]')).toBeNull();
-      });
+        /* It stays while `drawer-out` plays, which is longer than the second
+           `waitFor` allows by itself. */
+      }, { timeout: getRecipe('drawer-out')!.duration * 2 });
       await expect(behind.closest('[inert]')).toBeNull();
     });
   },

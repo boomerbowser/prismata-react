@@ -58,4 +58,35 @@ describe('ActionBar', () => {
     expect(screen.getByRole('toolbar', { name: 'Selection actions' })).toBeInTheDocument();
     expect(screen.getByRole('status').textContent).toContain('3 selected');
   });
+
+  /* 04 Floating action: core's primary button, round with a glyph alone. */
+  it('is core\'s primary button, round until it is extended', () => {
+    renderWithPrismata(<><FloatingAction label="New" icon={<svg />} /><FloatingAction label="Report" icon={<svg />} isExtended /></>);
+    const round = screen.getByRole('button', { name: 'New' }), pill = screen.getByRole('button', { name: 'Report' });
+    for (const one of [round, pill]) expect([...one.classList]).toEqual(expect.arrayContaining(['pr-button', 'primary']));
+    expect(round.classList.contains('icon-only')).toBe(true);
+    expect(pill.classList.contains('icon-only')).toBe(false);
+  });
+
+  it('shows the close glyph on a dial that is open', async () => {
+    renderWithPrismata(<SpeedDial label="Create" icon={<svg data-testid="plus" />} actions={[{ id: 'a', label: 'Photo', onPress: () => {} }]} />);
+    const trigger = screen.getByRole('button', { name: 'Create' });
+    expect(trigger.querySelector('[data-pr-glyph=close]')).toBeNull();
+    await userEvent.setup().click(trigger);
+    expect(trigger.querySelector('[data-pr-glyph=close]')).not.toBeNull();
+    expect(trigger.dataset['prismataState']).toBe('dipped');
+  });
+
+  it('is one plane, and clears the selection from its end', async () => {
+    const onClear = vi.fn();
+    renderWithPrismata(<ActionBar isVisible selectedCount={3} onClear={onClear}><Button>Move</Button></ActionBar>);
+    const bar = screen.getByRole('toolbar');
+    expect(bar.classList.contains('pr-group')).toBe(true);
+    /* Core squares, rounds and rules the plane's own children, so they are direct. */
+    expect(screen.getByRole('button', { name: 'Move' }).parentElement).toBe(bar);
+    const clear = screen.getByRole('button', { name: 'Clear the selection' });
+    expect(bar.lastElementChild).toBe(clear);
+    await userEvent.setup().click(clear);
+    expect(onClear).toHaveBeenCalledOnce();
+  });
 });

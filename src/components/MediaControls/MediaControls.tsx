@@ -107,7 +107,7 @@ export const MediaControls = forwardRef<HTMLDivElement, MediaControlsProps>(
     return (
       <div {...props} ref={ref} className={cx('pr-resin', 'transport', className)} data-buffering={isBuffering ? '' : undefined}>
         {onSkip ? (
-          <IconButton
+          <IconButton variant="bare"
             label={`Back ${skipBy} seconds`}
             icon={BackIcon}
             onPress={() => onSkip(-skipBy)}
@@ -117,7 +117,7 @@ export const MediaControls = forwardRef<HTMLDivElement, MediaControlsProps>(
         {/* One toggle. Its name stays "Play" and its pressed state changes. If
             both the name and the icon changed, the reader who pressed it would
             have to work out which control they now have. */}
-        <IconButton
+        <IconButton variant="bare"
           label={`Play${of}`}
           icon={isPlaying ? PauseIcon : PlayIcon}
           isSelected={isPlaying}
@@ -125,7 +125,7 @@ export const MediaControls = forwardRef<HTMLDivElement, MediaControlsProps>(
         />
 
         {onSkip ? (
-          <IconButton
+          <IconButton variant="bare"
             label={`Forward ${skipBy} seconds`}
             icon={ForwardIcon}
             onPress={() => onSkip(skipBy)}
@@ -152,7 +152,7 @@ export const MediaControls = forwardRef<HTMLDivElement, MediaControlsProps>(
         <span className="time">{known ? formatTime(duration) : '--:--'}</span>
 
         {onMuteToggle ? (
-          <IconButton
+          <IconButton variant="bare"
             label={`Mute${of}`}
             icon={isMuted ? MutedIcon : SoundIcon}
             isSelected={isMuted}

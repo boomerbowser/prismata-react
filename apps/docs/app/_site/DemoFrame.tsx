@@ -47,7 +47,7 @@ export function DemoFrame({
         {detached ? <span className="detached-tag">Own environment</span> : null}
         <span className="demo-tools">
           <IconButton
-            variant="quiet"
+            variant="bare"
             label={`Environment for ${title}`}
             icon={<Icon name="sliders-vertical" size={17} />}
             isSelected={editing}
@@ -56,7 +56,7 @@ export function DemoFrame({
             onPress={() => openFor({ kind: 'demo', id, label: title })}
           />
           {text ? (
-            <IconButton variant="quiet" label="Show code" icon={<Icon name="code" size={17} />} isSelected={showCode} onPress={() => setShowCode(!showCode)} />
+            <IconButton variant="bare" label="Show code" icon={<Icon name="code" size={17} />} isSelected={showCode} onPress={() => setShowCode(!showCode)} />
           ) : null}
         </span>
       </figcaption>

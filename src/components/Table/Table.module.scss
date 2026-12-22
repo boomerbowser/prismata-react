@@ -116,10 +116,10 @@ $table-cell-inline-narrow: 13px; /* prismata-allow-literal: core's narrow-viewpo
   box-shadow: var(--pr-focus-ring);
 }
 
-/* Dim until the column is the sorted one, so the header does not read as six
+/* Muted until the column is the sorted one, so the header does not read as six
    columns all claiming an order. */
-.arrow { opacity: 0.35; }
-.arrow[data-sorted] { opacity: 1; }
+.arrow { color: var(--pr-muted); }
+.arrow[data-sorted] { color: inherit; }
 
 .notice {
   padding: var(--pr-space);
