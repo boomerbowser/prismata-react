@@ -24,6 +24,7 @@ import { cx } from '../../styles/cx.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { Arrival } from '../../motion/Arrival.js';
 import { Button } from '../Button/Button.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import styles from './Transfer.module.scss';
 
@@ -106,6 +107,9 @@ export function Transfer({
     setTargetSelection(new Set());
   };
 
+  /* Picks in the target, and none in the source, send the action the other way. */
+  const back = keysOf(targetSelection, selected).length > 0 && keysOf(sourceSelection, available).length === 0;
+
   const panel = (
     heading: string,
     headingId: string,
@@ -149,21 +153,15 @@ export function Transfer({
       {panel(sourceLabel, sourceId, available, sourceSelection, setSourceSelection)}
       {/* Named controls instead of a drag, so every input method reaches them. */}
       <div className={cx(styles['controls'])}>
+        {/* The board draws one round move action. It carries what is chosen: the
+            source's picks go in, and picks in the target come back out. */}
         <Button
-          variant="quiet"
           isDisabled={isDisabled}
-          onPress={() => move('in')}
-          aria-label={`Move to ${targetLabel}`}
+          iconOnly
+          onPress={() => move(back ? 'out' : 'in')}
+          aria-label={`Move to ${back ? sourceLabel : targetLabel}`}
         >
-          →
-        </Button>
-        <Button
-          variant="quiet"
-          isDisabled={isDisabled}
-          onPress={() => move('out')}
-          aria-label={`Move to ${sourceLabel}`}
-        >
-          ←
+          <Glyph name={back ? 'chevron-left' : 'chevron-right'} size={18} />
         </Button>
       </div>
       {panel(targetLabel, targetId, selected, targetSelection, setTargetSelection)}
