@@ -31,3 +31,21 @@
 
 .label { min-inline-size: 0; }
 .trailing { margin-inline-start: auto; }
+
+/* The icon alone, centred. The words and the count leave the layout and stay in
+   the accessibility tree, and the dipped, tinted entry says where you are. */
+.compact {
+  justify-content: center;
+  padding-inline: 0;
+
+  .label, .trailing {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &::before { content: none; }
+}

@@ -1,9 +1,9 @@
 @use '../../styles/tokens' as *;
 
-/* Mark and Highlight mark a search match inline.
+/* Mark sets a run apart, and Highlight finds a search's matches.
  *
- * The fill is the palette's soft primary with its own ink on top, the pair
- * Prismata uses for a selected surface, because a match is a kind of selection.
+ * A mark's fill is the palette's soft primary with its own ink on top, the pair
+ * Prismata uses for a selected surface.
  * Using the pair and not a yellow means the contrast holds in every palette and
  * both modes, and it is checked as a pair.
  *
@@ -15,7 +15,7 @@
   /* Positioned and isolated, for the `highlight` cue under an arriving mark. */
   position: relative;
   isolation: isolate;
-  padding-inline: 0.15em;
+  padding-inline: 3px; /* prismata-allow-literal: the board's */
   border-radius: $pr-spacing-2xs;
   background: var(--pr-primary-soft);
   color: var(--pr-on-primary-soft);
@@ -23,6 +23,14 @@
      background change and is black in every browser. */
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+}
+
+/* A search match: the Haze hugs the run, in the text's own ink (06 Typography,
+   Highlight). The element wears `.pr-haze`. */
+.match {
+  border: 0;
+  background: none;
+  color: inherit;
 }
 
 @media (forced-colors: active) {

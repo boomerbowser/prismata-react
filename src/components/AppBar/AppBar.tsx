@@ -68,9 +68,8 @@ export const AppBar = forwardRef<HTMLElement, AppBarProps>(function AppBar(
         ref={ref}
         data-pr-state={scrolled ? 'scrolled' : 'at-rest'}
         className={cx(
-          'pr-frost docked flat',
+          'pr-frost',
           styles['appBar'],
-          scrolled ? styles['scrolled'] : undefined,
           isCondensed ? styles['condensed'] : undefined,
           className,
         )}

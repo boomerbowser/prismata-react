@@ -308,7 +308,7 @@ function PanelBody({
           cannot also take the edge fade, because the mask dissolves its own fill
           and border along with the content. The scrollbar is Frost because a
           drawer is a reading surface. */}
-      <ScrollArea variant="frost" className={cx(styles['body'])}>
+      <ScrollArea variant="frost" className={cx(styles['body'])} viewportClassName={cx(styles['bodyInner'])}>
         {/* The panel is Frost, so an overlay opened inside it floats above Frost
             and is Resin. This declares the surface instead of leaving the DOM to
             imply it. */}

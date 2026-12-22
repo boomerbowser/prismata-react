@@ -24,6 +24,7 @@
 import type { ReactNode } from 'react';
 import { cx } from '../../styles/cx.js';
 import { CurrentLink } from '../NavLink/CurrentLink.js';
+import { useShellSidebar } from '../AppShell/sidebarContext.js';
 import styles from './NavRail.module.scss';
 
 export interface NavRailItem {
@@ -58,14 +59,17 @@ export interface NavRailProps {
 }
 
 export function NavRail({
-  items, currentId, isCollapsed = false, isNarrow = false, footer, className, ...props
+  items, currentId, isCollapsed: collapsed = false, isNarrow = false, footer, className, ...props
 }: NavRailProps): React.JSX.Element {
+  /* A shell's sidebar is the Frost panel already, and says when it is collapsed. */
+  const shell = useShellSidebar();
+  const isCollapsed = collapsed || Boolean(shell?.isCollapsed);
   return (
     <nav
       aria-label={props['aria-label'] ?? 'Main'}
       data-collapsed={isCollapsed || undefined}
       data-narrow={(isNarrow && !isCollapsed) || undefined}
-      className={cx('pr-frost', styles['rail'], className)}
+      className={cx(shell ? styles['inShell'] : 'pr-frost', styles['rail'], className)}
     >
       <ul className={cx(styles['list'])}>
         {items.map((item) => {

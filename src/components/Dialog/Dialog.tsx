@@ -117,7 +117,7 @@ export function Dialog({ title, children, actions, className, role = 'dialog', o
                 {/* A dialog is a reading surface, so its scrollbar is the Frost one.
                     It is on the body and not the surface, because the surface
                     carries the material. */}
-                <ScrollArea variant="frost" className={cx('pr-dialog-body', styles['body'])}>
+                <ScrollArea variant="frost" className={cx('pr-dialog-body', styles['body'])} viewportClassName={cx(styles['bodyInner'])}>
                   {/* The reading surface is Haze, so anything opened from inside
                       it opens on top of Haze and recesses instead of floating.
                       The DOM cannot express this, because an overlay is

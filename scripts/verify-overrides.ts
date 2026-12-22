@@ -74,6 +74,7 @@ const KNOWN = new Map<string, string>([
   ['toc | border-top-left-radius | pr-resin', 'the board: a 28px frame'],
   ['tree | border-top-left-radius | pr-resin', 'the board: a 28px frame'],
   ['trigger | gap | pr-nav-item', 'the board: a menu trigger\'s label and chevron'],
+  ['match | background-color | pr-haze', 'on purpose: a match lies on Haze, where core tints a `mark` in prose'],
 ]);
 
 interface Found { selector: string; property: string; core: string; drawn: string; coreDraws: string }

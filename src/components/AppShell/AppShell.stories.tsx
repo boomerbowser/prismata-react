@@ -4,8 +4,19 @@ import { AppShell } from './AppShell.js';
 import { AppBar } from '../AppBar/AppBar.js';
 import { Resizable } from '../Resizable/Resizable.js';
 import { Button } from '../Button/Button.js';
+import { NavLink } from '../NavLink/NavLink.js';
 import { Card } from '../Card/Card.js';
 import { Stack } from '../Stack/Stack.js';
+
+const icon = (d: string): React.JSX.Element => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+);
+const SECTIONS = [
+  ['Overview', 'M3 11l9-8 9 8v9h-6v-6H9v6H3z'],
+  ['Materials', 'M3 6h7l2 3h9v10H3z'],
+  ['Components', 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'],
+  ['Catalogue', 'M5 4h14v16H5zM9 4v16'],
+] as const;
 
 const meta = {
   title: 'Application/Shell',
@@ -19,11 +30,9 @@ const meta = {
           + 'the supporting panels, Resin for the floating destination group. That ordering is '
           + 'Prismata\'s hierarchy at the largest scale. A Resin sidebar with a Frost dock inverts it.\n\n'
           + 'The shell also owns the landmarks, with one main per view, so the regions are props '
-          + 'and not children a caller arranges. Collapsing the sidebar removes it from the '
-          + 'accessibility tree too. A sidebar that is visually gone but still focusable sends a '
-          + 'keyboard user into links they cannot see.\n\n'
-          + 'The app bar takes its elevation on scroll, not at rest. It reads one boolean from a '
-          + 'passive scroll listener on the shell\'s content region, which scrolls beneath it.',
+          + 'and not children a caller arranges. Collapsed, the sidebar is a strip of icons, and '
+          + 'each destination keeps its name.\n\n'
+          + 'The app bar is a Frost panel over the content region, which scrolls beneath it.',
       },
     },
   },
@@ -42,29 +51,29 @@ export const Shell: Story = {
             title="Workspace"
             titleAs="h1"
             actions={<Button variant="quiet" onPress={() => setCollapsed((was) => !was)}>
-              {collapsed ? 'Show sections' : 'Hide sections'}
+              {collapsed ? 'Expand sections' : 'Collapse sections'}
             </Button>}
           />
         )}
         sidebar={(
-          <Stack gap="2xs" style={{ padding: 'var(--pr-space)' }}>
-            {['Overview', 'Materials', 'Components', 'Catalogue'].map((label) => (
-              <a key={label} href={`#${label}`} style={{ padding: 'var(--pr-spacing-sm)' }}>{label}</a>
+          <Stack gap="xs">
+            {SECTIONS.map(([label, d], at) => (
+              <NavLink key={label} href={`#${label}`} icon={icon(d)} isCurrent={at === 0}>{label}</NavLink>
             ))}
           </Stack>
         )}
         isCollapsed={collapsed}
         destinations={(
           <>
-            <Button variant="quiet">Home</Button>
-            <Button variant="quiet">Search</Button>
-            <Button variant="quiet">Profile</Button>
+            <a href="#home" aria-current="page">Home</a>
+            <a href="#search">Search</a>
+            <a href="#profile">Profile</a>
           </>
         )}
       >
         <Stack gap="lg">
           {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => (
-            <Card key={n} aria-label={`Section ${n}`}>Section {n}. Scroll to see the bar take its elevation.</Card>
+            <Card key={n} aria-label={`Section ${n}`}>Section {n}. The content passes beneath the bar.</Card>
           ))}
         </Stack>
       </AppShell>
