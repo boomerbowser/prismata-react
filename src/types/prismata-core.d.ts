@@ -59,6 +59,14 @@ interface PrismataRecipe {
   /** Marks arriving in sequence (2.2.0): `step` ms apart, up to `maxMarks`;
    *  past that every mark arrives together. */
   readonly stagger?: { readonly step: number; readonly maxMarks: number };
+  /** What the material does during the movement (NM-2, P-44 A): one entry for each
+   *  keyframe. `groove` is a loader's own, which the loader draws. */
+  readonly tracks?: {
+    readonly bend?: readonly { readonly state: string; readonly amount: number }[];
+    readonly depth?: readonly string[];
+    readonly tint?: readonly number[];
+    readonly groove?: unknown;
+  };
 }
 
 interface PrismataAnimation {

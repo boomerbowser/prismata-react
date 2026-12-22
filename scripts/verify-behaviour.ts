@@ -36,7 +36,7 @@ declare global {
 /* How long to wait for a recipe to have finished: its own duration as core
    publishes it, and room for the frame it settles on. A wait written as a number
    goes stale when core changes a recipe (R-42 doubled them all). */
-const recipeList = (createRequire(import.meta.url)('@prismata/core/motion-recipes') as { recipes: { id: string; duration: number }[] }).recipes;
+const recipeList = (createRequire(import.meta.url)('@prismata/core/motion-recipes') as { recipes: { id: string; duration: number; loop?: boolean; tracks?: { bend?: { amount: number }[]; depth?: string[] } }[] }).recipes;
 const settled = (id: string): number => {
   const recipe = recipeList.find((one) => one.id === id);
   if (!recipe) throw new Error(`core publishes no recipe called ${id}`);
@@ -2253,6 +2253,86 @@ for (const [id, trigger, surface] of ([
       `focused ${JSON.stringify(focusedText)}; after scrolling to the end, focus is on ${kept.active} ${JSON.stringify(kept.text)}; the last row rendered: ${kept.bottom}; its neighbours recycled: ${kept.recycled}`,
     );
   }
+}
+
+/* ---------------------------------------------------------- the material moves with the movement */
+
+/* c66uh: no animation may move an element with a still edge. Every recipe core
+   gives a bend or a change of depth is played in the catalogue, in light and dark,
+   and its edge read on every frame. `STILL_PLANT=1` takes the shadow frames away. */
+for (const mode of ['light', 'dark']) {
+  await page.goto(`${ORIGIN}/iframe.html?id=foundations-motion-catalogue--everything&viewMode=story&globals=mode:${mode}`, { waitUntil: 'networkidle' });
+  if (process.env['STILL_PLANT'] === '1') {
+    await page.evaluate(() => {
+      const { animate } = Element.prototype;
+      Element.prototype.animate = function (frames, timing) { return animate.call(this, JSON.stringify(frames).includes('boxShadow') ? [] : frames, timing); };
+    });
+  }
+  const bending = recipeList.filter((one) => !one.loop && (one.tracks?.bend?.some((at) => at.amount > 0) || new Set(one.tracks?.depth ?? []).size > 1)).map((one) => one.id);
+  const still = await page.evaluate(async (ids: string[]) => {
+    const found: string[] = [];
+    for (const id of ids) {
+      const card = document.querySelector(`[aria-labelledby="recipe-${id}"]`);
+      const box = card?.querySelector('div > div');
+      if (!card || !box) { found.push(`${id} (not in the catalogue)`); continue; }
+      const edge = (): string => getComputedStyle(box).boxShadow + getComputedStyle(box, '::before').boxShadow;
+      const seen = new Set([edge()]);
+      [...card.querySelectorAll('button')].at(-1)?.click();
+      const began = performance.now();
+      while (seen.size < 4 && performance.now() - began < 1500) { await new Promise(requestAnimationFrame); seen.add(edge()); }
+      if (seen.size < 4) found.push(id);
+    }
+    return found;
+  }, bending);
+  record(`every animation bends its material as it moves, in ${mode}`, bending.length > 40 && still.length === 0, `${still.length} of ${bending.length} moved with a still edge: ${still.join(', ')}`);
+}
+
+/* ---------------------------------------------------------- a control makes room for what is in it */
+
+/* c67pj: a control grows and shrinks with what comes and goes inside it. Core's
+   model says which do (`grows`), and the button's loading ring is the first the
+   baseline draws. Its width is read on every frame: it has to pass through sizes
+   between the two, and end on its own. A growth joins this list when core models it. */
+{
+  const id = 'actions-button--neutral';
+  await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });
+  const widths = async (updatedArgs: Record<string, unknown>): Promise<number[]> => page.evaluate(async ({ storyId, updatedArgs }) => {
+    const button = document.querySelector<HTMLElement>('#storybook-root button')!;
+    const seen = [button.offsetWidth];
+    window.__STORYBOOK_PREVIEW__.channel.emit('updateStoryArgs', { storyId, updatedArgs });
+    const began = performance.now();
+    while (performance.now() - began < 1200) {
+      await new Promise(requestAnimationFrame);
+      if (seen.at(-1) !== button.offsetWidth) seen.push(button.offsetWidth);
+    }
+    return seen;
+  }, { storyId: id, updatedArgs });
+  const cases: [string, Record<string, unknown>][] = [
+    ['starting to load, never told before that it could', { isPending: true }],
+    ['the loading ring leaving', { isPending: false }],
+  ];
+  for (const [what, args] of cases) {
+    const seen = await widths(args);
+    const from = seen[0]!, to = seen.at(-1)!, between = seen.filter((one) => one > Math.min(from, to) + 1 && one < Math.max(from, to) - 1).length;
+    const steps = seen.slice(1).map((one, at) => Math.abs(one - seen[at]!));
+    record(`a button grows and shrinks with ${what}`, from !== to && between >= 3 && Math.max(...steps) < Math.abs(to - from) * 0.6, `its width went ${seen.join(', ')}`);
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });
+  const seen = await widths({ isPending: true });
+  record('under reduced motion a button makes room for its ring at once', seen.length === 2, `its width went ${seen.join(', ')}`);
+  await page.emulateMedia({ reducedMotion: null });
+}
+
+/* ---------------------------------------------------------- a tab's panel arrives when it is chosen */
+
+{
+  await page.goto(`${ORIGIN}/iframe.html?id=navigation-tabs-and-breadcrumbs--tab-strip&viewMode=story`, { waitUntil: 'networkidle' });
+  const name = (): Promise<string | null> => page.locator('[role=tabpanel]').first().getAttribute('data-pr-motion-name');
+  const loaded = await name();
+  await page.getByRole('tab').nth(1).click();
+  await page.waitForTimeout(200);
+  record('a tab\'s panel plays `tab-in` when it is chosen, and not when the page loads', loaded === null && await name() === 'tab-in', `on load: ${loaded}; once chosen: ${await name()}`);
 }
 
 /* ---------------------------------------------------------- an onboarding step changes page */

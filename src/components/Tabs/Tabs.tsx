@@ -18,7 +18,7 @@
  * The panel plays `tab-in` on arrival. That is movement somebody started by
  * pressing the tab, which is the only kind Prismata has. Nothing moves at rest.
  */
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react';
 import {
   Tabs as AriaTabs,
   TabList,
@@ -68,6 +68,9 @@ export function Tabs({
      dropped silently and leave the list unnamed, so it is shown instead. */
   const nameable = typeof label === 'string' ? label : undefined;
   const visible = labelVisible || nameable === undefined;
+  /* Whether a panel has been shown yet. The first came with the page; any after it
+     was chosen. */
+  const live = useRef(false);
   /* The selected tab's fill is Prismata's pill, which travels to the tab a
      person chooses (D-37). The hook puts it in the list itself, `aria-hidden`,
      outside React Aria's collection. */
@@ -94,29 +97,34 @@ export function Tabs({
         )}
       </TabList>
       {items.map((item) => (
-        <TabPanel key={item.id} id={item.id}>{item.content}</TabPanel>
+        <TabPanel key={item.id} id={item.id} live={live}>{item.content}</TabPanel>
       ))}
     </AriaTabs>
   );
 }
 
 /** One panel, playing `tab-in` when it becomes the shown one. */
-function TabPanel({ id, children }: { id: Key; children: ReactNode }): React.JSX.Element {
+function TabPanel({ id, live, children }: { id: Key; live: RefObject<boolean>; children: ReactNode }): React.JSX.Element {
   const [scope, play] = useMotion();
-  /* RAC unmounts a hidden panel, so mounting is arrival and an effect that runs
-     once per mount plays exactly once per arrival. Keying the effect on the
-     selected tab instead would replay the panel already on screen every time any
-     tab changed. The ref survives the double-invoked effect in StrictMode. */
+  return (
+    <AriaTabPanel id={id} ref={scope as never} className={cx('pr-frost', styles['panel'])}>
+      <PanelArrival live={live} play={play} />
+      {children}
+    </AriaTabPanel>
+  );
+}
+
+/* Inside the panel, because React Aria mounts a panel's contents only while it is
+   the shown one: this mounting is the arrival. The component around the panel is
+   mounted throughout, and an effect there ran once, on load, and never on a switch.
+   Nothing plays for the panel the page loads with. */
+function PanelArrival({ live, play }: { live: RefObject<boolean>; play: (name: string) => Promise<void> }): null {
   const played = useRef(false);
   useEffect(() => {
     if (played.current) return;
     played.current = true;
-    play('tab-in');
-  }, [play]);
-
-  return (
-    <AriaTabPanel id={id} ref={scope as never} className={cx('pr-frost', styles['panel'])}>
-      {children}
-    </AriaTabPanel>
-  );
+    if (live.current) void play('tab-in');
+    live.current = true;
+  }, [live, play]);
+  return null;
 }
