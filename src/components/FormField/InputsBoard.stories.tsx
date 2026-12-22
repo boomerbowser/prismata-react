@@ -19,7 +19,9 @@ import { MaskInput } from '../MaskInput/MaskInput.js';
 import { JsonInput } from '../JsonInput/JsonInput.js';
 import { PinInput } from '../PinInput/PinInput.js';
 import { TagsInput, TokenField } from '../TagsInput/TagsInput.js';
-import { DateInput, TimeInput, DatePicker, DateRangePicker } from '../DatePicker/DatePicker.js';
+import { DateInput, TimeInput, DatePicker, DateRangePicker, DateTimePicker, MonthPicker, YearPicker, DigitalClock } from '../DatePicker/DatePicker.js';
+import { Calendar, RangeCalendar } from '../Calendar/Calendar.js';
+import { CalendarDate, CalendarDateTime, Time } from '@internationalized/date';
 import { ColorInput, ColorArea, ColorSlider, ColorWheel, ColorSwatch, ColorSwatchPicker } from '../ColorPicker/ColorPicker.js';
 import { Select, NativeSelect } from '../Select/Select.js';
 import { ComboBox, Autocomplete } from '../ComboBox/ComboBox.js';
@@ -203,20 +205,113 @@ export const Choices: Story = {
   ),
 };
 
+const DAY = new CalendarDate(2026, 12, 16);
+const SPAN = { start: new CalendarDate(2026, 12, 14), end: new CalendarDate(2026, 12, 18) };
+
 export const Pickers: Story = {
   render: () => (
     <Board
       rows={[
-        { name: 'Date picker', component: DatePicker, columns: [{ name: 'idle · rest', props: { label: 'Meeting' } }, { name: 'focus · focus', props: { label: 'Meeting', state: 'focus' } }, { name: 'invalid · signal', props: { label: 'Meeting', isInvalid: true, errorMessage: SIGNAL } }, { name: 'disabled · quiet', props: { label: 'Meeting', isDisabled: true } }] },
-        { name: 'Date range picker', component: DateRangePicker, columns: [{ name: 'idle · rest', props: { label: 'Stay' } }, { name: 'disabled · quiet', props: { label: 'Stay', isDisabled: true } }] },
+        {
+          name: 'Date picker',
+          note: 'Resin surface, Haze day cells, primary-soft on the selection',
+          component: Calendar,
+          columns: [
+            { name: 'default · rest', props: { 'aria-label': 'Date' } },
+            { name: 'selected · dipped', props: { 'aria-label': 'Date', defaultValue: DAY } },
+            { name: 'unavailable · quiet', props: { 'aria-label': 'Date', isDateUnavailable: (d: CalendarDate) => d.day < 9 } },
+            { name: 'disabled · quiet', props: { 'aria-label': 'Date', isDisabled: true } },
+            { name: 'read-only · content', props: { 'aria-label': 'Date', defaultValue: DAY, isReadOnly: true } },
+          ],
+        },
+        {
+          name: 'Date range picker',
+          note: 'Primary-soft span between the endpoints',
+          component: RangeCalendar,
+          columns: [
+            { name: 'empty · content', props: { 'aria-label': 'Stay' } },
+            { name: 'complete · content', props: { 'aria-label': 'Stay', defaultValue: SPAN } },
+            { name: 'disabled · quiet', props: { 'aria-label': 'Stay', defaultValue: SPAN, isDisabled: true } },
+          ],
+        },
+        {
+          name: 'Month picker',
+          note: 'Frost panel with Haze cells',
+          component: MonthPicker,
+          columns: [
+            { name: 'at-rest · rest', props: { label: 'Month' } },
+            { name: 'selected · dipped', props: { label: 'Month', defaultValue: DAY } },
+            { name: 'disabled · quiet', props: { label: 'Month', defaultValue: DAY, isDisabled: true } },
+          ],
+        },
+        {
+          name: 'Year picker',
+          note: 'Frost panel with Haze cells',
+          component: YearPicker,
+          columns: [
+            { name: 'at-rest · rest', props: { label: 'Year' } },
+            { name: 'selected · dipped', props: { label: 'Year', defaultValue: DAY } },
+            { name: 'disabled · quiet', props: { label: 'Year', defaultValue: DAY, isDisabled: true } },
+          ],
+        },
+        {
+          name: 'Digital clock',
+          note: 'Frost panel with the times as Haze cells',
+          component: DigitalClock,
+          columns: [
+            { name: 'at-rest · rest', props: { label: 'Time' } },
+            { name: 'selected · dipped', props: { label: 'Time', defaultValue: new Time(9, 30) } },
+            { name: 'disabled · quiet', props: { label: 'Time', defaultValue: new Time(9, 30), isDisabled: true } },
+          ],
+        },
+        {
+          name: 'Date and time picker',
+          note: 'Haze field, Frost panel',
+          component: DateTimePicker,
+          columns: [
+            { name: 'at-rest · rest', props: { label: 'Meeting' } },
+            { name: 'focus · focus', props: { label: 'Meeting', state: 'focus' } },
+            { name: 'filled · content', props: { label: 'Meeting', defaultValue: new CalendarDateTime(2026, 12, 12, 9, 30) } },
+            { name: 'invalid · signal', props: { label: 'Meeting', defaultValue: new CalendarDateTime(2026, 12, 12, 9, 30), isInvalid: true, errorMessage: SIGNAL } },
+            { name: 'disabled · quiet', props: { label: 'Meeting', isDisabled: true } },
+          ],
+        },
+        {
+          name: 'Date field',
+          note: 'The pickers\' fields, closed',
+          component: DatePicker,
+          columns: [
+            { name: 'idle · rest', props: { label: 'Meeting' } },
+            { name: 'invalid · signal', props: { label: 'Meeting', isInvalid: true, errorMessage: SIGNAL } },
+          ],
+        },
+        {
+          name: 'Date range field',
+          component: DateRangePicker,
+          columns: [
+            { name: 'idle · rest', props: { label: 'Stay' } },
+            { name: 'disabled · quiet', props: { label: 'Stay', isDisabled: true } },
+          ],
+        },
       ]}
     />
   ),
 };
 
+/* The open lists and calendars, one at a time: each is a popup on its own plane. */
 export const PickerOpen: Story = {
   name: 'Date picker, open',
   render: () => <div className={styles['open']}><DatePicker label="Meeting" /></div>,
+  play: async ({ canvasElement }) => { canvasElement.querySelector('button')?.click(); },
+};
+export const RangePickerOpen: Story = {
+  name: 'Date range picker, open',
+  render: () => <div className={styles['open']}><DateRangePicker label="Stay" /></div>,
+  play: async ({ canvasElement }) => { canvasElement.querySelector('button')?.click(); },
+};
+export const DateTimePickerOpen: Story = {
+  name: 'Date and time picker, open',
+  render: () => <div className={styles['open']}><DateTimePicker label="Meeting" defaultValue={new CalendarDateTime(2026, 12, 12, 9, 30)} /></div>,
   play: async ({ canvasElement }) => { canvasElement.querySelector('button')?.click(); },
 };
 

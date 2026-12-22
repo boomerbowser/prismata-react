@@ -1,4 +1,5 @@
 @use '../../styles/field' as field;
+@use '../../styles/options' as options;
 @use '../../styles/tokens' as *;
 
 /* The date and time family.
@@ -51,6 +52,10 @@
    "usable on its own rather than only inside a picker". A picker opens
    `CalendarBody` inside its popover, which already carries the material, so
    nothing about the grid is duplicated here. */
+
+.times { @include options.list; margin-block-start: var(--pr-floor-gap); }
+.time { @include options.option; }
+.timeCheck { @include options.check; }
 
 .description { @include field.message; }
 .description { color: var(--pr-muted); }
