@@ -79,7 +79,9 @@
 /* The pad is concentric with the frame: its radius is the frame's less the nest
    floor (build.js floatingCell). */
 .body {
-  padding: var(--pr-floor-nest) var(--pr-floor-text-edge);
+  /* One line of text fits the pad with no scroll bar, as the board draws it: the
+     small text-line floor above and below, the text-edge floor at the sides. */
+  padding: var(--pr-floor-small-text-line) var(--pr-floor-text-edge);
   border-radius: calc(var(--pr-radius) + 6px - var(--pr-floor-nest)); /* prismata-allow-literal: frostRadius less the nest */
   overscroll-behavior: contain;
 }
