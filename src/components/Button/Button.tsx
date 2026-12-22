@@ -130,12 +130,22 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
      held recipe deliberately leaves alone (a held button never reads as disabled),
      so the attribute is set here. */
   const own = useRef<HTMLButtonElement | null>(null);
+  /* The ring's slot opens and closes on core's own transition, which needs the
+     button to have stood once with the slot closed. A button first told it can load
+     as it starts to (`undefined` to `true`) is given its ring closed and then opened,
+     and one that stops being told keeps the ring, so the slot can close on it. */
+  const hadRing = useRef(false);
+  const mounted = useRef(false);
+  const hasRing = isPending !== undefined || hadRing.current;
   useLayoutEffect(() => {
     const node = own.current;
     if (!node) return;
+    if (hasRing && !hadRing.current && mounted.current) void node.offsetWidth;
+    hadRing.current = hasRing;
+    mounted.current = true;
     if (isPending) node.setAttribute('aria-busy', 'true');
     else node.removeAttribute('aria-busy');
-  }, [isPending]);
+  }, [isPending, hasRing]);
 
   /* `pr-button` makes Prismata the painter: core keys the Resin material on the
      `button` element and the geometry on this class, so wearing the class is all
@@ -172,7 +182,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     >
       {/* The ring sits first, in the slot core's stylesheet opens before the label;
           the label sits in the face, the bulge hover shows (P-39 A). */}
-      {isPending !== undefined && <span className="pr-loading-ring" aria-hidden="true" />}
+      {hasRing && <span className="pr-loading-ring" aria-hidden="true" />}
       <span className="pr-button-face">{children}</span>
     </AriaButton>
   );
