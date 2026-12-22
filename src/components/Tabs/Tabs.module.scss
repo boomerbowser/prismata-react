@@ -11,7 +11,7 @@
 .tabs {
   display: flex;
   flex-direction: column;
-  gap: $pr-spacing-md;
+  gap: $pr-spacing-sm;
 }
 
 .label {
@@ -20,19 +20,46 @@
   color: var(--pr-muted);
 }
 
-.strip { @include strip.strip; }
+/* The board draws a tab strip slimmer than the dock (05 Navigation, Tabs): a
+   52px plane, each tab's face 40px tall and 6px inside it. Core has no recipe
+   of that size, so the measures are here and the material stays `.pr-dock`'s. */
+.strip {
+  @include strip.strip;
+
+  gap: 6px; /* prismata-allow-literal: the board's strip */
+  padding: 5px; /* prismata-allow-literal: the board's 6px, less the 1px rim */
+  border-radius: 26px; /* prismata-allow-literal: half the board's 52px strip */
+}
 
 /* The tab is Prismata's dock control. From 2.3.0 `.pr-dock` reaches `[role=tab]`
    (D-26) and supplies its fill, its weight, its focus ring and its
    forced-colours ring. */
+.tab {
+  min-block-size: 40px; /* prismata-allow-literal: the board's face */
+  padding: 0 20px; /* prismata-allow-literal: the board's 78px face around a 38px label */
+}
+
+/* Core draws a tab's focus from `:focus-visible` alone. */
+.tab[data-prismata-state='focus'] {
+  outline: $pr-focus-core-width solid var(--pr-focus-core);
+  outline-offset: $pr-focus-core-offset;
+  box-shadow: var(--pr-focus-ring);
+}
+
+/* The target is the strip's whole height, and meets its neighbour's. */
+.tab::after {
+  content: '';
+  position: absolute;
+  inset: -6px -3px; /* prismata-allow-literal: the strip's gap and rim */
+}
+
 .tab[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
 
-/* The panel is the reading surface and has no material of its own. A tab strip
-   floating over a panel that is itself Resin would be Resin inside Resin, which
-   Prismata forbids, because two optical control surfaces stacked read as one
-   smeared one. */
+/* The panel is Frost, as the board draws it: the element wears
+   `.pr-frost.pane.flat`. The strip above it is the only Resin. */
 .panel {
   min-inline-size: 0;
+  padding: $pr-spacing-lg;
 }
 
 /* A vertical tab list puts the strip beside the panel. `align-self: start` on
@@ -53,6 +80,8 @@
   justify-content: start;
   text-align: start;
 }
+
+.tabs[data-orientation='vertical'] .tab::after { inset: -3px -6px; } /* prismata-allow-literal: the strip's gap and rim, turned */
 
 .tabs[data-orientation='vertical'] .panel { flex: 1; }
 

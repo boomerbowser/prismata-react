@@ -1318,7 +1318,9 @@ for (const [id, selector, what] of DISABLED) {
  */
 {
   const DOCKS: [string, string, string, string[]?][] = [
-    ['navigation-tabs-and-breadcrumbs--tab-strip', '[role=tablist]', '[role=tab]'],
+    /* The board draws a tab strip slimmer than the dock (52px, a 40px face), so its
+       material and ink are the dock's and its measures are its own. */
+    ['navigation-tabs-and-breadcrumbs--tab-strip', '[role=tablist]', '[role=tab]', ['color', 'fontWeight']],
     ['navigation-tabs-and-breadcrumbs--the-same-strip-with-different-semantics', '[role=radiogroup] [class*="_strip_"]', 'label'],
     ['utility-toolbar-and-transition--floating', '[role=toolbar][class*="_resin_"]', 'bare'],
     ['screens-commandbar--default', '[role=toolbar]', 'bare'],
@@ -1341,7 +1343,7 @@ for (const [id, selector, what] of DISABLED) {
         strip.parentElement!.append(planted);
         const differs = [];
         const a = getComputedStyle(strip), b = getComputedStyle(planted);
-        for (const k of ['backgroundColor', 'backdropFilter', 'borderTopColor', 'borderTopWidth', 'boxShadow', 'borderTopLeftRadius']) {
+        for (const k of ['backgroundColor', 'backdropFilter', 'borderTopColor', 'borderTopWidth', 'boxShadow', ...(only ? [] : ['borderTopLeftRadius'])]) {
           if (a[k as 'color'] !== b[k as 'color']) differs.push(`plane ${k} ${a[k as 'color']} (Prismata ${b[k as 'color']})`);
         }
         for (const k of ['content', 'backgroundColor', 'filter', 'inset']) {

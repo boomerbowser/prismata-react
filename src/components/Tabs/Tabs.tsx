@@ -7,9 +7,8 @@
  * between a tab and its panel, and the automatic-versus-manual activation
  * distinction. Prismata owns the material and the one semantic rule.
  *
- * Selection is weight and the primary fill, as Prismata's dock draws a selected
- * control. The tab is heavier and filled, so selection never rests on colour
- * alone. The strip is Prismata's `.pr-dock`, shared with the segmented control
+ * Selection is weight and a dip under the selected tint, as Prismata's dock draws
+ * a selected control, so it never rests on colour alone. The panel is Frost. The strip is Prismata's `.pr-dock`, shared with the segmented control
  * through `styles/_strip.scss`. The material is the same and the semantics differ.
  * A segmented control picks a value and announces as a radio group; a tab list
  * picks a view and promises a panel will change. The catalogue rules out
@@ -31,6 +30,7 @@ import {
 import { cx } from '../../styles/cx.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { useTravelMotion } from '../../motion/useTravelMotion.js';
+import { prismataStateProps, type PrismataStateFamily } from '../../theme/state.js';
 import styles from './Tabs.module.scss';
 
 export interface TabItem {
@@ -39,6 +39,8 @@ export interface TabItem {
   label: ReactNode;
   content: ReactNode;
   isDisabled?: boolean;
+  /** A state family to draw on this one, as `data-prismata-state` (R4-2). */
+  state?: PrismataStateFamily;
 }
 
 export interface TabsProps extends Omit<AriaTabsProps, 'className' | 'style' | 'children'> {
@@ -84,6 +86,7 @@ export function Tabs({
           <Tab
             id={item.id}
             className={cx(styles['tab'])}
+            {...prismataStateProps(item.state)}
             {...(item.isDisabled === undefined ? {} : { isDisabled: item.isDisabled })}
           >
             {item.label}
@@ -112,7 +115,7 @@ function TabPanel({ id, children }: { id: Key; children: ReactNode }): React.JSX
   }, [play]);
 
   return (
-    <AriaTabPanel id={id} ref={scope as never} className={cx(styles['panel'])}>
+    <AriaTabPanel id={id} ref={scope as never} className={cx('pr-frost pane flat', styles['panel'])}>
       {children}
     </AriaTabPanel>
   );

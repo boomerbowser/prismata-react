@@ -35,7 +35,7 @@ export interface NavRailItem {
   href: string;
   /** Decorative: the label is the name, and the icon never replaces it. */
   icon?: ReactNode;
-  /** A count or status, trailing. Hidden when collapsed, for lack of room. */
+  /** A count or status, trailing. Hidden when collapsed or narrow, for lack of room. */
   badge?: ReactNode;
 }
 
@@ -45,6 +45,8 @@ export interface NavRailProps {
   currentId?: string;
   /** Icons only. The labels stay in the accessibility tree. */
   isCollapsed?: boolean;
+  /** Each label under its icon, for a slim column that keeps its words. */
+  isNarrow?: boolean;
   /**
    * Names the landmark. A page with more than one navigation region needs
    * these to be distinguishable, and "Navigation" twice is not.
@@ -56,12 +58,13 @@ export interface NavRailProps {
 }
 
 export function NavRail({
-  items, currentId, isCollapsed = false, footer, className, ...props
+  items, currentId, isCollapsed = false, isNarrow = false, footer, className, ...props
 }: NavRailProps): React.JSX.Element {
   return (
     <nav
       aria-label={props['aria-label'] ?? 'Main'}
       data-collapsed={isCollapsed || undefined}
+      data-narrow={(isNarrow && !isCollapsed) || undefined}
       className={cx('pr-frost pane flat', styles['rail'], className)}
     >
       <ul className={cx(styles['list'])}>
@@ -73,7 +76,7 @@ export function NavRail({
                 isCurrent={isCurrent}
                 href={item.href}
                 {...(isCurrent ? { 'aria-current': 'page' as const } : {})}
-                className={cx(styles['item'], 'pr-nav-item')}
+                className={cx(styles['item'], 'pr-nav-item', isNarrow && !isCollapsed && 'stacked')}
               >
                 {item.icon ? (
                   <span className={cx(styles['icon'])} aria-hidden="true">{item.icon}</span>
@@ -81,7 +84,7 @@ export function NavRail({
                 {/* Never unmounted. Hidden visually when collapsed, so the
                     accessible name is one string in both states. */}
                 <span className={cx(styles['label'])}>{item.label}</span>
-                {item.badge !== undefined && !isCollapsed
+                {item.badge !== undefined && !isCollapsed && !isNarrow
                   ? <>{' '}<span className={cx(styles['badge'])}>{item.badge}</span></>
                   : null}
               </CurrentLink>

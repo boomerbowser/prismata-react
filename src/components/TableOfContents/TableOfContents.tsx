@@ -55,14 +55,15 @@ export function TableOfContents({
   const base = entries.length ? Math.min(...entries.map((entry) => entry.level)) : 1;
 
   return (
-    <nav aria-label={label} className={cx('pr-haze', styles['toc'], className)}>
-      <ol className={cx(styles['list'])}>
+    <nav aria-label={label} className={cx('pr-resin flat panel', styles['toc'], className)}>
+      <ol className={cx('pr-haze', styles['list'])}>
         {entries.map((entry) => (
           <li key={entry.id}>
             <CurrentLink
               isCurrent={entry.id === activeId}
               href={`#${entry.id}`}
               className={cx(styles['entry'])}
+              data-level={entry.level - base}
               style={{ '--pr-toc-level': entry.level - base } as React.CSSProperties}
               {...(entry.id === activeId ? { 'aria-current': 'location' as const } : {})}
               {...(onNavigate

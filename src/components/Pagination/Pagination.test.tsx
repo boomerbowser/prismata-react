@@ -69,4 +69,10 @@ describe('Pagination', () => {
     expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
     expect(screen.getAllByRole('button', { name: /^Page/ })).toHaveLength(1);
   });
+
+  it('names the current page\'s state for core, which draws none from aria-current on a button', () => {
+    renderWithPrismata(<Pagination total={5} page={3} onPageChange={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Page 3' })).toHaveAttribute('data-prismata-state', 'selected');
+    expect(screen.getByRole('button', { name: 'Page 2' })).not.toHaveAttribute('data-prismata-state');
+  });
 });

@@ -9,11 +9,11 @@
   display: flex;
   flex-direction: column;
   gap: $pr-spacing-sm;
-  padding: $pr-spacing-sm;
+  padding: $pr-spacing-md;
   /* The shell's sidebar width, because a rail is what a shell's sidebar
      holds, and one column needs one number. Overridable for a rail that is not
      in a shell. */
-  min-inline-size: var(--pr-shell-sidebar, #{$pr-layout-sidebar-width});
+  min-inline-size: var(--pr-shell-sidebar, 212px); /* prismata-allow-literal: the board's rail */
 }
 
 /* Collapsed changes only the width and the alignment. The labels are still
@@ -39,9 +39,11 @@
    one at weight 800 on the same fill. The catalogue's surface for a rail is
    `[frost, nav-item]`: the Frost panel, with entries that sit on it.
 
-   This rule only lays out the row so it fills the rail. */
+   This rule lays out the row so it fills the rail, and keeps its words clear of the
+   location dot, as in NavLink. */
 .item {
   display: flex;
+  padding-inline-end: 34px; /* prismata-allow-literal: the dot's 16 and 6, and 12 clear */
 }
 
 .rail[data-collapsed] .item {
@@ -49,14 +51,18 @@
   padding-inline: $pr-action-padding-block;
   /* Square. When collapsed, the row loses the width its label gave it, and the
      block floor alone leaves a 32px-wide target. Hiding the label must not
-     shrink the hit area. Prismata's entry is 44px tall, so the block floor is
-     restated here beside the inline one. */
-  min-inline-size: $pr-action-min-target;
-  min-block-size: $pr-action-min-target;
+     shrink the hit area. Prismata's entry is 44px tall already. */
+  min-inline-size: 44px; /* prismata-allow-literal: core's navigation entry */
 }
 
+/* The board draws the location dot beside a label only. With no room for one, the
+   dipped, tinted entry says where you are. */
+.rail:is([data-collapsed], [data-narrow]) .item::before { content: none; }
+
+.rail[data-narrow] { min-inline-size: 0; inline-size: 108px; } /* prismata-allow-literal: the board's narrow rail */
+.rail[data-narrow] .item { min-inline-size: 0; min-block-size: 72px; padding-inline: $pr-spacing-2xs; } /* prismata-allow-literal: the board's stacked entry */
+
 .icon { display: inline-flex; flex: none; }
-.icon svg { inline-size: $pr-icon-size; block-size: $pr-icon-size; }
 
 .label { min-inline-size: 0; }
 

@@ -33,6 +33,7 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { cx } from '../../styles/cx.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { usePlayOnChange } from '../../motion/useChangeMotion.js';
+import { Glyph } from '../../icons/Glyph.js';
 import styles from './NavigationMenu.module.scss';
 
 export interface NavigationMenuSection {
@@ -87,9 +88,10 @@ export function NavigationMenu({ sections, className, ...props }: NavigationMenu
                 /* One panel at a time: two overlapping panels beneath a bar
                    have no reading order. */
                 onClick={() => { setOpen(isOpen ? null : section.id); }}
-                className={cx(styles['trigger'], 'pr-bare')}
+                className={cx(styles['trigger'], 'pr-nav-item')}
               >
                 {section.label}
+                <Glyph name="chevron" />
               </button>
               <Panel id={panelId} label={section.label} isOpen={isOpen}>
                 {section.children}
