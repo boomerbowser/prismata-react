@@ -1363,7 +1363,7 @@ for (const [id, selector, what] of DISABLED) {
              and must sit exactly under the segment; the segment for the rest. */
           /* In the plane: the strip itself, or the dock's inner row. */
           const pill = strip.querySelector<HTMLElement>(':scope > .pr-indicator.pill[data-placed], :scope > .pr-dock-inner > .pr-indicator.pill[data-placed]')!;
-          const PAINT = ['backgroundColor', 'boxShadow'];
+          const PAINT = ['backgroundColor', 'backgroundImage', 'boxShadow'];
           for (const [mine, prismata, state] of [[current, planted.children[0]!, 'selected'], [other, planted.children[1]!, 'unselected']] as [Element | undefined, Element, string][]) {
             if (!mine) { differs.push(`no ${state} label found`); continue; }
             const m = getComputedStyle(mine), c = getComputedStyle(prismata);

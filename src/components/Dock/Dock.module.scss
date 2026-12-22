@@ -17,12 +17,12 @@
 }
 
 /* A destination is a link, and `.pr-dock` reaches a link from 2.3.0 (D-26): the
-   dock control's 52px, its padding, and on `aria-current` the primary fill and
-   weight. The destination itself changes material, and nothing is drawn beside
+   dock control's 52px, its padding, and on `aria-current` the dip, the
+   selected tint and the weight. The destination itself changes material, and nothing is drawn beside
    the label. This rule adds only the icon's gap. */
 .item { gap: $pr-action-gap; }
 
-/* The link's own ink, which is the fill's on-primary at rest and crosses with
+/* The link's own ink, which is on-primary-soft at rest and crosses with
    the label while the pill travels (D-37). */
 .item[aria-current] .icon { color: inherit; }
 

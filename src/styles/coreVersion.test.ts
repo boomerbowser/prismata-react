@@ -57,7 +57,7 @@ describe('the installed @prismata/core', () => {
   /* The version could move without the classes, so the stylesheet is read too. */
   it('publishes every media, prose and editor class this library wears', () => {
     const css = readFileSync(stylesheetPath, 'utf8');
-    for (const selector of ['.pr-media {', '.pr-media-bar {', '.pr-media-caption {', '.pr-media.audio {', ').transport {', '.pr-editor {', '.pr-editor-toolbar {', '.pr-editor-toolbar:not(.above) {', '.pr-media-caption.large {', '.pr-media-caption.larger {', '.pr-media-caption.solid {', '.pr-indicator.pill[data-placed] {', ').bar {', ':is(.pr-prose,.pr-editor) {']) {
+    for (const selector of ['.pr-media {', '.pr-media-bar {', '.pr-media-caption {', '.pr-media.audio {', ').transport {', '.pr-editor {', '.pr-editor-toolbar {', '.pr-editor-toolbar:not(.above) {', '.pr-media-caption.large {', '.pr-media-caption.larger {', '.pr-media-caption.solid {', '.pr-indicator.pill[data-placed] {', '.pr-frost.bar {', ':is(.pr-prose,.pr-editor) {']) {
       expect(css.includes(selector), `${selector} is worn here and not published by the installed core`).toBe(true);
     }
   });
