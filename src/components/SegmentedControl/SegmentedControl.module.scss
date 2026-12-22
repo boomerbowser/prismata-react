@@ -36,7 +36,21 @@
   cursor: pointer;
 }
 
+/* Every segment is a pill, because the chosen patch takes its corners from the one it
+   stands on. The hairline is then a layer of its own, 12 in from the plane's edges,
+   where core's is a border and would follow the curve. */
+.strip > .segment { border-inline-start: 0; border-radius: 999px; } /* prismata-allow-literal: a pill */
 .segment::before { display: none; } /* an unselected segment draws no pad of its own */
+.strip > .segment ~ .segment::before {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: 12px auto 12px 0; /* prismata-allow-literal: the board's hairline inset (build.js segmentedCell) */
+  inline-size: 1px;
+  border-radius: 0;
+  background: var(--pr-edge);
+  filter: none;
+}
 .segment[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
 
 .description { @include field.message; }

@@ -234,7 +234,7 @@ export function Tour({
                  previous sibling. */
               data-pr-tour="scrim"
               data-cut={box ? '' : undefined}
-              style={box ? { clipPath: spotlight(box) } as React.CSSProperties : undefined}
+              style={box ? { '--pr-tour-cut': spotlight(box), '--pr-tour-hole': hole(box) } as React.CSSProperties : undefined}
             />
             <PresentFocusTrap>
             <TourPanel
@@ -320,6 +320,14 @@ function spotlight({ top, left, width, height, radius }: Box): string {
       + `H${left + r}A${r},${r} 0 0 1 ${left},${bottom - r}`
       + `V${top + r}A${r},${r} 0 0 1 ${left + r},${top}Z`;
   return `path(evenodd, "M0,0H100000V100000H0Z ${hole}")`;
+}
+
+/* The same hole as a mask, a rounded rectangle at the target. Chromium cuts a layer's
+   paint with `clip-path` and leaves its backdrop filter whole, so the target stayed
+   blurred. A mask cuts both. */
+function hole({ top, left, width, height, radius }: Box): string {
+  const shape = `<svg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}'><rect width='${width}' height='${height}' rx='${Math.max(0, radius)}'/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(shape)}") ${left}px ${top}px / ${width}px ${height}px no-repeat`;
 }
 
 /* The trap, for as long as the tour is present. `AnimatePresence` renders a

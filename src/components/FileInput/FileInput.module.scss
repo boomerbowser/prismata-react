@@ -5,6 +5,7 @@
 
 .field { @include field.field; }
 .label { @include field.label; }
+.field > button { align-self: start; }
 
 .error { color: var(--pr-danger-ink); font-size: var(--pr-text-caption-size); }
 
@@ -12,14 +13,20 @@
 .note { padding-inline: 4px; color: var(--pr-muted); font-size: var(--pr-text-caption-size); } /* prismata-allow-literal: the board's note inset (build.js fileCell) */
 
 /* The zone's message is its own button, so the well reads as one target. */
-.browse { font-weight: 600; background: transparent; box-shadow: none; }
+.browse { font-weight: 600; background: transparent; box-shadow: none; backdrop-filter: none; }
+.browse::before,
+.browse::after,
+.browse :global(.pr-button-face)::before { display: none; }
 .rejected { color: var(--pr-danger-ink); font-size: var(--pr-text-caption-size); font-weight: 600; }
 
 /* Rejected and accepting zones and their rows take the signal's surface and ink
    (build.js dropCell, fileRow). */
 .zone[data-prismata-signal='danger'] .well { background: var(--pr-danger-surface); color: var(--pr-danger-ink); }
-.file[data-prismata-signal='danger'] { background: var(--pr-danger-surface); color: var(--pr-danger-ink); }
-.file[data-prismata-signal='success'] { background: var(--pr-success-surface); color: var(--pr-success-ink); }
+/* The fill is Haze's own layer, so the signal takes its place there. */
+.file[data-prismata-signal='danger'] { color: var(--pr-danger-ink); }
+.file[data-prismata-signal='success'] { color: var(--pr-success-ink); }
+.file[data-prismata-signal='danger']::before { background: var(--pr-danger-surface); }
+.file[data-prismata-signal='success']::before { background: var(--pr-success-surface); }
 .file[data-prismata-signal] .fileSize { color: inherit; }
 .field[data-disabled] { opacity: $pr-action-disabled-opacity; }
 
@@ -40,6 +47,7 @@
   padding: var(--pr-floor-nest) var(--pr-floor-text-edge);
   border: 2px dashed var(--pr-edge); /* prismata-allow-literal: the dashed edge of the well */
   border-radius: calc(var(--pr-radius) - 7px); /* prismata-allow-literal: core's well radius */
+  background: var(--pr-haze-fill);
   box-shadow: var(--pr-shadow-dipped);
   color: var(--pr-text);
   font-size: var(--pr-text-caption-size);

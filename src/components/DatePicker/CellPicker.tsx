@@ -62,8 +62,9 @@ export function CellPicker({
   useEffect(() => {
     if (maxBlockSize) root.current?.querySelector<HTMLElement>('[data-selected]')?.scrollIntoView({ block: 'nearest' });
   }, [maxBlockSize, selectedKey]);
+  /* Disabled cells take no focus, so a list that scrolls takes it itself. */
   const grid = (viewport: { className: string } | null): ReactNode => (
-    <div className={cx(viewport?.className, styles['cells'], wide && styles['wide'], viewport && styles['scrolls'])}>
+    <div className={cx(viewport?.className, styles['cells'], wide && styles['wide'], viewport && styles['scrolls'])} {...(viewport && isDisabled ? { tabIndex: 0 } : {})}>
       {cells.map((cell) => (
         <Radio
           key={cell.key}

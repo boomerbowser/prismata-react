@@ -47,4 +47,6 @@
   border-radius: var(--pr-radius);
 }
 
-.panelled .legend { padding-inline: calc(var(--pr-floor-text-edge) - var(--pr-floor-nest)); }
+/* A legend sits on its fieldset's edge unless it floats. The board has it inside. */
+.panelled .legend { float: inline-start; padding-inline: calc(var(--pr-floor-text-edge) - var(--pr-floor-nest)); }
+.panelled:disabled { opacity: $pr-action-disabled-opacity; }

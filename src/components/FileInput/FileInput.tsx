@@ -168,7 +168,7 @@ export function DropZone({
       >
         <div className={cx(styles['well'])}>
           {/* The glyph, or the ring while files go (the board's held zone). */}
-          <span aria-hidden="true">{isUploading ? <span className="pr-loading-ring" /> : <Glyph name="upload" />}</span>
+          <span aria-hidden="true" {...(isUploading ? { 'aria-busy': true } : {})}>{isUploading ? <span className="pr-loading-ring" /> : <Glyph name="upload" />}</span>
           {errorMessage ? <span role="alert" className={cx(styles['rejected'])}>{errorMessage}</span> : null}
           {isUploading ? (
             <Text slot="label">{children ?? 'Uploading'}</Text>
@@ -220,6 +220,7 @@ function UploadedFiles({ files, onRemove }: {
               <PresenceItem
                 key={file.id}
                 className={cx('pr-haze', styles['file'])}
+                {...(file.progress !== undefined ? { 'aria-busy': true } : {})}
                 {...(file.error ? { 'data-prismata-signal': 'danger' } : file.complete ? { 'data-prismata-signal': 'success' } : {})}
               >
                 {file.progress !== undefined ? (

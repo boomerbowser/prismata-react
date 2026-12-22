@@ -25,10 +25,18 @@
    See `spotlight()`. `xywh() exclude` is not CSS and is silently dropped as
    invalid.
 
-   Where `path()` is unavailable the scrim is whole. The step still reads and
-   the target is not lit, which is better than a tour that fails to open. */
-@supports not (clip-path: path('M0,0H1V1H0Z')) {
-  .scrim[data-cut] { clip-path: none !important; }
+   Where `path()` is unavailable the value is invalid and the scrim is whole. The
+   step still reads and the target is not lit, which is better than a tour that
+   fails to open. */
+
+/* The cut is on the overlay's own layer. On the element it would end what that layer
+   can diffuse at the element, and the page behind would stay sharp. */
+.scrim[data-cut] { pointer-events: none; }
+.scrim[data-cut]::before {
+  clip-path: var(--pr-tour-cut);
+  mask: var(--pr-tour-hole), linear-gradient(#000 0 0); /* prismata-allow-literal: a mask reads alpha, not colour */
+  mask-composite: exclude;
+  pointer-events: auto;
 }
 
 /* "Frost step panel over an overlay." */

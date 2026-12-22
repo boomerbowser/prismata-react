@@ -89,10 +89,12 @@
   content: '';
   position: absolute;
   inset: 0;
+  z-index: -1; /* over the Haze, under the words */
   border-radius: inherit;
   pointer-events: none;
   box-shadow: inset 0 0 0 99px var(--pr-selected-tint), var(--pr-shadow-dipped); /* prismata-allow-literal: core's selected tint over the dip */
 }
+.cell[data-selected] { color: var(--pr-on-primary-soft); }
 .cell[data-hovered]:not([data-selected]) { transform: translateY(-1px); }
 .cell[data-outside-month] { opacity: $pr-action-disabled-opacity; }
 .cell[data-unavailable] { color: var(--pr-muted); text-decoration: line-through; cursor: not-allowed; }
