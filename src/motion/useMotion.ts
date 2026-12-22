@@ -30,6 +30,7 @@ import { useAnimate } from 'motion/react';
 import type { AnimationSequence, DOMKeyframesDefinition } from 'motion/react';
 import motionRecipes from '@prismata/core/motion-recipes' with { type: 'json' };
 import { usePrismataTheme } from '../theme/PrismataProvider.js';
+import { playMaterialTracks } from './materialTracks.js';
 
 const RECIPES: ReadonlyMap<string, PrismataRecipe> = new Map(
   motionRecipes.recipes.map((recipe) => [recipe.id, recipe]),
@@ -322,6 +323,8 @@ export function useMotion(
   const current = useRef<{ stop: () => void } | null>(null);
   const { resolveDuration, reduceMotion } = usePrismataTheme();
   const running = useRef<string | null>(null);
+  /* The material of the movement in flight, stopped with it. */
+  const material = useRef<(() => void) | null>(null);
   const once = options.once ?? false;
   const mirrorInline = options.reorient?.mirrorInline ?? false;
   const toBlockAxis = options.reorient?.toBlockAxis ?? false;
@@ -363,6 +366,10 @@ export function useMotion(
 
     const controls = animate(element, values, transitionFor(recipe, duration, delay, frameCount, times));
     current.current = controls;
+    /* The movement carries its material with it: the edge bends, rises and tints on
+       the same clock (c66uh). A new recipe takes the material over from the last. */
+    material.current?.();
+    material.current = playMaterialTracks(element, recipe, { duration, delay });
     await controls
       .then(() => {
         releaseRestingStyles(element, values as Record<string, unknown>);
@@ -377,6 +384,8 @@ export function useMotion(
   const stop = useCallback((): void => {
     current.current?.stop();
     current.current = null;
+    material.current?.();
+    material.current = null;
     running.current = null;
   }, []);
 
