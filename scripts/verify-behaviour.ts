@@ -1437,7 +1437,7 @@ for (const id of ['navigation-rails-and-bars--rail']) {
   const STRIPS: [string, string, string, string, string, boolean][] = [
     // [name, story, the plane, the segments, the selected segment, arrow keys move it]
     ['tabs', 'navigation-tabs-and-breadcrumbs--tab-strip', '[role=tablist]', '[role=tab]', '[role=tab][aria-selected=true]', true],
-    ['segmented control', 'navigation-tabs-and-breadcrumbs--the-same-strip-with-different-semantics', '[role=radiogroup] .pr-dock', 'label', 'label[data-selected]', true],
+    ['segmented control', 'navigation-tabs-and-breadcrumbs--the-same-strip-with-different-semantics', '[role=radiogroup] .pr-group', 'label', 'label[data-selected]', true],
     ['dock', 'navigation-rails-and-bars--the-selection-travels', 'nav[aria-label=Dock] ul.pr-dock-inner', 'a', 'a[aria-current]', false],
     ['bottom navigation', 'navigation-rails-and-bars--the-selection-travels', 'nav[aria-label="Bottom bar"]', 'a', 'a[aria-current]', false],
   ];
@@ -1448,7 +1448,7 @@ for (const id of ['navigation-rails-and-bars--rail']) {
     const pill = strip?.querySelector<HTMLElement>(':scope > .pr-indicator.pill');
     const target = strip?.querySelector(selected);
     if (!pill || !target) return { missing: pill ? 'the selected segment' : 'the pill' } as PillReading;
-    const fillOf = (el: Element): string => { const s = getComputedStyle(el); return s.backgroundImage === 'none' ? s.backgroundColor : s.backgroundImage; };
+    const fillOf = (el: Element): string => { const s = getComputedStyle(el); const bg = s.backgroundImage === 'none' ? s.backgroundColor : s.backgroundImage; return bg === 'rgba(0, 0, 0, 0)' && el.classList.contains('pill') ? s.boxShadow : bg; };
     const a = pill.getBoundingClientRect(), b = target.getBoundingClientRect();
     return {
       label: (target.textContent ?? '').trim(),
@@ -1648,9 +1648,9 @@ for (const id of ['inputs-text-and-choice--text-family', 'inputs-composite--toke
    the trigger is pressed; after, the popover (which React Aria portals to the
    body) has played exactly that recipe. */
 for (const [id, trigger, recipe] of ([
-  ['inputs-text-and-choice--choice-family', 'button.pr-field-shell', 'menu-in'],
+  ['inputs-text-and-choice--choice-family', '.pr-field-shell button', 'menu-in'],
   ['inputs-temporal-colour-and-files--temporal', '.pr-field-shell button', 'menu-in'],
-  ['inputs-composite--hierarchy', 'button.pr-field-shell', 'menu-in'],
+  ['inputs-composite--hierarchy', '.pr-field-shell button', 'menu-in'],
   ['inputs-composite--filtering', '.pr-field-shell button', 'popover-in'],
 ] as [string, string, string][])) {
   await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });
@@ -1723,9 +1723,9 @@ for (const [label, open, recipe] of ([
   await page.goto(`${ORIGIN}/iframe.html?id=inputs-composite--tokens&viewMode=story`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(400);
   const chips = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#storybook-root .pr-field-shell')][0]!
-    .querySelectorAll<HTMLElement>(':scope > [class*="_chip"]').length);
+    .querySelectorAll<HTMLElement>('[class*="_chip"]').length);
   const played = (name: string, extra = '') => page.evaluate(([name, extra]) =>
-    [...document.querySelectorAll<HTMLElement>('#storybook-root .pr-field-shell')][0]!.querySelectorAll<HTMLElement>(`:scope > ${extra}[data-pr-motion-name="${name}"]`).length, [name, extra]);
+    [...document.querySelectorAll<HTMLElement>('#storybook-root .pr-field-shell')][0]!.querySelectorAll<HTMLElement>(`${extra}[data-pr-motion-name="${name}"]`).length, [name, extra]);
   const atRest = await played('list-in') + await played('list-out');
   const before = await chips();
   const entry = page.locator('#storybook-root .pr-field-shell input').first();

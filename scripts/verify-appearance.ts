@@ -1199,31 +1199,44 @@ for (const [id, selector, what] of DISABLED) {
 
 /* ------------------------------------------ the switch is Prismata's switch
  *
- * Prismata 2.2.0 styles the native switch (`input[type=checkbox][role=switch]`)
- * by element, and React Aria keeps its input visually hidden, so this library
- * cannot wear the recipe and restates it on its own track and thumb. A
- * restatement is a second copy that can drift. So a native switch in the same
- * state is planted beside the library's, in both states, and the track and
- * thumb must agree on every material property. Prismata's "on" is primary-soft
- * with a 22px primary thumb.
+ * The baseline draws the switch (build.js switchCell) as the choice box at the
+ * track's size and the pill radius, with the well 3px inside and the tint when
+ * on, and a thumb that is the track's height less 8, 4px in from the edge. Core
+ * publishes the box as `.pr-choice`, and React Aria keeps its input visually
+ * hidden, so the library wears that class on its own track. A native switch
+ * (`input[type=checkbox][role=switch]`, 2.2.0) still draws core's older
+ * primary-soft track with a 22px thumb, and where it disagrees with the
+ * baseline the baseline wins (c1y4), so the track is held to a `.pr-choice` at
+ * the track's size and the pill radius, planted beside it in both states, and
+ * the thumb to the baseline's measures.
  */
 {
   await open('inputs-choice-and-range--choices', '#storybook-root [class*="track"]');
   const compare = () => page.evaluate(() => {
     const track = document.querySelector<HTMLElement>('#storybook-root [class*="track"]')!;
     const on = track.closest<HTMLElement>('[data-selected]') !== null;
-    const native = document.createElement('input');
-    native.type = 'checkbox'; native.setAttribute('role', 'switch'); native.checked = on;
-    track.parentElement!.append(native);
+    const own = getComputedStyle(track);
+    const planted = document.createElement('span');
+    planted.className = 'pr-choice';
+    planted.setAttribute('aria-checked', String(on));
+    planted.style.width = own.width;
+    planted.style.height = own.height;
+    planted.style.setProperty('--pr-choice-box-radius', `${parseFloat(own.height) / 2}px`);
+    track.parentElement!.append(planted);
     const thumb = track.querySelector<HTMLElement>('[class*="thumb"]')!;
     const differs = [];
     for (const k of ['backgroundColor', 'backgroundImage', 'borderTopColor', 'borderTopWidth', 'boxShadow', 'backdropFilter', 'borderTopLeftRadius']) {
-      if (getComputedStyle(track)[k as 'color'] !== getComputedStyle(native)[k as 'color']) differs.push(`track ${k}`);
+      if (getComputedStyle(track)[k as 'color'] !== getComputedStyle(planted)[k as 'color']) differs.push(`track ${k}`);
     }
-    for (const k of ['width', 'height', 'backgroundColor', 'boxShadow', 'insetBlockStart', 'insetInlineStart']) {
-      if (getComputedStyle(thumb)[k as 'color'] !== getComputedStyle(native, '::after')[k as 'color']) differs.push(`thumb ${k}`);
+    for (const k of ['::before']) {
+      for (const j of ['backgroundColor', 'boxShadow', 'borderTopLeftRadius']) {
+        if (getComputedStyle(track, k)[j as 'color'] !== getComputedStyle(planted, k)[j as 'color']) differs.push(`track well ${j}`);
+      }
     }
-    native.remove();
+    const t = getComputedStyle(thumb), height = parseFloat(own.height);
+    if (parseFloat(t.width) !== height - 8 || parseFloat(t.height) !== height - 8) differs.push(`thumb size ${t.width} (baseline ${height - 8}px)`);
+    if (t.insetBlockStart !== '4px' || t.insetInlineStart !== '4px') differs.push('thumb inset (baseline 4px)');
+    planted.remove();
     return { on, differs };
   });
   const first = await compare();
@@ -1232,9 +1245,9 @@ for (const [id, selector, what] of DISABLED) {
   const second = await compare();
   for (const seen of [first, second]) {
     record(
-      `the switch ${seen.on ? 'on' : 'off'} is Prismata's native switch ${seen.on ? 'on' : 'off'}`,
+      `the switch ${seen.on ? 'on' : 'off'} is the baseline's switch ${seen.on ? 'on' : 'off'}`,
       seen.differs.length === 0,
-      `differs on ${seen.differs.join(', ')}. The track and thumb restate Prismata's native switch because React Aria hides its input; a restatement that drifts is a second design`,
+      `differs on ${seen.differs.join(', ')}. The track wears core's choice box and the thumb is the baseline's; a restatement that drifts is a second design`,
     );
   }
   record('both states of the switch were measured', first.on !== second.on, 'the click did not change the switch, so only one state was compared');
@@ -1263,7 +1276,10 @@ for (const [id, selector, what] of DISABLED) {
   for (const id of FIELD_STORIES) {
     await open(id, '#storybook-root [class*="_field_"]');
     const seen = await page.evaluate(() => {
-      const shells = [...document.querySelectorAll<HTMLElement>('#storybook-root [class*="_shell_"], #storybook-root [class*="_well_"]')]
+      /* A shell is a field's `.pr-field-shell`, or the element a component names
+         a shell or a well, except a well that sits inside a shell (a chip well). */
+      const shells = [...new Set(document.querySelectorAll<HTMLElement>('#storybook-root [class*="_shell_"], #storybook-root [class*="_well_"], #storybook-root .pr-field-shell'))]
+        .filter((el) => !el.parentElement?.classList.contains('pr-field-shell'))
         .filter((el) => el.querySelector<HTMLElement>('input, select, textarea, button') !== null || el.tagName === 'BUTTON')
         .filter((el) => el.closest<HTMLElement>('table, [role=grid]') === null);
       const out = [];
@@ -1271,10 +1287,25 @@ for (const [id, selector, what] of DISABLED) {
         const planted = document.createElement('div');
         planted.className = 'pr-field-shell';
         planted.append(document.createElement('input'));
+        /* Core grows the well around a glyph (50, or 52 for a calendar), keyed on
+           the sprite's `<use href>`, which React's inline glyphs do not carry. */
+        const GROWS = ['search', 'eye', 'eye-off', 'minus', 'plus', 'calendar'];
+        const grows = [...shell.querySelectorAll<SVGElement>('svg[data-pr-glyph]')].map((g) => g.getAttribute('data-pr-glyph')!).find((n) => GROWS.includes(n));
+        if (grows) {
+          const mark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          mark.setAttribute('aria-hidden', 'true');
+          const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+          use.setAttribute('href', `#${grows}`);
+          mark.append(use);
+          planted.append(mark);
+        }
         shell.parentElement!.append(planted);
         const a = getComputedStyle(shell), b = getComputedStyle(planted);
         const invalid = shell.matches('[data-invalid], [data-invalid] *');
-        const props = ['backgroundColor', 'backdropFilter', 'borderTopWidth', 'borderTopLeftRadius', 'paddingTop', 'paddingLeft'];
+        /* A search field is a pill on the board (build.js fieldCell), so its radius is its own. */
+        const pill = shell.querySelector('input[type=search]') !== null;
+        const props = ['backgroundColor', 'backdropFilter', 'borderTopWidth', 'paddingTop', 'paddingLeft'];
+        if (!pill) props.push('borderTopLeftRadius');
         if (!invalid) props.push('borderTopColor');
         const differs = props.filter((k) => a[k as 'color'] !== b[k as 'color']).map((k) => `${k} ${a[k as 'color']} (Prismata ${b[k as 'color']})`);
         for (const k of ['backgroundColor', 'filter', 'inset']) {
@@ -1319,7 +1350,9 @@ for (const [id, selector, what] of DISABLED) {
 {
   const DOCKS: [string, string, string, string[]?][] = [
     ['navigation-tabs-and-breadcrumbs--tab-strip', '[role=tablist]', '[role=tab]'],
-    ['navigation-tabs-and-breadcrumbs--the-same-strip-with-different-semantics', '[role=radiogroup] [class*="_strip_"]', 'label'],
+    /* The segmented control is core's `.pr-group` (the board's segmented plane, not the
+       dock), so it is not compared with a planted dock; `verify:behaviour` holds its
+       pill under the selected segment, in both directions. */
     ['utility-toolbar-and-transition--floating', '[role=toolbar][class*="_resin_"]', 'bare'],
     ['screens-commandbar--default', '[role=toolbar]', 'bare'],
     ['navigation-rails-and-bars--dock-bar', 'nav[class*="_dock_"]', 'a'],

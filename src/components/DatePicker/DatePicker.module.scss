@@ -19,11 +19,11 @@
    reach them: the group of segments is the well, with the same dipped shape. */
 .segments {
   @include field.trigger;
-  @include field.calendar-well;
   cursor: text;
   padding-inline: var(--pr-floor-text-edge) calc(#{$pr-action-min-target} + var(--pr-floor-gap));
   font-variant-numeric: tabular-nums;
 }
+.shell:has(.trigger) .segments { @include field.calendar-well; } /* a picker's calendar glyph grows the well (core: 52) */
 .shell[data-invalid] .segments {
   box-shadow: var(--pr-shadow-dipped), inset 0 0 0 1.5px var(--pr-danger-ink); /* prismata-allow-literal: core's signal edge (R-30) */
   color: var(--pr-danger-ink);

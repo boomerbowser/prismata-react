@@ -38,6 +38,8 @@ $switch-thumb-gap: 8px;   /* prismata-allow-literal: the board's switch, thumb =
   /* The track wears Prismata's `.pr-choice` (2.8.0), the native switch's box on
      any element, with its fallbacks. Its size and the pill are the track's. */
   display: block;
+  /* The track is the choice box at the pill radius; the well follows it (core). */
+  --pr-choice-box-radius: calc(#{$pr-switch-track-height} / 2);
   inline-size: $pr-switch-track-width;
   block-size: $pr-switch-track-height;
 }

@@ -32,7 +32,7 @@ const PAGES = Math.max(2, Math.min(6, cpus().length - 2));
 const KNOWN = new Map<string, string>([
   ['cell[data-today]:not([data-selected]) | color | pr-haze', 'on purpose: the board draws today in the info ink on the info surface (build.js pickerCell)'],
   ['segment | border-top-left-radius | pr-control', 'on purpose: each segment is a pill so the travelling patch has pill ends; core squares the interior corners of a group'],
-  ['trigger | min-height | pr-field-shell', 'a trigger is the shell and the control at once, so it takes the height a shell reaches around its control'],
+  ['cell[data-unavailable] | color | pr-haze', 'on purpose: an unavailable day takes the quiet ink, with a line through it'],
   ['card | padding-bottom | pr-resin-haze', 'waits for feedback: the padding leaves out core\'s 1px boundary'],
   ['card | padding-top | pr-resin-haze', 'waits for feedback: the padding leaves out core\'s 1px boundary'],
   ['content[data-pinned] | border-top-left-radius | pr-resin', 'on purpose: a pinned bar is a panel, not a pill'],
