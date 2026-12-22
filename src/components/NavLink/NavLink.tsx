@@ -26,6 +26,7 @@ import type { ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-aria-components';
 import { cx } from '../../styles/cx.js';
 import { prismataStateProps, type PrismataStateFamily } from '../../theme/state.js';
+import { useShellSidebar } from '../AppShell/sidebarContext.js';
 import styles from './NavLink.module.scss';
 
 export interface NavLinkProps extends Omit<LinkProps, 'className' | 'style' | 'children' | 'href'> {
@@ -46,13 +47,16 @@ export interface NavLinkProps extends Omit<LinkProps, 'className' | 'style' | 'c
 export function NavLink({
   href, children, icon, trailing, isCurrent = false, state, className, ...props
 }: NavLinkProps): React.JSX.Element {
+  /* In a collapsed sidebar there is room for the icon alone. The words stay in the
+     name. An entry with no icon has nothing else to show, so it keeps them. */
+  const isCompact = Boolean(useShellSidebar()?.isCollapsed && icon);
   return (
     <Link
       {...props}
       href={href}
       {...(isCurrent ? { 'aria-current': 'page' as const } : {})}
       {...prismataStateProps(state)}
-      className={cx(styles['navLink'], 'pr-nav-item', className)}
+      className={cx(styles['navLink'], isCompact && styles['compact'], 'pr-nav-item', className)}
     >
       {icon ? <span className={cx(styles['icon'])} aria-hidden="true">{icon}</span> : null}
       <span className={cx(styles['label'])}>{children}</span>

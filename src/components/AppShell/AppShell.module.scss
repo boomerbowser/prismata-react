@@ -13,13 +13,21 @@
    scrolling under a sticky header. Sticky does not hold here. A sticky element
    sticks within its containing block, and the header's grid row is exactly as
    tall as the header, so there is no room to stick in. */
+$inset: 8px; /* prismata-allow-literal: the board's inset and gap between the panels */
+$strip: 76px; /* prismata-allow-literal: the board's collapsed sidebar */
+
 .appShell {
   display: grid;
-  grid-template-areas: 'header header' 'sidebar main' 'footer footer';
-  grid-template-columns: var(--pr-shell-sidebar, #{$pr-layout-sidebar-width}) minmax(0, 1fr);
+  gap: $inset;
+  grid-template-areas: 'header' 'content' 'footer';
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
+  box-sizing: border-box;
   block-size: 100dvh;
   overflow: hidden;
+  /* A panel on the left of a phone in landscape sits under the notch without the
+     safe-area inset. */
+  padding: max(#{$inset}, env(safe-area-inset-top)) max(#{$inset}, env(safe-area-inset-right)) max(#{$inset}, env(safe-area-inset-bottom)) max(#{$inset}, env(safe-area-inset-left));
   /* The foundation is Prismata's `.pr-plastic`, worn by the component: the canvas
      and the atmosphere over it, the inactive-window treatment, and the forced
      colours route. Painting a flat canvas here would cover the atmosphere the
@@ -27,43 +35,51 @@
   color: var(--pr-text);
 }
 
-.collapsed { grid-template-columns: 0 minmax(0, 1fr); }
+/* The sidebar stands the full height of the view, and the bar beside it over the
+   content (07 Layout, App shell). */
+.appShell[data-sidebar] {
+  grid-template-areas: 'sidebar header' 'sidebar content' 'footer footer';
+  grid-template-columns: var(--pr-shell-sidebar, #{$pr-layout-sidebar-width}) minmax(0, 1fr);
+}
 
-.header { grid-area: header; min-width: 0; }
+.appShell[data-sidebar].collapsed { grid-template-columns: $strip minmax(0, 1fr); }
+
+.header { grid-area: header; min-width: 0; --pr-app-bar-size: 64px; } /* prismata-allow-literal: the board's bar in a shell */
 
 /* The `contentinfo` band. It sits below both columns, not beside the content,
    because it is about the view and not part of it. */
 .footer { grid-area: footer; min-width: 0; }
 
-/* The sidebar wears Prismata's `.pr-frost.docked.flat` (2.7.0): the Frost fill
-   and blur, docked to the window's edge with no rim, radius, shadow or grain,
-   and Prismata's opaque, reduced-transparency and forced-colours routes. The
-   side it shares with the content is drawn here. */
+/* The sidebar is a Frost panel, Prismata's `.pr-frost`, with its corner, its
+   shadow and its fallbacks. */
 .sidebar {
   grid-area: sidebar;
+  display: flex;
   min-width: 0;
   min-height: 0;
-  overflow-y: auto;
-  border-inline-end: 1px solid var(--pr-edge);
-  /* A sidebar pinned to the left of a phone in landscape sits under the notch
-     without the safe-area inset. */
-  padding-inline-start: env(safe-area-inset-left);
 }
 
-.main {
-  grid-area: main;
+.scroll {
+  flex: 1;
   min-width: 0;
   min-height: 0;
-  overflow-y: auto;
-  padding: var(--pr-space);
-  padding-block-end: max(var(--pr-space), env(safe-area-inset-bottom));
+}
+
+.sidebarContent { box-sizing: border-box; padding: $pr-spacing-md; }
+
+.content { grid-area: content; }
+
+.main {
+  box-sizing: border-box;
+  padding: $pr-spacing-md var(--pr-floor-text-edge) var(--pr-floor-text-edge);
 }
 
 /* Below the sidebar's breakpoint the shell is one column, and the product decides
    what the sidebar becomes: a drawer, a sheet or a menu. */
 @media (max-width: $pr-breakpoint-md) {
-  .appShell {
-    grid-template-areas: 'header' 'main' 'footer';
+  .appShell[data-sidebar],
+  .appShell[data-sidebar].collapsed {
+    grid-template-areas: 'header' 'content' 'footer';
     grid-template-columns: minmax(0, 1fr);
   }
   .sidebar { display: none; }
@@ -74,14 +90,10 @@
      its Haze fill, its fallbacks, and buttons that carry no Resin of their own.
      The rules here only position it. */
   position: fixed;
-  inset-block-end: max(var(--pr-space), env(safe-area-inset-bottom));
+  inset-block-end: max(#{$inset}, env(safe-area-inset-bottom));
   inset-inline: 0;
   z-index: 20;  /* prismata-allow-literal: stacking order, not a design value */
   margin-inline: auto;
   width: max-content;
-  max-width: calc(100% - var(--pr-space) * 2);
-}
-
-@media (forced-colors: active) {
-  .sidebar { border-color: CanvasText; }
+  max-width: calc(100% - 2 * #{$inset});
 }

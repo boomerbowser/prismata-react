@@ -135,8 +135,9 @@
      falls where the panel ends instead of cutting the float shadows of the
      fields and buttons inside it off in a hard line. */
   margin: 0 calc(var(--pr-space) * -1) calc(var(--pr-space) * -1);
-  padding: $pr-spacing-xs var(--pr-space) var(--pr-space);
 }
+
+.bodyInner { padding: $pr-spacing-xs var(--pr-space) var(--pr-space); }
 
 @media (forced-colors: active) {
   .scrim { background: Canvas; }

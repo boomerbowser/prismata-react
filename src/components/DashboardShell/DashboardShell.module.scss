@@ -6,7 +6,6 @@
 .grid {
   display: grid;
   gap: $pr-spacing-md;
-  padding: $pr-spacing-md;
   container-type: inline-size;
   grid-template-columns: repeat(auto-fit, minmax($pr-layout-min-cell-width, 1fr));
   align-content: start;
