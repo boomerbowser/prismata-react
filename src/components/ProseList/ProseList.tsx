@@ -53,5 +53,5 @@ export const Cite = forwardRef<HTMLElement, CiteProps>(function Cite(
   { className, children, ...props },
   ref,
 ) {
-  return <cite {...props} ref={ref} className={className}>{children}</cite>;
+  return <cite {...props} ref={ref} className={cx(styles['cite'], className)}>{children}</cite>;
 });

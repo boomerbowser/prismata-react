@@ -14,7 +14,7 @@
   font-size: var(--pr-title-size);
   line-height: var(--pr-title-leading);
   letter-spacing: var(--pr-title-tracking);
-  font-weight: 750;
+  font-weight: 700;
   color: var(--pr-text);
   text-wrap: balance;
 }
@@ -24,8 +24,8 @@
   font-size: var(--pr-text-subheading-size);
   line-height: var(--pr-text-subheading-leading);
   letter-spacing: var(--pr-text-subheading-tracking);
-  font-weight: 400;
-  color: var(--pr-muted);
+  font-weight: 600;
+  color: var(--pr-text);
   max-inline-size: 60ch;
   text-wrap: pretty;
 }
@@ -37,7 +37,8 @@
    contrast floor holds either way. */
 .gradient {
   color: var(--pr-primary);
-  background-image: linear-gradient(100deg, var(--pr-primary), var(--pr-decorative) 55%, var(--pr-companion));
+  background-image: linear-gradient(90deg, var(--pr-primary), var(--pr-secondary));
+  font-weight: 800;
   -webkit-background-clip: text;
   background-clip: text;
 }

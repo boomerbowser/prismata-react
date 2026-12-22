@@ -23,9 +23,9 @@ import styles from './CodeBlock.module.scss';
 export interface CodeBlockProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** The code. A string, so it can be copied and announced as one thing. */
   children: string;
-  /** What language it is. Announced, and shown. */
+  /** What language it is. Announced, in the sample's name. */
   language?: string;
-  /** A name for the sample, usually a filename. */
+  /** A name for the sample, usually a filename. Shown above the code. */
   label?: ReactNode;
   /** Offer a copy control. On by default. */
   copyable?: boolean;
@@ -39,22 +39,24 @@ export const CodeBlock = forwardRef<HTMLDivElement, CodeBlockProps>(function Cod
   const described = label ?? (language ? `${language} code` : 'Code sample');
 
   return (
-    <div {...props} ref={ref} className={cx('pr-haze flat sunken', styles['codeBlock'], className)}>
-      <div className={cx(styles['head'])}>
-        <span id={labelId}>{described}</span>
-        {copyable ? <CopyButton value={children} label={`Copy the ${language ?? 'code'} sample`} /> : null}
+    <div {...props} ref={ref} className={cx('pr-resin flat', styles['codeBlock'], className)}>
+      <div className={cx('pr-haze', styles['fill'])}>
+        <div className={cx(styles['sample'])}>
+          <span id={labelId} className={cx(label === undefined ? styles['hidden'] : styles['label'])}>{described}</span>
+          {/* A tab stop so the sample can be scrolled from the keyboard, and a named
+              region so arriving in it says what it is. The scrollbar is Resin because
+              a compact horizontal scroller is a control plane. */}
+          <pre
+            tabIndex={0}
+            role="region"
+            aria-labelledby={labelId}
+            className={cx(styles['pre'], 'pr-scroll-resin')}
+          >
+            <code>{children}</code>
+          </pre>
+        </div>
+        {copyable ? <CopyButton value={children} subject={`the ${language ?? 'code'} sample`} className={cx(styles['copy'])} /> : null}
       </div>
-      {/* A tab stop so the sample can be scrolled from the keyboard, and a named
-          region so arriving in it says what it is. The scrollbar is Resin because
-          a compact horizontal scroller is a control plane. */}
-      <pre
-        tabIndex={0}
-        role="region"
-        aria-labelledby={labelId}
-        className={cx(styles['pre'], 'pr-scroll-resin')}
-      >
-        <code>{children}</code>
-      </pre>
     </div>
   );
 });

@@ -31,7 +31,8 @@ const PALETTES = Object.keys(flat.palettes);
 const MODES = ['light', 'dark'] as const;
 
 /* Ink the baseline itself draws straight on Plastic: a link in the primary
-   colour (05 Navigation, Anchor) and a status word in its status ink. At the full
+   colour (05 Navigation, Anchor), a line of text that acts (06 Typography, Truncate)
+   and a status word in its status ink. At the full
    colour atmosphere some palettes put these a little under 4.5:1. That is the
    baseline's to change, not this library's, so they are printed on every run and
    fail only below BASELINE_FLOOR, a little under the worst measured: 3.40, for a
@@ -132,7 +133,7 @@ async function runs(page: Page): Promise<Run[]> {
         const value = root.getPropertyValue(name).trim();
         return value !== '' && rgba(value).join() === [r, g, b, a].join();
       };
-      const baselineInk = parent.closest('a') && same('--pr-primary') ? 'link in --pr-primary'
+      const baselineInk = parent.closest('a, button.pr-bare') && same('--pr-primary') ? 'link in --pr-primary'
         : ['--pr-danger-ink', '--pr-success-ink', '--pr-attention-ink', '--pr-info-ink'].find(same) ?? null;
       out.push({
         text: text.slice(0, 32), where: (parent.closest('[class*="pr-"]')?.className.toString() ?? parent.tagName).replace(/_\w+_\w+_\d+/g, '').trim().slice(0, 40) || parent.tagName.toLowerCase(),

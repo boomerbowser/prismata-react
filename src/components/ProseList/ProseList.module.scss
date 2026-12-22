@@ -8,16 +8,25 @@
 
 .list {
   margin: 0;
-  padding-inline-start: $pr-spacing-lg;
+  padding-inline-start: 40px; /* prismata-allow-literal: the board's indent */
   color: var(--pr-text);
   line-height: var(--pr-text-body-leading);
 }
 
-.list li + li { margin-block-start: $pr-spacing-xs; }
+.list > li + li { margin-block-start: $pr-spacing-md; }
+.list li li + li { margin-block-start: $pr-spacing-xs; }
 .list li::marker { color: var(--pr-muted); }
 
 /* A nested list takes tighter spacing than the outer rhythm, because it is part
    of its parent item, not a new block. */
 .list :is(ul, ol) { margin-block-start: $pr-spacing-xs; }
+
+/* The attribution of a quotation. */
+.cite {
+  font-size: var(--pr-text-caption-size);
+  font-style: normal;
+  font-weight: 600;
+  color: var(--pr-muted);
+}
 
 .unmarked { list-style: none; padding-inline-start: 0; }
