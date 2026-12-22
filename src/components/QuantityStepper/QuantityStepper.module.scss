@@ -13,6 +13,7 @@
      target height keeps it a pill at every size. */
   border-radius: $pr-action-radius;
   inline-size: fit-content;
+  min-inline-size: 0; /* core sizes a quantity stepper as fixed, where a field fills */
 }
 
 
