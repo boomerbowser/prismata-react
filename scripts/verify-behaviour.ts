@@ -1448,14 +1448,16 @@ for (const id of ['navigation-rails-and-bars--rail']) {
     const pill = strip?.querySelector<HTMLElement>(':scope > .pr-indicator.pill');
     const target = strip?.querySelector(selected);
     if (!pill || !target) return { missing: pill ? 'the selected segment' : 'the pill' } as PillReading;
+    const fillOf = (el: Element): string => { const s = getComputedStyle(el); return s.backgroundImage === 'none' ? s.backgroundColor : s.backgroundImage; };
     const a = pill.getBoundingClientRect(), b = target.getBoundingClientRect();
     return {
       label: (target.textContent ?? '').trim(),
       off: Math.max(Math.abs(a.left - b.left), Math.abs(a.top - b.top), Math.abs(a.width - b.width), Math.abs(a.height - b.height)),
       placed: pill.hasAttribute('data-placed'),
       state: pill.dataset.prMotionState ?? null,
-      fill: getComputedStyle(pill).backgroundColor,
-      segmentFill: getComputedStyle(target).backgroundColor,
+      /* The fill is a colour or an image: core draws the selected tint as an image. */
+      fill: fillOf(pill),
+      segmentFill: fillOf(target),
       count: strip.querySelectorAll<HTMLElement>(':scope > .pr-indicator.pill').length,
     };
   }, [plane, selected] as [string, string]);

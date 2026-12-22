@@ -36,20 +36,17 @@
   min-block-size: $pr-action-min-target;
   padding: $pr-spacing-xs $pr-spacing-2xs;
   border-radius: $pr-action-radius;
-  color: var(--pr-text);
   font-weight: 550;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
 }
 
-/* The current destination sits on Prismata's primary fill (`.pr-dock` since
-   2.3.0, the travelling pill since 2.6.0), so its ink is the fill's own ink.
-   Until R-33 this rule kept `--pr-text` and tinted the icon primary, both
-   written for a bar with no fill: dark ink on the primary measured 2.7:1 and
-   the icon disappeared into the fill. The icon inherits the link's ink, so it
-   crosses with the label while the pill travels. */
-.item[aria-current] { font-weight: 800; color: var(--pr-on-primary); }
+/* The current destination is core's: dipped under the selected tint, with its
+   label in on-primary-soft (`.pr-dock`, and the travelling pill since 5.0.1).
+   The icon inherits the link's ink, so it crosses with the label while the pill
+   travels. */
+.item[aria-current] { font-weight: 800; }
 .item[aria-current] .icon { color: inherit; }
 
 .icon { display: inline-flex; flex: none; color: var(--pr-muted); }
