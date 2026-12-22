@@ -39,7 +39,7 @@ import styles from './OverflowList.module.scss';
 export interface OverflowListProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** Items, most important first. Ones that do not fit move into the menu. */
   children: ReactNode;
-  /** Gap between items. Defaults to the action gap, so a row of pills looks like one. */
+  /** Gap between items. Defaults to `md`, as the board spaces a row of pills. */
   gap?: PrismataSpacing;
   /**
    * Renders the overflow affordance. Receives the items that did not fit and how

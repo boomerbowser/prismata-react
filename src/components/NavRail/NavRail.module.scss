@@ -14,6 +14,9 @@
   min-inline-size: var(--pr-shell-sidebar, 212px); /* prismata-allow-literal: the board's rail */
 }
 
+/* In a shell the sidebar is the panel, and holds the rail's inset. */
+.inShell { min-inline-size: 0; padding: 0; }
+
 /* Collapsed changes only the width and the alignment. The labels are still
    here: `.label` hides them from sight and from layout and leaves them in the
    accessibility tree. */

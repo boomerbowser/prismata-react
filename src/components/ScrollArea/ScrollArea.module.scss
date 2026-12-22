@@ -12,6 +12,15 @@
  * decision.
  */
 
+/* The area is as tall as the caller makes it, and the scroller fills it. */
+.region {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.region > .area { flex: 1 1 auto; block-size: auto; min-block-size: 0; }
+
 .area {
   position: relative;
   /* No focus rule here. Prismata's focus is a crisp core at a 3px offset inside a

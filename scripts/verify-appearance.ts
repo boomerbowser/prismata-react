@@ -1451,7 +1451,7 @@ for (const [id, selector, what] of DISABLED) {
     ['haze flat sunken', 'data-display-image--default', '[class*="_image_"]', 'pr-haze flat sunken'],
     ['haze raised', 'overlays-command-palette--palette', '[class*="_palette_"]', 'pr-haze raised', 'button'],
     ['frost', 'navigation-rails-and-bars--rail', '[class*="_rail_"]', 'pr-frost'],
-    ['frost docked flat', 'application-shell--shell', '[class*="_appBar_"]', 'pr-frost docked flat'],
+    ['frost app bar', 'application-shell--shell', '[class*="_appBar_"]', 'pr-frost'],
     ['frost sheet flat', 'overlays-drawer--modal-focus', '[class*="_panel_"]', 'pr-frost sheet flat', 'button:has-text("Open the end drawer")'],
     ['frost reading', 'feedback-toast--success', '[class*="_toast_"]', 'pr-frost reading'],
     ['resin flat', 'inputs-choice-and-range--ranges', '[class*="_dial_"]', 'pr-resin flat'],

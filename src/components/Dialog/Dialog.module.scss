@@ -57,8 +57,11 @@
   --dialog-reading-pad: 20px;  /* prismata-allow-literal: core's .pr-dialog-reading padding */
   min-height: 0;
   margin-inline: calc(var(--dialog-reading-pad) * -1);
-  padding-inline: var(--dialog-reading-pad);
   margin-block-end: calc(var(--dialog-reading-pad) * -1);
+}
+
+.bodyInner {
+  padding-inline: var(--dialog-reading-pad);
   padding-block-end: var(--dialog-reading-pad);
 }
 
