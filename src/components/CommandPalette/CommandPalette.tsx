@@ -186,8 +186,12 @@ export function CommandPalette({
                 ) : (
                   <DrawnScroll maxBlockSize="40vh">
                   {(viewport) => (
+                  /* Focus stays in the search field, and the list scrolls to its
+                     active row. Core's viewport takes a tab stop, so a scrolling
+                     region can be reached by keyboard (axe: scrollable-region-focusable). */
+                  <div className={cx(viewport.className, 'pr-scroll-contain')} tabIndex={0}>
                   <ListBox
-                    className={cx(viewport.className, styles['results'], 'pr-scroll-contain')}
+                    className={cx(styles['results'])}
                     aria-label={label}
                     /* Each row runs its command. Nothing stays selected, because
                        a palette runs actions and is not a list you pick from. */
@@ -234,6 +238,7 @@ export function CommandPalette({
                       </ListBoxSection>
                     ))}
                   </ListBox>
+                  </div>
                   )}
                   </DrawnScroll>
                 )}
