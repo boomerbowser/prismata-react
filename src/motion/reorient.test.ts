@@ -82,4 +82,24 @@ describe('reorientRecipe', () => {
     expect(reorientRecipe(accordion, { mirrorInline: true, toBlockAxis: true }).keyframes)
       .toEqual(accordion.keyframes);
   });
+
+  /* `mark-in` reveals a data mark from its bottom edge. A bar below zero has its
+     baseline at the top, so the reveal is turned over: the same distance in the
+     same time, from the other block edge. */
+  it('turns a clip reveal over, so a mark below its baseline grows downward', () => {
+    const markIn = getRecipe('mark-in')!;
+    const clips = (recipe: typeof markIn) => recipe.keyframes.map((frame) => frame.clipPath);
+    expect(clips(markIn)[0]).toBe('inset(100% 0 0 0)');
+    const down = reorientRecipe(markIn, { mirrorBlock: true });
+    expect(clips(down)[0]).toBe('inset(0 0 100% 0)');
+    expect(clips(down).at(-1)).toBe('inset(0 0 0 0)');
+    expect(clips(reorientRecipe(down, { mirrorBlock: true }))).toEqual(clips(markIn));
+    expect(down.spring).toEqual(markIn.spring);
+  });
+
+  it('keeps the rounding of a clip it turns over, and reads the shorthand', () => {
+    const accordion = getRecipe('accordion-in')!;
+    const over = reorientRecipe(accordion, { mirrorBlock: true });
+    expect(over.keyframes[0]?.clipPath).toBe('inset(100% 0 0 0 round 24px)'); // prismata-allow-literal: a recipe's value, under test
+  });
 });

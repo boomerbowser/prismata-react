@@ -161,9 +161,8 @@ export function BarChart({
                            it when the operating system takes the palette
                            away. */
                         /* Prismata's `mark-in` grows each bar from the zero line,
-                           upward above it and downward below it, so the origin is
-                           the baseline, in the plot's own coordinates. */
-                        data-mark-in=""
+                           upward above it and downward below it. */
+                        data-mark-in={datum < 0 ? 'down' : ''}
                         style={{
                           '--series-colour': seriesColour(channel),
                           transformBox: 'view-box',

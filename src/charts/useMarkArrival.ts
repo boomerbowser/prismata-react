@@ -12,7 +12,11 @@
  * together.
  *
  * Attach the returned scope to the group that holds the marks, and give each
- * mark `data-mark-in` with its baseline as `transform-origin`. The marks are
+ * mark `data-mark-in`, `down` for a mark whose baseline is its top edge (a bar
+ * below zero). `mark-in` reveals a mark with a clip from its bottom edge, which
+ * is the baseline of a mark above zero, so for one below it the reveal is
+ * turned over. The clip is released when the mark lands: left inline, it would
+ * cut off whatever a mark draws outside its box, its focus ring included. The marks are
  * found when they first exist, which for a chart is after its frame has been
  * measured, not on the first render; that render has no marks and nothing plays.
  *
@@ -25,7 +29,7 @@
  */
 import { useLayoutEffect, useRef } from 'react';
 import { useAnimate } from 'motion/react';
-import { getRecipe, toMotionKeyframes, transitionFor } from '../motion/useMotion.js';
+import { getRecipe, releaseRestingStyles, reorientRecipe, toMotionKeyframes, transitionFor } from '../motion/useMotion.js';
 import { usePrismataTheme } from '../theme/PrismataProvider.js';
 
 export function useMarkArrival(): ReturnType<typeof useAnimate>[0] {
@@ -45,11 +49,14 @@ export function useMarkArrival(): ReturnType<typeof useAnimate>[0] {
     const duration = recipe ? resolveDuration(recipe.duration) : 0;
     if (!recipe || reduceMotion || duration === 0) return;
 
-    const { values, times, frameCount } = toMotionKeyframes(recipe);
+    const up = toMotionKeyframes(recipe);
+    const down = toMotionKeyframes(reorientRecipe(recipe, { mirrorBlock: true }));
     const staggered = recipe.stagger !== undefined && marks.length <= recipe.stagger.maxMarks;
     marks.forEach((mark, index) => {
       const delay = staggered && recipe.stagger ? resolveDuration(index * recipe.stagger.step) : 0;
-      void animate(mark, values, transitionFor(recipe, duration, delay, frameCount, times));
+      const { values, times, frameCount } = mark.dataset['markIn'] === 'down' ? down : up;
+      void animate(mark, values, transitionFor(recipe, duration, delay, frameCount, times))
+        .then(() => { releaseRestingStyles(mark, values as Record<string, unknown>); });
     });
   });
 

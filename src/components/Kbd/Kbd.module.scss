@@ -28,7 +28,8 @@ $kbd-radius: 8px; /* prismata-allow-literal: the catalogue's stated cap radius *
   /* A cap sits in a line of text. The compact display's block padding is a
      tag's, and with it every cap is 55px tall. */
   padding-block: 0;
-  padding-inline: $pr-spacing-2xs;
+  /* A cap is a small surface: its text keeps the small text-edge floor (S-1). */
+  padding-inline: var(--pr-floor-small-text-edge);
   border-radius: $kbd-radius;
   color: var(--pr-text);
   /* A key cap is not prose. The family is Prismata's, one step down, so a cap

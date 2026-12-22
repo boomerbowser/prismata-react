@@ -26,7 +26,7 @@
  * (`.pr-resin-haze`) when it holds a control, and Frost (`.pr-frost-haze`) when
  * it is only a label, so a static chip never draws Haze on Plastic.
  *
- * Selection is label weight here as everywhere in Prismata. The primary pad is
+ * Selection is label weight here as everywhere in Prismata. The selected tint is
  * the second signal, never the only one.
  */
 import { forwardRef, type ReactNode } from 'react';
