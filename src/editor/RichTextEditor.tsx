@@ -346,6 +346,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
         'aria-multiline': 'true',
         ...(typeof label === 'string' ? { 'aria-label': label } : {}),
         ...(isInvalid ? { 'aria-invalid': 'true' } : {}),
+        ...(isReadOnly ? { 'aria-readonly': 'true' } : {}),
       },
       handleKeyDown: (view, event) => {
         /* Alt+F10 goes to the toolbar, the convention every word processor

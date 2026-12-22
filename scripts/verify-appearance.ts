@@ -1496,13 +1496,11 @@ for (const [id, selector, what] of DISABLED) {
       '::after': 'the handle\'s transparent 44px hit target, not a paint layer (R-28)',
     },
     'frost reading': {
-      '::after inset': 'the board nests the reading fill the nest floor in (16) and gives up the width of the close and action controls on the frame; core\'s 8 is a core gap, listed in the plan (build.js alertCell, toastBody)',
+      '::after inset': 'the board ends the fill before the actions beside it (build.js toastBody)',
+      '::after boxShadow': 'the board raises the reading fill of a message (build.js readingFill), where core\'s lies flat',
     },
     compact: {
       '::before inset': 'the board\'s chip is 32 high with its face 3 inside the rim (build.js chipCell), where core\'s tag is the 48 floor',
-    },
-    'frost reading': {
-      '::after boxShadow': 'the board raises the reading fill of a message (build.js readingFill), where core\'s lies flat',
     },
     'haze raised': {
       borderTopColor: 'the palette\'s own `--pr-edge` boundary, outside the Haze recipe (R-28)',
