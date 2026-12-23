@@ -102,6 +102,7 @@ const RENDER_ONLY_BY_DESIGN = new Map([
   ['components/VisuallyHidden/Utilities.stories.tsx::Hidden', 'its only prop is children, and the subject is the sentence it sits inside'],
   ['components/NavRail/Shells.stories.tsx::TheSameDestinationsInThreeShells', 'a three-way comparison; driving one shell would make it disagree with the other two'],
   ['components/Tabs/Navigation.stories.tsx::TheSameStripWithDifferentSemantics', 'the pair is the point — identical material, different semantics'],
+  ['components/Tabs/Navigation.stories.tsx::TooLittleRoom', 'the subject is the width around a strip and a segmented control, and what each does when it is short'],
   ['components/TreeView/Hierarchies.stories.tsx::ExpandingIsMotion', 'the subject is what plays on expand, and a play function drives it'],
   ['components/SparkLine/SparkLine.stories.tsx::Comparable', 'three spark lines sharing one fixed domain; the subject is what the shared range does to three different series, and driving one of them would break the comparison'],
   ['components/Tour/Tour.stories.tsx::AGuidedSequence', 'a tour is only itself when something is being pointed at, so the story is the page it runs over rather than the panel on its own'],
