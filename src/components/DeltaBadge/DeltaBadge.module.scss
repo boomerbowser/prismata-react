@@ -1,8 +1,8 @@
 @use '../../styles/tokens' as *;
 
-/* DeltaBadge: a Resin pill with its Haze fill 2 inside the rim, 36 high, and the
- * trend's glyph before the figure (build.js deltaBadgeCell). Core's `.pr-resin-haze`
- * draws both layers.
+/* DeltaBadge: a pill with its Haze fill 2 inside the rim, 36 high, and the trend's
+ * glyph before the figure (build.js deltaBadgeCell). It is static, so its frame is
+ * Frost, core's `.pr-frost-haze` (16 December 2026, d18ay).
  */
 
 .delta {

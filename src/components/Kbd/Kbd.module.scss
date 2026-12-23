@@ -1,6 +1,8 @@
 @use '../../styles/tokens' as *;
 
-/* Kbd: a Resin cap 36 square or wider, with a lower rim 2 below it (build.js kbdCap).
+/* Kbd: a cap 36 square or wider, with a lower rim 2 below it (build.js kbdCap). It is
+ * static, so its frame is Frost, core's `.pr-frost-haze` (16 December 2026, d18ay),
+ * where the board's drawing has it in Resin.
  *
  * The rim is the physical cue: light from overhead, a lip underneath. It is part of the
  * cap's shadow, so a cap keeps its own footprint in a line of text.
@@ -13,7 +15,7 @@
   box-sizing: border-box;
   min-inline-size: 36px; /* prismata-allow-literal: the board's cap */
   min-block-size: 36px; /* prismata-allow-literal: the board's cap */
-  padding-inline: var(--pr-floor-small-text-edge);
+  padding: 0 var(--pr-floor-small-text-edge);
   border-radius: 8px; /* prismata-allow-literal: the catalogue's stated cap radius */
   color: var(--pr-text);
   font-family: inherit;
@@ -22,6 +24,10 @@
   font-weight: 800;
   box-shadow: 0 2px 0 var(--pr-rim), var(--pr-shadow-float);
 }
+
+/* Filled to the edge: core's inset on a cap this small would leave the glyph mostly
+   outside the fill that is there for it. */
+.kbd::after { inset: 0; }
 
 @media (forced-colors: active) {
   .kbd {

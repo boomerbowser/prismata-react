@@ -46,8 +46,8 @@ export const EveryState: Story = {
         <Cell><Card><strong>Quarterly report</strong><p style={{ margin: 0 }}>Revenue grew across every region.</p></Card></Cell>
       </Row>
       <Row>
-        <Cell><List>{people.map((name, at) => <ListItem key={name} leading={<Avatar name={name} size="sm" />} onPress={() => {}} isSelected={at === 1}>{name}</ListItem>)}</List></Cell>
-        <Cell><List>{people.map((name) => <ListItem key={name} leading={<Avatar name={name} size="sm" />} trailing={<Glyph name="chevron-right" size={18} />}>{name}</ListItem>)}</List></Cell>
+        <Cell><List>{people.map((name, at) => <ListItem key={name} leading={<Avatar name={name} />} onPress={() => {}} isSelected={at === 1}>{name}</ListItem>)}</List></Cell>
+        <Cell><List>{people.map((name) => <ListItem key={name} leading={<Avatar name={name} />} trailing={<Glyph name="chevron-right" size={18} />}>{name}</ListItem>)}</List></Cell>
         <Cell><List empty="No people yet">{[]}</List></Cell>
       </Row>
       <Row>

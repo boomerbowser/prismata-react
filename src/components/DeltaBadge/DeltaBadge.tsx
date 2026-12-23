@@ -55,7 +55,7 @@ export const DeltaBadge = forwardRef<HTMLSpanElement, DeltaBadgeProps>(function 
       {...props}
       ref={ref}
       data-state={state}
-      className={cx(styles['delta'], 'pr-resin-haze', className)}
+      className={cx(styles['delta'], 'pr-frost-haze', className)}
     >
       <TrendGlyph direction={state === 'positive' ? 'up' : state === 'negative' ? 'down' : 'flat'} size={12} />
       <span aria-hidden="true">{`${deltaSign(value)}${magnitude}`}</span>
