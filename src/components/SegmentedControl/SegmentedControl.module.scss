@@ -15,6 +15,10 @@
  * an error message.
  */
 
+/* The room the control has, which decides whether its segments fit. */
+.holder { min-inline-size: 0; max-inline-size: 100%; }
+.room { display: block; block-size: 0; max-inline-size: 100%; }
+
 .group { @include field.field; }
 .legend { @include field.label; }
 
@@ -32,6 +36,8 @@
   min-inline-size: 68px; /* prismata-allow-literal: the board's segment width (build.js segmentedCell sw) */
   min-block-size: 48px; /* prismata-allow-literal: the board's control height (SEED.control.height) */
   padding-inline: var(--pr-floor-edge);
+  flex: none;
+  white-space: nowrap;
   font-weight: 650;
   cursor: pointer;
 }

@@ -2380,6 +2380,42 @@ for (const mode of ['light', 'dark']) {
   await page.emulateMedia({ reducedMotion: null });
 }
 
+/* ---------------------------------------------------------- what a strip does with too little room */
+
+/* CONTRACT 10: tabs scroll and keep the chosen one in view, and segments that don't fit
+   become a select with the same value, which goes back when there is room. Neither may
+   scroll the page or be squeezed. */
+{
+  await page.goto(`${ORIGIN}/iframe.html?id=navigation-tabs-and-breadcrumbs--too-little-room&viewMode=story`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(400);
+  const inView = (): Promise<boolean> => page.evaluate(() => {
+    const strip = document.querySelector('[role=tablist]')!.getBoundingClientRect(), tab = document.querySelector('[role=tab][aria-selected=true]')!.getBoundingClientRect();
+    return tab.left >= strip.left && tab.right <= strip.right + 0.5;
+  });
+  const pillOn = (): Promise<number> => page.evaluate(() => {
+    const pill = document.querySelector('[role=tablist] > .pr-indicator')!.getBoundingClientRect(), tab = document.querySelector('[role=tab][aria-selected=true]')!.getBoundingClientRect();
+    return Math.abs(pill.left - tab.left) + Math.abs(pill.width - tab.width);
+  });
+  record('a tab strip with too little room scrolls, and opens on the chosen tab', await inView() && await page.locator('[role=tablist][data-scrolls]').count() === 1, 'the chosen tab is outside its strip');
+  record('the pill stands on the chosen tab of a scrolled strip', await pillOn() < 1.5, `it is ${await pillOn()}px off`);
+  await page.locator('[role=tab][aria-selected=true]').focus();
+  await page.keyboard.press('Home');
+  await page.waitForTimeout(900);
+  record('moving to the first tab brings it into view, with its pill', await inView() && await pillOn() < 1.5, `in view ${await inView()}, pill ${await pillOn()}px off`);
+  const kinds = (): Promise<string> => page.evaluate(() => `${document.querySelectorAll('[data-room] [role=radiogroup]').length} strip, ${document.querySelectorAll('[data-room] button[aria-haspopup=listbox]').length} select`);
+  record('segments that do not fit become a select', await kinds() === '0 strip, 1 select', await kinds());
+  await page.locator('[data-room] button[aria-haspopup=listbox]').click();
+  await page.getByRole('option', { name: 'Quarter' }).click();
+  await page.waitForTimeout(700);
+  await page.evaluate(() => { document.querySelector<HTMLElement>('[data-room]')!.style.inlineSize = '640px'; });
+  await page.waitForTimeout(400);
+  const kept = await page.evaluate(() => document.querySelector('[data-room] [role=radiogroup] label[data-selected]')?.textContent ?? 'nothing');
+  record('with room again the segments come back, holding what was chosen', await kinds() === '1 strip, 0 select' && kept === 'Quarter', `${await kinds()}; ${kept} is chosen`);
+  await page.evaluate(() => { document.querySelector<HTMLElement>('[data-room]')!.style.inlineSize = '280px'; });
+  await page.waitForTimeout(400);
+  record('and they give way once more when the room goes', await kinds() === '0 strip, 1 select', await kinds());
+}
+
 /* ---------------------------------------------------------- a tab's panel arrives when it is chosen */
 
 {
