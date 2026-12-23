@@ -1673,10 +1673,20 @@ for (const [id, trigger, recipe] of ([
      and it is gone once the recipe has played. */
   const exit = recipe.replace(/-in$/, '-out');
   await page.waitForTimeout(700);
+  /* Watched on every frame from before the key, since a busy machine can pass any
+     one moment by. */
+  await page.evaluate((exit) => {
+    const seen = window as unknown as { leaving: number }; seen.leaving = 0;
+    const until = performance.now() + 2000;
+    const look = (): void => {
+      seen.leaving = Math.max(seen.leaving, document.querySelectorAll(`[data-exiting][data-pr-motion-name="${exit}"]`).length);
+      if (performance.now() < until) requestAnimationFrame(look);
+    };
+    look();
+  }, exit);
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(60);
-  const leaving = await page.evaluate((exit) => document.querySelectorAll<HTMLElement>(`[data-exiting][data-pr-motion-name="${exit}"]`).length, exit);
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(1600);
+  const leaving = await page.evaluate(() => (window as unknown as { leaving: number }).leaving);
   const left = await page.evaluate(() => document.querySelectorAll<HTMLElement>('[data-exiting]').length);
   record(
     `${exit} on ${id}: dismissed, the popover stays for its exit and then goes`,
@@ -2368,6 +2378,107 @@ for (const mode of ['light', 'dark']) {
   const seen = await widths({ isPending: true });
   record('under reduced motion a button makes room for its ring at once', seen.length === 2, `its width went ${seen.join(', ')}`);
   await page.emulateMedia({ reducedMotion: null });
+}
+
+/* ---------------------------------------------------------- a component makes room by core's patterns */
+
+/* CONTRACT 12: a label, a message, a row or a ring that comes and goes opens its room and
+   gives it back. Read on every frame: the size passes through the ones between, takes no
+   single step of most of the way, and ends where it began once the thing has gone. What
+   stands below goes with it, on the same frames. `GROWTH_PLANT=1` takes the movement away. */
+{
+  const id = 'foundations-growth--making-room';
+  const open = async (): Promise<void> => {
+    await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });
+    await page.evaluate((plant) => {
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => undefined }, configurable: true });
+      if (plant) {
+        const { animate } = Element.prototype;
+        Element.prototype.animate = function (frames, timing) { return animate.call(this, /"(?:height|width)"/.test(JSON.stringify(frames)) ? [] : frames, timing); };
+      }
+    }, process.env['GROWTH_PLANT'] === '1');
+    await page.waitForTimeout(300);
+  };
+  /* What is measured in each part, across or down. */
+  const watch = (part: string, press: string, axis: 'width' | 'height', of: string, long: number): Promise<number[]> => page.evaluate(async ({ part, press, axis, of, long }) => {
+    const root = document.querySelector<HTMLElement>(`[data-growth="${part}"]`)!;
+    const size = (): number => {
+      const at = root.querySelector<HTMLElement>(of);
+      /* The layout's size, which a press or a confirmation's own squash leaves alone. */
+      return at ? (axis === 'width' ? at.offsetWidth : at.offsetHeight) : 0;
+    };
+    const seen = [size()];
+    [...root.querySelectorAll('button')].find((one) => one.textContent?.includes(press))!.click();
+    const began = performance.now();
+    while (performance.now() - began < long) { await new Promise(requestAnimationFrame); if (seen.at(-1) !== size()) seen.push(size()); }
+    return seen;
+  }, { part, press, axis, of, long });
+  const smooth = (seen: number[]): boolean => {
+    const from = seen[0]!, to = seen.at(-1)!, way = Math.abs(to - from);
+    return way > 4 && seen.filter((one) => one > Math.min(from, to) + 1 && one < Math.max(from, to) - 1).length >= 3
+      && Math.max(...seen.slice(1).map((one, at) => Math.abs(one - seen[at]!))) < way * 0.6;
+  };
+  const cases: [string, string, string, string, 'width' | 'height', string][] = [
+    ['B', 'a label that changes', 'label', 'Copy', 'width', 'button'],
+    ['D', 'a message under a field', 'message', 'Check', 'height', ':scope > :first-child'],
+    ['E', 'a row under an upload', 'row', 'Add', 'height', ':scope > :first-child'],
+    ['A', 'a ring before a branch', 'ring', 'Load', 'width', '.pr-loading-ring'],
+  ];
+  await open();
+  for (const [pattern, what, part, press, axis, of] of cases) {
+    if (part === 'label') {
+      /* One press does both: the label confirms, and goes back by itself. */
+      const seen = await watch(part, press, axis, of, 3600);
+      const widest = Math.max(...seen), top = seen.indexOf(widest);
+      const there = seen.slice(0, top + 1), back = seen.slice(top);
+      record(`pattern ${pattern}: ${what} opens its room, and gives it back`, smooth(there) && smooth(back) && Math.abs(seen[0]! - seen.at(-1)!) < 1, `its ${axis} went ${seen.join(', ')}`);
+      continue;
+    }
+    const there = await watch(part, press, axis, of, 1400), back = await watch(part, press, axis, of, 1400);
+    record(`pattern ${pattern}: ${what} opens its room`, smooth(there), `its ${axis} went ${there.join(', ')}`);
+    record(`pattern ${pattern}: ${what} gives the room back`, smooth(back) && Math.abs(back.at(-1)! - there[0]!) < 1, `its ${axis} went ${back.join(', ')}, from ${there[0]}`);
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open();
+  const still = await watch('message', 'Check', 'height', ':scope > :first-child', 700);
+  record('under reduced motion a message has its room at once', still.length === 2, `its height went ${still.join(', ')}`);
+  await page.emulateMedia({ reducedMotion: null });
+}
+
+/* ---------------------------------------------------------- what a strip does with too little room */
+
+/* CONTRACT 10: tabs scroll and keep the chosen one in view, and segments that don't fit
+   become a select with the same value, which goes back when there is room. Neither may
+   scroll the page or be squeezed. */
+{
+  await page.goto(`${ORIGIN}/iframe.html?id=navigation-tabs-and-breadcrumbs--too-little-room&viewMode=story`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(400);
+  const inView = (): Promise<boolean> => page.evaluate(() => {
+    const strip = document.querySelector('[role=tablist]')!.getBoundingClientRect(), tab = document.querySelector('[role=tab][aria-selected=true]')!.getBoundingClientRect();
+    return tab.left >= strip.left && tab.right <= strip.right + 0.5;
+  });
+  const pillOn = (): Promise<number> => page.evaluate(() => {
+    const pill = document.querySelector('[role=tablist] > .pr-indicator')!.getBoundingClientRect(), tab = document.querySelector('[role=tab][aria-selected=true]')!.getBoundingClientRect();
+    return Math.abs(pill.left - tab.left) + Math.abs(pill.width - tab.width);
+  });
+  record('a tab strip with too little room scrolls, and opens on the chosen tab', await inView() && await page.locator('[role=tablist][data-scrolls]').count() === 1, 'the chosen tab is outside its strip');
+  record('the pill stands on the chosen tab of a scrolled strip', await pillOn() < 1.5, `it is ${await pillOn()}px off`);
+  await page.locator('[role=tab][aria-selected=true]').focus();
+  await page.keyboard.press('Home');
+  await page.waitForTimeout(900);
+  record('moving to the first tab brings it into view, with its pill', await inView() && await pillOn() < 1.5, `in view ${await inView()}, pill ${await pillOn()}px off`);
+  const kinds = (): Promise<string> => page.evaluate(() => `${document.querySelectorAll('[data-room] [role=radiogroup]').length} strip, ${document.querySelectorAll('[data-room] button[aria-haspopup=listbox]').length} select`);
+  record('segments that do not fit become a select', await kinds() === '0 strip, 1 select', await kinds());
+  await page.locator('[data-room] button[aria-haspopup=listbox]').click();
+  await page.getByRole('option', { name: 'Quarter' }).click();
+  await page.waitForTimeout(700);
+  await page.evaluate(() => { document.querySelector<HTMLElement>('[data-room]')!.style.inlineSize = '640px'; });
+  await page.waitForTimeout(400);
+  const kept = await page.evaluate(() => document.querySelector('[data-room] [role=radiogroup] label[data-selected]')?.textContent ?? 'nothing');
+  record('with room again the segments come back, holding what was chosen', await kinds() === '1 strip, 0 select' && kept === 'Quarter', `${await kinds()}; ${kept} is chosen`);
+  await page.evaluate(() => { document.querySelector<HTMLElement>('[data-room]')!.style.inlineSize = '280px'; });
+  await page.waitForTimeout(400);
+  record('and they give way once more when the room goes', await kinds() === '0 strip, 1 select', await kinds());
 }
 
 /* ---------------------------------------------------------- a tab's panel arrives when it is chosen */

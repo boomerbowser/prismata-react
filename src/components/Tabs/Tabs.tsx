@@ -29,6 +29,7 @@ import {
 } from 'react-aria-components';
 import { cx } from '../../styles/cx.js';
 import { useMotion } from '../../motion/useMotion.js';
+import { useScrolledStrip } from '../../motion/useScrolledStrip.js';
 import { useTravelMotion } from '../../motion/useTravelMotion.js';
 import { prismataStateProps, type PrismataStateFamily } from '../../theme/state.js';
 import styles from './Tabs.module.scss';
@@ -74,7 +75,8 @@ export function Tabs({
   /* The selected tab's fill is Prismata's pill, which travels to the tab a
      person chooses (D-37). The hook puts it in the list itself, `aria-hidden`,
      outside React Aria's collection. */
-  const { planeRef } = useTravelMotion('selection-travel', '[role=tab][aria-selected=true]');
+  const { planeRef, plane } = useTravelMotion('selection-travel', '[role=tab][aria-selected=true]');
+  useScrolledStrip(plane, '[role=tab][aria-selected=true]');
 
   return (
     <AriaTabs {...props} className={cx(styles['tabs'], className)}>

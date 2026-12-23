@@ -219,6 +219,7 @@ function UploadedFiles({ files, onRemove }: {
             {files.map((file) => (
               <PresenceItem
                 key={file.id}
+                room
                 className={cx('pr-haze', styles['file'])}
                 {...(file.progress !== undefined ? { 'aria-busy': true } : {})}
                 {...(file.error ? { 'data-prismata-signal': 'danger' } : file.complete ? { 'data-prismata-signal': 'success' } : {})}

@@ -184,7 +184,7 @@ export function CommandPalette({
                 ) : isSearching ? (
                   <div className={cx(styles['status'])} role="status">Searching…</div>
                 ) : (
-                  <DrawnScroll maxBlockSize="40vh">
+                  <DrawnScroll maxBlockSize="40vh" className={cx(styles['region'])}>
                   {(viewport) => (
                   /* Focus stays in the search field, and the list scrolls to its
                      active row. Core's viewport takes a tab stop, so a scrolling

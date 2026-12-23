@@ -54,6 +54,7 @@ import {
   type TreeProps as AriaTreeProps,
   type Key,
 } from 'react-aria-components';
+import { LoadingRing } from '../../feedback/LoadingRing.js';
 import { cx } from '../../styles/cx.js';
 import { Glyph } from '../../icons/Glyph.js';
 import { useMotion } from '../../motion/useMotion.js';
@@ -151,7 +152,7 @@ function RowContent({
           <Glyph name="chevron-right" />
         </Button>
       ) : null}
-      {node.isLoading ? <span className="pr-loading-ring" aria-hidden="true" /> : null}
+      <LoadingRing busy={node.isLoading ?? false} />
       {node.icon ? <span className={cx(styles['icon'])} aria-hidden="true">{node.icon}</span> : null}
       <span className={cx(styles['label'])}>{node.label}</span>
     </div>

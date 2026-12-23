@@ -153,7 +153,7 @@ export function HelperText({ isError = false, className, children, ...props }: H
   /* The product shows and hides the hint. Inside `AnimatePresence` it arrives
      with `hint-in` and leaves with `hint-out`. Rendered without it, nothing
      plays. */
-  const presence = usePresenceMotion('hint-in', 'hint-out');
+  const presence = usePresenceMotion('hint-in', 'hint-out', { room: true });
   return (
     <span
       ref={presence as never}
