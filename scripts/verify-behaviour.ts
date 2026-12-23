@@ -2380,6 +2380,71 @@ for (const mode of ['light', 'dark']) {
   await page.emulateMedia({ reducedMotion: null });
 }
 
+/* ---------------------------------------------------------- a component makes room by core's patterns */
+
+/* CONTRACT 12: a label, a message, a row or a ring that comes and goes opens its room and
+   gives it back. Read on every frame: the size passes through the ones between, takes no
+   single step of most of the way, and ends where it began once the thing has gone. What
+   stands below goes with it, on the same frames. `GROWTH_PLANT=1` takes the movement away. */
+{
+  const id = 'foundations-growth--making-room';
+  const open = async (): Promise<void> => {
+    await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });
+    await page.evaluate((plant) => {
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => undefined }, configurable: true });
+      if (plant) {
+        const { animate } = Element.prototype;
+        Element.prototype.animate = function (frames, timing) { return animate.call(this, /"(?:height|width)"/.test(JSON.stringify(frames)) ? [] : frames, timing); };
+      }
+    }, process.env['GROWTH_PLANT'] === '1');
+    await page.waitForTimeout(300);
+  };
+  /* What is measured in each part, across or down. */
+  const watch = (part: string, press: string, axis: 'width' | 'height', of: string, long: number): Promise<number[]> => page.evaluate(async ({ part, press, axis, of, long }) => {
+    const root = document.querySelector<HTMLElement>(`[data-growth="${part}"]`)!;
+    const size = (): number => {
+      const at = root.querySelector<HTMLElement>(of);
+      /* The layout's size, which a press or a confirmation's own squash leaves alone. */
+      return at ? (axis === 'width' ? at.offsetWidth : at.offsetHeight) : 0;
+    };
+    const seen = [size()];
+    [...root.querySelectorAll('button')].find((one) => one.textContent?.includes(press))!.click();
+    const began = performance.now();
+    while (performance.now() - began < long) { await new Promise(requestAnimationFrame); if (seen.at(-1) !== size()) seen.push(size()); }
+    return seen;
+  }, { part, press, axis, of, long });
+  const smooth = (seen: number[]): boolean => {
+    const from = seen[0]!, to = seen.at(-1)!, way = Math.abs(to - from);
+    return way > 4 && seen.filter((one) => one > Math.min(from, to) + 1 && one < Math.max(from, to) - 1).length >= 3
+      && Math.max(...seen.slice(1).map((one, at) => Math.abs(one - seen[at]!))) < way * 0.6;
+  };
+  const cases: [string, string, string, string, 'width' | 'height', string][] = [
+    ['B', 'a label that changes', 'label', 'Copy', 'width', 'button'],
+    ['D', 'a message under a field', 'message', 'Check', 'height', ':scope > :first-child'],
+    ['E', 'a row under an upload', 'row', 'Add', 'height', ':scope > :first-child'],
+    ['A', 'a ring before a branch', 'ring', 'Load', 'width', '.pr-loading-ring'],
+  ];
+  await open();
+  for (const [pattern, what, part, press, axis, of] of cases) {
+    if (part === 'label') {
+      /* One press does both: the label confirms, and goes back by itself. */
+      const seen = await watch(part, press, axis, of, 3600);
+      const widest = Math.max(...seen), top = seen.indexOf(widest);
+      const there = seen.slice(0, top + 1), back = seen.slice(top);
+      record(`pattern ${pattern}: ${what} opens its room, and gives it back`, smooth(there) && smooth(back) && Math.abs(seen[0]! - seen.at(-1)!) < 1, `its ${axis} went ${seen.join(', ')}`);
+      continue;
+    }
+    const there = await watch(part, press, axis, of, 1400), back = await watch(part, press, axis, of, 1400);
+    record(`pattern ${pattern}: ${what} opens its room`, smooth(there), `its ${axis} went ${there.join(', ')}`);
+    record(`pattern ${pattern}: ${what} gives the room back`, smooth(back) && Math.abs(back.at(-1)! - there[0]!) < 1, `its ${axis} went ${back.join(', ')}, from ${there[0]}`);
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open();
+  const still = await watch('message', 'Check', 'height', ':scope > :first-child', 700);
+  record('under reduced motion a message has its room at once', still.length === 2, `its height went ${still.join(', ')}`);
+  await page.emulateMedia({ reducedMotion: null });
+}
+
 /* ---------------------------------------------------------- what a strip does with too little room */
 
 /* CONTRACT 10: tabs scroll and keep the chosen one in view, and segments that don't fit

@@ -29,7 +29,7 @@ const FLOOR: Record<string, number> = {
    would also excuse the next file that forgets its component. */
 /* The category boards lay many components out in the board's order, so none is the subject. */
 const NOT_A_COMPONENT = new Set(['styles/parity/Parity.stories.tsx', 'components/Dialog/Board.stories.tsx',
-  'components/Alert/Board.stories.tsx', 'components/FormField/InputsBoard.stories.tsx']);
+  'components/Alert/Board.stories.tsx', 'components/FormField/InputsBoard.stories.tsx', 'motion/Growth.stories.tsx']);
 
 function storyFiles(directory: string): string[] {
   const found: string[] = [];
