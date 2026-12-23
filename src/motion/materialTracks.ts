@@ -11,15 +11,10 @@
  * the Web Animations API instead of Motion: a pseudo-element can take part, and
  * when the frames end nothing is left inline, so the state's own CSS takes over.
  */
-import presets from '@prismata/core/core/presets';
+import presets, { type PrismataMaterialFrame, type materialFrames, type parseShadow } from '@prismata/core/core/presets';
 
-/* Core publishes the function and does not type it yet. */
-interface MaterialFrame { offset?: number; boxShadow: string; tint?: number }
-interface ShadowLayer { rgba: readonly number[] }
-const core = presets as unknown as {
-  materialFrames(recipe: PrismataRecipe, shadows: Readonly<Record<string, string>>): MaterialFrame[] | null;
-  parseShadow(css: string): ShadowLayer[];
-};
+/* Both are on the module's one export at run time. Core types them by name only. */
+const core = presets as unknown as { materialFrames: typeof materialFrames; parseShadow: typeof parseShadow };
 
 interface Surface { element: HTMLElement; layer: '::before' | undefined }
 
@@ -65,24 +60,6 @@ export function surfaceOf(element: HTMLElement, recipe: PrismataRecipe): Surface
   return null;
 }
 
-/**
- * The recipe with its resting ends left to the surface. A depth track names an
- * elevation, and an elevation is only the outer shadow: core's Haze level has no rim,
- * so a toast that settled on it gained its highlight in one jump when the frames
- * ended. An arrival settles on the surface as it is drawn, an exit leaves from it,
- * and a movement that begins and ends flat does both. The levels between are core's.
- */
-export function restingOn(recipe: PrismataRecipe): PrismataRecipe {
-  const depth = recipe.tracks?.depth;
-  if (!depth?.length) return recipe;
-  const last = depth.length - 1;
-  const leaves = depth[last] === 'flat';
-  const arrives = !leaves || depth[0] === 'flat';
-  /* Core reads a frame with no level as the resting shadow. */
-  const held = depth.map((level, i) => ((i === last && arrives) || (i === 0 && leaves) ? 'rest' : level));
-  return { ...recipe, tracks: { ...recipe.tracks, depth: held } } as PrismataRecipe;
-}
-
 const EASING = 'cubic-bezier(0.22, 0.65, 0.22, 1)';
 
 /** Play a recipe's material beside its movement. Returns how to stop it, or null
@@ -105,18 +82,18 @@ export function playMaterialTracks(
      and nothing jumps when they hand back to the stylesheet. */
   const own = getComputedStyle(surface.element, surface.layer).boxShadow;
   const rest = surface.element.matches('.pr-button') ? token('--pr-button-default-shadow') || own : own;
-  const frames = core.materialFrames(restingOn(recipe), {
+  const frames = core.materialFrames(recipe as unknown as Parameters<typeof materialFrames>[0], {
     rest,
     convex: token('--pr-button-hover-shadow') || rest,
     dipped: token('--pr-button-pressed-shadow') || rest,
     content: token('--pr-shadow-content') || rest,
     panel: token('--pr-shadow-panel') || rest,
     float: token('--pr-shadow-float') || rest,
-  });
+  }, rest); // the surface's own shadow: an arrival settles on it, and an exit leaves from it
   if (!frames) return null;
 
   const timing: KeyframeAnimationOptions = { duration, delay, easing: EASING, fill: 'backwards' };
-  const at = (frame: MaterialFrame): { offset?: number } => (typeof frame.offset === 'number' ? { offset: frame.offset } : {});
+  const at = (frame: PrismataMaterialFrame): { offset?: number } => (typeof frame.offset === 'number' ? { offset: frame.offset } : {});
   const running: Animation[] = [];
   if (recipe.tracks.bend || recipe.tracks.depth) {
     running.push(surface.element.animate(
