@@ -16,6 +16,7 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { cx } from '../../styles/cx.js';
 import { ChangeHighlight } from '../../feedback/ChangeHighlight.js';
+import { TrendGlyph } from '../../feedback/TrendGlyph.js';
 import styles from './TrendIndicator.module.scss';
 
 /** Which way it went. `flat` means no change; it does not mean a missing value. */
@@ -27,8 +28,6 @@ export interface TrendIndicatorProps extends HTMLAttributes<HTMLSpanElement> {
   children: ReactNode;
 }
 
-const ARROW: Record<TrendDirection, string> = { up: '↑', down: '↓', flat: '→' };
-
 export const TrendIndicator = forwardRef<HTMLSpanElement, TrendIndicatorProps>(
   function TrendIndicator({ direction, children, className, ...props }, ref) {
     return (
@@ -38,7 +37,7 @@ export const TrendIndicator = forwardRef<HTMLSpanElement, TrendIndicatorProps>(
         data-direction={direction}
         className={cx(styles['trend'], className)}
       >
-        <span aria-hidden="true" className={styles['arrow']}>{ARROW[direction]}</span>
+        <TrendGlyph direction={direction} size={16} />
         {children}
         <ChangeHighlight />
       </span>

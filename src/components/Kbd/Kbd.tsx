@@ -28,7 +28,7 @@ export const Kbd = forwardRef<HTMLElement, KbdProps>(function Kbd(
   ref,
 ) {
   return (
-    <kbd {...props} ref={ref} className={cx(styles['kbd'], 'pr-frost-haze', className)}>
+    <kbd {...props} ref={ref} className={cx(styles['kbd'], 'pr-resin', className)}>
       {name === undefined ? children : (
         <>
           <span aria-hidden="true">{children}</span>

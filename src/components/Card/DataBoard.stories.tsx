@@ -1,9 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
+import { Accordion } from '../Accordion/index.js';
+import { Avatar } from '../Avatar/index.js';
+import { DeltaBadge } from '../DeltaBadge/index.js';
 import { DescriptionList } from '../DescriptionList/index.js';
 import { KpiTile } from '../KpiTile/index.js';
+import { Kbd } from '../Kbd/index.js';
+import { List, ListItem } from '../List/index.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { StatCard } from '../StatCard/index.js';
 import { Statistic } from '../Statistic/index.js';
+import { TrendIndicator } from '../TrendIndicator/index.js';
 import { Card } from './index.js';
 
 const meta = {
@@ -25,6 +32,12 @@ const pairs = (empty = false): { id: string; term: string; value: string }[] => 
   { id: 'status', term: 'Status', value: empty ? '—' : 'In review' },
 ];
 
+const people = ['Ana Silva', 'Rui Costa', 'Joana Reis'];
+const rows = (isDisabled = false): { id: string; title: string; children: string; isDisabled?: boolean }[] => [
+  { id: 'shipping', title: 'Shipping', children: 'Orders ship within two working days, tracked to your door.', ...(isDisabled ? { isDisabled } : {}) },
+  { id: 'returns', title: 'Returns', children: 'Send it back within thirty days.' },
+];
+
 export const EveryState: Story = {
   name: 'Every state, as the board',
   render: () => (
@@ -33,8 +46,18 @@ export const EveryState: Story = {
         <Cell><Card><strong>Quarterly report</strong><p style={{ margin: 0 }}>Revenue grew across every region.</p></Card></Cell>
       </Row>
       <Row>
+        <Cell><List>{people.map((name, at) => <ListItem key={name} leading={<Avatar name={name} size="sm" />} onPress={() => {}} isSelected={at === 1}>{name}</ListItem>)}</List></Cell>
+        <Cell><List>{people.map((name) => <ListItem key={name} leading={<Avatar name={name} size="sm" />} trailing={<Glyph name="chevron-right" size={18} />}>{name}</ListItem>)}</List></Cell>
+        <Cell><List empty="No people yet">{[]}</List></Cell>
+      </Row>
+      <Row>
         <Cell><DescriptionList panelled items={pairs()} /></Cell>
         <Cell><DescriptionList panelled items={pairs(true)} /></Cell>
+      </Row>
+      <Row>
+        <Cell><Accordion items={rows()} /></Cell>
+        <Cell><Accordion defaultExpandedKeys={['shipping']} items={rows()} /></Cell>
+        <Cell><Accordion items={rows(true)} /></Cell>
       </Row>
       <Row>
         <Cell width={280}><Statistic panelled label="Revenue" value="€48.2k" /></Cell>
@@ -52,6 +75,11 @@ export const EveryState: Story = {
         <Cell width={280}><KpiTile label="Conversion" value="3.8%" target="Target 3.5%" attainment={1} attainmentLabel="on target" onTarget /></Cell>
         <Cell width={280}><KpiTile label="Conversion" value="3.8%" target="Target 3.5%" attainment={0.6} attainmentLabel="off target" onTarget={false} /></Cell>
         <Cell width={280}><KpiTile label="Conversion" value="3.8%" target="Target 3.5%" attainment={0} attainmentLabel="loading" loading /></Cell>
+      </Row>
+      <Row>
+        <span>Press <Kbd name="Command">⌘</Kbd> <Kbd>K</Kbd> to search</span>
+        <TrendIndicator direction="up">+12%</TrendIndicator><TrendIndicator direction="down">−8%</TrendIndicator><TrendIndicator direction="flat">0%</TrendIndicator>
+        <DeltaBadge value={0.042} format={{ style: 'percent', minimumFractionDigits: 1 }} /><DeltaBadge value={-0.031} format={{ style: 'percent', minimumFractionDigits: 1 }} /><DeltaBadge value={0} format={{ style: 'percent', minimumFractionDigits: 1 }} />
       </Row>
     </div>
   ),

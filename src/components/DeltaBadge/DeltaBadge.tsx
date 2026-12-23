@@ -15,6 +15,7 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { cx } from '../../styles/cx.js';
 import { ChangeHighlight } from '../../feedback/ChangeHighlight.js';
+import { TrendGlyph } from '../../feedback/TrendGlyph.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import styles from './DeltaBadge.module.scss';
 
@@ -54,8 +55,9 @@ export const DeltaBadge = forwardRef<HTMLSpanElement, DeltaBadgeProps>(function 
       {...props}
       ref={ref}
       data-state={state}
-      className={cx(styles['delta'], 'pr-haze', className)}
+      className={cx(styles['delta'], 'pr-resin-haze', className)}
     >
+      <TrendGlyph direction={state === 'positive' ? 'up' : state === 'negative' ? 'down' : 'flat'} size={12} />
       <span aria-hidden="true">{`${deltaSign(value)}${magnitude}`}</span>
       <ChangeHighlight />
       {/* Said in words, because a synthesiser may or may not expand "+" and
