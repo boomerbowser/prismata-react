@@ -15,8 +15,8 @@ importers:
         specifier: ^3.6.8
         version: 3.6.8
       '@prismata/core':
-        specifier: ^5.7.0
-        version: 5.7.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+        specifier: 5.8.0
+        version: 5.8.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       d3-geo:
         specifier: ^3.1.1
         version: 3.1.1
@@ -1868,6 +1868,9 @@ packages:
 
   '@prismata/core@5.7.0':
     resolution: {integrity: sha512-IVNeya/CRRhBP/ocvVFnnn6q3uIu5Qyq8j50EHHOOCBSZONe54dCwJfgK3liAl0n2WGNNgI3nw3LCX727s9l3Q==}
+
+  '@prismata/core@5.8.0':
+    resolution: {integrity: sha512-8ZRS2ugE7C6auqLaaaZCjgcSye+Jk/2OoiHoAgYt3in0FeVXYGJjh5UGvSif2JXC3hpB97VSXKg4WGXGTXF8UA==}
 
   '@react-types/shared@3.36.1':
     resolution: {integrity: sha512-AzsuD9OfxTOZMMvTRhlN3oHBwOmFN7tDh27LzqmHt4+uOgPhJT7ZM7/kVs/8/o0WxayMUIk3hBmCFRHv1FUoag==}
@@ -6360,6 +6363,14 @@ snapshots:
   '@polka/url@1.0.0-next.29': {}
 
   '@prismata/core@5.7.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+    dependencies:
+      gsap: 3.15.0
+      motion: 13.4.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+    transitivePeerDependencies:
+      - react
+      - react-dom
+
+  '@prismata/core@5.8.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
       gsap: 3.15.0
       motion: 13.4.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)

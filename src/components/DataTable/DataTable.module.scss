@@ -11,6 +11,9 @@
 /* Core sets no gutter, and a table whose rows arrive after it renders needs one. */
 .scroller { display: block; scrollbar-gutter: stable; }
 
+/* Inside core's frame, and the part of it that scrolls. */
+.resizable { overflow: auto; border-radius: $pr-overlay-tooltip-radius; } /* the frame's radius less the nest floor */
+
 .table { outline: none; }
 
 .column, .selectColumn, .cell, .selectCell { outline: none; }
@@ -43,28 +46,18 @@
  * It does not shift the column: the element is absolutely positioned inside a
  * header that is already `position: relative`.
  */
-.resizer {
-  position: absolute;
+/* Core draws the grip, and the line down the rows while it is held. Only the press area is
+ * this library's: core's is 16 wide and lies across the boundary.
+ */
+.resizer.resizer {
   inset-block: 0;
+  /* Inside its own column: past the edge, the next header's band covers half the grip. */
   inset-inline-end: 0;
   inline-size: $pr-action-min-target;
-  cursor: col-resize;
-  touch-action: none;
+  background-position: 100% 50%;
 }
-
-/* The grip: 2 wide and 20 high, 18 down, on the boundary the resizer reports (build.js
-   tableCell, resizable-table). */
-.resizer::before {
-  content: '';
-  position: absolute;
-  inset-block-start: 18px; /* prismata-allow-literal: the board's grip */
-  block-size: 20px; /* prismata-allow-literal: the board's grip */
-  inset-inline-end: 0;
-  inline-size: 2px;
-  border-radius: 1px;
-  background: var(--pr-outline);
-}
-.resizer:is([data-resizing], [data-hovered])::before { background: var(--pr-primary); }
+.resizer.resizer:dir(rtl) { background-position: 0 50%; }
+.resizer[data-hovered] { background-image: linear-gradient(var(--pr-primary), var(--pr-primary)); }
 
 .resizer[data-focus-visible] {
   outline: $pr-focus-core-width solid var(--pr-focus-core);
@@ -90,5 +83,5 @@
 .footer { display: flex; align-items: center; justify-content: space-between; gap: $pr-spacing-sm; }
 
 @media (forced-colors: active) {
-  .resizer::before { background: CanvasText; }
+  .resizer.resizer { background-image: linear-gradient(CanvasText, CanvasText); }
 }
