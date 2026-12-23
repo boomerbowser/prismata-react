@@ -20,6 +20,7 @@
 import { forwardRef, useEffect, useState, type ImgHTMLAttributes, type ReactNode } from 'react';
 import { useMotion } from '../../motion/useMotion.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
+import { StatusGlyph } from '../../feedback/StatusGlyph.js';
 import { cx } from '../../styles/cx.js';
 import styles from './Image.module.scss';
 
@@ -31,6 +32,8 @@ export interface ImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'a
   ratio?: number;
   /** Shown instead of the picture when it will not load. */
   fallback?: ReactNode;
+  /** Stand the picture in its Frost frame, as the board draws it. Turn it off for one that already sits in a frame, or runs to the edge. */
+  framed?: boolean;
   /** Clip the media to the content radius. */
   rounded?: boolean;
   /** `lazy` by default, so a picture off screen is not fetched until it is
@@ -41,7 +44,7 @@ export interface ImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'a
 type MediaState = 'loading' | 'loaded' | 'error';
 
 export const Image = forwardRef<HTMLImageElement, ImageProps>(function Image(
-  { src, alt, ratio, fallback, rounded = true, className, ...props },
+  { src, alt, ratio, fallback, rounded = true, framed = true, className, ...props },
   ref,
 ) {
   const [state, setState] = useState<MediaState>('loading');
@@ -51,15 +54,19 @@ export const Image = forwardRef<HTMLImageElement, ImageProps>(function Image(
      state over the next picture. */
   useEffect(() => { setState('loading'); }, [src]);
 
-  return (
+  const box = (
     <span
       ref={mergeRefs<HTMLSpanElement>(scope as never)}
       data-state={state}
-      className={cx('pr-haze flat sunken', styles['image'], rounded ? styles['rounded'] : undefined, className)}
+      {...(state === 'loading' ? { 'aria-busy': true } : {})}
+      className={cx(framed ? 'pr-haze raised' : 'pr-haze flat sunken', styles['image'], framed ? styles['inside'] : rounded ? styles['rounded'] : undefined, framed ? undefined : className)}
       style={ratio === undefined ? undefined : { aspectRatio: String(ratio) }}
     >
       {state === 'error' ? (
-        <span className={styles['fallback']}>{fallback}</span>
+        <span className={styles['fallback']}>
+          <span aria-hidden="true" className={styles['well']}><StatusGlyph status="danger" size={27} /></span>
+          {fallback}
+        </span>
       ) : (
         <img
           /* A picture below the fold waits until it is near the viewport, and
@@ -78,6 +85,8 @@ export const Image = forwardRef<HTMLImageElement, ImageProps>(function Image(
           onError={() => { setState('error'); }}
         />
       )}
+      {state === 'loading' ? <span aria-hidden="true" className={cx('pr-loading-ring', styles['ring'])} /> : null}
     </span>
   );
+  return framed ? <span data-state={state} className={cx('pr-frost', styles['frame'], className)}>{box}</span> : box;
 });

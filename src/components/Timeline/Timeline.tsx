@@ -13,12 +13,21 @@
  * circles by colour.
  */
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
+import { Glyph } from '../../icons/Glyph.js';
 import { cx } from '../../styles/cx.js';
 import { ListPresence, PresenceItem } from '../../motion/ListPresence.js';
 import styles from './Timeline.module.scss';
 
 /** The four states the catalogue lists. */
 export type TimelineStatus = 'complete' | 'current' | 'upcoming' | 'error';
+
+/* The board's marks: a check, a dot, an open ring and the alert (build.js timelineItems). */
+const MARK: Record<TimelineStatus, ReactNode> = {
+  complete: <Glyph name="check" size={18} />,
+  current: <span className={styles['dot']} />,
+  upcoming: <span className={styles['open']} />,
+  error: <Glyph name="alert" size={18} />,
+};
 
 export interface TimelineEvent {
   /** Stable across renders. */
@@ -29,7 +38,7 @@ export interface TimelineEvent {
   /** What else there is to say about it. */
   children?: ReactNode;
   status?: TimelineStatus;
-  /** What goes in the marker. A number, an initial, an icon. */
+  /** What goes in the marker, in place of its status's own mark. A number, an initial, an icon. */
   marker?: ReactNode;
   /**
    * The status in words, shown to everyone. Without it, three of the four states
@@ -64,7 +73,7 @@ export const Timeline = forwardRef<HTMLElement, TimelineProps>(function Timeline
               data-status={status}
               aria-current={status === 'current' ? 'step' : undefined}
             >
-              <span aria-hidden="true" className={cx('pr-resin flat', styles['marker'])}>{item.marker}</span>
+              <span aria-hidden="true" className={cx('pr-resin flat', styles['marker'])}>{item.marker ?? MARK[status]}</span>
               <span className={styles['body']}>
                 <span className={styles['title']}>{item.title}</span>
                 {item.statusLabel === undefined ? null : (

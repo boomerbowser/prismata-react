@@ -56,7 +56,7 @@ export const ImageList = forwardRef<HTMLElement, ImageListProps>(function ImageL
       {items.map((item) => {
         const tile = (
           <>
-            <Image src={item.src} alt={item.alt} ratio={ratio} className={styles['media']} />
+            <Image framed={false} src={item.src} alt={item.alt} ratio={ratio} className={styles['media']} />
             {item.caption === undefined ? null : (
               <span className={cx('pr-haze flush', styles['caption'])}>{item.caption}</span>
             )}

@@ -5,12 +5,15 @@ import { Avatar } from '../Avatar/index.js';
 import { DeltaBadge } from '../DeltaBadge/index.js';
 import { DescriptionList } from '../DescriptionList/index.js';
 import { KpiTile } from '../KpiTile/index.js';
+import { Image } from '../Image/index.js';
 import { Kbd } from '../Kbd/index.js';
 import { List, ListItem } from '../List/index.js';
 import { Glyph } from '../../icons/Glyph.js';
 import { StatCard } from '../StatCard/index.js';
 import { Statistic } from '../Statistic/index.js';
+import { Timeline, type TimelineStatus } from '../Timeline/index.js';
 import { TrendIndicator } from '../TrendIndicator/index.js';
+import { photos } from '../../../.storybook/fixtures/index.js';
 import { Card } from './index.js';
 
 const meta = {
@@ -30,6 +33,12 @@ const pairs = (empty = false): { id: string; term: string; value: string }[] => 
   { id: 'owner', term: 'Owner', value: empty ? '—' : 'Ana Silva' },
   { id: 'due', term: 'Due', value: empty ? '—' : '12 Dec' },
   { id: 'status', term: 'Status', value: empty ? '—' : 'In review' },
+];
+
+const events = (status: TimelineStatus): { id: string; title: string; meta: string; status: TimelineStatus }[] => [
+  { id: 'brief', title: 'Brief approved', meta: '2 Dec', status: 'complete' },
+  { id: 'review', title: 'Design review', meta: status === 'error' ? 'Blocked: assets missing' : '6 Dec', status },
+  { id: 'launch', title: 'Launch', meta: '12 Dec', status: 'upcoming' },
 ];
 
 const people = ['Ana Silva', 'Rui Costa', 'Joana Reis'];
@@ -54,6 +63,11 @@ export const EveryState: Story = {
         <Cell><DescriptionList panelled items={pairs()} /></Cell>
         <Cell><DescriptionList panelled items={pairs(true)} /></Cell>
       </Row>
+      <Row>
+        <Cell><Image src={photos.bay} alt="A calm bay below a clear sky" ratio={1.6} /></Cell>
+        <Cell><Image src="/missing.jpg" alt="Hills" ratio={1.6} fallback="Image unavailable" /></Cell>
+      </Row>
+      <Row>{(['complete', 'current', 'upcoming', 'error'] as const).map((status) => <Cell key={status} width={250}><Timeline label={`Launch, ${status}`} items={events(status)} /></Cell>)}</Row>
       <Row>
         <Cell><Accordion items={rows()} /></Cell>
         <Cell><Accordion defaultExpandedKeys={['shipping']} items={rows()} /></Cell>
