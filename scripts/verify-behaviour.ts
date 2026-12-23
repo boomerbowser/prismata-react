@@ -1673,10 +1673,20 @@ for (const [id, trigger, recipe] of ([
      and it is gone once the recipe has played. */
   const exit = recipe.replace(/-in$/, '-out');
   await page.waitForTimeout(700);
+  /* Watched on every frame from before the key, since a busy machine can pass any
+     one moment by. */
+  await page.evaluate((exit) => {
+    const seen = window as unknown as { leaving: number }; seen.leaving = 0;
+    const until = performance.now() + 2000;
+    const look = (): void => {
+      seen.leaving = Math.max(seen.leaving, document.querySelectorAll(`[data-exiting][data-pr-motion-name="${exit}"]`).length);
+      if (performance.now() < until) requestAnimationFrame(look);
+    };
+    look();
+  }, exit);
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(60);
-  const leaving = await page.evaluate((exit) => document.querySelectorAll<HTMLElement>(`[data-exiting][data-pr-motion-name="${exit}"]`).length, exit);
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(1600);
+  const leaving = await page.evaluate(() => (window as unknown as { leaving: number }).leaving);
   const left = await page.evaluate(() => document.querySelectorAll<HTMLElement>('[data-exiting]').length);
   record(
     `${exit} on ${id}: dismissed, the popover stays for its exit and then goes`,
