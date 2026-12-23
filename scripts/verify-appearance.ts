@@ -1447,7 +1447,7 @@ for (const [id, selector, what] of DISABLED) {
     // [surface, story, the component's element, the classes Prismata's recipe wears, what to press first]
     ['plastic', 'application-shell--shell', '[class*="_appShell_"]', 'pr-plastic'],
     ['frost', 'charts-chart-tooltip--default', '[class*="_tooltip_"]', 'pr-frost'],
-    ['haze', 'data-display-data-view--default', '[class*="_item_"]', 'pr-haze'],
+    ['haze', 'data-display-data-view--a-grid', '[class*="_item_"]', 'pr-haze'],
     ['resin haze', 'data-display-image-compare--default', '[class*="_grip_"]', 'pr-resin-haze'],
     ['resin-panel', 'overlays-floating-surfaces--window', '[class*="_window_"]', 'pr-resin panel'],
     ['control', 'actions-button--neutral', 'button[class*="_button_"]', 'pr-button'],
@@ -1469,7 +1469,7 @@ for (const [id, selector, what] of DISABLED) {
     ['haze inset', 'commerce-cart-summary--default', '[class*="_summary_"]', 'pr-haze inset'],
     ['frost outcome', 'feedback-empty-state--truly-empty', '[class*="_empty_"]', 'pr-frost'],
     ['haze flush', 'media-gallery--a-set', '[class*="_thumb_"]:not([aria-selected="true"])', 'pr-haze flush'],
-    ['haze raised, in a frame', 'data-display-image--default', '[class*="_image_"]', 'pr-haze raised'],
+    ['haze raised, in a frame', 'data-display-image--unavailable', '[class*="_image_"]', 'pr-haze raised'],
     /* The palette is a Resin frame, as a dialog is. The raised Haze plate is the
        highlighted row of a menu, held at the convex state on the overlays board. */
     ['palette frame', 'overlays-command-palette--palette', '[class*="_palette_"]', 'pr-dialog', 'button'],

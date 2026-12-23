@@ -30,6 +30,7 @@ const PAGES = Math.max(2, Math.min(6, cpus().length - 2));
 
 /* `module class | property | core class`, and why it stays. */
 const KNOWN = new Map<string, string>([
+  ['control[data-selected] .fill | color | pr-haze', 'the board: a chosen card takes the ink core gives a selected label (build.js cardCell)'],
   ['badge:not(.dot) | font-weight | pr-frost-haze', 'the board: a badge 32 high, its figure at 800 (build.js badgePill)'],
   ['badge:not(.dot) | padding-left | pr-frost-haze', 'the board: a badge 32 high, its figure at 800 (build.js badgePill)'],
   ['badge:not(.dot) | padding-right | pr-frost-haze', 'the board: a badge 32 high, its figure at 800 (build.js badgePill)'],

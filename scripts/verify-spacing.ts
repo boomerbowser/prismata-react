@@ -90,6 +90,9 @@ interface Drawn {
   density: Density | null;
   /* A tab strip, which wears the dock's material at its own measure. */
   strip: boolean;
+  /* A figure's pill, which the board draws closer than the small text floor: its words are
+     this far from the edge, and no closer. */
+  pill: number | null;
   selector: string; id: string; label: string; height: number;
   top: number; right: number; bottom: number; left: number; border: number; iconOnly: boolean;
   /* How far the outermost ink sits from the surface's outer edge, and whether it is
@@ -153,6 +156,8 @@ async function measure(page: Page, checks: { id: string; selector: string }[]): 
           coreDifference: samePadding ? 'bare core has the same padding' : null,
           density: pinned === 'compact' || pinned === 'comfortable' ? pinned : null,
           strip: element.matches('.pr-dock[role=tablist]'),
+          /* build.js badgePill has 8 either side of a count, and deltaBadgeCell 12 after a change. */
+          pill: element.matches('.count') ? 8 : element.matches('[class*="_delta_"]') ? 12 : null,
           selector, id, label: name || element.className.toString().slice(0, 40),
           height: box.height,
           top: px(style.paddingTop), right: px(style.paddingRight), bottom: px(style.paddingBottom), left: px(style.paddingLeft),
@@ -217,8 +222,9 @@ function judge(drawn: Drawn, density: Density): string[] {
     const at = ink[side];
     if (!named || !at) continue;
     const floor: FloorName = at.glyph ? 'edge' : named;
-    if (at.distance < table[floor] - 0.5) {
-      (at.glyph ? notes : found).push(`${at.glyph ? 'glyph' : 'text'} ${Math.round(at.distance * 10) / 10}px from the ${side} edge, under the ${label}${floor} floor ${table[floor]}px`);
+    const least = !at.glyph && drawn.pill !== null ? drawn.pill : table[floor];
+    if (at.distance < least - 0.5) {
+      (at.glyph ? notes : found).push(`${at.glyph ? 'glyph' : 'text'} ${Math.round(at.distance * 10) / 10}px from the ${side} edge, under the ${least === table[floor] ? `${label}${floor} floor` : 'board\'s measure'} ${least}px`);
     }
   }
   return found;
