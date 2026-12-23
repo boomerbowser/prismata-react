@@ -82,7 +82,7 @@ export const Horizontal: Story = {
   args: { axis: 'x', variant: 'resin', 'aria-label': 'Palettes' },
   render: (args) => (
     <ScrollArea {...only(args)}>
-      <div style={{ display: 'flex', gap: 'var(--pr-space)', width: 'max-content' }}>
+      <div style={{ display: 'flex', gap: 'var(--pr-space)', width: 'max-content', padding: 'var(--pr-space) var(--pr-space) var(--pr-spacing-2xl)' }}>
         {['Prism', 'Bloom', 'Harbor', 'Ion', 'Ember', 'Moss'].map((name) => (
           <Card key={name} aria-label={name} style={{ minWidth: '160px' }} /* prismata-allow-literal: story bound, so the row overflows */>{name}</Card>
         ))}

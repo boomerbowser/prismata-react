@@ -38,6 +38,9 @@ const meta = {
   },
 } satisfies Meta<typeof AppShell>;
 
+/* A region scrolls, so it cuts off a shadow that has no room. */
+const room = { padding: 'var(--pr-space) var(--pr-space) var(--pr-spacing-2xl)' };
+
 export default meta;
 type Story = StoryObj<typeof meta>;
 
@@ -91,9 +94,9 @@ export const Resizing: Story = {
         defaultSize={260}
         minSize={140}
         maxSize={520}
-        secondary={<Card aria-label="Rest">The rest of the view.</Card>}
+        secondary={<div style={room}><Card aria-label="Rest">The rest of the view.</Card></div>}
       >
-        <Card aria-label="Panel">Focus the handle and use the arrow keys.</Card>
+        <div style={room}><Card aria-label="Panel">Focus the handle and use the arrow keys.</Card></div>
       </Resizable>
     </div>
   ),
