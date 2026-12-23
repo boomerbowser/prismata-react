@@ -23,6 +23,8 @@
  * control plane.
  */
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
+import { Glyph } from '../../icons/Glyph.js';
+import { SkeletonBox } from '../Skeleton/Skeleton.js';
 import { cx } from '../../styles/cx.js';
 import { ListPresence, PresenceItem } from '../../motion/ListPresence.js';
 import { ChangeHighlight } from '../../feedback/ChangeHighlight.js';
@@ -96,7 +98,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps>(function Table(
       aria-label={label}
       className={cx(styles['shell'], 'pr-table-scroll', className)}
     >
-      <table className={styles['table']}>
+      <table className={cx('pr-table', styles['table'])}>
         {caption === undefined ? null : <caption className={styles['caption']}>{caption}</caption>}
         <thead>
           <tr>
@@ -122,7 +124,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps>(function Table(
                       {/* The arrow is decoration; `aria-sort` on the header is
                           what is announced, so reading both would say it twice. */}
                       <span aria-hidden="true" className={styles['arrow']} data-sorted={sorted}>
-                        {sorted === 'descending' ? '↓' : '↑'}
+                        <Glyph name="chevron" size={16} />
                       </span>
                     </button>
                   ) : column.header}
@@ -132,11 +134,16 @@ export const Table = forwardRef<HTMLDivElement, TableProps>(function Table(
           </tr>
         </thead>
         <tbody>
-          {isEmpty || loading ? (
-            <tr>
-              <td colSpan={columns.length} className={styles['notice']}>
-                {loading ? <span aria-hidden="true" className={cx('pr-haze flat sunken', styles['placeholder'])} /> : empty}
-              </td>
+          {loading ? [0, 1, 2].map((line) => (
+            /* The board's loading table: three rows of bones, one in each column. */
+            <tr key={line} aria-hidden="true" className={styles['still']}>
+              {columns.map((column) => (
+                <td key={column.id}><span className="pr-skeleton" style={{ display: 'block' }}><SkeletonBox className={cx('pr-skeleton-item', styles['bone'])} /></span></td>
+              ))}
+            </tr>
+          )) : isEmpty ? (
+            <tr className={styles['still']}>
+              <td colSpan={columns.length} className={styles['notice']}>{empty}</td>
             </tr>
           ) : (
             /* A row added after the table first rendered arrives with `list-in`;
@@ -144,7 +151,7 @@ export const Table = forwardRef<HTMLDivElement, TableProps>(function Table(
                whose value changes is washed with `highlight`. */
             <ListPresence>
             {rows.map((row) => (
-            <PresenceItem as="tr" key={row.id} data-selected={row.isSelected ? '' : undefined}>
+            <PresenceItem as="tr" key={row.id} data-selected={row.isSelected ? '' : undefined} data-prismata-state={row.isSelected ? 'selected' : undefined}>
               {columns.map((column, index) => {
                 const content = row.cells[column.id];
                 /* The first cell names its row, which is what lets a reader
@@ -152,12 +159,11 @@ export const Table = forwardRef<HTMLDivElement, TableProps>(function Table(
                 if (index === 0) {
                   return (
                     <th key={column.id} scope="row" data-align={column.align ?? 'start'}>
-                      {row.header ?? content}
-                      <ChangeHighlight />
+                      <span className={styles['cell']}>{row.header ?? content}<ChangeHighlight /></span>
                     </th>
                   );
                 }
-                return <td key={column.id} data-align={column.align ?? 'start'}>{content}<ChangeHighlight /></td>;
+                return <td key={column.id} data-align={column.align ?? 'start'}><span className={styles['cell']}>{content}<ChangeHighlight /></span></td>;
               })}
             </PresenceItem>
             ))}

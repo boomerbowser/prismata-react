@@ -114,7 +114,7 @@ export const DataTable = forwardRef<HTMLDivElement, DataTableProps>(function Dat
   const table = (
     <AriaTable
       aria-label={label}
-      className={cx(styles['table'])}
+      className={cx('pr-table', styles['table'])}
       selectionMode={selectionMode}
       {...(selectedKeys === undefined ? {} : { selectedKeys })}
       {...(defaultSelectedKeys === undefined ? {} : { defaultSelectedKeys })}

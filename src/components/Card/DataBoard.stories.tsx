@@ -8,12 +8,15 @@ import { DeltaBadge } from '../DeltaBadge/index.js';
 import { DescriptionList } from '../DescriptionList/index.js';
 import { KpiTile } from '../KpiTile/index.js';
 import { Image } from '../Image/index.js';
+import { DataTable } from '../DataTable/index.js';
 import { Kbd } from '../Kbd/index.js';
 import { List, ListItem } from '../List/index.js';
 import { Glyph } from '../../icons/Glyph.js';
 import { Spoiler } from '../Spoiler/index.js';
 import { StatCard } from '../StatCard/index.js';
 import { Statistic } from '../Statistic/index.js';
+import { ResizableTable } from '../ResizableTable/index.js';
+import { Table } from '../Table/index.js';
 import { Timeline, type TimelineStatus } from '../Timeline/index.js';
 import { TrendIndicator } from '../TrendIndicator/index.js';
 import { photos } from '../../../.storybook/fixtures/index.js';
@@ -44,6 +47,8 @@ const events = (status: TimelineStatus): { id: string; title: string; meta: stri
   { id: 'launch', title: 'Launch', meta: '12 Dec', status: 'upcoming' },
 ];
 
+const columns = [{ id: 'report', header: 'Report' }, { id: 'owner', header: 'Owner' }, { id: 'status', header: 'Status' }];
+const reports = [['summary', 'Summary', 'Ana', 'Live'], ['plan', 'Plan', 'Rui', 'Draft'], ['budget', 'Budget', 'Joana', 'Live']].map(([id = '', report, owner, status]) => ({ id, cells: { report, owner, status } }));
 const launch = 'The launch moved to Friday so the copy can be checked once more and the assets exported at every size. Ana signs it off on Thursday.';
 const slides = ['Atlas launch', 'Orbit', 'Nova'].map((name, at) => ({ id: name, label: name, content: <div style={{ textAlign: 'center' }}><strong>{name}</strong><br />{`Slide ${at + 1} of 3`}</div> }));
 
@@ -59,6 +64,15 @@ export const EveryState: Story = {
     <div style={{ display: 'grid', gap: 40 }}>
       <Row>
         <Cell><Card><strong>Quarterly report</strong><p style={{ margin: 0 }}>Revenue grew across every region.</p></Card></Cell>
+      </Row>
+      <Row>
+        <Cell width={360}><Table label="Reports" columns={columns} rows={reports} /></Cell>
+        <Cell width={360}><Table label="Reports, one chosen" columns={columns} rows={reports.map((row, at) => ({ ...row, isSelected: at === 1 }))} /></Cell>
+        <Cell width={360}><Table label="No reports" columns={columns} rows={[]} empty="No reports yet" /></Cell>
+        <Cell width={360}><Table label="Reports, loading" columns={columns} rows={[]} loading /></Cell>
+        <Cell width={360}><Table label="Reports, sorted" columns={columns.map((column) => ({ ...column, sortable: true }))} rows={reports} sort={{ column: 'report', direction: 'descending' }} onSortChange={() => {}} /></Cell>
+        <Cell width={420}><DataTable label="Reports to choose from" columns={columns} rows={reports.map((row) => ({ ...row, name: String(row.cells.report) }))} selectionMode="multiple" defaultSelectedKeys={new Set(['plan'])} /></Cell>
+        <Cell width={360}><ResizableTable label="Reports to widen" columns={columns} rows={reports.map((row) => ({ ...row, name: String(row.cells.report) }))} /></Cell>
       </Row>
       <Row>
         <Cell><List>{people.map((name, at) => <ListItem key={name} leading={<Avatar name={name} />} onPress={() => {}} isSelected={at === 1}>{name}</ListItem>)}</List></Cell>
