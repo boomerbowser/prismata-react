@@ -12,18 +12,31 @@
 .field { @include field.field; }
 .label { @include field.label; }
 .row { display: flex; align-items: center; gap: $pr-spacing-sm; }
-.symbols { display: flex; }
+.symbols { display: flex; gap: 10px; } /* prismata-allow-literal: the board's gap between stars (build.js ratingCell) */
 
 .symbol {
   display: flex;
   align-items: center;
   justify-content: center;
-  inline-size: $pr-action-min-target;
-  block-size: $pr-action-min-target;
-  color: var(--pr-edge);
+  /* The board's star is the glyph itself with 10 between, so the 44 target is a
+     hit area behind it and does not spread the stars. */
+  position: relative;
+  inline-size: $pr-icon-action;
+  block-size: $pr-icon-action;
+  /* The board's unfilled symbol: muted at 35% (build.js ratingCell). */
+  color: color-mix(in srgb, var(--pr-muted) 35%, transparent); /* prismata-allow-literal: the board's 35% */
   cursor: pointer;
 }
 
+.symbol::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  translate: -50% -50%;
+  inline-size: calc(#{$pr-icon-action} + 10px); /* prismata-allow-literal: reaches the pitch without overlapping the next star's target */
+  block-size: $pr-action-min-target;
+}
 .symbol svg { inline-size: $pr-icon-action; block-size: $pr-icon-action; fill: currentColor; stroke: none; }
 
 .symbol[data-selected], .filled { color: var(--pr-primary); }

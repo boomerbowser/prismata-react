@@ -21,8 +21,6 @@
 import {
   forwardRef, useEffect, useId, useRef, type HTMLAttributes, type ReactNode,
 } from 'react';
-import { arcPath } from '../../charts/Radial.js';
-import { chartGeometry } from '../../theme/chartGeometry.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { cx } from '../../styles/cx.js';
@@ -43,8 +41,6 @@ export interface SemiCircleProgressProps extends Omit<HTMLAttributes<HTMLDivElem
 
 /* d3's arc measures from twelve o'clock clockwise, so a half that opens
    downwards runs from a quarter turn behind to a quarter turn ahead. */
-const START = -Math.PI / 2;
-const SWEEP = Math.PI;
 
 const clamp = (value: number, min: number, max: number): number => (
   Math.min(max, Math.max(min, value))
@@ -61,9 +57,6 @@ export const SemiCircleProgress = forwardRef<HTMLDivElement, SemiCircleProgressP
     const at = determinate ? clamp(value, min, max) : min;
     const fraction = max > min ? (at - min) / (max - min) : 0;
     const said = valueLabel ?? (determinate ? `${Math.round(fraction * 100)}%` : busyLabel);
-
-    const stroke = chartGeometry.ringStroke;
-    const radius = size / 2;
 
     const previous = useRef<number | undefined>(undefined);
     useEffect(() => {
@@ -85,24 +78,12 @@ export const SemiCircleProgress = forwardRef<HTMLDivElement, SemiCircleProgressP
           {...(determinate
             ? { 'aria-valuenow': at, 'aria-valuemin': min, 'aria-valuemax': max, 'aria-valuetext': said }
             : { 'aria-valuetext': said })}
-          className={styles['plot']}
-          style={{ inlineSize: `${size}px`, blockSize: `${radius}px` }}
+          /* Core's `.pr-progress-ring.half`: the upper half of the ring, on Haze's
+             colour, with the reading under the arc's crown. */
+          className="pr-progress-ring half"
+          style={{ '--pr-progress-value': `${fraction * 100}%`, '--pr-progress-ring-size': `${size}px` } as React.CSSProperties}
         >
-          <svg
-            className={styles['canvas']}
-            width={size}
-            height={radius}
-            viewBox={`0 0 ${size} ${radius}`}
-            aria-hidden="true"
-          >
-            <g transform={`translate(${radius},${radius})`}>
-              <path className={styles['track']} d={arcPath(radius, stroke, START, START + SWEEP)} />
-              <path
-                className={styles['arc']}
-                d={arcPath(radius, stroke, START, START + SWEEP * (determinate ? fraction : 1))}
-              />
-            </g>
-          </svg>
+          <span className={styles['centre']}>{said}</span>
         </div>
         {/* "Beside it", in the catalogue's words, so the value is rendered on the
             screen as well as announced. */}
@@ -110,7 +91,6 @@ export const SemiCircleProgress = forwardRef<HTMLDivElement, SemiCircleProgressP
           <span className={cx(styles['label'], hideLabel && styles['hidden'])} id={`${id}-label`}>
             {label}
           </span>
-          <span className={styles['value']}>{said}</span>
         </p>
       </div>
     );

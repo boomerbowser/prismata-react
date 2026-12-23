@@ -26,6 +26,8 @@ import {
 } from 'react';
 import { useMotion } from '../../motion/useMotion.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
+import { Glyph, type GlyphName } from '../../icons/Glyph.js';
+import { StatusGlyph } from '../../feedback/StatusGlyph.js';
 import { cx } from '../../styles/cx.js';
 import styles from './EmptyState.module.scss';
 
@@ -43,10 +45,17 @@ export interface EmptyStateProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
   illustration?: ReactNode;
 }
 
+const GLYPH: Partial<Record<string, GlyphName>> = {
+  empty: 'folder',
+  'no-results': 'search',
+};
+
 export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(function EmptyState({
   state, title, children, actions, illustration, className, ...props
 }, ref): ReactNode {
   const id = useId();
+  /* A fault is a signal state: the danger symbol in its well. */
+  const status = state === 'error' || state === 'unauthorised' ? 'danger' : null;
   const [scope, play] = useMotion();
   const settled = useRef(false);
 
@@ -62,13 +71,21 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(function E
       role="region"
       aria-labelledby={`${id}-title`}
       data-state={state}
-      className={cx('pr-haze inset', styles['empty'], className)}
+      data-status={status}
+      className={cx('pr-frost', styles['empty'], className)}
     >
-      {illustration ? (
-        <div aria-hidden="true" className={styles['illustration']}>{illustration}</div>
-      ) : null}
-      <p className={styles['title']} id={`${id}-title`}>{title}</p>
-      {children ? <div className={styles['body']}>{children}</div> : null}
+      <div className={cx('pr-haze raised', styles['fill'])}>
+        {/* The board draws a glyph above the title: a folder for nothing here, a
+            magnifier for nothing found, and the danger symbol in its well for a
+            fault. A caller's illustration replaces it. */}
+        <div aria-hidden="true" className={styles['illustration']}>
+          {illustration ?? (status
+            ? <span className={styles['well']}><StatusGlyph status={status} size={27} /></span>
+            : <Glyph name={GLYPH[state] ?? 'folder'} size={36} />)}
+        </div>
+        <p className={styles['title']} id={`${id}-title`}>{title}</p>
+        {children ? <div className={styles['body']}>{children}</div> : null}
+      </div>
       {actions ? <div className={styles['actions']}>{actions}</div> : null}
     </div>
   );

@@ -32,9 +32,9 @@ import {
   forwardRef, useEffect, useId, useRef, type HTMLAttributes, type ReactNode,
 } from 'react';
 import { useMotion } from '../../motion/useMotion.js';
-import { useContinuous } from '../../motion/useContinuous.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { cx } from '../../styles/cx.js';
+import { Glyph } from '../../icons/Glyph.js';
 import styles from './Progress.module.scss';
 
 /** The states the catalogue lists past the two the value itself expresses. */
@@ -74,11 +74,6 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(function Progr
   const at = determinate ? clamp(value, min, max) : min;
   const fraction = max > min ? (at - min) / (max - min) : 0;
   const said = valueLabel ?? (determinate ? `${Math.round(fraction * 100)}%` : busyLabel);
-  /* Prismata's `activity-travel` while the work is pending and cannot be measured.
-     Paused or failed work is not pending. The recipe moves the element by its own
-     width, so it plays on a runner as wide as the track, carrying the segment.
-     Played on the segment itself, a 40% bar would cross only 80% of the way. */
-  const runner = useContinuous('activity-travel', !determinate && state === 'at-rest');
 
   /* The settle is marked after the value has been applied, and only when it
      actually changed. A recipe played on mount would be ambient movement, which
@@ -91,6 +86,11 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(function Progr
     if (moved) play('progress-change');
   }, [at, determinate, play]);
 
+  /* Core draws the groove, the fill and the indeterminate segment (`.pr-progress`),
+     reading the share from `--pr-progress-value`. A finished bar is the success
+     signal and a failed one the danger signal, as the board draws them, with the
+     signal's glyph beside the words (R-30). Paused is the quiet family. */
+  const signal = state === 'error' ? 'danger' : determinate && at >= max ? 'success' : undefined;
   return (
     <div
       {...props}
@@ -101,7 +101,6 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(function Progr
     >
       <div className={cx(styles['header'], hideLabel && styles['hidden'])}>
         <span className={styles['label']} id={`${id}-label`}>{label}</span>
-        <span className={styles['value']}>{said}</span>
       </div>
       <div
         role="progressbar"
@@ -114,16 +113,14 @@ export const Progress = forwardRef<HTMLDivElement, ProgressProps>(function Progr
         {...(determinate
           ? { 'aria-valuenow': at, 'aria-valuemin': min, 'aria-valuemax': max, 'aria-valuetext': said }
           : { 'aria-valuetext': said })}
-        className={styles['track']}
-      >
-        {determinate ? (
-          <div className={styles['fill']} style={{ inlineSize: `${fraction * 100}%` }} />
-        ) : (
-          <div ref={runner as never} className={styles['runner']}>
-            <div className={styles['fill']} />
-          </div>
-        )}
-      </div>
+        className="pr-progress"
+        {...(signal ? { 'data-prismata-signal': signal } : {})}
+        style={{ '--pr-progress-value': `${fraction * 100}%` } as React.CSSProperties}
+      />
+      <p className={styles['value']} {...(signal ? { 'data-prismata-signal': signal } : {})}>
+        {signal === 'success' ? <Glyph name="check" size={18} /> : signal === 'danger' ? <Glyph name="close" size={18} /> : null}
+        <span>{said}</span>
+      </p>
     </div>
   );
 });

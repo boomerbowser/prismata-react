@@ -1,25 +1,16 @@
 @use '../../styles/tokens' as *;
-@use '../../charts/svg' as chart;
 
+/* The half ring is core's `.pr-progress-ring.half`: its track is Haze's fill and
+   its arc runs from nine o'clock. This lays out the reading in its crown and the
+   name under it. */
 .semi { display: inline-flex; flex-direction: column; align-items: center; gap: $pr-spacing-xs; }
 
-.plot { position: relative; }
-
-.canvas {
-  @include chart.chart-canvas;
-
-  position: absolute;
-  inset: 0;
+.centre {
+  align-self: end;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--pr-text);
 }
-
-/* The catalogue calls the track Haze. Haze is a feathered paint layer (a
-   backdrop filter behind a fill), and an SVG path has no layer to put behind
-   it. The track takes Haze's reading ground instead of its recipe: the same
-   `--pr-surface-alt` the linear track uses, which is what Haze composites to
-   over Prismata's own foundation. Do not add a `--pr-haze-fill`. Prismata
-   publishes no such property. */
-.track { fill: var(--pr-surface-alt); }
-.arc { fill: var(--pr-primary); }
 
 .readout {
   display: flex;
@@ -30,7 +21,6 @@
 }
 
 .label { color: var(--pr-text); }
-.value { color: var(--pr-muted); font-variant-numeric: tabular-nums; }
 
 .hidden {
   position: absolute;
@@ -39,14 +29,4 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-/* Indeterminate is the whole arc at reduced strength: the work is in flight and
-   the position is unknown. Nothing travels, because a segment sliding along a
-   half circle and jumping back reads as a value that reset. */
-.semi:not([data-determinate]) .arc { opacity: 0.45; }
-
-@media (forced-colors: active) {
-  .track { fill: Canvas; stroke: CanvasText; stroke-width: 1px; }
-  .arc { fill: Highlight; }
 }

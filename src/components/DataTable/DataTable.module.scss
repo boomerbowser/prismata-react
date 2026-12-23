@@ -151,44 +151,6 @@ $resizer-width: 12px; /* prismata-allow-literal: the grip's visual inset from th
 
 .checkbox { display: inline-flex; cursor: pointer; }
 
-.box {
-  /* Prismata's `.pr-choice`, the Resin box, with the well inside it that
-     `Checkbox` draws: outlined in the primary, then filled with the mark. */
-  display: inline-grid;
-  place-items: center;
-  inline-size: $pr-choice-box-size;
-  block-size: $pr-choice-box-size;
-  border-radius: $pr-choice-box-radius;
-}
-
-.well {
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  inline-size: calc(#{$pr-choice-box-size} * 0.54);
-  block-size: calc(#{$pr-choice-box-size} * 0.54);
-  border: 2px solid var(--pr-primary);
-  border-radius: 4px; /* prismata-allow-literal: core's native checkbox well radius */
-  background: var(--pr-surface);
-  color: transparent;
-}
-
-.well svg { inline-size: 80%; block-size: 80%; }
-
-.checkbox:is([data-selected], [data-indeterminate]) .well {
-  inline-size: calc(#{$pr-choice-box-size} * 0.69);
-  block-size: calc(#{$pr-choice-box-size} * 0.69);
-  border: 0;
-  background: var(--pr-primary);
-  color: var(--pr-on-primary);
-}
-
-.checkbox[data-focus-visible] .box {
-  outline: $pr-focus-core-width solid var(--pr-focus-core);
-  outline-offset: $pr-focus-core-offset;
-  box-shadow: var(--pr-focus-ring);
-}
-
 .empty {
   padding: var(--pr-space);
   text-align: center;
@@ -205,7 +167,5 @@ $resizer-width: 12px; /* prismata-allow-literal: the grip's visual inset from th
   /* Selection is a Highlight ring, never a fill: Chromium's text backplate
      erases a filled row's words. */
   .row[data-selected] :is(td, th) { background: Canvas; color: CanvasText; outline: 2px solid Highlight; }
-  .well { background: Canvas; color: Canvas; border-color: CanvasText; }
-  .checkbox:is([data-selected], [data-indeterminate]) .well { background: Highlight; color: HighlightText; }
   .resizer::before { background: CanvasText; opacity: 1; }
 }

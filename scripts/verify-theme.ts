@@ -35,7 +35,7 @@ const ORIGIN = process.env['STORYBOOK_ORIGIN'] ?? 'http://127.0.0.1:6006';
    column count or a tree row's depth. Keep this in step with the same list in
    `published-properties.test.tsx`; a property in one list and not the other
    needs checking. */
-const LOCAL = /^--pr-(angle|arc|arc-from|aspect|progress|fraction|strength|strength-colour|clamp-lines|fill-start|fill-size|cell-min|cell-span|cell-span-sm|cell-span-md|grid-columns|grid-gap|masonry-columns|masonry-columns-md|masonry-gap|container-max|shell-sidebar|app-bar-size|stack-gap|toolbar-gap|overflow-gap|text-size|text-leading|text-tracking|title-size|title-leading|title-tracking|watermark-image|watermark-opacity|watermark-size|scroll-fade-start|scroll-fade-end|tree-level|toc-level|media-aspect|media-fit|media-transport|keyboard-inset|picked|swatch|carousel-gap|carousel-padding|block-gap|block-padding)$/;
+const LOCAL = /^--pr-(angle|sweep|tour-cut|tour-hole|arc|arc-from|aspect|progress|fraction|strength|strength-colour|clamp-lines|fill-start|fill-size|cell-min|cell-span|cell-span-sm|cell-span-md|grid-columns|grid-gap|masonry-columns|masonry-columns-md|masonry-gap|container-max|shell-sidebar|app-bar-size|stack-gap|toolbar-gap|overflow-gap|text-size|text-leading|text-tracking|title-size|title-leading|title-tracking|watermark-image|watermark-opacity|watermark-size|scroll-fade-start|scroll-fade-end|tree-level|toc-level|media-aspect|media-fit|media-transport|keyboard-inset|picked|swatch|carousel-gap|carousel-padding|block-gap|block-padding)$/;
 
 function stylesheetsUnder(directory: string): string[] {
   const found: string[] = [];
@@ -131,10 +131,12 @@ for (const [palette, mode] of themes) {
     const scrim = surface?.closest<HTMLElement>('[class*="scrim"]')?.querySelector<HTMLElement>(':scope > [data-pr-wash]');
     const filterOf = (el: Element | null | undefined, pseudo?: string): string => (el ? getComputedStyle(el, pseudo).backdropFilter : 'no element');
     return {
-      resin: filterOf(field),
+      /* The palette is a Resin frame (`.pr-dialog`, the filter on its ::before)
+         holding a dipped Haze well, whose diffusion is a `filter` on its own ::before. */
+      resin: filterOf(surface, '::before'),
       /* Core 4.0 paints an overlay on its ::before, the element itself carrying none. */
       overlay: filterOf(scrim, '::before'),
-      haze: surface ? getComputedStyle(surface, '::before').filter : 'no element',
+      haze: field ? getComputedStyle(field, '::before').filter : 'no element',
     };
   });
 

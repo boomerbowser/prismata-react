@@ -30,6 +30,9 @@
 import { cloneElement, useId, type HTMLAttributes, type ReactElement, type ReactNode } from 'react';
 import { cx } from '../../styles/cx.js';
 import { usePresenceMotion } from '../../motion/ListPresence.js';
+import { ErrorText } from '../FormField/Message.js';
+import { Glyph } from '../../icons/Glyph.js';
+import messageStyles from './Message.module.scss';
 import styles from './FormField.module.scss';
 import { useDistributedErrors } from './useDistributedErrors.js';
 
@@ -100,7 +103,7 @@ export function FormField({
       {/* A live region, so a message that appears after submission is announced
           rather than only drawn. Errors are text with a mark, never colour. */}
       {validation.message ? (
-        <span id={errorId} role="alert" className={cx(styles['error'])}>{validation.message}</span>
+        <ErrorText id={errorId} role="alert">{validation.message}</ErrorText>
       ) : null}
     </div>
   );
@@ -129,7 +132,7 @@ export function Fieldset({
       {...props}
       disabled={isDisabled}
       {...(description ? { 'aria-describedby': descriptionId } : {})}
-      className={cx(styles['fieldset'], panelled ? styles['panelled'] : undefined, className)}
+      className={cx(styles['fieldset'], panelled ? cx('pr-frost', styles['panelled']) : undefined, className)}
     >
       <legend className={cx(styles['legend'])}>{legend}</legend>
       {description ? (
@@ -156,9 +159,10 @@ export function HelperText({ isError = false, className, children, ...props }: H
       ref={presence as never}
       {...props}
       {...(isError ? { role: 'alert' } : {})}
-      className={cx(isError ? styles['error'] : styles['description'], className)}
+      className={cx(isError ? cx(messageStyles['message'], messageStyles['signal']) : styles['description'], className)}
     >
-      {children}
+      {isError ? <Glyph name="alert" /> : null}
+      {isError ? <span>{children}</span> : children}
     </span>
   );
 }

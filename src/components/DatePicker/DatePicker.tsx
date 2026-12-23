@@ -22,28 +22,27 @@
  * due" and "which year were you born" are different questions and need
  * different affordances.
  */
-import type { ReactNode } from 'react';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { CalendarDate, Time } from '@internationalized/date';
 import {
   DateField, DateInput as AriaDateInput, DateSegment,
   TimeField,
   DatePicker as AriaDatePicker, DateRangePicker as AriaDateRangePicker,
   Calendar, RangeCalendar,
-  Label, Button,  Dialog, Text, FieldError,
-  type DateValue,
+  Label, Button,  Dialog, Text, useLocale, ListBox, ListBoxItem, DatePickerStateContext, type DateValue,
 } from 'react-aria-components';
 import { CalendarBody } from '../Calendar/CalendarBody.js';
+import { Glyph } from '../../icons/Glyph.js';
+import type { PrismataStateFamily } from '../../theme/state.js';
 import { cx } from '../../styles/cx.js';
 import { ArrivingPopover } from '../../overlays/ArrivingPopover.js';
 import { declaredInvalid } from '../FormField/useInvalidMotion.js';
 import { FieldGroupShell } from '../FormField/FieldShell.js';
+import { ErrorMessage } from '../FormField/Message.js';
+import { CellPicker, type PickerCell } from './CellPicker.js';
+import { DrawnScroll } from '../ScrollArea/DrawnScroll.js';
+import { OptionContent, optionClass } from '../FormField/OptionRow.js';
 import styles from './DatePicker.module.scss';
-
-const CalendarIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <rect x="3" y="5" width="18" height="16" rx="3" />
-    <path d="M3 10h18M8 3v4M16 3v4" />
-  </svg>
-);
 
 
 interface FieldExtras {
@@ -55,6 +54,8 @@ interface FieldExtras {
   name?: string;
   isRequired?: boolean;
   className?: string;
+  /** Draws a state family on purpose, where no DOM state says it (R4-2). */
+  state?: PrismataStateFamily;
 }
 
 const segments = (
@@ -76,7 +77,7 @@ export interface DateInputProps extends FieldExtras {
 
 /** A date typed in segments, with no calendar. For a date somebody already knows. */
 export function DateInput({
-  label, description, errorMessage, className, ...props
+  label, description, errorMessage, className, state, ...props
 }: DateInputProps): React.JSX.Element {
   return (
     <DateField {...props} {...declaredInvalid(props.isInvalid, errorMessage)} className={cx(styles['field'], className)}>
@@ -85,11 +86,13 @@ export function DateInput({
       <Label className={cx(styles['label'])}>{label}</Label>
       {/* The validity React Aria resolved, not the one the caller declared, so a
           server's rejection moves the field exactly as a local rule would. */}
-      <FieldGroupShell isInvalid={isInvalid} className={cx(styles['shell'], 'pr-field-shell block')}>
+      <FieldGroupShell isInvalid={isInvalid} {...(state ? { state } : {})} className={cx(styles['shell'], 'pr-field-shell block')}>
         {segments}
+        {/* The board's date field carries the calendar glyph in its well. Here it is a mark, not a control: a picker is the one that opens. */}
+        <span aria-hidden="true" className={cx(styles['trigger'], styles['mark'])}><Glyph name="calendar" /></span>
       </FieldGroupShell>
       {description ? <Text slot="description" className={cx(styles['description'])}>{description}</Text> : null}
-      <FieldError className={cx(styles['error'])}>{errorMessage}</FieldError>
+      <ErrorMessage>{errorMessage}</ErrorMessage>
       </>
       )}
     </DateField>
@@ -105,7 +108,7 @@ export interface TimeInputProps extends FieldExtras {
 
 /** A time in segments. The hour cycle follows the locale unless a product says. */
 export function TimeInput({
-  label, description, errorMessage, className, ...props
+  label, description, errorMessage, className, state, ...props
 }: TimeInputProps): React.JSX.Element {
   return (
     <TimeField
@@ -118,15 +121,63 @@ export function TimeInput({
       <Label className={cx(styles['label'])}>{label}</Label>
       {/* The validity React Aria resolved, so the field marks itself and moves
           whatever the source of the error. */}
-      <FieldGroupShell isInvalid={isInvalid} className={cx(styles['shell'], 'pr-field-shell block')}>{segments}</FieldGroupShell>
+      <FieldGroupShell isInvalid={isInvalid} {...(state ? { state } : {})} className={cx(styles['shell'], 'pr-field-shell block')}>{segments}</FieldGroupShell>
       {description ? <Text slot="description" className={cx(styles['description'])}>{description}</Text> : null}
-      <FieldError className={cx(styles['error'])}>{errorMessage}</FieldError>
+      <ErrorMessage>{errorMessage}</ErrorMessage>
       </>
       )}
     </TimeField>
   );
 }
 
+
+/* The times a date and time picker offers beside its calendar: a list of rows,
+   the chosen one checked, as a select's list is. */
+function TimeList(): React.JSX.Element {
+  const state = useContext(DatePickerStateContext);
+  const { locale } = useLocale();
+  const shown = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' });
+  const times = Array.from({ length: 48 }, (_, i) => new Time(Math.floor(i / 2), (i % 2) * 30));
+  const key = (t: Time): string => `${pad(t.hour)}:${pad(t.minute)}`;
+  const current = state?.timeValue ?? null;
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => { list.current?.querySelector<HTMLElement>('[data-selected]')?.scrollIntoView({ block: 'nearest' }); }, []);
+  return (
+    <DrawnScroll maxBlockSize="200px" /* prismata-allow-literal: the time list shows four rows */>
+      {(viewport) => (
+        <ListBox
+          ref={list}
+          aria-label="Time"
+          selectionMode="single"
+          disallowEmptySelection
+          selectedKeys={current ? [key(new Time(current.hour, current.minute))] : []}
+          onSelectionChange={(keys) => {
+            const [picked] = [...keys] as string[];
+            if (!picked) return;
+            const [h, m] = picked.split(':').map(Number) as [number, number];
+            state?.setTimeValue(new Time(h, m));
+          }}
+          className={cx(viewport.className, styles['times'])}
+        >
+          {times.map((t) => (
+            <ListBoxItem
+              key={key(t)}
+              id={key(t)}
+              textValue={shown.format(new Date(2000, 0, 1, t.hour, t.minute))}
+              className={(rowState) => optionClass(styles['time'], rowState)}
+            >
+              {({ isSelected }) => (
+                <OptionContent isSelected={isSelected} checkClassName={styles['timeCheck']}>
+                  {shown.format(new Date(2000, 0, 1, t.hour, t.minute))}
+                </OptionContent>
+              )}
+            </ListBoxItem>
+          ))}
+        </ListBox>
+      )}
+    </DrawnScroll>
+  );
+}
 
 export interface DatePickerProps extends DateInputProps {
   /** Reject dates the product cannot accept, such as a booked day or a weekend. */
@@ -135,8 +186,8 @@ export interface DatePickerProps extends DateInputProps {
 
 /** A segmented field with a calendar beside it. Both routes reach the same value. */
 export function DatePicker({
-  label, description, errorMessage, className, isDateUnavailable, ...props
-}: DatePickerProps): React.JSX.Element {
+  label, description, errorMessage, className, state, isDateUnavailable, withTimes = false, ...props
+}: DatePickerProps & { withTimes?: boolean }): React.JSX.Element {
   return (
     <AriaDatePicker {...props} {...declaredInvalid(props.isInvalid, errorMessage)} className={cx(styles['field'], className)}>
       {({ isInvalid }) => (
@@ -144,17 +195,18 @@ export function DatePicker({
       <Label className={cx(styles['label'])}>{label}</Label>
       {/* The validity React Aria resolved, not the one the caller declared, so a
           server's rejection moves the field exactly as a local rule would. */}
-      <FieldGroupShell isInvalid={isInvalid} className={cx(styles['shell'], 'pr-field-shell block')}>
+      <FieldGroupShell isInvalid={isInvalid} {...(state ? { state } : {})} className={cx(styles['shell'], 'pr-field-shell block')}>
         {segments}
-        <Button className={cx(styles['trigger'], 'pr-bare')}>{CalendarIcon}</Button>
+        <Button className={cx(styles['trigger'], 'pr-bare')}><Glyph name="calendar" /></Button>
       </FieldGroupShell>
       {description ? <Text slot="description" className={cx(styles['description'])}>{description}</Text> : null}
-      <FieldError className={cx(styles['error'])}>{errorMessage}</FieldError>
-      <ArrivingPopover recipe="menu-in" exit="menu-out" className={cx(styles['popover'], 'pr-frost reading')}>
+      <ErrorMessage>{errorMessage}</ErrorMessage>
+      <ArrivingPopover recipe="menu-in" exit="menu-out" className={cx(styles['popover'], 'pr-frost')}>
         <Dialog>
-          <Calendar {...(isDateUnavailable ? { isDateUnavailable } : {})}>
+          <Calendar className={cx('pr-resin', styles['band'])} {...(isDateUnavailable ? { isDateUnavailable } : {})}>
             <CalendarBody />
           </Calendar>
+          {withTimes ? <TimeList /> : null}
         </Dialog>
       </ArrivingPopover>
       </>
@@ -184,7 +236,7 @@ export interface DateRangePickerProps extends Omit<FieldExtras, 'name'> {
 
 /** Two dates bounding a span. Each end is its own set of segments and its own name. */
 export function DateRangePicker({
-  label, description, errorMessage, className, isDateUnavailable, ...props
+  label, description, errorMessage, className, state, isDateUnavailable, ...props
 }: DateRangePickerProps): React.JSX.Element {
   return (
     <AriaDateRangePicker {...props} {...declaredInvalid(props.isInvalid, errorMessage)} className={cx(styles['field'], className)}>
@@ -193,7 +245,7 @@ export function DateRangePicker({
       <Label className={cx(styles['label'])}>{label}</Label>
       {/* The validity React Aria resolved, not the one the caller declared, so a
           server's rejection moves the field exactly as a local rule would. */}
-      <FieldGroupShell isInvalid={isInvalid} className={cx(styles['shell'], 'pr-field-shell block')}>
+      <FieldGroupShell isInvalid={isInvalid} {...(state ? { state } : {})} className={cx(styles['shell'], 'pr-field-shell block')}>
         <AriaDateInput slot="start" className={cx(styles['segments'])}>
           {(segment) => <DateSegment segment={segment} className={cx(styles['segment'])} />}
         </AriaDateInput>
@@ -201,13 +253,13 @@ export function DateRangePicker({
         <AriaDateInput slot="end" className={cx(styles['segments'])}>
           {(segment) => <DateSegment segment={segment} className={cx(styles['segment'])} />}
         </AriaDateInput>
-        <Button className={cx(styles['trigger'], 'pr-bare')}>{CalendarIcon}</Button>
+        <Button className={cx(styles['trigger'], 'pr-bare')}><Glyph name="calendar" /></Button>
       </FieldGroupShell>
       {description ? <Text slot="description" className={cx(styles['description'])}>{description}</Text> : null}
-      <FieldError className={cx(styles['error'])}>{errorMessage}</FieldError>
-      <ArrivingPopover recipe="menu-in" exit="menu-out" className={cx(styles['popover'], 'pr-frost reading')}>
+      <ErrorMessage>{errorMessage}</ErrorMessage>
+      <ArrivingPopover recipe="menu-in" exit="menu-out" className={cx(styles['popover'], 'pr-frost')}>
         <Dialog>
-          <RangeCalendar {...(isDateUnavailable ? { isDateUnavailable } : {})}>
+          <RangeCalendar className={cx('pr-resin', styles['band'])} {...(isDateUnavailable ? { isDateUnavailable } : {})}>
             <CalendarBody />
           </RangeCalendar>
         </Dialog>
@@ -222,30 +274,138 @@ export type DateTimePickerProps = DatePickerProps;
 
 /** A date and a time in one field. Granularity is what makes it one component. */
 export function DateTimePicker({ granularity = 'minute', ...props }: DateTimePickerProps): React.JSX.Element {
-  return <DatePicker {...props} granularity={granularity} />;
+  return <DatePicker {...props} granularity={granularity} withTimes />;
 }
 
 export type MonthPickerProps = Omit<DateInputProps, 'granularity'>;
 
+/* A value held here when the caller does not control it. */
+function useHeld<T>(controlled: T | undefined, initial: T): [T, (next: T) => void] {
+  const [held, setHeld] = useState<T>(initial);
+  return [controlled !== undefined ? controlled : held, setHeld];
+}
+
+const pad = (n: number): string => String(n).padStart(2, '0');
+
 /**
- * A month and a year: the same field without the day segment. "Which month
- * does this bill cover" is a different question from "which day", and offering
- * a day to answer it invites a wrong answer.
+ * A month and a year, as the board draws it: a Frost panel with the year at the
+ * head and the twelve months as Haze cells. "Which month does this bill cover"
+ * is a different question from "which day", and a calendar would invite a wrong
+ * answer. The value is the first of the month.
  */
-export function MonthPicker(props: MonthPickerProps): React.JSX.Element {
-  return <DateInput {...props} />;
+export function MonthPicker({
+  value, defaultValue, onChange, minValue, maxValue, isDisabled, isInvalid, ...rest
+}: MonthPickerProps): React.JSX.Element {
+  const { locale } = useLocale();
+  const [current, setCurrent] = useHeld<DateValue | null>(value, defaultValue ?? null);
+  const [year, setYear] = useState(current?.year ?? new Date().getFullYear());
+  const names = new Intl.DateTimeFormat(locale, { month: 'short' });
+  const cells = Array.from({ length: 12 }, (_, i): PickerCell => {
+    const first = new CalendarDate(year, i + 1, 1);
+    const last = first.add({ months: 1 }).subtract({ days: 1 });
+    const out = (minValue !== undefined && last.compare(minValue) < 0) || (maxValue !== undefined && first.compare(maxValue) > 0);
+    return { key: String(i + 1), label: names.format(new Date(year, i, 1)), isDisabled: out };
+  });
+  return (
+    <CellPicker
+      {...rest}
+      {...(isDisabled ? { isDisabled } : {})}
+      {...(isInvalid ? { isInvalid } : {})}
+      heading={String(year)}
+      previousLabel="Previous year"
+      nextLabel="Next year"
+      onPrevious={() => setYear(year - 1)}
+      onNext={() => setYear(year + 1)}
+      cells={cells}
+      selectedKey={current && current.year === year ? String(current.month) : null}
+      onSelect={(key) => {
+        const next = new CalendarDate(year, Number(key), 1);
+        setCurrent(next);
+        onChange?.(next);
+      }}
+    />
+  );
 }
 
 export type YearPickerProps = MonthPickerProps;
 
-/** A year alone. For a birth year, an expiry, an archive. */
-export function YearPicker(props: YearPickerProps): React.JSX.Element {
-  return <DateInput {...props} />;
+/** A year alone, twelve to a page. For a birth year, an expiry, an archive. The value is the first of January. */
+export function YearPicker({
+  value, defaultValue, onChange, minValue, maxValue, isDisabled, isInvalid, ...rest
+}: YearPickerProps): React.JSX.Element {
+  const [current, setCurrent] = useHeld<DateValue | null>(value, defaultValue ?? null);
+  const base = current?.year ?? new Date().getFullYear();
+  const [start, setStart] = useState(base - (base % 12));
+  const cells = Array.from({ length: 12 }, (_, i): PickerCell => {
+    const y = start + i;
+    const out = (minValue !== undefined && y < minValue.year) || (maxValue !== undefined && y > maxValue.year);
+    return { key: String(y), label: String(y), isDisabled: out };
+  });
+  return (
+    <CellPicker
+      {...rest}
+      {...(isDisabled ? { isDisabled } : {})}
+      {...(isInvalid ? { isInvalid } : {})}
+      wide
+      heading={`${start}\u2013${start + 11}`}
+      previousLabel="Previous years"
+      nextLabel="Next years"
+      onPrevious={() => setStart(start - 12)}
+      onNext={() => setStart(start + 12)}
+      cells={cells}
+      selectedKey={current ? String(current.year) : null}
+      onSelect={(key) => {
+        const next = new CalendarDate(Number(key), 1, 1);
+        setCurrent(next);
+        onChange?.(next);
+      }}
+    />
+  );
 }
 
-export type DigitalClockProps = TimeInputProps;
+export interface DigitalClockProps extends TimeInputProps {
+  value?: Time | null;
+  defaultValue?: Time | null;
+  onChange?: (value: Time) => void;
+  /** Minutes between the times offered. */
+  minuteStep?: 5 | 10 | 15 | 20 | 30 | 60;
+}
 
-/** A time, to the minute. The same field named for what it is usually for. */
-export function DigitalClock(props: DigitalClockProps): React.JSX.Element {
-  return <TimeInput {...props} granularity="minute" />;
+/** A time, as a list of Haze cells to the minute step, with a drawn scrollbar past a few rows. */
+export function DigitalClock({
+  value, defaultValue, onChange, minuteStep = 30, hourCycle = 24, isDisabled, isInvalid,
+  granularity: _granularity, label, description, errorMessage, name, isRequired, className, state,
+}: DigitalClockProps): React.JSX.Element {
+  const { locale } = useLocale();
+  const [current, setCurrent] = useHeld<Time | null>(value, defaultValue ?? null);
+  const shown = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', hour12: hourCycle === 12 });
+  const cells: PickerCell[] = [];
+  for (let m = 0; m < 24 * 60; m += minuteStep) {
+    const at = new Time(Math.floor(m / 60), m % 60);
+    cells.push({ key: `${pad(at.hour)}:${pad(at.minute)}`, label: hourCycle === 12 ? shown.format(new Date(2000, 0, 1, at.hour, at.minute)) : `${pad(at.hour)}:${pad(at.minute)}` });
+  }
+  return (
+    <CellPicker
+      label={label}
+      {...(description ? { description } : {})}
+      {...(errorMessage ? { errorMessage } : {})}
+      {...(name ? { name } : {})}
+      {...(isRequired ? { isRequired } : {})}
+      {...(isDisabled ? { isDisabled } : {})}
+      {...(isInvalid ? { isInvalid } : {})}
+      {...(className ? { className } : {})}
+      {...(state ? { state } : {})}
+      wide
+      heading="Time"
+      maxBlockSize="240px" // prismata-allow-literal: the clock list shows four rows (build.js cellsCell)
+      cells={cells}
+      selectedKey={current ? `${pad(current.hour)}:${pad(current.minute)}` : null}
+      onSelect={(key) => {
+        const [h, m] = key.split(':').map(Number) as [number, number];
+        const next = new Time(h, m);
+        setCurrent(next);
+        onChange?.(next);
+      }}
+    />
+  );
 }

@@ -5,50 +5,98 @@
 
 .field { @include field.field; }
 .label { @include field.label; }
+.field > button { align-self: start; }
 
+.error { color: var(--pr-danger-ink); font-size: var(--pr-text-caption-size); }
+
+/* "No file chosen" sits 4 in from the button's edge, muted (build.js fileCell). */
+.note { padding-inline: 4px; color: var(--pr-muted); font-size: var(--pr-text-caption-size); } /* prismata-allow-literal: the board's note inset (build.js fileCell) */
+
+/* The zone's message is its own button, so the well reads as one target. */
+.browse {
+  min-block-size: $pr-action-min-target;
+  padding-inline: var(--pr-floor-edge);
+  border: 0;
+  border-radius: 999px; /* prismata-allow-literal: a pill, for its focus ring */
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.browse[data-focus-visible] {
+  outline: $pr-focus-core-width solid var(--pr-focus-core);
+  outline-offset: $pr-focus-core-offset;
+}
+.browse[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
+.rejected { color: var(--pr-danger-ink); font-size: var(--pr-text-caption-size); font-weight: 600; }
+
+/* Rejected and accepting zones and their rows take the signal's surface and ink
+   (build.js dropCell, fileRow). */
+.zone[data-prismata-signal='danger'] .well { background: var(--pr-danger-surface); color: var(--pr-danger-ink); }
+/* The fill is Haze's own layer, so the signal takes its place there. */
+.file[data-prismata-signal='danger'] { color: var(--pr-danger-ink); }
+.file[data-prismata-signal='success'] { color: var(--pr-success-ink); }
+.file[data-prismata-signal='danger']::before { background: var(--pr-danger-surface); }
+.file[data-prismata-signal='success']::before { background: var(--pr-success-surface); }
+.file[data-prismata-signal] .fileSize { color: inherit; }
+.field[data-disabled] { opacity: $pr-action-disabled-opacity; }
+
+/* A drop zone is a Resin shell holding a dashed, dipped well (build.js
+   dropCell). The dashed edge marks the well as a target and not a surface. */
 .zone {
+  display: block;
+  padding: var(--pr-floor-nest);
+  border-radius: calc(var(--pr-radius) - 7px + var(--pr-floor-nest)); /* prismata-allow-literal: the well's radius, content radius less 7, and the nest */
+}
+.well {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: $pr-spacing-sm;
-  min-block-size: calc(#{$pr-action-min-target} * 3);
-  padding: var(--pr-space);
-  /* A drop zone is the one place Prismata uses a dashed edge. It marks the
-     boundary as a target and not a surface. */
-  border: 2px dashed var(--pr-edge);
-  border-radius: var(--pr-radius);
-  color: var(--pr-muted);
+  gap: var(--pr-floor-gap);
+  min-block-size: 120px; /* prismata-allow-literal: the board's drop zone (inputGeometry.dropzone.minH) */
+  padding: var(--pr-floor-nest) var(--pr-floor-text-edge);
+  border: 2px dashed var(--pr-edge); /* prismata-allow-literal: the dashed edge of the well */
+  border-radius: calc(var(--pr-radius) - 7px); /* prismata-allow-literal: core's well radius */
+  background: var(--pr-haze-fill);
+  box-shadow: var(--pr-shadow-dipped);
+  color: var(--pr-text);
+  font-size: var(--pr-text-caption-size);
+  font-weight: 600;
   text-align: center;
 }
+.well svg { margin: 0; }
 
-.zone[data-drop-target] {
-  border-color: var(--pr-primary);
-  border-style: solid;
-  background: var(--pr-primary-soft);
-  color: var(--pr-on-primary-soft);
-}
+/* Accepting a drop: the well takes the primary-soft fill (the board's convex). */
+.zone[data-drop-target] .well { background: var(--pr-primary-soft); color: var(--pr-on-primary-soft); }
 
 .zone[data-focus-visible] {
   outline: $pr-focus-core-width solid var(--pr-focus-core);
   outline-offset: $pr-focus-core-offset;
 }
 
-.zone svg { inline-size: $pr-icon-action; block-size: $pr-icon-action; }
-
-.files { display: flex; flex-direction: column; gap: $pr-spacing-2xs; margin: 0; padding: 0; list-style: none; }
+/* The files are a Resin frame of Haze rows (build.js fileRow): the rows 16
+   inside the frame, the name 24 in, the glyph 16 from the row's edge. */
+.files {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pr-floor-gap);
+  margin: 0;
+  padding: var(--pr-floor-nest);
+  border-radius: calc(var(--pr-radius) - 7px + var(--pr-floor-nest)); /* prismata-allow-literal: the well's radius and the nest */
+  list-style: none;
+}
 
 .file {
   display: flex;
   align-items: center;
-  gap: $pr-spacing-sm;
-  min-block-size: $pr-action-min-target;
-  padding-inline: $pr-spacing-sm;
-  border: 1px solid var(--pr-edge);
-  border-radius: var(--pr-radius);
-  background: var(--pr-surface-alt);
+  gap: var(--pr-floor-gap);
+  min-block-size: 52px; /* prismata-allow-literal: the board's file row (build.js fileRow rh) */
+  padding-inline: var(--pr-floor-text-edge) var(--pr-floor-edge);
+  border-radius: calc(var(--pr-radius) - 7px); /* prismata-allow-literal: core's well radius */
 }
 
+.ring { flex: none; }
 .fileName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fileSize { color: var(--pr-muted); font-size: var(--pr-text-caption-size); font-variant-numeric: tabular-nums; }
 
@@ -58,7 +106,8 @@
   flex: 1;
   block-size: $pr-slider-track-height;
   border-radius: $pr-slider-track-height;
-  background: var(--pr-surface);
+  background: var(--pr-primary-soft);
+  box-shadow: var(--pr-shadow-dipped);
   overflow: hidden;
 }
 
@@ -84,14 +133,13 @@
 }
 
 .remove:hover { color: var(--pr-text); background: var(--pr-surface); }
-.remove svg { inline-size: $pr-icon-size; block-size: $pr-icon-size; }
+.remove svg { inline-size: 20px; block-size: 20px; margin: 0; } /* prismata-allow-literal: the board's close glyph (fileRow) */
 
-.description, .error { @include field.message; }
+.description { @include field.message; }
 .description { color: var(--pr-muted); }
-.error { color: var(--pr-danger-ink); font-weight: 700; }
 
 @media (forced-colors: active) {
-  .zone { border-color: CanvasText; }
-  .zone[data-drop-target] { border-color: Highlight; background: Canvas; }
+  .well { border-color: CanvasText; }
+  .zone[data-drop-target] .well { border-color: Highlight; background: Canvas; }
   .progressFill { background: Highlight; }
 }

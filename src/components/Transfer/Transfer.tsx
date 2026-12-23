@@ -19,10 +19,12 @@
  */
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ListBox, ListBoxItem, type Selection } from 'react-aria-components';
+import { DrawnScroll } from '../ScrollArea/DrawnScroll.js';
 import { cx } from '../../styles/cx.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { Arrival } from '../../motion/Arrival.js';
 import { Button } from '../Button/Button.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import styles from './Transfer.module.scss';
 
@@ -105,6 +107,9 @@ export function Transfer({
     setTargetSelection(new Set());
   };
 
+  /* Picks in the target, and none in the source, send the action the other way. */
+  const back = keysOf(targetSelection, selected).length > 0 && keysOf(sourceSelection, available).length === 0;
+
   const panel = (
     heading: string,
     headingId: string,
@@ -112,7 +117,7 @@ export function Transfer({
     selection: Selection,
     onSelectionChange: (next: Selection) => void,
   ) => (
-    <div className={cx('pr-haze', styles['panel'])}>
+    <div className={cx('pr-resin', styles['panel'])}>
       <div className={cx(styles['panelHead'])}>
         {/* The name is the heading alone. Pointing at the whole row would make
             the list's name "Available 3", which changes every time an item
@@ -120,6 +125,8 @@ export function Transfer({
         <span id={headingId}>{heading}</span>
         <span className={cx(styles['panelCount'])}>{pool.length}</span>
       </div>
+      <DrawnScroll maxBlockSize="40vh">
+      {(viewport) => (
       <ListBox
         aria-labelledby={headingId}
         selectionMode="multiple"
@@ -127,15 +134,17 @@ export function Transfer({
         onSelectionChange={onSelectionChange}
         disabledKeys={pool.filter((item) => item.isDisabled).map((item) => item.value)}
         items={pool}
-        className={cx(styles['list'], 'pr-scroll-frost')}
+        className={cx(viewport.className, styles['list'])}
         renderEmptyState={() => <div className={cx(styles['empty'])}>{emptyMessage}</div>}
       >
         {(item: TransferItem) => (
-          <ListBoxItem id={item.value} textValue={item.label} className={cx(styles['item'])}>
+          <ListBoxItem id={item.value} textValue={item.label} className={cx('pr-haze', styles['item'])}>
             <ItemLabel arriving={isNew(headingId, item.value)}>{item.label}</ItemLabel>
           </ListBoxItem>
         )}
       </ListBox>
+      )}
+      </DrawnScroll>
     </div>
   );
 
@@ -144,21 +153,15 @@ export function Transfer({
       {panel(sourceLabel, sourceId, available, sourceSelection, setSourceSelection)}
       {/* Named controls instead of a drag, so every input method reaches them. */}
       <div className={cx(styles['controls'])}>
+        {/* The board draws one round move action. It carries what is chosen: the
+            source's picks go in, and picks in the target come back out. */}
         <Button
-          variant="quiet"
           isDisabled={isDisabled}
-          onPress={() => move('in')}
-          aria-label={`Move to ${targetLabel}`}
+          iconOnly
+          onPress={() => move(back ? 'out' : 'in')}
+          aria-label={`Move to ${back ? sourceLabel : targetLabel}`}
         >
-          →
-        </Button>
-        <Button
-          variant="quiet"
-          isDisabled={isDisabled}
-          onPress={() => move('out')}
-          aria-label={`Move to ${sourceLabel}`}
-        >
-          ←
+          <Glyph name={back ? 'chevron-left' : 'chevron-right'} size={18} />
         </Button>
       </div>
       {panel(targetLabel, targetId, selected, targetSelection, setTargetSelection)}

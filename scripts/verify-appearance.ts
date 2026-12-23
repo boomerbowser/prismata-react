@@ -656,47 +656,34 @@ for (const [id, selector, what] of DISABLED) {
  * frozen at two fifths of the track reads as forty per cent, a measurement
  * nobody took, so the rule fills the track instead, and this checks that rule. */
 {
-  await open('feedback-ring-progress--indeterminate', '#storybook-root svg path');
-  const escapes = [];
-  for (let sample = 0; sample < 6; sample += 1) {
-    escapes.push(await page.evaluate(() => {
-      const svg = document.querySelector<HTMLElement>('#storybook-root svg')!;
-      const paths = [...svg.querySelectorAll<HTMLElement>('path')];
-      const arc = paths[paths.length - 1]!.getBoundingClientRect();
-      const box = svg.getBoundingClientRect();
-      return Math.max(box.x - arc.x, box.y - arc.y, arc.right - box.right, arc.bottom - box.bottom);
-    }));
-    await page.waitForTimeout(140);
-  }
-  const worst = Math.round(Math.max(...escapes));
-  record(
-    'a turning arc stays inside the ring it is drawn on',
-    worst <= 2,
-    `the arc leaves the canvas by ${worst}px at its worst. An arc that orbits its own ring `
-    + 'is a transform-origin resolved against the SVG viewport instead of the user space the '
-    + 'arc was drawn in',
-  );
-
+  /* The ring and the bar are core's now (`.pr-progress-ring`, `.pr-progress`), and
+     so are the turning arc and the still segment under reduced motion (the
+     baseline holds a 40% segment centred). What this component owns is that it
+     hands an unknown length to core: no value, and core's class on the element. */
   const motion = await browser.newContext({
     viewport: { width: 1280, height: 900 },
     reducedMotion: 'reduce',
   });
   const still = await motion.newPage();
-  await still.goto(story('feedback-progress--indeterminate'), { waitUntil: 'networkidle' });
-  await still.waitForSelector('#storybook-root [role="progressbar"]');
-  const filled = await still.evaluate(() => {
-    const bar = document.querySelector<HTMLElement>('#storybook-root [role="progressbar"]')!;
-    const fill = bar?.firstElementChild;
-    if (!bar || !fill) return null;
-    return fill.getBoundingClientRect().width / bar.getBoundingClientRect().width;
-  });
-  record(
-    'a bar that has stopped moving does not read as a number',
-    filled !== null && filled > 0.95,
-    `the indeterminate fill covers ${Math.round((filled ?? 0) * 100)}% of the track under `
-    + 'prefers-reduced-motion: reduce. A travelling segment frozen part-way along reports a '
-    + 'measurement nobody took',
-  );
+  for (const [what, id, cls] of [
+    ['ring', 'feedback-ring-progress--indeterminate', 'pr-progress-ring'],
+    ['bar', 'feedback-progress--indeterminate', 'pr-progress'],
+  ] as const) {
+    await still.goto(story(id), { waitUntil: 'networkidle' });
+    await still.waitForSelector(`#storybook-root [role="progressbar"].${cls}`);
+    const seen = await still.evaluate(() => {
+      const el = document.querySelector<HTMLElement>('#storybook-root [role="progressbar"]')!;
+      return {
+        value: el.getAttribute('aria-valuenow'),
+        moving: el.getAnimations({ subtree: true }).some((one) => one.playState === 'running'),
+      };
+    });
+    record(
+      `an indeterminate ${what} is core's and holds still under reduced motion`,
+      seen.value === null && !seen.moving,
+      `saw ${JSON.stringify(seen)}; the element carries no value and nothing on it runs`,
+    );
+  }
   await motion.close();
 }
 
@@ -1199,31 +1186,44 @@ for (const [id, selector, what] of DISABLED) {
 
 /* ------------------------------------------ the switch is Prismata's switch
  *
- * Prismata 2.2.0 styles the native switch (`input[type=checkbox][role=switch]`)
- * by element, and React Aria keeps its input visually hidden, so this library
- * cannot wear the recipe and restates it on its own track and thumb. A
- * restatement is a second copy that can drift. So a native switch in the same
- * state is planted beside the library's, in both states, and the track and
- * thumb must agree on every material property. Prismata's "on" is primary-soft
- * with a 22px primary thumb.
+ * The baseline draws the switch (build.js switchCell) as the choice box at the
+ * track's size and the pill radius, with the well 3px inside and the tint when
+ * on, and a thumb that is the track's height less 8, 4px in from the edge. Core
+ * publishes the box as `.pr-choice`, and React Aria keeps its input visually
+ * hidden, so the library wears that class on its own track. A native switch
+ * (`input[type=checkbox][role=switch]`, 2.2.0) still draws core's older
+ * primary-soft track with a 22px thumb, and where it disagrees with the
+ * baseline the baseline wins (c1y4), so the track is held to a `.pr-choice` at
+ * the track's size and the pill radius, planted beside it in both states, and
+ * the thumb to the baseline's measures.
  */
 {
   await open('inputs-choice-and-range--choices', '#storybook-root [class*="track"]');
   const compare = () => page.evaluate(() => {
     const track = document.querySelector<HTMLElement>('#storybook-root [class*="track"]')!;
     const on = track.closest<HTMLElement>('[data-selected]') !== null;
-    const native = document.createElement('input');
-    native.type = 'checkbox'; native.setAttribute('role', 'switch'); native.checked = on;
-    track.parentElement!.append(native);
+    const own = getComputedStyle(track);
+    const planted = document.createElement('span');
+    planted.className = 'pr-choice';
+    planted.setAttribute('aria-checked', String(on));
+    planted.style.width = own.width;
+    planted.style.height = own.height;
+    planted.style.setProperty('--pr-choice-box-radius', `${parseFloat(own.height) / 2}px`);
+    track.parentElement!.append(planted);
     const thumb = track.querySelector<HTMLElement>('[class*="thumb"]')!;
     const differs = [];
     for (const k of ['backgroundColor', 'backgroundImage', 'borderTopColor', 'borderTopWidth', 'boxShadow', 'backdropFilter', 'borderTopLeftRadius']) {
-      if (getComputedStyle(track)[k as 'color'] !== getComputedStyle(native)[k as 'color']) differs.push(`track ${k}`);
+      if (getComputedStyle(track)[k as 'color'] !== getComputedStyle(planted)[k as 'color']) differs.push(`track ${k}`);
     }
-    for (const k of ['width', 'height', 'backgroundColor', 'boxShadow', 'insetBlockStart', 'insetInlineStart']) {
-      if (getComputedStyle(thumb)[k as 'color'] !== getComputedStyle(native, '::after')[k as 'color']) differs.push(`thumb ${k}`);
+    for (const k of ['::before']) {
+      for (const j of ['backgroundColor', 'boxShadow', 'borderTopLeftRadius']) {
+        if (getComputedStyle(track, k)[j as 'color'] !== getComputedStyle(planted, k)[j as 'color']) differs.push(`track well ${j}`);
+      }
     }
-    native.remove();
+    const t = getComputedStyle(thumb), height = parseFloat(own.height);
+    if (parseFloat(t.width) !== height - 8 || parseFloat(t.height) !== height - 8) differs.push(`thumb size ${t.width} (baseline ${height - 8}px)`);
+    if (t.insetBlockStart !== '4px' || t.insetInlineStart !== '4px') differs.push('thumb inset (baseline 4px)');
+    planted.remove();
     return { on, differs };
   });
   const first = await compare();
@@ -1232,9 +1232,9 @@ for (const [id, selector, what] of DISABLED) {
   const second = await compare();
   for (const seen of [first, second]) {
     record(
-      `the switch ${seen.on ? 'on' : 'off'} is Prismata's native switch ${seen.on ? 'on' : 'off'}`,
+      `the switch ${seen.on ? 'on' : 'off'} is the baseline's switch ${seen.on ? 'on' : 'off'}`,
       seen.differs.length === 0,
-      `differs on ${seen.differs.join(', ')}. The track and thumb restate Prismata's native switch because React Aria hides its input; a restatement that drifts is a second design`,
+      `differs on ${seen.differs.join(', ')}. The track wears core's choice box and the thumb is the baseline's; a restatement that drifts is a second design`,
     );
   }
   record('both states of the switch were measured', first.on !== second.on, 'the click did not change the switch, so only one state was compared');
@@ -1263,7 +1263,10 @@ for (const [id, selector, what] of DISABLED) {
   for (const id of FIELD_STORIES) {
     await open(id, '#storybook-root [class*="_field_"]');
     const seen = await page.evaluate(() => {
-      const shells = [...document.querySelectorAll<HTMLElement>('#storybook-root [class*="_shell_"], #storybook-root [class*="_well_"]')]
+      /* A shell is a field's `.pr-field-shell`, or the element a component names
+         a shell or a well, except a well that sits inside a shell (a chip well). */
+      const shells = [...new Set(document.querySelectorAll<HTMLElement>('#storybook-root [class*="_shell_"], #storybook-root [class*="_well_"], #storybook-root .pr-field-shell'))]
+        .filter((el) => !el.parentElement?.classList.contains('pr-field-shell'))
         .filter((el) => el.querySelector<HTMLElement>('input, select, textarea, button') !== null || el.tagName === 'BUTTON')
         .filter((el) => el.closest<HTMLElement>('table, [role=grid]') === null);
       const out = [];
@@ -1271,10 +1274,25 @@ for (const [id, selector, what] of DISABLED) {
         const planted = document.createElement('div');
         planted.className = 'pr-field-shell';
         planted.append(document.createElement('input'));
+        /* Core grows the well around a glyph (50, or 52 for a calendar), keyed on
+           the sprite's `<use href>`, which React's inline glyphs do not carry. */
+        const GROWS = ['search', 'eye', 'eye-off', 'minus', 'plus', 'calendar'];
+        const grows = [...shell.querySelectorAll<SVGElement>('svg[data-pr-glyph]')].map((g) => g.getAttribute('data-pr-glyph')!).find((n) => GROWS.includes(n));
+        if (grows) {
+          const mark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          mark.setAttribute('aria-hidden', 'true');
+          const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+          use.setAttribute('href', `#${grows}`);
+          mark.append(use);
+          planted.append(mark);
+        }
         shell.parentElement!.append(planted);
         const a = getComputedStyle(shell), b = getComputedStyle(planted);
         const invalid = shell.matches('[data-invalid], [data-invalid] *');
-        const props = ['backgroundColor', 'backdropFilter', 'borderTopWidth', 'borderTopLeftRadius', 'paddingTop', 'paddingLeft'];
+        /* A search field is a pill on the board (build.js fieldCell), so its radius is its own. */
+        const pill = shell.querySelector('input[type=search]') !== null;
+        const props = ['backgroundColor', 'backdropFilter', 'borderTopWidth', 'paddingTop', 'paddingLeft'];
+        if (!pill) props.push('borderTopLeftRadius');
         if (!invalid) props.push('borderTopColor');
         const differs = props.filter((k) => a[k as 'color'] !== b[k as 'color']).map((k) => `${k} ${a[k as 'color']} (Prismata ${b[k as 'color']})`);
         for (const k of ['backgroundColor', 'filter', 'inset']) {
@@ -1321,7 +1339,9 @@ for (const [id, selector, what] of DISABLED) {
     /* The board draws a tab strip slimmer than the dock (52px, a 40px face), so its
        material and ink are the dock's and its measures are its own. */
     ['navigation-tabs-and-breadcrumbs--tab-strip', '[role=tablist]', '[role=tab]', ['color', 'fontWeight']],
-    ['navigation-tabs-and-breadcrumbs--the-same-strip-with-different-semantics', '[role=radiogroup] [class*="_strip_"]', 'label'],
+    /* The segmented control is core's `.pr-group` (the board's segmented plane, not the
+       dock), so it is not compared with a planted dock; `verify:behaviour` holds its
+       pill under the selected segment, in both directions. */
     ['utility-toolbar-and-transition--floating', '[role=toolbar][class*="_resin_"]', 'bare'],
     ['screens-commandbar--default', '[role=toolbar]', 'bare'],
     ['navigation-rails-and-bars--dock-bar', 'nav[class*="_dock_"]', 'a'],
@@ -1445,16 +1465,21 @@ for (const [id, selector, what] of DISABLED) {
     ['native', 'inputs-text-and-choice--choice-family', 'select[class*="_native_"]', ''],
     /* The material variants (core 2.7.0 and 2.8.0, R-28): one component for each,
        wearing the variant in place of the rule it used to write by hand. */
-    ['haze inset', 'feedback-empty-state--truly-empty', '[class*="_empty_"]', 'pr-haze inset'],
+    ['haze inset', 'commerce-cart-summary--default', '[class*="_summary_"]', 'pr-haze inset'],
+    ['frost outcome', 'feedback-empty-state--truly-empty', '[class*="_empty_"]', 'pr-frost'],
     ['haze flush', 'media-gallery--a-set', '[class*="_thumb_"]:not([aria-selected="true"])', 'pr-haze flush'],
     ['haze flat', 'data-display-accordion--default', '[class*="_row_"]', 'pr-haze flat'],
     ['haze flat sunken', 'data-display-image--default', '[class*="_image_"]', 'pr-haze flat sunken'],
-    ['haze raised', 'overlays-command-palette--palette', '[class*="_palette_"]', 'pr-haze raised', 'button'],
+    /* The palette is a Resin frame, as a dialog is. The raised Haze plate is the
+       highlighted row of a menu, held at the convex state on the overlays board. */
+    ['palette frame', 'overlays-command-palette--palette', '[class*="_palette_"]', 'pr-dialog', 'button'],
+    ['haze raised', 'overlays-board--every-state', '[role="menuitem"][data-prismata-state="convex"]', 'pr-haze raised'],
     ['frost', 'navigation-rails-and-bars--rail', '[class*="_rail_"]', 'pr-frost'],
     ['frost app bar', 'application-shell--shell', '[class*="_appBar_"]', 'pr-frost'],
     ['frost sheet flat', 'overlays-drawer--modal-focus', '[class*="_panel_"]', 'pr-frost sheet flat', 'button:has-text("Open the end drawer")'],
     ['frost reading', 'feedback-toast--success', '[class*="_toast_"]', 'pr-frost reading'],
-    ['resin flat', 'inputs-choice-and-range--ranges', '[class*="_dial_"]', 'pr-resin flat'],
+    ['resin flat', 'inputs-choice-and-range--ranges', '[class*="_body_"]', 'pr-resin flat'],
+    ['resin dial', 'inputs-choice-and-range--ranges', '[class*="_dial_"]', 'pr-resin'],
     ['resin divider', 'application-shell--resizing', '[class*="_handle_"]', 'pr-resin divider'],
     /* Prismata 2.0's box, not the outlined platform box (R-36, 22 November 2026). */
     ['choice', 'inputs-choice-and-range--choices', '[class*="_choice_"]:not([data-selected]) [class*="_box_"]', 'pr-choice'],
@@ -1470,6 +1495,13 @@ for (const [id, selector, what] of DISABLED) {
     'resin divider': {
       '::after': 'the handle\'s transparent 44px hit target, not a paint layer (R-28)',
     },
+    'frost reading': {
+      '::after inset': 'the board ends the fill before the actions beside it (build.js toastBody)',
+      '::after boxShadow': 'the board raises the reading fill of a message (build.js readingFill), where core\'s lies flat',
+    },
+    compact: {
+      '::before inset': 'the board\'s chip is 32 high with its face 3 inside the rim (build.js chipCell), where core\'s tag is the 48 floor',
+    },
     'haze raised': {
       borderTopColor: 'the palette\'s own `--pr-edge` boundary, outside the Haze recipe (R-28)',
     },
@@ -1482,6 +1514,9 @@ for (const [id, selector, what] of DISABLED) {
       await page.locator(`#storybook-root ${press}`).first().click();
       await page.waitForSelector(selector, { timeout: 5000 }).catch(() => {});
       await page.waitForTimeout(700);
+    } else {
+      /* A surface that portals out of the root, such as a held menu, arrives a tick after the story. */
+      await page.waitForSelector(selector, { timeout: 3000 }).catch(() => {});
     }
     /* An arrival moves the material too (c66uh), and a busy machine can still be
        playing it here. Read the surface once it is at rest. One that never comes

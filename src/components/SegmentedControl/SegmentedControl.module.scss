@@ -18,16 +18,41 @@
 .group { @include field.field; }
 .legend { @include field.label; }
 
-.strip { @include strip.strip; }
+.strip { @include strip.strip; min-inline-size: 0; }
+/* The board's segmented control is one neutral Resin plane (build.js
+   segmentedCell): core's `.pr-group`, segments 68 wide with a hairline between,
+   the chosen one a dipped, tinted patch that the travelling pill draws. Core
+   drops the Haze pad for a radiogroup it can see; React Aria's labels carry no
+   role, so the pad is dropped here. */
+.strip::before { display: none; }
+.segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 68px; /* prismata-allow-literal: the board's segment width (build.js segmentedCell sw) */
+  min-block-size: 48px; /* prismata-allow-literal: the board's control height (SEED.control.height) */
+  padding-inline: var(--pr-floor-edge);
+  font-weight: 650;
+  cursor: pointer;
+}
 
-/* The segment is Prismata's dock control. From 2.3.0, `.pr-dock` reaches a label
-   holding a radio, including React Aria's wrapped one (D-26). The checked radio
-   selects it, and its focus ring is drawn on the label. */
-
-
+/* Every segment is a pill, because the chosen patch takes its corners from the one it
+   stands on. The hairline is then a layer of its own, 12 in from the plane's edges,
+   where core's is a border and would follow the curve. */
+.strip > .segment { border-inline-start: 0; border-radius: 999px; } /* prismata-allow-literal: a pill */
+.segment::before { display: none; } /* an unselected segment draws no pad of its own */
+.strip > .segment ~ .segment::before {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: 12px auto 12px 0; /* prismata-allow-literal: the board's hairline inset (build.js segmentedCell) */
+  inline-size: 1px;
+  border-radius: 0;
+  background: var(--pr-edge);
+  filter: none;
+}
 .segment[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
 
-.description, .error { @include field.message; }
+.description { @include field.message; }
 .description { color: var(--pr-muted); }
-.error { color: var(--pr-danger-ink); font-weight: 700; }
 

@@ -30,15 +30,22 @@ import styles from './Popover.module.scss';
 export interface PopoverProps extends Omit<AriaPopoverProps, 'className' | 'children'> {
   /** The popover's accessible name. Required: a surface focus moves into needs one. */
   label: string;
-  /** Point at the trigger. Off by default, because an arrow is a claim about
-   *  position. */
+  /** Point at the trigger. On by default: the model's popover draws its arrow
+   *  whenever it is open. Turn it off for a popover that is not tied to one
+   *  place. */
   hasArrow?: boolean;
+  /** Draw core's raised Haze reading fill over the whole panel. On by default.
+   *  A popover that lays its own fill, such as a confirmation, turns it off. */
+  reading?: boolean;
+  /** Pad the body the way the board's popover does. A popover that lays its own
+   *  frame, such as a confirmation, turns it off and pads itself. */
+  padded?: boolean;
   children: ReactNode;
   className?: string;
 }
 
 export function Popover({
-  label, hasArrow = false, children, className, ...props
+  label, hasArrow = true, reading = true, padded = true, children, className, ...props
 }: PopoverProps): React.JSX.Element {
   const material = useOverlayMaterial();
   /* `popover-in` on the mount that is the opening; `popover-out` as it closes,
@@ -46,7 +53,7 @@ export function Popover({
   const [scope, play] = useMotion();
 
   return (
-    <AriaPopover {...props} ref={scope as never} className={cx(styles['popover'], overlayMaterialClass(material), material === 'frost' && 'reading', className)} {...overlayMaterialProps(material)}>
+    <AriaPopover {...props} ref={scope as never} className={cx(styles['popover'], overlayMaterialClass(material), material === 'frost' && reading && 'reading', className)} {...overlayMaterialProps(material)}>
       {({ isExiting }) => (
         <>
           <Arrival play={play} recipe="popover-in" />
@@ -56,7 +63,7 @@ export function Popover({
               behaviour there: content a person can reach has to be reachable and
               has to give focus back. A popover holding only text is still a place
               focus can land, and still needs a name. */}
-          <Dialog aria-label={label} className={cx(styles['body'])}>
+          <Dialog aria-label={label} className={cx(styles['body'], !padded && styles['bare'])}>
             {/* Anything opened from inside this is opening on top of it. */}
             <SurfaceProvider surface={material}>{children}</SurfaceProvider>
           </Dialog>

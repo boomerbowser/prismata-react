@@ -1,4 +1,5 @@
 @use '../../styles/field' as field;
+@use '../../styles/options' as options;
 @use '../../styles/prose' as prose;
 @use '../../styles/tokens' as *;
 
@@ -19,8 +20,21 @@
    (`.pr-field-shell:has(> .pr-editor)`). It is not `overflow: hidden`, because
    that would stop the toolbar sticking above a touch keyboard; the surface
    scrolls on its own. */
-.frame { max-inline-size: 100%; }
-.frame[data-invalid] { border-color: var(--pr-danger-ink); }
+.frame {
+  max-inline-size: 100%;
+  /* Core's editor recipe (`.pr-field-shell:has(> .pr-editor)`) reaches a surface
+     that is the shell's direct child. This one stands inside the drawn scroll
+     area, so the same column, rim and radius are stated here until core's recipe
+     reaches it (named in the plan). */
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: calc(var(--pr-field-rim) - 1px);
+  border-radius: var(--pr-radius);
+}
+.scroll { min-block-size: 0; }
 
 /* The toolbar is Prismata's `.pr-editor-toolbar`, worn in the markup: the row,
    its padding and separators, the Haze backing rounded to the well, sticking
@@ -57,11 +71,9 @@
    on a selected highlight, D-39) and the empty block's prompt are the
    recipe's. It sits on the shell's Haze well, so it paints no fill of its own;
    it scrolls on its own past half the viewport. */
-.surface {
-  /* The floor is the recipe's, four lines inside its padding (D-40). */
-  max-block-size: 50vh;
-  overflow-y: auto;
-}
+/* The document's scroll is core's drawn scroll area; this only keeps the
+   surface the width of its frame. */
+.surface { min-inline-size: 0; }
 
 /* The engine's editable element fills the surface and draws no ring of its
    own: the shell draws the ring for the whole field. The blocks are its
@@ -73,8 +85,6 @@
   min-block-size: 100%;
 }
 
-.surface[data-readonly] { background: var(--pr-surface-alt); border-radius: calc(var(--pr-radius) - var(--pr-haze-inset)); }
-
 /* A mention, once inserted. It is a token, so it is visibly a reference rather
    than a word that happens to start with @. */
 .token {
@@ -85,45 +95,14 @@
   font-weight: 700;
 }
 
-.popover {
-  /* The suggestions wear Prismata's `.pr-frost`, which supplies the Frost fill,
-     the rim, the panel shadow and the diffusion (R15e). This rule is the
-     geometry only: the popover takes the content radius, as the combobox's
-     does. */
-  min-inline-size: calc(#{$pr-action-min-target} * 4);
-  max-block-size: 30vh;
-  /* The suggestions read on the Haze reading fill (`.pr-frost.reading`, the
-     catalogue's "Haze rows"), inset by this 4px padding, as the menu's are. */
-  --pr-frost-reading-inset: #{$pr-spacing-2xs};
-  padding: $pr-spacing-2xs;
-  border-radius: var(--pr-radius);
-  overflow: auto;
-}
+.popover { @include options.popover; min-inline-size: calc(#{$pr-action-min-target} * 4); }
+.list { @include options.list; margin: 0; padding: 0; list-style: none; }
+.option { @include options.option; }
+.state { @include options.empty; }
 
-.option {
-  display: flex;
-  align-items: center;
-  min-block-size: $pr-action-min-target;
-  padding-inline: $pr-spacing-sm;
-  border-radius: calc(var(--pr-radius) - #{$pr-field-well-inset});
-  font-weight: 550;
-  cursor: pointer;
-}
-
-.option[data-selected], .option[data-focused] { font-weight: 800; background: var(--pr-primary-soft); color: var(--pr-on-primary-soft); }
-.state { display: flex; align-items: center; min-block-size: $pr-action-min-target; padding-inline: $pr-spacing-sm; color: var(--pr-muted); font-size: var(--pr-text-caption-size); }
-
-.description, .error { @include field.message; }
+.description { @include field.message; }
 .description { color: var(--pr-muted); }
-.error { color: var(--pr-danger-ink); font-weight: 700; }
-
-:global([data-effects='opaque']) .popover {
-  background: var(--pr-surface);
-  backdrop-filter: none;
-}
-
 
 @media (forced-colors: active) {
-  .popover { background: Canvas; border-color: CanvasText; backdrop-filter: none; }
   .token { background: Canvas; outline: 1px solid CanvasText; }
 }

@@ -1,27 +1,22 @@
 @use '../../styles/tokens' as *;
 @use '../../styles/status';
+@use '../../styles/feedback';
 
-.result {
-  /* The element wears Prismata's `.pr-haze.inset` (2.7.0): the Haze fill inset by `--pr-haze-inset`, with Prismata's fallbacks. */
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: $pr-spacing-sm;
-  padding: $pr-spacing-2xl $pr-spacing-lg;
-  border-radius: $pr-shape-content-radius;
-  text-align: center;
-  color: var(--pr-text);
-}
+/* The board's result (build.js outcomeCell): the same frame as an empty state,
+   with the status symbol in its well. */
+.result { @include feedback.outcome-frame; }
 
 @include status.status-pairs('.result');
 
-.well { @include status.status-well($pr-spacing-2xl); }
+.fill { @include feedback.outcome-fill; }
+
+.well { @include status.status-well(calc(var(--pr-floor-edge) * 2 + 4px)); } /* prismata-allow-literal: the board's 36pt well */
 
 .title {
   margin: 0;
-  font-size: var(--pr-text-heading-size);
-  line-height: var(--pr-text-heading-leading);
-  letter-spacing: var(--pr-text-heading-tracking);
+  font-size: var(--pr-text-body-size);
+  line-height: var(--pr-text-body-leading);
+  font-weight: 700;
 }
 
 .body {
@@ -31,7 +26,7 @@
   color: var(--pr-muted);
 }
 
-.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: $pr-spacing-xs; }
+.actions { @include feedback.outcome-actions; }
 
 @media (forced-colors: active) {
   .result { background: Canvas; border: 1px solid CanvasText; }

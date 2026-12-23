@@ -5,6 +5,10 @@
    hole in the scrim lets the target be seen, not reached. */
 .tour { position: fixed; inset: 0; z-index: 1100; }
 
+/* Held inside a region rather than over the page: it covers that region, which the
+   caller has made the containing block. */
+.tour[data-contained] { position: absolute; z-index: auto; }
+
 /* The overlay, with the step's target cut out of it. One element instead of a ring
    drawn over the page, because a ring has to out-stack everything between it
    and the viewport, and a hole does not. */
@@ -21,10 +25,18 @@
    See `spotlight()`. `xywh() exclude` is not CSS and is silently dropped as
    invalid.
 
-   Where `path()` is unavailable the scrim is whole. The step still reads and
-   the target is not lit, which is better than a tour that fails to open. */
-@supports not (clip-path: path('M0,0H1V1H0Z')) {
-  .scrim[data-cut] { clip-path: none !important; }
+   Where `path()` is unavailable the value is invalid and the scrim is whole. The
+   step still reads and the target is not lit, which is better than a tour that
+   fails to open. */
+
+/* The cut is on the overlay's own layer. On the element it would end what that layer
+   can diffuse at the element, and the page behind would stay sharp. */
+.scrim[data-cut] { pointer-events: none; }
+.scrim[data-cut]::before {
+  clip-path: var(--pr-tour-cut);
+  mask: var(--pr-tour-hole), linear-gradient(#000 0 0); /* prismata-allow-literal: a mask reads alpha, not colour */
+  mask-composite: exclude;
+  pointer-events: auto;
 }
 
 /* "Frost step panel over an overlay." */
@@ -34,15 +46,25 @@
   inset-block-start: 50%;
   inset-inline-start: 50%;
   translate: -50% -50%;
-  inline-size: min(92vw, 40ch);
+  inline-size: min(92vw, 40ch, calc(100% - 2 * var(--pr-floor-nest)));
   padding: $pr-spacing-md;
   color: var(--pr-text);
 }
 
-/* Anchored under its target, once there is one to anchor to. */
-.panel[data-anchored] {
+/* Under its target when there is little room beside it. */
+.panel[data-anchored='below'] {
   inset-block-start: calc(var(--panel-top) + #{$pr-spacing-sm});
   inset-inline-start: var(--panel-left);
+  translate: none;
+}
+
+/* Beside its target, as the board draws the step: to the side, top-aligned with
+   the target, and as wide as the room left. */
+.panel[data-anchored='beside'] {
+  inset-block-start: var(--panel-beside-top);
+  inset-inline-start: calc(var(--panel-beside-left) + var(--pr-floor-nest));
+  inline-size: auto;
+  max-inline-size: calc(100% - var(--panel-beside-left) - 2 * var(--pr-floor-nest));
   translate: none;
 }
 
@@ -73,6 +95,7 @@
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: $pr-spacing-xs;
   margin-block-start: $pr-spacing-md;

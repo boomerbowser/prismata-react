@@ -20,6 +20,13 @@
 
 .chip {
   white-space: nowrap;
+  /* The board's chip is one pill 32 high: the Haze face 3 inside the rim, the
+     label 16 from the face's sides (build.js chipCell, inputGeometry.chip.h).
+     Core's tag is the 48px floor, which the baseline does not draw for a chip. */
+  min-block-size: 32px; /* prismata-allow-literal: the board's chip (inputGeometry.chip.h) */
+  padding-block: 0;
+  padding-inline: $pr-spacing-md;
+  --pr-haze-inset: 3px; /* prismata-allow-literal: the board's face inset (build.js chipCell k) */
 }
 
 .pressable { cursor: pointer; }
@@ -42,7 +49,7 @@
 
 .chip[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
 
-.removable { padding-inline-end: $pr-spacing-sm; }
+.removable { padding-inline-end: $pr-spacing-xs; }
 
 /* A chip that is both: the label half fills the pill up to the remove control,
    so the whole of it presses. The pill gives up its start and block padding,
@@ -125,7 +132,6 @@
 }
 
 .remove:hover { background: var(--pr-surface); }
-.remove svg { inline-size: $pr-icon-size; block-size: $pr-icon-size; }
 
 @media (forced-colors: active) {
   .chip { background: ButtonFace; border-color: ButtonText; color: ButtonText; }
@@ -145,12 +151,9 @@
   isolation: isolate;
 }
 
-/* A field is 62px, Prismata's field shell, and its 8px padding and rim leave
-   44px inside, the floor Prismata gives a control in a field. A tag's 48px
-   floor would make every field that holds a chip taller than its neighbours,
-   so in a field the chip is the tag at that floor instead: the same coat and
-   type, 44px tall, as an input beside it is. */
+/* In a field the chip is the board's 32 high pill (build.js chipCell), 6 inside
+   the 44 well that holds it, so one row of chips is as tall as an input. */
 :global(.pr-field-shell) .chip {
-  min-block-size: field.$field-control-floor;
+  min-block-size: 32px; /* prismata-allow-literal: the board's chip height */
   padding-block: 0;
 }

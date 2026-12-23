@@ -33,11 +33,13 @@ import {
   createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState,
   type ReactNode,
 } from 'react';
-import { STATUS_SYMBOL, type FeedbackStatus } from '../../feedback/status.js';
+import { type FeedbackStatus } from '../../feedback/status.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { cx } from '../../styles/cx.js';
 import styles from './Toast.module.scss';
-import { DismissGlyph } from '../../feedback/DismissGlyph.js';
+import { StatusGlyph } from '../../feedback/StatusGlyph.js';
+import { IconButton } from '../IconButton/IconButton.js';
+import { Glyph } from '../../icons/Glyph.js';
 
 interface ToastCommon {
   /** Supplied by the caller to replace an existing toast, or generated. */
@@ -206,21 +208,24 @@ export function Toast({
          two regions make the announcement, and they exist before there is
          anything to say. */
       data-urgent={urgent ? '' : undefined}
+      data-action={action ? '' : undefined}
     >
-      <span aria-hidden="true" className={styles['well']}>{STATUS_SYMBOL[status]}</span>
+      {/* The board's toast carries no symbol (build.js toastBody): the plain
+          toast is the message and its action. A status that is not the default
+          still says so with its symbol well. */}
+      {status === 'info' ? null : <span aria-hidden="true" className={styles['well']}><StatusGlyph status={status} /></span>}
       <div className={styles['content']}>
         <p className={styles['title']}>{title}</p>
         {description ? <p className={styles['description']}>{description}</p> : null}
       </div>
       {action ? <div className={styles['action']}>{action}</div> : null}
-      <button
-        type="button"
-        className={cx(styles['dismiss'], 'pr-bare')}
-        aria-label={dismissLabel ?? (typeof title === 'string' ? `Dismiss: ${title}` : 'Dismiss')}
-        onClick={leave}
-      >
-        <DismissGlyph />
-      </button>
+      <IconButton
+        variant="quiet"
+        className={cx(styles['dismiss'])}
+        label={dismissLabel ?? (typeof title === 'string' ? `Dismiss: ${title}` : 'Dismiss')}
+        icon={<Glyph name="close" />}
+        onPress={leave}
+      />
     </li>
   );
 }

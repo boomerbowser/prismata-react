@@ -18,7 +18,6 @@
 .text { min-inline-size: 0; }
 
 .busy { color: var(--pr-muted); }
-.error { color: var(--pr-danger-ink); font-weight: 650; }
 
 @media (forced-colors: active) {
   .bar { border-block-start: 1px solid CanvasText; }

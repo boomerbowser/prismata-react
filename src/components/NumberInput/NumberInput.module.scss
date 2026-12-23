@@ -9,57 +9,45 @@
 .control { @include field.control; text-align: start; font-variant-numeric: tabular-nums; }
 
 .control:focus { outline: none; }
-/* Two selectors for one state. The shell carries `data-invalid` when this
-   component set it. The field wrapper carries it when React Aria worked it out,
-   from a native constraint or an error a `Form` distributed from a server.
-   Styling only the first would let a field be announced as invalid and drawn
-   as valid. */
-.shell[data-invalid],
-.field[data-invalid] .shell { border-color: var(--pr-danger-ink); }
+
+/* The steppers lie over the end of the well (R-67 grows it to hold them). The
+   value stops 16 before them, as the board's text does. */
+.shell { position: relative; }
+.control { @include field.icon-well; padding-inline-end: calc(2 * #{$pr-action-min-target} + var(--pr-floor-gap)); }
 
 .steppers {
-  display: flex;
-  flex-direction: column;
-  align-self: stretch;
-  /* No padding of its own. The shell's 8px inset is the margin, and the two
-     20px steppers and their gap fill exactly the 44px the input sets. */
-  padding: 0;
-  gap: $pr-spacing-2xs;
+  @include field.on-well(end);
+  /* The last glyph sits 16 from the well's edge (the board's fieldCell): the
+     44 target reaches 13 past its 18 glyph on that side. */
+  padding-inline-end: calc(var(--pr-floor-edge) - (#{$pr-action-min-target} - 22px) / 2); /* prismata-allow-literal: the field glyph box (_field.scss glyph-box) */
 }
 
-/* Each stepper is short, so the pair together reaches the target height. A 44px
-   increment and a 44px decrement would make an 88px field that looks like a
-   mistake. They are pointer affordances. The arrow keys are the primary route
-   and always reach the value. */
+/* A hairline between the value and the steppers, inset 12 from the well's top
+   and bottom as the board draws it. */
+.divider {
+  position: relative;
+  align-self: stretch;
+  inline-size: 1px;
+  margin-block: 12px; /* prismata-allow-literal: the board's hairline inset (build.js hairline) */
+  background: var(--pr-edge);
+}
+
+/* Each stepper is a bare control as tall as the well, and as wide as the
+   target floor. A bound dims it with the disabled opacity, as the board does. */
 .stepper {
-  /* From 2.1.0, Prismata's `button { min-height: 48px }` would make each stepper
-     48px and the field 110px tall. `pr-bare`'s own 44px minimum would do the same,
-     so both are released here and the pair divides the field's height between
-     them. */
-  min-block-size: 0;
-  padding: 0;
+  @include field.glyph-box;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 1;
-  min-inline-size: $pr-spacing-xl;
-  border: 0;
-  border-radius: $pr-spacing-xs;
-  background: transparent;
-  color: var(--pr-muted);
+  align-self: stretch;
+  inline-size: $pr-action-min-target;
+  color: var(--pr-text);
   cursor: pointer;
 }
 
-.stepper:hover:not(:disabled) { background: var(--pr-surface-alt); color: var(--pr-text); }
-.stepper:disabled { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
-.stepper svg { inline-size: $pr-icon-size; block-size: $pr-icon-size; }
+.stepper:disabled { cursor: not-allowed; }
 
-/* The control shows that it has reached a bound, so it does not silently refuse
-   to move. */
-.shell[data-at-bound] .stepper:disabled { color: var(--pr-edge); }
-
-.description, .error { @include field.message; }
+.description { @include field.message; }
 .description { color: var(--pr-muted); }
-.error { color: var(--pr-danger-ink); font-weight: 700; }
 
 .field[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }

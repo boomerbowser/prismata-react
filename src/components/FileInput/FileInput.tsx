@@ -20,29 +20,19 @@
  * A drop surface has a dashed edge, the one place Prismata uses one. It marks the
  * boundary as a target and not a surface.
  */
-import { useId, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
+import { useId, useState, type HTMLAttributes, type ReactNode } from 'react';
 import {
-  FileTrigger, DropZone as AriaDropZone, Text, isFileDropItem, type DropZoneProps as AriaDropZoneProps,
+  Button as AriaButton, FileTrigger, DropZone as AriaDropZone, Text, isFileDropItem, type DropZoneProps as AriaDropZoneProps,
 } from 'react-aria-components';
+import { Glyph } from '../../icons/Glyph.js';
 import { cx } from '../../styles/cx.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { useChangeMotion } from '../../motion/useChangeMotion.js';
 import { ListPresence, PresenceItem } from '../../motion/ListPresence.js';
 import { Button } from '../Button/Button.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
+import { ErrorText } from '../FormField/Message.js';
 import styles from './FileInput.module.scss';
-
-const UploadIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M12 16V4M7 9l5-5 5 5M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
-  </svg>
-);
-
-const CrossIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M6 6l12 12M18 6L6 18" />
-  </svg>
-);
 
 /** What the product knows about one file. Prismata renders it and computes none of it. */
 export interface UploadedFile {
@@ -54,6 +44,8 @@ export interface UploadedFile {
   progress?: number;
   /** What went wrong. Announced, not only coloured. */
   error?: string;
+  /** The upload finished. The row takes the success fill and says so. */
+  complete?: boolean;
 }
 
 function readableSize(bytes: number): string {
@@ -74,38 +66,59 @@ export interface FileInputProps {
   onSelect?: (files: FileList | null) => void;
   /** What the button says. */
   chooseLabel?: string;
+  isDisabled?: boolean;
   className?: string;
+  /** The files shown under the button, where the caller keeps them (`Upload` does). Left out, the input lists what was chosen. */
+  files?: readonly UploadedFile[];
+  onRemove?: (id: string) => void;
 }
 
 /**
  * A button that opens the platform's file picker. React Aria's `FileTrigger`
  * wraps a real input, so the picker is the system's, with its recent files, its
- * search and its own accessibility, and not a web imitation of one.
+ * search and its own accessibility, and not a web imitation of one. Under it:
+ * "No file chosen", or the files as rows, as the board draws it.
  */
 export function FileInput({
   label, description, errorMessage, acceptedFileTypes, allowsMultiple = false,
-  onSelect, chooseLabel = 'Choose a file', className,
+  onSelect, chooseLabel = 'Choose file', isDisabled = false, files, onRemove, className,
 }: FileInputProps): React.JSX.Element {
+  const [chosen, setChosen] = useState<UploadedFile[]>([]);
+  const shown = files ?? chosen;
   return (
-    <div className={cx(styles['field'], className)}>
+    <div className={cx(styles['field'], className)} {...(isDisabled ? { 'data-disabled': true } : {})}>
       <span className={cx(styles['label'])}>{label}</span>
       <FileTrigger
         {...(acceptedFileTypes ? { acceptedFileTypes: [...acceptedFileTypes] } : {})}
         allowsMultiple={allowsMultiple}
-        {...(onSelect ? { onSelect } : {})}
+        onSelect={(list) => {
+          setChosen(list ? [...list].map((file, i) => ({ id: `${file.name}-${i}`, name: file.name, size: file.size })) : []);
+          onSelect?.(list);
+        }}
       >
-        <Button>{chooseLabel}</Button>
+        <Button isDisabled={isDisabled}><Glyph name="upload" size={20} />{chooseLabel}</Button>
       </FileTrigger>
+      {shown.length === 0 ? (
+        <span className={cx(styles['note'])}>No file chosen</span>
+      ) : (
+        <UploadedFiles
+          files={shown}
+          onRemove={onRemove ?? ((id) => { setChosen((all: UploadedFile[]) => all.filter((file: UploadedFile) => file.id !== id)); onSelect?.(null); })}
+        />
+      )}
       {description ? <span className={cx(styles['description'])}>{description}</span> : null}
-      {errorMessage ? <span role="alert" className={cx(styles['error'])}>{errorMessage}</span> : null}
+      {errorMessage ? <ErrorText role="alert">{errorMessage}</ErrorText> : null}
     </div>
   );
 }
 
-export interface DropZoneProps extends FileInputProps {
+export interface DropZoneProps extends Omit<FileInputProps, 'files' | 'onRemove'> {
   /** Called when files are dropped. Dropping and choosing reach the same place. */
   onDrop?: (files: FileList | null) => void;
+  /** The message in the well. */
   children?: ReactNode;
+  /** Files are on their way: the well shows the ring and says so. */
+  isUploading?: boolean;
 }
 
 /**
@@ -115,7 +128,7 @@ export interface DropZoneProps extends FileInputProps {
  */
 export function DropZone({
   label, description, errorMessage, acceptedFileTypes, allowsMultiple = false,
-  onSelect, onDrop, chooseLabel = 'Choose a file', children, className,
+  onSelect, onDrop, chooseLabel = 'Drop files or browse', isDisabled = false, isUploading = false, children, className,
 }: DropZoneProps): React.JSX.Element {
   /* The zone lifts with `drag-pickup` as files are carried over it and settles
      with `drag-settle` once they are dropped, a valid move completed. A drag
@@ -146,23 +159,35 @@ export function DropZone({
       <span className={cx(styles['label'])}>{label}</span>
       <AriaDropZone
         ref={scope as never}
-        className={cx(styles['zone'])}
+        isDisabled={isDisabled}
+        className={cx('pr-resin', styles['zone'])}
         onDropEnter={() => { void play('drag-pickup'); }}
         onDrop={(event) => { void receive(event); }}
+        {...(errorMessage ? { 'data-prismata-signal': 'danger' } : {})}
+        {...(isUploading ? { 'aria-busy': true } : {})}
       >
-        <span aria-hidden="true">{UploadIcon}</span>
-        <Text slot="label">{children ?? 'Drop files here'}</Text>
-        {/* The route that does not require a pointer. */}
-        <FileTrigger
-          {...(acceptedFileTypes ? { acceptedFileTypes: [...acceptedFileTypes] } : {})}
-          allowsMultiple={allowsMultiple}
-          {...(onSelect ? { onSelect } : {})}
-        >
-          <Button variant="quiet">{chooseLabel}</Button>
-        </FileTrigger>
+        <div className={cx(styles['well'])}>
+          {/* The glyph, or the ring while files go (the board's held zone). */}
+          <span aria-hidden="true" {...(isUploading ? { 'aria-busy': true } : {})}>{isUploading ? <span className="pr-loading-ring" /> : <Glyph name="upload" />}</span>
+          {errorMessage ? <span role="alert" className={cx(styles['rejected'])}>{errorMessage}</span> : null}
+          {isUploading ? (
+            <Text slot="label">{children ?? 'Uploading'}</Text>
+          ) : (
+            /* The route that does not require a pointer: the message is the
+               button, and a rejected drop still offers it. */
+            <FileTrigger
+              {...(acceptedFileTypes ? { acceptedFileTypes: [...acceptedFileTypes] } : {})}
+              allowsMultiple={allowsMultiple}
+              {...(onSelect ? { onSelect } : {})}
+            >
+              <AriaButton isDisabled={isDisabled} className={cx('pr-bare', styles['browse'])}>
+                <Text slot="label">{children ?? chooseLabel}</Text>
+              </AriaButton>
+            </FileTrigger>
+          )}
+        </div>
       </AriaDropZone>
       {description ? <span className={cx(styles['description'])}>{description}</span> : null}
-      {errorMessage ? <span role="alert" className={cx(styles['error'])}>{errorMessage}</span> : null}
     </div>
   );
 }
@@ -170,7 +195,6 @@ export function DropZone({
 export interface UploadProps extends FileInputProps {
   /** The files and what is known about each. */
   files: readonly UploadedFile[];
-  onRemove?: (id: string) => void;
 }
 
 /**
@@ -187,37 +211,37 @@ function UploadedFiles({ files, onRemove }: {
   return (
     <>
       {files.length > 0 ? (
-        <ul className={cx(styles['files'])}>
+        <ul className={cx('pr-resin', styles['files'])}>
           {/* A file joins the list with `list-in` as it is chosen and leaves with
               `list-out` when it is removed. The files already there when the
               list first renders do neither. */}
           <ListPresence>
             {files.map((file) => (
-              <PresenceItem key={file.id} className={cx(styles['file'])}>
-                <span className={cx(styles['fileName'])}>{file.name}</span>
+              <PresenceItem
+                key={file.id}
+                className={cx('pr-haze', styles['file'])}
+                {...(file.progress !== undefined ? { 'aria-busy': true } : {})}
+                {...(file.error ? { 'data-prismata-signal': 'danger' } : file.complete ? { 'data-prismata-signal': 'success' } : {})}
+              >
+                {file.progress !== undefined ? (
+                  /* The board's held row: the ring where the glyph would be, the
+                     number beside the name. The ring is the progressbar, so a
+                     screen reader still reads the number. */
+                  <MovingProgress
+                    value={file.progress}
+                    role="progressbar"
+                    aria-label={`Uploading ${file.name}`}
+                    aria-valuenow={Math.round(file.progress * 100)}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    className={cx('pr-loading-ring', styles['ring'])}
+                  />
+                ) : null}
+                <span className={cx(styles['fileName'])}>
+                  {file.name}{file.progress !== undefined ? ` · ${Math.round(file.progress * 100)}%` : ''}
+                </span>
                 {file.size !== undefined ? (
                   <span className={cx(styles['fileSize'])}>{readableSize(file.size)}</span>
-                ) : null}
-                {file.progress !== undefined ? (
-                  <>
-                    {/* A real progressbar. The bar draws the number, and a screen
-                        reader reads the number. */}
-                    <MovingProgress
-                      value={file.progress}
-                      role="progressbar"
-                      aria-label={`Uploading ${file.name}`}
-                      aria-valuenow={Math.round(file.progress * 100)}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      className={cx(styles['progressTrack'])}
-                    >
-                      <div
-                        className={cx(styles['progressFill'])}
-                        style={{ '--pr-progress': `${file.progress * 100}%` } as CSSProperties}
-                      />
-                    </MovingProgress>
-                    <span className={cx(styles['fileSize'])}>{Math.round(file.progress * 100)}%</span>
-                  </>
                 ) : null}
                 {file.error ? <span role="alert" className={cx(styles['error'])}>{file.error}</span> : null}
                 {onRemove ? (
@@ -227,7 +251,7 @@ function UploadedFiles({ files, onRemove }: {
                     onClick={() => onRemove(file.id)}
                     className={cx(styles['remove'], 'pr-bare')}
                   >
-                    {CrossIcon}
+                    <Glyph name="close" />
                   </button>
                 ) : null}
               </PresenceItem>
@@ -244,16 +268,11 @@ function UploadedFiles({ files, onRemove }: {
 }
 
 /** A chooser with the list of what was chosen, and how far each has got. */
-export function Upload({ files, onRemove, ...props }: UploadProps): React.JSX.Element {
-  return (
-    <div className={cx(styles['field'])}>
-      <FileInput {...props} />
-      <UploadedFiles files={files} {...(onRemove ? { onRemove } : {})} />
-    </div>
-  );
+export function Upload({ files, onRemove, chooseLabel = 'Upload files', ...props }: UploadProps): React.JSX.Element {
+  return <FileInput {...props} chooseLabel={chooseLabel} files={files} {...(onRemove ? { onRemove } : {})} />;
 }
 
-export type UploadZoneProps = UploadProps & { children?: ReactNode };
+export type UploadZoneProps = UploadProps & { children?: ReactNode; isUploading?: boolean };
 
 /**
  * The drop surface with the list beneath it.
@@ -264,10 +283,10 @@ export type UploadZoneProps = UploadProps & { children?: ReactNode };
  * failure is announced twice. Both halves draw on the same list, and only the
  * drop surface carries the chooser.
  */
-export function UploadZone({ files, onRemove, children, ...props }: UploadZoneProps): React.JSX.Element {
+export function UploadZone({ files, onRemove, children, isUploading, ...props }: UploadZoneProps): React.JSX.Element {
   return (
     <div className={cx(styles['field'])}>
-      <DropZone {...props}>{children}</DropZone>
+      <DropZone {...props} isUploading={isUploading ?? files.some((file) => file.progress !== undefined)}>{children}</DropZone>
       <UploadedFiles files={files} {...(onRemove ? { onRemove } : {})} />
     </div>
   );

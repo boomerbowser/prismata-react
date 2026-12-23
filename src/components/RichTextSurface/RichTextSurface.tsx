@@ -52,6 +52,9 @@ import { usePresenceMotion } from '../../motion/ListPresence.js';
 import { Toolbar } from '../Toolbar/Toolbar.js';
 import { IconButton } from '../IconButton/IconButton.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
+import { DrawnScroll } from '../ScrollArea/DrawnScroll.js';
+import { optionClass } from '../FormField/OptionRow.js';
+import { ErrorText } from '../FormField/Message.js';
 import styles from './RichTextSurface.module.scss';
 import { useDistributedErrors } from '../FormField/useDistributedErrors.js';
 import { useKeyboardInset } from './useKeyboardInset.js';
@@ -133,7 +136,7 @@ export function RichTextSurface({
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
         }}
-        {...(invalid ? { 'data-invalid': true } : {})}
+        {...(invalid ? { 'data-invalid': true, 'data-prismata-signal': 'danger' } : {})}
       >
         {hasToolbar ? (
           <Toolbar aria-label={`Formatting for ${typeof label === 'string' ? label : 'the editor'}`} className={cx('pr-editor-toolbar', { bottom: 'below', top: 'above', auto: undefined }[toolbarPlacement], styles['toolbar'])}>
@@ -157,15 +160,22 @@ export function RichTextSurface({
             {toolbar}
           </Toolbar>
         ) : null}
-        <div
-          className={cx('pr-editor', styles['surface'], 'pr-scroll-frost', surfaceClassName)}
-          {...(isReadOnly ? { 'data-readonly': true } : {})}
-        >
-          {children}
-        </div>
+        {/* The document scrolls in core's drawn scroll area. */}
+        <DrawnScroll maxBlockSize="50vh" className={cx(styles['scroll'])}>
+          {(viewport) => (
+            <div
+              className={cx(viewport.className, 'pr-editor', styles['surface'], surfaceClassName)}
+              /* `readonly` is what core's rule reads. `aria-readonly` belongs to the
+                 textbox inside, and is not allowed on an element with no role. */
+              {...(isReadOnly ? { 'data-readonly': true, readOnly: true } : {})}
+            >
+              {children}
+            </div>
+          )}
+        </DrawnScroll>
       </div>
       {description ? <span className={cx(styles['description'])}>{description}</span> : null}
-      {validation.message ? <span role="alert" className={cx(styles['error'])}>{validation.message}</span> : null}
+      {validation.message ? <ErrorText role="alert">{validation.message}</ErrorText> : null}
     </div>
   );
 }
@@ -214,14 +224,16 @@ export function Mentions({
               /* The text surface points at this listbox and focus does not move
                  into it, because typing must continue while the list is open.
                  The combobox follows the same rule. */
-              <ul role="listbox" aria-label={label} className={cx(styles['list'])}>
+              <DrawnScroll maxBlockSize="30vh">
+              {(viewport) => (
+              <ul role="listbox" aria-label={label} className={cx(viewport.className, styles['list'])}>
                 {options.map((option) => (
                   <li
                     key={option.value}
                     id={`mention-${option.value}`}
                     role="option"
                     aria-selected={option.value === highlightedValue}
-                    className={cx(styles['option'])}
+                    className={optionClass(styles['option'], { isFocused: option.value === highlightedValue, isHovered: false })}
                     {...(option.value === highlightedValue ? { 'data-focused': true } : {})}
                     onMouseDown={(event) => { event.preventDefault(); onSelect(option); }}
                   >
@@ -229,6 +241,8 @@ export function Mentions({
                   </li>
                 ))}
               </ul>
+              )}
+              </DrawnScroll>
             )}
           </Suggestions>
         ) : null}
@@ -244,5 +258,5 @@ export function Mentions({
 
 function Suggestions({ children }: { children: ReactNode }): React.JSX.Element {
   const presence = usePresenceMotion('menu-in', 'menu-out');
-  return <div ref={presence as never} className={cx(styles['popover'], 'pr-frost reading', 'pr-scroll-frost', 'pr-scroll-contain')}>{children}</div>;
+  return <div ref={presence as never} className={cx(styles['popover'], 'pr-frost')}>{children}</div>;
 }

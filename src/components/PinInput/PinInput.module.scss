@@ -6,7 +6,7 @@
 .field { @include field.field; }
 .label { @include field.label; }
 
-.wells { display: flex; gap: $pr-spacing-xs; }
+.wells { display: flex; gap: var(--pr-floor-gap); }
 
 /* "Square-ish wells at the field radius; 44px minimum." Each well is Prismata's
    field shell, with its 20px radius and 8px inset, around a cell that takes
@@ -29,10 +29,8 @@
 }
 
 .cell:focus { outline: none; }
-.well[data-invalid] { border-color: var(--pr-danger-ink); }
 
-.description, .error { @include field.message; }
+.description { @include field.message; }
 .description { color: var(--pr-muted); }
-.error { color: var(--pr-danger-ink); font-weight: 700; }
 
 .field[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }

@@ -1,40 +1,42 @@
 @use '../../styles/tokens' as *;
 @use '../../styles/status';
+@use '../../styles/feedback';
 
 /* "Frost panel with Haze reading fill (R15e)." Like the toast, it is a transient
    panel over content, and Resin is for controls. */
 .notification {
-  /* The Frost panel is Prismata's `.pr-frost.reading` (2.7.0), which the element
-     wears: the catalogue's "Frost panel with Haze reading fill", because Frost
-     has no pad of its own. Inside a pane the notification wears `.pr-haze`,
-     which is its own reading fill. */
-
-  display: flex;
-  align-items: flex-start;
-  gap: $pr-spacing-sm;
-  padding: $pr-spacing-sm $pr-spacing-md;
-  border-radius: $pr-shape-content-radius;
-  color: var(--pr-text);
+  /* The board's notification (build.js notificationCell): a Frost frame, the
+     Haze fill the nest floor in, the title, body and time stacked in it, and the
+     dismiss on the frame. Inside a pane it wears `.pr-haze`, its own fill. */
+  @include feedback.panel;
   list-style: none;
+
+  &[data-dismissible] { @include feedback.with-control; }
 }
 
 @include status.status-pairs('.notification');
 
-.well {
-  @include status.status-well($pr-icon-size);
-
-  margin-block-start: $pr-spacing-2xs;
-}
-
 .content { flex: 1; min-inline-size: 0; }
 
-/* Unread is label weight and nothing else, with no dot, rail or colour. A mark
-   beside the title offsets the title it points at, so the unread item stops
-   lining up with the others. This is Prismata's selection rule, applied here.
-   Read is the lighter weight, so unread is the emphasis. */
-.title { margin: 0; font-weight: 500; }
+/* Unread is the heavier weight and a 10pt mark in the info ink, as the board
+   draws it (build.js: the 'Unread mark'). The mark sits where the well sits, so
+   the title does not move. */
+.title { margin: 0; font-weight: 600; }
 
-.notification[data-unread] .title { font-weight: 800; }
+.notification[data-unread] .title {
+  font-weight: 800;
+  /* The mark's own width and the gap, less what the text edge already leaves. */
+  padding-inline-start: calc(10px + var(--pr-floor-gap) - (var(--pr-floor-text-edge) - var(--pr-floor-edge))); /* prismata-allow-literal: the 10pt mark */
+}
+.mark {
+  position: absolute;
+  inset-inline-start: calc(var(--pr-floor-nest) + var(--pr-floor-edge));
+  inset-block-start: calc(var(--pr-floor-nest) + var(--pr-floor-edge) + 4px); /* prismata-allow-literal: the board puts the mark 20pt below the fill's top */
+  inline-size: 10px; /* prismata-allow-literal: the board's 10pt unread mark */
+  block-size: 10px; /* prismata-allow-literal: the board's 10pt unread mark */
+  border-radius: 50%;
+  background: var(--pr-info-ink);
+}
 
 /* The word "Unread", for a reader who cannot see the weight. Off the screen,
    in the accessible name. */
@@ -62,23 +64,7 @@
 
 .actions { display: flex; flex-wrap: wrap; gap: $pr-spacing-xs; margin-block-start: $pr-spacing-xs; }
 
-.dismiss {
-
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  inline-size: $pr-action-min-target;
-  block-size: $pr-action-min-target;
-  margin: calc(-1 * #{$pr-spacing-xs});
-  border: 0;
-  border-radius: $pr-action-radius;
-  background: transparent;
-  color: var(--pr-muted);
-  cursor: pointer;
-}
-
-.dismiss:hover { color: var(--pr-text); background: var(--pr-surface-alt); }
-.dismiss svg { inline-size: $pr-icon-size; block-size: $pr-icon-size; }
+.dismiss { @include feedback.control; }
 
 @media (forced-colors: active) {
   .notification { background: Canvas; border: 1px solid CanvasText; box-shadow: none; }

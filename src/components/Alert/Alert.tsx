@@ -30,12 +30,14 @@ import {
   forwardRef, useEffect, useId, useRef, useState,
   type HTMLAttributes, type ReactNode, type RefObject,
 } from 'react';
-import { STATUS_RECIPE, STATUS_SYMBOL, type FeedbackStatus } from '../../feedback/status.js';
+import { STATUS_RECIPE, type FeedbackStatus } from '../../feedback/status.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { cx } from '../../styles/cx.js';
 import styles from './Alert.module.scss';
-import { DismissGlyph } from '../../feedback/DismissGlyph.js';
+import { StatusGlyph } from '../../feedback/StatusGlyph.js';
+import { IconButton } from '../IconButton/IconButton.js';
+import { Glyph } from '../../icons/Glyph.js';
 
 export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   status?: FeedbackStatus;
@@ -103,22 +105,24 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(function Alert({
       role={urgent ? 'alert' : 'region'}
       aria-labelledby={`${id}-title`}
       data-status={status}
-      className={cx('pr-haze inset', styles['alert'], className)}
+      data-dismissible={canDismiss ? '' : undefined}
+      className={cx('pr-frost reading', styles['alert'], className)}
     >
-      <span aria-hidden="true" className={styles['well']}>{STATUS_SYMBOL[status]}</span>
+      <span aria-hidden="true" className={styles['well']}><StatusGlyph status={status} /></span>
       <div className={styles['content']}>
         <p className={styles['title']} id={`${id}-title`}>{title}</p>
         {children ? <div className={styles['body']}>{children}</div> : null}
         {actions ? <div className={styles['actions']}>{actions}</div> : null}
       </div>
       {canDismiss ? (
-        <button
-          type="button"
-          className={cx(styles['dismiss'], 'pr-bare')}
+        <IconButton
+          variant="quiet"
+          className={cx(styles['dismiss'])}
           /* Named for what it dismisses rather than "Close": a page with three
              alerts otherwise offers a reader three identical buttons. */
-          aria-label={dismissLabel ?? (typeof title === 'string' ? `Dismiss: ${title}` : 'Dismiss')}
-          onClick={() => {
+          label={dismissLabel ?? (typeof title === 'string' ? `Dismiss: ${title}` : 'Dismiss')}
+          icon={<Glyph name="close" />}
+          onPress={() => {
             setOwnDismissed(true);
             onDismiss?.();
             /* After the alert is gone the control is gone with it, so focus is
@@ -126,9 +130,7 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(function Alert({
             const target = returnFocusTo?.current;
             if (target) requestAnimationFrame(() => { target.focus(); });
           }}
-        >
-          <DismissGlyph />
-        </button>
+        />
       ) : null}
     </div>
   );

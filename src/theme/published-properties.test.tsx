@@ -37,7 +37,7 @@ const PUBLISHED = (() => {
    named here and not pattern-matched, so that adding one takes an edit to this
    list and a property nobody defined cannot pass this gate unnoticed. */
 const LOCAL = new Set([
-  '--pr-angle', '--pr-arc', '--pr-arc-from', '--pr-aspect', '--pr-progress', '--pr-fraction', '--pr-strength',
+  '--pr-angle', '--pr-sweep', '--pr-tour-cut', '--pr-tour-hole', '--pr-arc', '--pr-arc-from', '--pr-aspect', '--pr-progress', '--pr-fraction', '--pr-strength',
   '--pr-strength-colour', '--pr-clamp-lines', '--pr-fill-start', '--pr-fill-size',
   '--pr-cell-min', '--pr-cell-span', '--pr-cell-span-sm', '--pr-cell-span-md',
   '--pr-grid-columns', '--pr-grid-gap', '--pr-masonry-columns',

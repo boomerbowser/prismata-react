@@ -7,12 +7,12 @@
  * notification is a record, it survives the session, and it has a read state.
  * It is a list item in something a reader comes back to.
  *
- * "Unread treatment" is Prismata's, and Prismata marks it with label weight
- * alone. Nothing is drawn beside the title to mark it. A dot beside the title
- * offsets the title it points at, so the unread one stops lining up with the
- * others, and a check mark never means a state. Weight is typographic, so the
- * distinction never rests on colour. Unread is also said in words, in the
- * item's accessible name, because a screen reader does not read out weight.
+ * Unread is drawn as the board draws it: a small info-ink mark before the title
+ * and a heavier title (build.js notificationCell). The mark is decorative and
+ * the weight is typographic, so the distinction never rests on colour alone.
+ * Unread is also said in words, in the item's accessible name, because a screen
+ * reader does not read out weight or a dot. A notification carries no status
+ * glyph on the board; only the unread mark.
  *
  * The timestamp is a `<time>` with a machine-readable `dateTime`, and the words
  * beside it are the caller's. "3 minutes ago" has to be written in the reader's
@@ -20,13 +20,14 @@
  * guessing at both.
  */
 import { forwardRef, useId, useMemo, type HTMLAttributes, type ReactNode } from 'react';
-import { STATUS_SYMBOL, type FeedbackStatus } from '../../feedback/status.js';
+import { type FeedbackStatus } from '../../feedback/status.js';
 import { cx } from '../../styles/cx.js';
 import { useOverlayMaterial } from '../../overlays/surface.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { usePresenceMotion } from '../../motion/ListPresence.js';
 import styles from './Notification.module.scss';
-import { DismissGlyph } from '../../feedback/DismissGlyph.js';
+import { IconButton } from '../IconButton/IconButton.js';
+import { Glyph } from '../../icons/Glyph.js';
 
 export interface NotificationProps extends Omit<HTMLAttributes<HTMLLIElement>, 'title'> {
   status?: FeedbackStatus;
@@ -67,9 +68,10 @@ export const Notification = forwardRef<HTMLLIElement, NotificationProps>(functio
       className={cx(styles['notification'], material === 'frost' ? 'pr-frost reading' : 'pr-haze', className)}
       data-status={status}
       data-unread={unread ? '' : undefined}
+      data-dismissible={onDismiss ? '' : undefined}
       aria-labelledby={`${id}-title`}
     >
-      <span aria-hidden="true" className={styles['well']}>{STATUS_SYMBOL[status]}</span>
+      {unread ? <span aria-hidden="true" className={styles['mark']} /> : null}
       <div className={styles['content']}>
         <p className={styles['title']} id={`${id}-title`}>
           {/* Said in words. The weight is the visual treatment and the words
@@ -84,14 +86,13 @@ export const Notification = forwardRef<HTMLLIElement, NotificationProps>(functio
         {actions ? <div className={styles['actions']}>{actions}</div> : null}
       </div>
       {onDismiss ? (
-        <button
-          type="button"
-          className={cx(styles['dismiss'], 'pr-bare')}
-          aria-label={dismissLabel ?? (typeof title === 'string' ? `Dismiss: ${title}` : 'Dismiss')}
-          onClick={onDismiss}
-        >
-          <DismissGlyph />
-        </button>
+        <IconButton
+          variant="quiet"
+          className={cx(styles['dismiss'])}
+          label={dismissLabel ?? (typeof title === 'string' ? `Dismiss: ${title}` : 'Dismiss')}
+          icon={<Glyph name="close" />}
+          onPress={onDismiss}
+        />
       ) : null}
     </li>
   );

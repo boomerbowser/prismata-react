@@ -18,16 +18,9 @@
 .input:focus { outline: none; }
 
 /* Invalid is carried by the outline and by the message, never by colour alone. */
-/* Two selectors for one state. The shell carries `data-invalid` when this
-   component set it. The field wrapper carries it when React Aria resolved it
-   from a native constraint or from a server error a `Form` distributed. Both
-   are styled so a field announced as invalid is also drawn as invalid. */
-.shell[data-invalid],
-.field[data-invalid] .shell { border-color: var(--pr-danger-ink); }
 
-.description, .error { @include field.message; }
+.description { @include field.message; }
 .description { color: var(--pr-muted); }
-.error { color: var(--pr-danger-ink); font-weight: 700; }
 
 .field[data-disabled] {
   opacity: $pr-action-disabled-opacity;

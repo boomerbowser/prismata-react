@@ -1,21 +1,20 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/status';
+@use '../../styles/feedback';
 
-/* "Content radius; centred within its region." */
-.empty {
-  /* The element wears Prismata's `.pr-haze.inset` (2.7.0): the Haze fill inset by `--pr-haze-inset`, with Prismata's fallbacks. */
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: $pr-spacing-xs;
-  padding: $pr-spacing-xl $pr-spacing-lg;
-  border-radius: $pr-shape-content-radius;
-  text-align: center;
-  color: var(--pr-text);
-}
+/* The board's empty state (build.js outcomeCell): a Frost frame holding a raised
+   Haze fill with the glyph, title and message, and the action under the fill. */
+.empty { @include feedback.outcome-frame; }
 
-.illustration { color: var(--pr-muted); }
+@include status.status-pairs('.empty');
 
-.title { margin: 0; font-weight: 750; }
+.fill { @include feedback.outcome-fill; }
+
+.illustration { color: var(--pr-muted); display: grid; place-items: center; }
+
+.well { @include status.status-well(calc(var(--pr-floor-edge) * 2 + 4px)); } /* prismata-allow-literal: the board's 36pt well */
+
+.title { margin: 0; font-weight: 700; }
 
 .body {
   max-inline-size: 46ch;
@@ -24,7 +23,7 @@
   color: var(--pr-muted);
 }
 
-.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: $pr-spacing-xs; margin-block-start: $pr-spacing-2xs; }
+.actions { @include feedback.outcome-actions; }
 
 @media (forced-colors: active) {
   .empty { background: Canvas; border: 1px solid CanvasText; }

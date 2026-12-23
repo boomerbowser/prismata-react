@@ -21,82 +21,7 @@
   cursor: pointer;
 }
 
-.box {
-  /* The box wears Prismata's `.pr-choice` (2.8.0), the Resin box of Prismata 2.0
-     with the control light, the rim, the blur and the three-part shadow, and
-     Prismata's opaque, reduced-transparency and forced-colours routes. A
-     radio's adds `.radio`. It used to wear `.pr-choice.outline`, the flat
-     outlined box of the platform libraries, which testers read as the style
-     from before Prismata 2.0. The well inside is drawn here, as core draws it
-     on a native input's `::after`. */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: $pr-choice-box-size;
-  block-size: $pr-choice-box-size;
-  border-radius: $pr-choice-box-radius;
-}
-
-.circle { border-radius: 50%; }
-
-/* The well: core's 14px square, a 2px primary line on the surface, which
-   grows to an 18px primary fill carrying the mark once it is checked. The
-   sizes are core's native recipe, stated in proportion to the box. */
-.well {
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  inline-size: calc(#{$pr-choice-box-size} * 0.54);
-  block-size: calc(#{$pr-choice-box-size} * 0.54);
-  border: 2px solid var(--pr-primary);
-  border-radius: 4px; /* prismata-allow-literal: core's native checkbox well radius */
-  background: var(--pr-surface);
-  color: var(--pr-on-primary);
-  transition: inline-size #{$pr-motion-duration-press} ease-out, block-size #{$pr-motion-duration-press} ease-out, background-color #{$pr-motion-duration-press} ease-out;
-}
-
-.round { border-radius: 50%; }
-
-.choice:is([data-selected], [data-indeterminate]) .well {
-  inline-size: calc(#{$pr-choice-box-size} * 0.69);
-  block-size: calc(#{$pr-choice-box-size} * 0.69);
-  border: 0;
-  background: var(--pr-primary);
-}
-
-/* A selected radio is core's: the primary disc inside a ring of the surface. */
-.choice[data-selected] .round {
-  inline-size: calc(#{$pr-choice-box-size} * 0.54);
-  block-size: calc(#{$pr-choice-box-size} * 0.54);
-  box-shadow: inset 0 0 0 3px var(--pr-surface); /* prismata-allow-literal: core's native radio ring */
-}
-
-.mark {
-  inline-size: 80%;
-  block-size: 80%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0;
-}
-
-.choice:is([data-selected], [data-indeterminate]) .mark { opacity: 1; }
-
-@media (prefers-reduced-motion: reduce) {
-  .well { transition: none; }
-}
-
-.choice[data-focus-visible] .box {
-  outline: $pr-focus-core-width solid var(--pr-focus-core);
-  outline-offset: $pr-focus-core-offset;
-  box-shadow: var(--pr-focus-ring);
-}
-
 .choice[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
-.choice[data-invalid] .box { border-color: var(--pr-danger-ink); }
-.choice[data-invalid]:not([data-selected], [data-indeterminate]) .well { border-color: var(--pr-danger-ink); }
 
 /* A group is a fieldset with spacing and no panel. */
 .group { @include field.field; }
@@ -104,13 +29,6 @@
 .options { display: flex; flex-direction: column; gap: $pr-spacing-2xs; }
 .horizontal { flex-direction: row; flex-wrap: wrap; gap: var(--pr-space); }
 
-.description, .error { @include field.message; }
+.description { @include field.message; }
 .description { color: var(--pr-muted); }
-.error { color: var(--pr-danger-ink); font-weight: 700; }
 
-@media (forced-colors: active) {
-  .well { border-color: CanvasText; background: Field; }
-  .choice:is([data-selected], [data-indeterminate]) .well { background: Highlight; color: HighlightText; }
-  .choice[data-selected] .round { box-shadow: inset 0 0 0 3px Field; /* prismata-allow-literal: core's native radio ring */ }
-  .choice[data-focus-visible] .box { outline-color: Highlight; }
-}

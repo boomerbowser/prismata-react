@@ -17,25 +17,31 @@ import type { ReactNode, Ref } from 'react';
 import { Button, Group } from 'react-aria-components';
 import { cx } from '../../styles/cx.js';
 import { useFieldMotion, useInvalidMotion } from './useInvalidMotion.js';
+import { prismataStateProps, type PrismataStateFamily } from '../../theme/state.js';
 
 export interface FieldShellProps {
   isInvalid: boolean;
   /** Mark focus as well as validity. On for a shell holding a single control. */
   playsFocus?: boolean;
   className?: string | undefined;
+  /** Draws a state family on purpose, where no DOM state says it (R4-2). */
+  state?: PrismataStateFamily | undefined;
+  /** Core draws the loading ring where the leading glyph stands (`[aria-busy]`). */
+  isBusy?: boolean | undefined;
   children: ReactNode;
   ref?: Ref<HTMLDivElement>;
 }
 
 export function FieldShell({
-  isInvalid, playsFocus = true, className, children,
+  isInvalid, playsFocus = true, className, state, children,
 }: FieldShellProps): React.JSX.Element {
   const [scope, play] = useFieldMotion(isInvalid);
   return (
     <div
       ref={scope as never}
       className={cx(className)}
-      {...(isInvalid ? { 'data-invalid': true } : {})}
+      {...prismataStateProps(state)}
+      {...(isInvalid ? { 'data-invalid': true, 'data-prismata-signal': 'danger' } : {})}
       /* React's onFocus is focusin, so it arrives here from the control inside.
          One handler on the shell rather than one on every control that might
          live in it. */
@@ -55,14 +61,16 @@ export function FieldShell({
 export interface FieldGroupShellProps extends FieldShellProps {}
 
 export function FieldGroupShell({
-  isInvalid, playsFocus = true, className, children,
+  isInvalid, playsFocus = true, className, state, isBusy, children,
 }: FieldGroupShellProps): React.JSX.Element {
   const [scope, play] = useFieldMotion(isInvalid);
   return (
     <Group
       ref={scope as never}
       className={cx(className)}
-      {...(isInvalid ? { 'data-invalid': true } : {})}
+      {...prismataStateProps(state)}
+      {...(isBusy ? { 'aria-busy': true } : {})}
+      {...(isInvalid ? { 'data-invalid': true, 'data-prismata-signal': 'danger' } : {})}
       {...(playsFocus ? { onFocus: () => play('field-focus') } : {})}
     >
       {children}
@@ -71,28 +79,36 @@ export function FieldGroupShell({
 }
 
 /**
- * The same again, as React Aria's `Button`, for a select's trigger, where the
- * shell and the control are one pressable element. It takes no `playsFocus`,
- * because a button marks its own focus and the field motion here is validation
- * only.
+ * The same again, for a select's trigger. Core draws a field as a shell with a
+ * well inside it, and its well rule reaches native inputs only, so the trigger
+ * is the well: a button inside the shell that `trigger` in `_field.scss` gives
+ * the well's own shape. The shell takes the focus ring and the validity motion;
+ * the button marks its own press.
  */
 export interface FieldButtonShellProps {
   isInvalid: boolean;
+  /** The shell's classes. */
   className?: string | undefined;
+  /** The trigger's classes. */
+  triggerClassName?: string | undefined;
+  state?: PrismataStateFamily | undefined;
   children: ReactNode;
 }
 
 export function FieldButtonShell({
-  isInvalid, className, children,
+  isInvalid, className, triggerClassName, state, children,
 }: FieldButtonShellProps): React.JSX.Element {
   const scope = useInvalidMotion(isInvalid);
   return (
-    <Button
+    <div
       ref={scope as never}
       className={cx(className)}
-      {...(isInvalid ? { 'data-invalid': true } : {})}
+      {...prismataStateProps(state)}
+      {...(isInvalid ? { 'data-invalid': true, 'data-prismata-signal': 'danger' } : {})}
     >
-      {children}
-    </Button>
+      <Button className={cx(triggerClassName)} {...(isInvalid ? { 'data-invalid': true } : {})}>
+        {children}
+      </Button>
+    </div>
   );
 }
