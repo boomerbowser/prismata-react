@@ -63,7 +63,7 @@ export const Code = forwardRef<HTMLElement, CodeProps>(function Code(
     <div className={cx(styles['withCopy'], className)}>
       {pre}
       <span className={styles['copy']}>
-        <CopyButton value={typeof children === 'string' ? children : ''} label={copyLabel} />
+        <CopyButton variant="quiet" iconOnly value={typeof children === 'string' ? children : ''} label={copyLabel} />
       </span>
     </div>
   );

@@ -3,6 +3,18 @@ import type { ReactNode } from 'react';
 import { Accordion } from '../Accordion/index.js';
 import { AuthoredBubble } from '../AuthoredBubble/index.js';
 import { Avatar } from '../Avatar/index.js';
+import { AvatarGroup } from '../AvatarGroup/index.js';
+import { Badge } from '../Badge/index.js';
+import { Button } from '../Button/index.js';
+import { OverlayBadge } from '../OverlayBadge/index.js';
+import { StatusBadge } from '../StatusBadge/index.js';
+import { CalendarDate } from '@internationalized/date';
+import { Calendar, RangeCalendar } from '../Calendar/index.js';
+import { Code } from '../Code/index.js';
+import { ImageCompare } from '../ImageCompare/index.js';
+import { Marquee } from '../Marquee/index.js';
+import { NavigationTree } from '../NavigationTree/index.js';
+import { RollingNumber } from '../RollingNumber/index.js';
 import { Caption } from '../Caption/index.js';
 import { Carousel } from '../Carousel/index.js';
 import { DataView } from '../DataView/index.js';
@@ -149,6 +161,30 @@ export const EveryState: Story = {
       <Row>
         <Cell><OrganizationChart label="The team" defaultExpandedKeys={['ana']} selectionMode="single" defaultSelectedKeys={['rui']} items={[{ id: 'ana', name: 'Ana', children: [{ id: 'rui', name: 'Rui' }, { id: 'joana', name: 'Joana' }] }]} /></Cell>
         <ThemeIcon><Glyph name="folder" /></ThemeIcon><ThemeIcon variant="surface" shape="circle"><Glyph name="folder" /></ThemeIcon>
+      </Row>
+      <Row>
+        <Avatar size="xl" name="Ana Silva" src={photos.bay} /><Avatar size="xl" name="Ana Silva" /><Avatar size="md" name="Ana Silva" /><Avatar size="sm" name="Ana Silva" /><Avatar size="xl" name="" icon={<Glyph name="folder" />} />
+        <AvatarGroup size="lg" label="Four people">{['Ana Silva', 'Rui Costa', 'Joana Reis', 'Gil Sousa'].map((name) => <Avatar key={name} name={name} />)}</AvatarGroup>
+        <AvatarGroup size="lg" max={3} label="Eight people">{['Ana Silva', 'Rui Costa', 'Joana Reis', 'Gil Sousa', 'Eva Pinto', 'Ivo Melo', 'Lia Cruz', 'Tom Dias'].map((name) => <Avatar key={name} name={name} />)}</AvatarGroup>
+        <OverlayBadge placement="bottom-end" label="Verified" badge={<Glyph name="check" />}><Avatar size="xl" name="Ana Silva" /></OverlayBadge>
+      </Row>
+      <Row>
+        <Badge count={3}><Button iconOnly aria-label="Inbox"><Glyph name="folder" /></Button></Badge><Badge count={0} showZero><Button iconOnly aria-label="Inbox"><Glyph name="folder" /></Button></Badge><Badge count={120}><Button iconOnly aria-label="Inbox"><Glyph name="folder" /></Button></Badge><Badge dot><Button iconOnly aria-label="Inbox"><Glyph name="folder" /></Button></Badge>
+        <StatusBadge status="success">Live</StatusBadge><StatusBadge status="attention">Review</StatusBadge><StatusBadge status="danger">Failed</StatusBadge><StatusBadge status="info">New</StatusBadge><StatusBadge status="neutral">Draft</StatusBadge>
+      </Row>
+      <Row>
+        <Calendar label="Departure" defaultValue={new CalendarDate(2026, 12, 16)} />
+        <RangeCalendar label="Stay" defaultValue={{ start: new CalendarDate(2026, 12, 14), end: new CalendarDate(2026, 12, 23) }} />
+        <Cell width={280}><NavigationTree label="Site" defaultExpandedKeys={['docs']} selectedRoute="/guides" items={[{ id: 'docs', label: 'Docs', children: [{ id: 'guides', label: 'Guides', href: '/guides' }, { id: 'api', label: 'API', href: '/api' }] }, { id: 'blog', label: 'Blog', href: '/blog' }]} /></Cell>
+      </Row>
+      <Row>
+        <Cell><ImageCompare label="Greyscale and colour" before={{ src: photos.hillTownGrey, alt: 'A hill town, in greyscale', caption: 'Before' }} after={{ src: photos.hillTown, alt: 'The same hill town, in colour', caption: 'After' }} /></Cell>
+        <Cell width={336}><Code block copyable>{'import { Button }\n  from "@prismata/react";\n<Button>Ship</Button>'}</Code></Cell>{/* prismata-allow-literal: the board's code block */}
+        <span>Run <Code>pnpm build</Code> to ship it.</span>
+      </Row>
+      <Row>
+        <Cell width={352}><Marquee label="Projects" speed={30}>{['Atlas', 'Orbit', 'Nova', 'Pulse', 'Vega', 'Lyra', 'Juno'].map((name) => <span key={name} style={{ paddingInlineEnd: 'var(--pr-floor-gap)' }}><strong>{name}</strong></span>)}</Marquee></Cell>{/* prismata-allow-literal: the board's strip and its control */}
+        <span style={{ fontSize: 'var(--pr-text-display-size)', fontWeight: 700 }}><RollingNumber value={1284} /></span>
       </Row>
     </div>
   ),

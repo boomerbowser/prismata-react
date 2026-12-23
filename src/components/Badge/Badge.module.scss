@@ -17,8 +17,21 @@
 
 /* Prismata 2.0.0 publishes action geometry as tokens and badge geometry only as
    rules. Until a core release carries them, the values enter here, once, named. */
-$badge-dot-size: 8px; /* prismata-allow-literal: a marker, not a container; wants a core token */
+$badge-dot-size: 12px; /* prismata-allow-literal: a marker, not a container; wants a core token */
 $badge-ring-width: 2px;
+
+.badge:not(.dot) {
+  --pr-haze-inset: 2px; /* prismata-allow-literal: the board's fill inset */
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-inline-size: 32px; /* prismata-allow-literal: the board's badge (build.js badgePill) */
+  min-block-size: 32px; /* prismata-allow-literal: the board's badge */
+  padding: 0 7px; /* prismata-allow-literal: the board's 8, less the rim */
+  border-radius: $pr-action-radius;
+  font-size: var(--pr-text-caption-size);
+  font-weight: 800;
+}
 
 .dot {
   min-inline-size: $badge-dot-size;
@@ -26,6 +39,7 @@ $badge-ring-width: 2px;
   inline-size: $badge-dot-size;
   block-size: $badge-dot-size;
   padding-inline: 0;
+  border-radius: 50%;
   background: var(--pr-primary);
 }
 
@@ -40,18 +54,15 @@ $badge-ring-width: 2px;
   vertical-align: middle;
 }
 
-/* Attached to a host, the badge straddles the corner, so half of it overhangs.
-   The ring keeps it readable where it overlaps the host's own edge. */
-.attached {
-  position: absolute;
-  z-index: 1;
-  outline: $badge-ring-width solid var(--pr-surface);
-}
+/* Its centre stands just inside the host's corner. A count brings its own frame; a dot
+   has none, so a ring of the page keeps it readable over the host's edge. */
+.attached { --badge-in: 2px; position: absolute; z-index: 1; } /* prismata-allow-literal: the board's centre, 2 in */
+.attached.dot { --badge-in: 5px; outline: $badge-ring-width solid var(--pr-surface); } /* prismata-allow-literal: the board's dot, inside the corner */
 
-.topEnd { inset-block-start: 0; inset-inline-end: 0; translate: 50% -50%; }
-.topStart { inset-block-start: 0; inset-inline-start: 0; translate: -50% -50%; }
-.bottomEnd { inset-block-end: 0; inset-inline-end: 0; translate: 50% 50%; }
-.bottomStart { inset-block-end: 0; inset-inline-start: 0; translate: -50% 50%; }
+.topEnd { inset-block-start: var(--badge-in); inset-inline-end: var(--badge-in); translate: 50% -50%; }
+.topStart { inset-block-start: var(--badge-in); inset-inline-start: var(--badge-in); translate: -50% -50%; }
+.bottomEnd { inset-block-end: var(--badge-in); inset-inline-end: var(--badge-in); translate: 50% 50%; }
+.bottomStart { inset-block-end: var(--badge-in); inset-inline-start: var(--badge-in); translate: -50% 50%; }
 
 /* Forced colours replaces the composition. A badge keeps its shape and its
    border. Painted in Highlight, it would look selected. */

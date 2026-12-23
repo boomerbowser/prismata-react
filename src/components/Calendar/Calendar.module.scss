@@ -12,14 +12,7 @@
  * paints the panel.
  */
 
-.panel {
-  /* The panel is core's `.pr-resin`, the date picker's own surface (build.js
-     cellsCell): the Haze day cells sit on it, 16 inside its edge. */
-  display: inline-block;
-  padding: var(--pr-floor-nest);
-  border-radius: var(--pr-radius);
-  color: var(--pr-text);
-}
+.panel { display: inline-block; padding: var(--pr-floor-nest); color: var(--pr-text); }
 
 .header {
   display: flex;
@@ -113,6 +106,38 @@
 /* A range is dipped and tinted from end to end (the board's in-range patch): the
    days between wear the same dip and tint as the two ends. */
 .range .cell[data-selected] { font-weight: 650; }
+
+.panel .header { justify-content: flex-start; gap: var(--pr-floor-beside); padding-inline: var(--pr-floor-corner) 0; }
+.panel .heading { order: -1; margin: 0 auto 0 0; font-size: var(--pr-text-body-size); font-weight: 700; letter-spacing: normal; line-height: var(--pr-text-body-leading); }
+.panel .heading:dir(rtl) { margin: 0 0 0 auto; }
+
+/* One reading fill under the month, its days 44 across and touching (build.js calendarCell). */
+.fill { padding: var(--pr-floor-edge); border-radius: $pr-overlay-tooltip-radius; } /* the frame's radius less the nest floor */
+.fill .grid { border-spacing: 0; }
+.fill .weekday { padding: 0 0 $pr-spacing-2xs; }
+.fill .cell {
+  isolation: isolate;
+  inline-size: $pr-action-min-target;
+  block-size: $pr-action-min-target;
+  font-size: var(--pr-text-body-size);
+  font-weight: 600;
+}
+.fill .cell[data-hovered]:not([data-selected]) { background: var(--pr-button-hover-face); box-shadow: var(--pr-button-hover-face-shadow); }
+.fill .cell[data-today]:not([data-selected]) { box-shadow: inset 0 0 0 1.5px var(--pr-info-ink); color: var(--pr-text); } /* prismata-allow-literal: the board's ring */
+.fill .cell[data-selected] { font-weight: 800; }
+
+/* A range is one dip. Each day draws a length of it: the shading runs on past the day's
+   own sides and is cut off there, so only the two ends, and a week's, show an edge. */
+.fill .range .cell[data-selected]::after {
+  --from: calc(#{$pr-action-min-target} / 2);
+  --to: calc(#{$pr-action-min-target} / 2);
+  inset-inline: calc(-1 * var(--from)) calc(-1 * var(--to));
+  clip-path: inset(0 var(--to) 0 var(--from));
+  border-radius: $pr-action-radius;
+}
+.fill .range .cell[data-selected]:dir(rtl)::after { clip-path: inset(0 var(--from) 0 var(--to)); }
+.fill .range :is(td:first-child .cell, .cell[data-selection-start])[data-selected]::after { --from: 0px; }
+.fill .range :is(td:last-child .cell, .cell[data-selection-end])[data-selected]::after { --to: 0px; }
 
 @media (forced-colors: active) {
   /* Selection is a Highlight ring, never a fill: Chromium's text backplate

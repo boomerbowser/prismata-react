@@ -1,18 +1,11 @@
 @use '../../styles/tokens' as *;
 @use '../../styles/overlay' as overlay;
 
-/* NavigationTree: Haze rows, and the current destination marked by weight.
+/* NavigationTree: Haze rows in one Resin panel, sixteen apart, each a pill 44 high (build.js
+ * navTreeCell). A branch steps in as a whole row, so its depth shows in the material and
+ * not only in the words.
  *
- * Haze, not Resin, for the reason `TreeView` gives: a navigation tree sits in a
- * panel instead of floating above one, and a Resin row inside a Resin sidebar
- * would be Resin containing Resin, which reads as neither pane.
- *
- * The current row is heavier. That is Prismata's rule everywhere for the item
- * you are on: selection is label weight alone, and nothing is drawn beside the
- * label. The soft fill is the second signal, never the only one.
- * `data-current-ancestor` gives a collapsed branch the same weight at lower
- * strength, so a reader can see which branch the current page is inside without
- * expanding it.
+ * The destination you are on dips under the selected tint, and its label is heavier.
  */
 
 .nav { display: block; }
@@ -20,6 +13,8 @@
 .tree {
   display: flex;
   flex-direction: column;
+  gap: var(--pr-floor-beside);
+  padding: var(--pr-floor-nest);
   outline: none;
 }
 
@@ -34,55 +29,51 @@
 }
 
 .row {
-  /* The row wears Prismata's `.pr-haze.flush` (2.7.0): the feathered Haze fill
-     to the row's edge, with Prismata's fallbacks. */
   position: relative;
   display: flex;
   align-items: center;
-  gap: $pr-spacing-2xs;
+  gap: var(--pr-floor-corner);
+  box-sizing: border-box;
   min-block-size: $pr-action-min-target;
-  padding-inline-end: $pr-spacing-sm;
   /* One rule for every level. `--pr-tree-level` is 0 at the root. */
-  padding-inline-start: calc(var(--pr-tree-level, 0) * #{$pr-tree-indent-step});
-  border-radius: calc(var(--pr-radius) - #{$pr-field-well-inset});
+  margin-inline-start: calc(var(--pr-tree-level, 0) * #{$pr-tree-indent-step});
+  padding: $pr-spacing-2xs var(--pr-floor-text-edge);
+  border-radius: $pr-action-radius;
   color: var(--pr-text);
-  font-weight: 550;
+  font-weight: 600;
   cursor: pointer;
 }
+.row:has(> .chevron) { padding-inline-start: var(--pr-floor-corner); }
 
-.item[data-hovered] .row { background: var(--pr-label-fill); }
+.item[data-hovered]:not([data-current]) .row::before { box-shadow: var(--pr-shadow-raised); }
 
-/* The destination you are on. Weight first, and the fill is the second signal. */
-.item[data-current] .row {
-  font-weight: 800;
-  background: var(--pr-primary-soft);
-  color: var(--pr-on-primary-soft);
-}
-
-/* The branch it is inside, so a collapsed branch still shows where you are. */
-.item[data-current-ancestor]:not([data-current]) .row { font-weight: 700; }
+.item[data-current] .row { font-weight: 800; color: var(--pr-on-primary-soft); }
+.item[data-current] .row::before { box-shadow: inset 0 0 0 99px var(--pr-selected-tint), var(--pr-shadow-dipped); } /* prismata-allow-literal: core's selected tint over the dip */
 
 .chevron {
-
+  position: relative;
   display: inline-grid;
   place-items: center;
   flex: none;
-  inline-size: $pr-icon-action;
-  block-size: $pr-icon-action;
+  min-inline-size: 0;
+  min-block-size: 0;
+  inline-size: 28px; /* prismata-allow-literal: the board's patch */
+  block-size: 28px; /* prismata-allow-literal: the board's patch */
   padding: 0;
   border: 0;
+  border-radius: 50%;
   background: transparent;
   color: inherit;
   cursor: pointer;
 }
+.chevron svg { margin: 0; }
 
-.chevron svg { inline-size: $pr-icon-size; block-size: $pr-icon-size; }
+/* A finger gets the row's full height and the 8 either side of the patch. */
+.chevron::before { content: ''; display: block; position: absolute; inset: -8px; background: none; box-shadow: none; } /* prismata-allow-literal: 44 about the board's 28 */
 
-/* The end state, in CSS, correct at rest whether or not anything animated.
-   `Burger` and `Accordion` follow the same rule. */
+/* An open branch: the chevron points down, in a dip of its own. */
+.item[data-expanded] > * .chevron { box-shadow: var(--pr-shadow-dipped); }
 .item[data-expanded] > * .chevron svg { rotate: 90deg; }
-
-.chevronEmpty { cursor: default; }
 
 .icon { display: inline-flex; flex: none; }
 
@@ -93,4 +84,5 @@
   /* Selection is a Highlight ring, never a fill: Chromium's text backplate
      erases the words of a filled row. */
   .item[data-current] .row { background: Canvas; color: CanvasText; outline: 2px solid Highlight; }
+  .item[data-current] .row::before { box-shadow: none; }
 }

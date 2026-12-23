@@ -17,10 +17,11 @@
  * layout is logical, and the value mapping reverses inside the slider, which no
  * stylesheet can express.
  */
-import { forwardRef, useState, type CSSProperties, type HTMLAttributes } from 'react';
+import { forwardRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import {
   Slider as AriaSlider, SliderTrack, SliderThumb,
 } from 'react-aria-components';
+import { Glyph } from '../../icons/Glyph.js';
 import { cx } from '../../styles/cx.js';
 import { useChangeMotion } from '../../motion/useChangeMotion.js';
 import styles from './ImageCompare.module.scss';
@@ -29,6 +30,8 @@ export interface ImageCompareSide {
   src: string;
   /** What this picture is. Both sides need one; they are different pictures. */
   alt: string;
+  /** A word under this side of the picture, such as "Before". */
+  caption?: ReactNode;
 }
 
 export interface ImageCompareProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onChange'> {
@@ -67,7 +70,10 @@ export const ImageCompare = forwardRef<HTMLDivElement, ImageCompareProps>(functi
     <div
       {...props}
       ref={ref}
-      className={cx(styles['compare'], className)}
+      className={cx(styles['comparison'], className)}
+    >
+    <div
+      className={styles['compare']}
       style={{ aspectRatio: String(ratio), '--compare-at': `${at}%` } as CSSProperties}
     >
       {/* Two different pictures, so both carry their own description: a reader
@@ -103,6 +109,10 @@ export const ImageCompare = forwardRef<HTMLDivElement, ImageCompareProps>(functi
         </SliderTrack>
       </AriaSlider>
     </div>
+    {before.caption === undefined && after.caption === undefined ? null : (
+      <div className={styles['sides']}><span>{before.caption}</span><span>{after.caption}</span></div>
+    )}
+    </div>
   );
 });
 
@@ -114,5 +124,15 @@ export const ImageCompare = forwardRef<HTMLDivElement, ImageCompareProps>(functi
    without either, since nothing is picked up. */
 function Grip({ isDragging }: { isDragging: boolean }): React.JSX.Element {
   const scope = useChangeMotion(isDragging, (was, is) => (is ? 'drag-pickup' : was ? 'drag-settle' : null));
-  return <span ref={scope as never} aria-hidden="true" className={cx(styles['grip'], 'pr-resin')} />;
+  return (
+    <span
+      ref={scope as never}
+      aria-hidden="true"
+      data-prismata-state={isDragging ? 'dipped' : undefined}
+      className={cx('pr-resin-haze', styles['grip'])}
+    >
+      <Glyph name="chevron-left" size={18} />
+      <Glyph name="chevron-right" size={18} />
+    </span>
+  );
 }

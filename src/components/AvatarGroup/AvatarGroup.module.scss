@@ -41,9 +41,9 @@ $avatar-overlap: -7px; /* prismata-allow-literal: the catalogue's stated overlap
   block-size: var(--avatar-size);
   border-radius: 50%;
   background: var(--pr-surface-alt);
-  color: var(--pr-muted);
+  color: var(--pr-text);
   font-size: var(--pr-text-caption-size);
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1;
   box-shadow: 0 0 0 avatar.$ring var(--pr-surface);
 }

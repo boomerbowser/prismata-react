@@ -33,7 +33,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/** All four corners. The badge overhangs by 35% of its own size, and the
+/** All four corners. The badge overhangs the corner, and the
  *  wrapper does not clip: "never clipped by its host". */
 export const Placements: Story = {
   render: (args) => (

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { expectNoAxeViolations } from '../../test/axe.js';
 import { renderWithPrismata, screen } from '../../test/render.js';
-import { prismataTokens } from '../../theme/tokens.generated.js';
 import { StatusBadge } from './StatusBadge.js';
 
 describe('StatusBadge', () => {
@@ -10,26 +9,27 @@ describe('StatusBadge', () => {
      blocked". */
   it('announces the word and not the symbol', () => {
     renderWithPrismata(<StatusBadge status="danger">Action blocked</StatusBadge>);
-    const symbol = screen.getByText(prismataTokens['feedback.light.danger.symbol']);
-    expect(symbol).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('Action blocked').querySelector('[aria-hidden="true"] svg')).not.toBeNull();
     expect(screen.getByText('Action blocked')).not.toHaveAttribute('aria-hidden');
   });
 
-  it('takes its symbols from Prismata rather than defining its own', () => {
-    renderWithPrismata(<StatusBadge status="success">Ready</StatusBadge>);
-    expect(screen.getByText(prismataTokens['feedback.light.success.symbol'])).toBeInTheDocument();
+  /* The board draws a dash for neutral, on the page's second surface, where the older rule
+     showed no mark at all. */
+  it('draws one mark for every status, and a dash for neutral', () => {
+    const marks = (['success', 'attention', 'danger', 'info', 'neutral'] as const).map((status) => {
+      const { container, unmount } = renderWithPrismata(<StatusBadge status={status}>Word</StatusBadge>);
+      const mark = container.querySelector('[aria-hidden="true"] svg')?.innerHTML;
+      unmount();
+      return mark;
+    });
+    expect(marks.every(Boolean)).toBe(true);
+    expect(new Set(marks).size).toBe(5);
   });
 
-  /* Neutral is the absence of a status rather than a fifth one, so it shows no
-     glyph: a symbol would imply a meaning the state does not have. */
-  it('shows no symbol for neutral', () => {
-    renderWithPrismata(<StatusBadge status="neutral" data-testid="badge">Draft</StatusBadge>);
-    /* This checks the symbol, which is what the rule is about, rather than the
-       child count. The word has no wrapper span, because Prismata paints
-       `span.pr-status > span` as the well and a span around the word would be
-       painted as a second one. */
-    expect(screen.getByTestId('badge').querySelector('[aria-hidden="true"]')).toBeNull();
-    expect(screen.getByText('Draft')).toBeInTheDocument();
+  /* d137sl: a static compact element is framed in Frost. */
+  it('is framed in Frost', () => {
+    renderWithPrismata(<StatusBadge status="info" data-testid="badge">New</StatusBadge>);
+    expect(screen.getByTestId('badge')).toHaveClass('pr-frost-haze');
   });
 
   it('carries the status as data, so the tested pair is selected in CSS', () => {
