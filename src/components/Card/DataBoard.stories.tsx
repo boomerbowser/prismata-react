@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 import { Accordion } from '../Accordion/index.js';
+import { AuthoredBubble } from '../AuthoredBubble/index.js';
 import { Avatar } from '../Avatar/index.js';
+import { Carousel } from '../Carousel/index.js';
 import { DeltaBadge } from '../DeltaBadge/index.js';
 import { DescriptionList } from '../DescriptionList/index.js';
 import { KpiTile } from '../KpiTile/index.js';
@@ -9,6 +11,7 @@ import { Image } from '../Image/index.js';
 import { Kbd } from '../Kbd/index.js';
 import { List, ListItem } from '../List/index.js';
 import { Glyph } from '../../icons/Glyph.js';
+import { Spoiler } from '../Spoiler/index.js';
 import { StatCard } from '../StatCard/index.js';
 import { Statistic } from '../Statistic/index.js';
 import { Timeline, type TimelineStatus } from '../Timeline/index.js';
@@ -41,6 +44,9 @@ const events = (status: TimelineStatus): { id: string; title: string; meta: stri
   { id: 'launch', title: 'Launch', meta: '12 Dec', status: 'upcoming' },
 ];
 
+const launch = 'The launch moved to Friday so the copy can be checked once more and the assets exported at every size. Ana signs it off on Thursday.';
+const slides = ['Atlas launch', 'Orbit', 'Nova'].map((name, at) => ({ id: name, label: name, content: <div style={{ textAlign: 'center' }}><strong>{name}</strong><br />{`Slide ${at + 1} of 3`}</div> }));
+
 const people = ['Ana Silva', 'Rui Costa', 'Joana Reis'];
 const rows = (isDisabled = false): { id: string; title: string; children: string; isDisabled?: boolean }[] => [
   { id: 'shipping', title: 'Shipping', children: 'Orders ship within two working days, tracked to your door.', ...(isDisabled ? { isDisabled } : {}) },
@@ -72,6 +78,22 @@ export const EveryState: Story = {
         <Cell><Accordion items={rows()} /></Cell>
         <Cell><Accordion defaultExpandedKeys={['shipping']} items={rows()} /></Cell>
         <Cell><Accordion items={rows(true)} /></Cell>
+      </Row>
+      <Row>
+        <Cell width={300}><Spoiler maxHeight="78px">{launch}</Spoiler></Cell>{/* prismata-allow-literal: the board's three lines */}
+        <Cell width={300}><Spoiler defaultExpanded>{launch}</Spoiler></Cell>
+      </Row>
+      <Row>
+        <Cell width={352}><Carousel label="Projects" slides={slides} /></Cell>
+        <Cell width={352}><Carousel label="Photographs" padding="none" slides={[{ id: 'bay', label: 'The bay', content: <img src={photos.bay} alt="A calm bay below a clear sky" style={{ display: 'block', inlineSize: '100%', borderRadius: 'inherit' }} /> }, { id: 'light', label: 'The lighthouse', content: <img src={photos.lighthouse} alt="A lighthouse above the rocks" style={{ display: 'block', inlineSize: '100%' }} /> }]} /></Cell>
+        <Cell width={352}><Carousel label="One project" slides={slides.slice(0, 1)} /></Cell>
+      </Row>
+      <Row>
+        <Cell><AuthoredBubble author="Ana">See you at 3?</AuthoredBubble></Cell>
+        <Cell><AuthoredBubble own author="You">On my way now</AuthoredBubble></Cell>
+        <Cell><div style={{ display: 'grid', gap: 16 }}><AuthoredBubble author="Ana">See you at 3?</AuthoredBubble><AuthoredBubble grouped author="Ana">Room 2, by the lift</AuthoredBubble></div></Cell>
+        <Cell><AuthoredBubble own author="You" delivery="pending" deliveryLabel="Sending…">On my way now</AuthoredBubble></Cell>
+        <Cell><AuthoredBubble own author="You" delivery="failed" deliveryLabel="Not sent · Tap to retry">On my way now</AuthoredBubble></Cell>
       </Row>
       <Row>
         <Cell width={280}><Statistic panelled label="Revenue" value="€48.2k" /></Cell>
