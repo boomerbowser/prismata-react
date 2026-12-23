@@ -21,3 +21,6 @@
   block-size: 18px; /* prismata-allow-literal: the board's helper glyph box (build.js helperLine) */
   margin: 0;
 }
+
+/* The room a message opens. A block of its own, so the line's margin opens with it. */
+.opening { display: flow-root; }
