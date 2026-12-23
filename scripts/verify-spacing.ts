@@ -48,6 +48,8 @@ interface Measure {
   right?: FloorName;
   small?: boolean;
   rim?: boolean;
+  /* A boundary of its own that the floor is measured from the outside of, as core's check has it. */
+  edge?: number;
   exempt?: string;
 }
 const MEASURE: Record<string, Measure> = {
@@ -59,6 +61,7 @@ const MEASURE: Record<string, Measure> = {
   status: { inline: 'textEdge', small: true },
   dialog: { all: 'nest' },
   dock: { all: 'nest' },
+  table: { all: 'nest', edge: 1 },
   'drag-handle': { all: 'edge', small: true },
   field: { rim: true },
   bare: { exempt: 'no surface: a bare control has no coat for its text to sit on' },
@@ -201,7 +204,7 @@ function judge(drawn: Drawn, density: Density): string[] {
       return found;
     }
     for (const [side, value] of Object.entries(sides)) {
-      if (value < table[m.all] - 0.5) found.push(`${side} padding ${value}px, under the ${label}${m.all} floor ${table[m.all]}px`);
+      if (value + (m.edge ?? 0) < table[m.all] - 0.5) found.push(`${side} padding ${value}px, under the ${label}${m.all} floor ${table[m.all]}px`);
     }
     return found;
   }

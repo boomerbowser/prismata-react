@@ -2,17 +2,23 @@
 
 /* Card.
  *
- * A surface, not a control. It has no press behaviour and no motion of its own.
- * Prismata's catalogue assigns Card no recipe, and the library must not add
- * motion the design system did not specify.
+ * A card that is read is Frost with a raised Haze reading fill inside it, as the
+ * baseline draws it. It has no press behaviour.
  *
- * It is Frost with a raised Haze reading fill inside it, as the baseline draws a
- * card that is read.
+ * A card that does something is a Resin frame around a Haze fill, and the fill is
+ * the control: a link with `href`, a button with `onPress`, a toggle with
+ * `isSelected`. A pressable `div` would be none of those to a keyboard or a screen
+ * reader. Everything in it is part of the control's name, so it holds no control
+ * of its own.
+ *
+ * Neither has motion of its own. Prismata's catalogue gives a card only the
+ * arrival and departure of the list it is in.
  *
  * It renders a `section` when given an accessible name and a `div` otherwise,
  * because a landmark without a name is noise in a screen reader's landmark list.
  */
 import { forwardRef, useMemo, type HTMLAttributes, type ReactNode } from 'react';
+import { Button, Link, ToggleButton } from 'react-aria-components';
 import { cx } from '../../styles/cx.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { useListItemMotion } from '../../motion/ListPresence.js';
@@ -28,10 +34,18 @@ export interface CardProps extends HTMLAttributes<HTMLElement> {
    * breaks a wrapper like `StatCard` that spreads its own props through. */
   'aria-label'?: string | undefined;
   'aria-labelledby'?: string | undefined;
+  /** Where the card leads. It becomes a link. */
+  href?: string;
+  /** What a press does. It becomes a button, or a toggle when `isSelected` is given. */
+  onPress?: () => void;
+  /** Whether the card is chosen. It becomes a toggle. */
+  isSelected?: boolean;
+  /** Dims a card that acts, and stops it acting. */
+  isDisabled?: boolean;
 }
 
 export const Card = forwardRef<HTMLElement, CardProps>(function Card(
-  { children, className, ...props },
+  { children, className, href, onPress, isSelected, isDisabled = false, ...props },
   ref,
 ) {
   const named = Boolean(props['aria-label'] ?? props['aria-labelledby']);
@@ -43,6 +57,26 @@ export const Card = forwardRef<HTMLElement, CardProps>(function Card(
      does not move. */
   const scope = useListItemMotion();
   const merged = useMemo(() => mergeRefs(ref, scope as never), [ref, scope]);
+  if (href !== undefined || onPress !== undefined || isSelected !== undefined) {
+    const { 'aria-label': label, 'aria-labelledby': labelledBy, ...rest } = props;
+    const control = {
+      isDisabled,
+      className: cx('pr-bare', styles['control']),
+      ...(label === undefined ? {} : { 'aria-label': label }),
+      ...(labelledBy === undefined ? {} : { 'aria-labelledby': labelledBy }),
+      ...(onPress === undefined ? {} : { onPress }),
+    };
+    /* The Haze is an element of its own: core gives a bare control no layer to paint it on. */
+    const fill = <span className={cx('pr-haze', styles['fill'])}>{children}</span>;
+    return (
+      <div {...rest} ref={merged as never} className={cx('pr-resin panel', styles['frame'], className)}>
+        {href !== undefined ? <Link {...control} href={href}>{fill}</Link>
+          : isSelected !== undefined ? <ToggleButton {...control} isSelected={isSelected}>{fill}</ToggleButton>
+            : <Button {...control}>{fill}</Button>}
+      </div>
+    );
+  }
+
   return (
     <Element {...props} ref={merged as never} className={classes}>
       {children}

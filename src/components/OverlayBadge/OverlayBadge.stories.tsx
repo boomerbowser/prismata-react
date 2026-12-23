@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { only } from '../../../.storybook/environment.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { Avatar } from '../Avatar/Avatar.js';
 import { OverlayBadge } from './OverlayBadge.js';
 
@@ -21,7 +22,7 @@ const meta = {
     },
   },
   args: {
-    badge: '✓',
+    badge: <Glyph name="check" />,
     label: 'Verified',
     placement: 'top-end',
     children: <Avatar name="Ada Lovelace" size="xl" />,

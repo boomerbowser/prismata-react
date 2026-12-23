@@ -431,8 +431,9 @@ for (const [id, selector, what] of DISABLED) {
   const seen = await page.evaluate(() => {
     const header = document.querySelector<HTMLElement>('#storybook-root [role="columnheader"]')!;
     const cell = document.querySelector<HTMLElement>('#storybook-root [role="rowheader"], #storybook-root [role="gridcell"]')!;
+    /* Core draws the band on the cell's `::before`, so that the cells share one shape. */
     const read = (node: Element | null | undefined) => node && ({
-      background: getComputedStyle(node).backgroundColor,
+      background: getComputedStyle(node, '::before').backgroundColor,
       colour: getComputedStyle(node).color,
       padding: getComputedStyle(node).padding,
       height: Math.round(node.getBoundingClientRect().height),
@@ -965,7 +966,7 @@ for (const [id, selector, what] of DISABLED) {
       rowHeld: Math.abs(before.left - after.left) < 2,
       /* A transparent sticky head lets the rows slide through it, which is
          worse than no head at all. */
-      headOpaque: !getComputedStyle(head).backgroundColor.startsWith('rgba(0, 0, 0, 0'),
+      headOpaque: !getComputedStyle(head, '::before').backgroundColor.startsWith('rgba(0, 0, 0, 0'),
       stacked: Number(getComputedStyle(head).zIndex) > Number(getComputedStyle(rowHead).zIndex),
     };
   });
@@ -1446,7 +1447,7 @@ for (const [id, selector, what] of DISABLED) {
     // [surface, story, the component's element, the classes Prismata's recipe wears, what to press first]
     ['plastic', 'application-shell--shell', '[class*="_appShell_"]', 'pr-plastic'],
     ['frost', 'charts-chart-tooltip--default', '[class*="_tooltip_"]', 'pr-frost'],
-    ['haze', 'data-display-card--default', '[class*="_card_"]', 'pr-haze'],
+    ['haze', 'data-display-data-view--default', '[class*="_item_"]', 'pr-haze'],
     ['resin haze', 'data-display-image-compare--default', '[class*="_grip_"]', 'pr-resin-haze'],
     ['resin-panel', 'overlays-floating-surfaces--window', '[class*="_window_"]', 'pr-resin panel'],
     ['control', 'actions-button--neutral', 'button[class*="_button_"]', 'pr-button'],
@@ -1468,8 +1469,7 @@ for (const [id, selector, what] of DISABLED) {
     ['haze inset', 'commerce-cart-summary--default', '[class*="_summary_"]', 'pr-haze inset'],
     ['frost outcome', 'feedback-empty-state--truly-empty', '[class*="_empty_"]', 'pr-frost'],
     ['haze flush', 'media-gallery--a-set', '[class*="_thumb_"]:not([aria-selected="true"])', 'pr-haze flush'],
-    ['haze flat', 'data-display-accordion--default', '[class*="_row_"]', 'pr-haze flat'],
-    ['haze flat sunken', 'data-display-image--default', '[class*="_image_"]', 'pr-haze flat sunken'],
+    ['haze raised, in a frame', 'data-display-image--default', '[class*="_image_"]', 'pr-haze raised'],
     /* The palette is a Resin frame, as a dialog is. The raised Haze plate is the
        highlighted row of a menu, held at the convex state on the overlays board. */
     ['palette frame', 'overlays-command-palette--palette', '[class*="_palette_"]', 'pr-dialog', 'button'],
@@ -1501,6 +1501,9 @@ for (const [id, selector, what] of DISABLED) {
     },
     compact: {
       '::before inset': 'the board\'s chip is 32 high with its face 3 inside the rim (build.js chipCell), where core\'s tag is the 48 floor',
+    },
+    status: {
+      '::after inset': 'the board\'s pill has its fill 2 inside the rim (build.js statusBadgeCell), where core\'s frame has 8',
     },
     'haze raised': {
       borderTopColor: 'the palette\'s own `--pr-edge` boundary, outside the Haze recipe (R-28)',

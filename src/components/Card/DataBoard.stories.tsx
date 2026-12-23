@@ -14,6 +14,7 @@ import { Code } from '../Code/index.js';
 import { ImageCompare } from '../ImageCompare/index.js';
 import { Marquee } from '../Marquee/index.js';
 import { NavigationTree } from '../NavigationTree/index.js';
+import { ProseList, ProseListItem } from '../ProseList/index.js';
 import { RollingNumber } from '../RollingNumber/index.js';
 import { Caption } from '../Caption/index.js';
 import { Carousel } from '../Carousel/index.js';
@@ -163,7 +164,7 @@ export const EveryState: Story = {
         <ThemeIcon><Glyph name="folder" /></ThemeIcon><ThemeIcon variant="surface" shape="circle"><Glyph name="folder" /></ThemeIcon>
       </Row>
       <Row>
-        <Avatar size="xl" name="Ana Silva" src={photos.bay} /><Avatar size="xl" name="Ana Silva" /><Avatar size="md" name="Ana Silva" /><Avatar size="sm" name="Ana Silva" /><Avatar size="xl" name="" icon={<Glyph name="folder" />} />
+        <Avatar size="xl" name="Ana Silva" src={photos.bay} /><Avatar size="xl" name="Ana Silva" /><Avatar size="md" name="Ana Silva" /><Avatar size="sm" name="Ana Silva" /><Avatar size="xl" icon={<Glyph name="folder" />} />
         <AvatarGroup size="lg" label="Four people">{['Ana Silva', 'Rui Costa', 'Joana Reis', 'Gil Sousa'].map((name) => <Avatar key={name} name={name} />)}</AvatarGroup>
         <AvatarGroup size="lg" max={3} label="Eight people">{['Ana Silva', 'Rui Costa', 'Joana Reis', 'Gil Sousa', 'Eva Pinto', 'Ivo Melo', 'Lia Cruz', 'Tom Dias'].map((name) => <Avatar key={name} name={name} />)}</AvatarGroup>
         <OverlayBadge placement="bottom-end" label="Verified" badge={<Glyph name="check" />}><Avatar size="xl" name="Ana Silva" /></OverlayBadge>
@@ -183,8 +184,14 @@ export const EveryState: Story = {
         <span>Run <Code>pnpm build</Code> to ship it.</span>
       </Row>
       <Row>
-        <Cell width={352}><Marquee label="Projects" speed={30}>{['Atlas', 'Orbit', 'Nova', 'Pulse', 'Vega', 'Lyra', 'Juno'].map((name) => <span key={name} style={{ paddingInlineEnd: 'var(--pr-floor-gap)' }}><strong>{name}</strong></span>)}</Marquee></Cell>{/* prismata-allow-literal: the board's strip and its control */}
+        <Cell width={352}><Marquee label="Project names, passing" speed={30}>{['Atlas', 'Orbit', 'Nova', 'Pulse', 'Vega', 'Lyra', 'Juno'].map((name) => <span key={name} style={{ paddingInlineEnd: 'var(--pr-floor-gap)' }}><strong>{name}</strong></span>)}</Marquee></Cell>{/* prismata-allow-literal: the board's strip and its control */}
         <span style={{ fontSize: 'var(--pr-text-display-size)', fontWeight: 700 }}><RollingNumber value={1284} /></span>
+      </Row>
+      <Row>
+        <Cell><Card href="#"><strong>Quarterly report</strong><br />Revenue grew across every region.</Card></Cell>
+        <Cell><Card isSelected><strong>Quarterly report</strong><br />Revenue grew across every region.</Card></Cell>
+        <Cell><Card onPress={() => {}} isDisabled><strong>Quarterly report</strong><br />Revenue grew across every region.</Card></Cell>
+        <ProseList><ProseListItem checked>Draft the brief</ProseListItem><ProseListItem checked={false}>Export assets</ProseListItem></ProseList>
       </Row>
     </div>
   ),

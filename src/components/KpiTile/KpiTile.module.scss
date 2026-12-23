@@ -16,9 +16,6 @@
 
 .tile { @include panel.frame; }
 
-/* Off target is quiet, and the words say so. */
-.tile[data-state='off-target'] .fill { opacity: $pr-action-disabled-opacity; }
-
 .fill {
   @include panel.fill;
 

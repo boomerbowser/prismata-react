@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 import { Abbr, Blockquote, Prose } from '../Prose/index.js';
-import { Cite, ProseList } from '../ProseList/index.js';
+import { Cite, ProseList, ProseListItem } from '../ProseList/index.js';
 import { CodeBlock } from '../CodeBlock/index.js';
 import { GradientText } from '../GradientText/index.js';
 import { Highlight, Mark } from '../Highlight/index.js';
@@ -54,6 +54,7 @@ export const EveryState: Story = {
       </Row>
       <Row>
         <Cell width={260}><ProseList><li>Draft the brief</li><li>Review the copy</li><li>Export assets</li></ProseList></Cell>
+        <Cell width={260}><ProseList><ProseListItem checked>Draft the brief</ProseListItem><ProseListItem checked>Review the copy</ProseListItem><ProseListItem checked={false}>Export assets</ProseListItem></ProseList></Cell>
         <Cell width={352}><CodeBlock language="shell">{'pnpm add\n  @prismata/core\npnpm build'}</CodeBlock></Cell>
       </Row>
       <Row>

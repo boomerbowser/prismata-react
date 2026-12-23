@@ -1,3 +1,4 @@
+@use '../../styles/tokens' as *;
 @use '../../styles/panel';
 
 /* Card: a Frost panel with a raised Haze reading fill, core's `.pr-frost.reading`.
@@ -11,3 +12,39 @@
  */
 
 .card { @include panel.reading; }
+
+/* A card that acts: a Resin frame, and the Haze in it is the control (build.js cardCell). */
+.frame { @include panel.frame; }
+.control {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: $pr-overlay-tooltip-radius; /* the frame's radius less the nest floor */
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  white-space: normal;
+  cursor: pointer;
+}
+.fill { @include panel.fill; display: block; }
+
+.control[data-hovered] .fill::before { box-shadow: var(--pr-shadow-raised); }
+.control[data-pressed] .fill::before { box-shadow: var(--pr-shadow-dipped); }
+.control[data-selected] .fill { color: var(--pr-on-primary-soft); }
+.control[data-selected] .fill :is(strong, h1, h2, h3, h4, h5, h6) { font-weight: 800; }
+.control[data-selected] .fill::before { box-shadow: inset 0 0 0 99px var(--pr-selected-tint), var(--pr-shadow-dipped); } /* prismata-allow-literal: core's selected tint over the dip */
+.control[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
+.control[data-focus-visible] {
+  outline: $pr-focus-core-width solid var(--pr-focus-core);
+  outline-offset: $pr-focus-core-offset;
+  box-shadow: var(--pr-focus-ring);
+}
+
+@media (forced-colors: active) {
+  .control[data-selected] { outline: 2px solid Highlight; }
+  .control[data-selected] .fill::before { box-shadow: none; }
+}

@@ -40,13 +40,14 @@ $in-inline: 4px; /* prismata-allow-literal: the board's centre */
   min-block-size: 24px; /* prismata-allow-literal: the board's badge */
   padding: 0 3px; /* prismata-allow-literal: so a glyph alone stays a circle */
   border-radius: $pr-action-radius;
-  color: var(--pr-primary);
+  color: var(--pr-text);
   font-size: var(--pr-text-caption-size);
   line-height: 1;
   font-weight: 800;
   pointer-events: none;
 }
 
+.badge > svg { color: var(--pr-primary); }
 .badge > :first-child { inline-size: $pr-icon-size; block-size: $pr-icon-size; margin: 0; }
 
 .topEnd { inset-block-start: $in-block; inset-inline-end: $in-inline; translate: 50% -50%; }
