@@ -1,10 +1,5 @@
 import '@testing-library/jest-dom/vitest';
 import { afterEach } from 'vitest';
-import { configure } from '@testing-library/react';
-
-/* `waitFor` gives up after a second by default, which a movement on a busy machine can
-   take. What never happens still fails, only later. */
-configure({ asyncUtilTimeout: 5000 });
 
 /* Blur whatever holds focus before Testing Library unmounts the tree.
  *
@@ -29,3 +24,10 @@ afterEach(() => {
   const active = document.activeElement;
   if (active instanceof HTMLElement && active !== document.body) active.blur();
 });
+
+/* `waitFor` gives up after a second by default, which a movement on a busy machine can
+   take. What never happens still fails, only later. Loaded here and not imported at the
+   top, since loading Testing Library registers its own teardown, which has to come
+   after the one above. */
+const { configure } = await import('@testing-library/react');
+configure({ asyncUtilTimeout: 5000 });
