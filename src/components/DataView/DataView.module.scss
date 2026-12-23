@@ -35,11 +35,13 @@
    with the tab strip in `styles/_strip.scss`. Nothing about it is restated
    here. */
 
+.frame { padding: var(--pr-floor-nest); }
+
+/* Haze items in one Resin frame, sixteen apart (build.js dataViewCell). */
 .items {
   display: grid;
-  gap: $pr-spacing-sm;
+  gap: var(--pr-floor-beside);
   margin: 0;
-  padding: 0;
   list-style: none;
 }
 
@@ -51,18 +53,20 @@
 }
 
 .item {
-  /* The element wears Prismata's `.pr-haze.flush` (2.7.0): the Haze fill to its own edge, with Prismata's opaque, reduced-transparency and forced-colours routes. */
   box-sizing: border-box;
-  padding: var(--pr-space);
-  border-radius: var(--pr-radius);
+  min-block-size: 88px; /* prismata-allow-literal: the board's item */
+  padding: var(--pr-floor-edge) var(--pr-floor-text-edge);
+  border-radius: $pr-overlay-tooltip-radius; /* the frame's radius less the nest floor */
   color: var(--pr-text);
 }
 
-.placeholder { min-block-size: $pr-spacing-2xl; }
+.bones { display: grid; gap: var(--pr-floor-gap); padding-block-start: 4px; } /* prismata-allow-literal: the board's bones, 20 down */
+.bones > * { block-size: 13px; } /* prismata-allow-literal: the board's bones */
 
 .empty {
+  display: grid;
+  place-content: center;
   margin: 0;
-  padding: var(--pr-space);
   color: var(--pr-muted);
   text-align: center;
 }

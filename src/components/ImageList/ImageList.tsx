@@ -50,7 +50,7 @@ export const ImageList = forwardRef<HTMLElement, ImageListProps>(function ImageL
       {...props}
       ref={ref as never}
       aria-label={label}
-      className={cx(styles['list'], className)}
+      className={cx('pr-frost', styles['list'], className)}
       style={minTileWidth === undefined ? undefined : { ['--tile-min']: minTileWidth } as never}
     >
       {items.map((item) => {
@@ -58,7 +58,7 @@ export const ImageList = forwardRef<HTMLElement, ImageListProps>(function ImageL
           <>
             <Image framed={false} src={item.src} alt={item.alt} ratio={ratio} className={styles['media']} />
             {item.caption === undefined ? null : (
-              <span className={cx('pr-haze flush', styles['caption'])}>{item.caption}</span>
+              <span className={cx('pr-haze', styles['caption'])}>{item.caption}</span>
             )}
           </>
         );

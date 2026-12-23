@@ -3,10 +3,13 @@ import type { ReactNode } from 'react';
 import { Accordion } from '../Accordion/index.js';
 import { AuthoredBubble } from '../AuthoredBubble/index.js';
 import { Avatar } from '../Avatar/index.js';
+import { Caption } from '../Caption/index.js';
 import { Carousel } from '../Carousel/index.js';
+import { DataView } from '../DataView/index.js';
 import { DeltaBadge } from '../DeltaBadge/index.js';
 import { DescriptionList } from '../DescriptionList/index.js';
 import { KpiTile } from '../KpiTile/index.js';
+import { ImageList } from '../ImageList/index.js';
 import { Image } from '../Image/index.js';
 import { DataTable } from '../DataTable/index.js';
 import { Kbd } from '../Kbd/index.js';
@@ -15,8 +18,10 @@ import { Glyph } from '../../icons/Glyph.js';
 import { Spoiler } from '../Spoiler/index.js';
 import { StatCard } from '../StatCard/index.js';
 import { Statistic } from '../Statistic/index.js';
+import { OrganizationChart } from '../OrganizationChart/index.js';
 import { ResizableTable } from '../ResizableTable/index.js';
 import { Table } from '../Table/index.js';
+import { ThemeIcon } from '../ThemeIcon/index.js';
 import { Timeline, type TimelineStatus } from '../Timeline/index.js';
 import { TrendIndicator } from '../TrendIndicator/index.js';
 import { photos } from '../../../.storybook/fixtures/index.js';
@@ -130,6 +135,20 @@ export const EveryState: Story = {
         <span>Press <Kbd name="Command">⌘</Kbd> <Kbd>K</Kbd> to search</span>
         <TrendIndicator direction="up">+12%</TrendIndicator><TrendIndicator direction="down">−8%</TrendIndicator><TrendIndicator direction="flat">0%</TrendIndicator>
         <DeltaBadge value={0.042} format={{ style: 'percent', minimumFractionDigits: 1 }} /><DeltaBadge value={-0.031} format={{ style: 'percent', minimumFractionDigits: 1 }} /><DeltaBadge value={0} format={{ style: 'percent', minimumFractionDigits: 1 }} />
+      </Row>
+      <Row>
+        <Cell><Caption caption="A calm bay, from the north shore"><img src={photos.bay} alt="A calm bay below a clear sky" style={{ display: 'block', inlineSize: '100%' }} /></Caption></Cell>
+        <Cell><Caption overlaid caption="A calm bay"><img src={photos.bay} alt="A calm bay below a clear sky" style={{ display: 'block', inlineSize: '100%' }} /></Caption></Cell>
+        <Cell width={352}><ImageList label="Places" ratio={1.19} minTileWidth="130px" items={[{ id: 'bay', src: photos.bay, alt: 'A calm bay', caption: 'The bay' }, { id: 'light', src: photos.lighthouse, alt: 'A lighthouse', caption: 'The light', href: '#' }]} /></Cell>{/* prismata-allow-literal: two tiles across, as the board */}
+      </Row>
+      <Row>
+        <Cell width={336}><DataView label="Projects" switchable={false} minCellWidth="120px" items={['Atlas', 'Orbit', 'Nova', 'Pulse'].map((name) => ({ id: name, content: <><strong>{name}</strong><br />Updated today</> }))} /></Cell>{/* prismata-allow-literal: two across, as the board */}
+        <Cell width={336}><DataView label="Projects, loading" switchable={false} minCellWidth="120px" items={[]} loading /></Cell>{/* prismata-allow-literal: two across, as the board */}
+        <Cell width={336}><DataView label="No projects" switchable={false} items={[]} empty="Nothing to show" /></Cell>
+      </Row>
+      <Row>
+        <Cell><OrganizationChart label="The team" defaultExpandedKeys={['ana']} selectionMode="single" defaultSelectedKeys={['rui']} items={[{ id: 'ana', name: 'Ana', children: [{ id: 'rui', name: 'Rui' }, { id: 'joana', name: 'Joana' }] }]} /></Cell>
+        <ThemeIcon><Glyph name="folder" /></ThemeIcon><ThemeIcon variant="surface" shape="circle"><Glyph name="folder" /></ThemeIcon>
       </Row>
     </div>
   ),

@@ -17,7 +17,7 @@
  * `media-in` plays on arrival, because the picture appearing is the thing that
  * happened. It does not play on the placeholder, which is at rest.
  */
-import { forwardRef, useEffect, useState, type ImgHTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, useEffect, useRef, useState, type ImgHTMLAttributes, type ReactNode } from 'react';
 import { useMotion } from '../../motion/useMotion.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { StatusGlyph } from '../../feedback/StatusGlyph.js';
@@ -52,7 +52,13 @@ export const Image = forwardRef<HTMLImageElement, ImageProps>(function Image(
 
   /* A new source starts again, or a reused row shows the previous picture's
      state over the next picture. */
-  useEffect(() => { setState('loading'); }, [src]);
+  const picture = useRef<HTMLImageElement | null>(null);
+  useEffect(() => {
+    /* One that arrived before React attached its handlers never reports it, and the
+       ring would turn for ever. */
+    const drawn = picture.current;
+    setState(drawn?.complete && drawn.naturalWidth > 0 ? 'loaded' : 'loading');
+  }, [src]);
 
   const box = (
     <span
@@ -77,7 +83,7 @@ export const Image = forwardRef<HTMLImageElement, ImageProps>(function Image(
           loading="lazy"
           decoding="async"
           {...props}
-          ref={ref}
+          ref={mergeRefs(ref, picture)}
           src={src}
           alt={alt}
           className={styles['media']}
