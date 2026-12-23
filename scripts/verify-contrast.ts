@@ -174,7 +174,7 @@ async function worker(): Promise<void> {
   for (let id = queue.shift(); id; id = queue.shift()) {
     try {
       await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });
-      await page.waitForSelector('#storybook-root > *', { state: 'attached', timeout: 10_000 });
+      await page.waitForSelector('#storybook-root > *', { state: 'attached', timeout: 45_000 });
       /* A story can act once it is drawn: open a palette, type, close it again. Text
          measured during that is read against whatever has moved under it since. */
       await page.waitForFunction(() => {

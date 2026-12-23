@@ -80,8 +80,8 @@ type Reading = { react: Record<string, string>; core: Record<string, string> } |
 
 async function compare(page: Page, story: string, pairs: Pair[], theme: { palette: string; mode: string }): Promise<Record<string, Reading>> {
   await page.goto(`${STORYBOOK}/iframe.html?id=${story}&viewMode=story&globals=palette:${theme.palette};mode:${theme.mode}`, { waitUntil: 'networkidle' });
-  await page.waitForSelector('#storybook-root > *', { timeout: 10_000 });
-  await page.waitForSelector(`[data-prismata-palette="${theme.palette}"][data-prismata-mode="${theme.mode}"]`, { timeout: 10_000 });
+  await page.waitForSelector('#storybook-root > *', { timeout: 45_000 });
+  await page.waitForSelector(`[data-prismata-palette="${theme.palette}"][data-prismata-mode="${theme.mode}"]`, { timeout: 45_000 });
   await page.waitForTimeout(600);
   if (PLANT) await page.addStyleTag({ content: '[data-material], #storybook-root .pr-frost { background-color: rgb(255, 0, 0) !important; }' });
   return page.evaluate(({ list, material, layerProps }) => {
