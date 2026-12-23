@@ -27,6 +27,9 @@ export default defineConfig({
         test: {
           name: 'unit',
           environment: 'jsdom',
+          /* A form with many fields takes seconds on a busy machine. A test that hangs still
+             fails, only later. */
+          testTimeout: 20_000,
           globals: true,
           setupFiles: ['./src/test/setup.ts'],
           css: true,
