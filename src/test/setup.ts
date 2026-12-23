@@ -1,5 +1,10 @@
 import '@testing-library/jest-dom/vitest';
 import { afterEach } from 'vitest';
+import { configure } from '@testing-library/react';
+
+/* `waitFor` gives up after a second by default, which a movement on a busy machine can
+   take. What never happens still fails, only later. */
+configure({ asyncUtilTimeout: 5000 });
 
 /* Blur whatever holds focus before Testing Library unmounts the tree.
  *

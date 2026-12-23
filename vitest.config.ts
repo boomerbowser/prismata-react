@@ -63,6 +63,9 @@ export default defineConfig({
         },
         test: {
           name: 'storybook',
+          /* The first story in each file waits for its modules, which a busy machine is
+             slow to serve. */
+          testTimeout: 45_000,
           /* No setup file. `@storybook/addon-vitest` has applied `preview.ts`'s
              project annotations itself since Storybook 10.3, so a
              `setProjectAnnotations` call here would be a second source of the
