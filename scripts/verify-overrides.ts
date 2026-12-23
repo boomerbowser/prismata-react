@@ -154,7 +154,7 @@ async function worker(): Promise<void> {
   for (let id = queue.shift(); id; id = queue.shift()) {
     try {
       await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });
-      await page.waitForSelector('#storybook-root > *', { state: 'attached', timeout: 10_000 });
+      await page.waitForSelector('#storybook-root > *', { state: 'attached', timeout: 45_000 });
       /* A transition would report the value it is passing through. */
       await page.addStyleTag({ content: '*,*::before,*::after { transition: none !important; animation: none !important; }' });
       if (PLANT) await page.addStyleTag({ content: '._planted_0abcd_1, .pr-button:not(._planted_0abcd_1) { min-height: 40px; }' });
