@@ -4,9 +4,8 @@
  * (`@prismata/core/libraries`); a version is the package's own and is not in
  * that list, so it is asked of the registry here and written to
  * `lib/library-versions.json`, which the pages read at build time. Committed, so
- * a build is offline and reproducible; refreshed by
- * `.github/workflows/follow-prismata.yml` at the repository root, the same way
- * prismata-preview's is.
+ * a build is offline and reproducible. Nothing refreshes it on a schedule: run
+ * this when a pull request moves the library to a new core release.
  *
  *   node apps/docs/scripts/library-versions.ts
  */
@@ -30,7 +29,7 @@ function published(name: string): string | null {
 
 const packages: Record<string, string | null> = {};
 for (const name of ['@prismata/core', ...libraries.map((l) => l.package).filter((name): name is string => Boolean(name))]) packages[name] = published(name);
-const next = `${JSON.stringify({ $description: 'Published versions of Prismata and its component libraries, from the npm registry. Written by scripts/library-versions.ts; refreshed by follow-prismata.yml. Never edit by hand.', packages }, null, 2)}\n`;
+const next = `${JSON.stringify({ $description: 'Published versions of Prismata and its component libraries, from the npm registry. Written by scripts/library-versions.ts; run it to refresh them. Never edit by hand.', packages }, null, 2)}\n`;
 let previous = '';
 try { previous = readFileSync(OUT, 'utf8'); } catch { /* first run */ }
 if (next !== previous) writeFileSync(OUT, next);
