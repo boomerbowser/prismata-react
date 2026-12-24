@@ -1,85 +1,37 @@
 @use '../../styles/tokens' as *;
 
-/* DataTable: Prismata's table surface, shared with `Table`.
- *
- * The material is the same recipe `prismata.css` gives `.pr-table`, so a reader
- * cannot tell from the paint whether a table is interactive. Resin shell, Haze
- * fill inset 6px, hairline separators, the primary-soft header band with its
- * corners inset 8px from the shell's radius.
- *
- * The resizer is the one piece of geometry with a rule of its own: "a 44px
- * target that does not shift the column it borders". It reaches the floor by
- * filling the header cell's height and carrying its own width. It is positioned
- * inside the header's box, because a resizer that overhangs the boundary moves
- * the column edge it reports.
+/* DataTable: core's `.pr-table-scroll` and `.pr-table`, shared with `Table`, and worn in
+ * the markup. Core draws the frame, the fill, the header band, the hairlines and the
+ * rows' states, reading `aria-selected` as React Aria writes it. A row's last cell
+ * carries its pill and its hairline, so no cell here takes a `position`.
  */
-
-$table-header-inset: 8px; /* prismata-allow-literal: the catalogue's stated header corner inset */
-$table-cell-block: 14px; /* prismata-allow-literal: core `.pr-table :is(th,td)` */
-$table-cell-inline: 18px; /* prismata-allow-literal: core `.pr-table :is(th,td)` */
-$resizer-width: 12px; /* prismata-allow-literal: the grip's visual inset from the edge; the target is the floor */
 
 .shell { display: flex; flex-direction: column; gap: $pr-spacing-sm; }
 
-/* The frame is Prismata's `.pr-table-scroll`: the Resin frame, the rim, the
-   content shadow, the 6px-inset Haze fill under the rows, the Resin scrollbar,
-   contained overscroll, and both fallbacks. None of these is restated here. Its
-   focus ring is Prismata's too, which reaches any element with a tab index. This
-   file sets only the gutter, which Prismata does not set and which a table whose
-   rows arrive after it renders needs. */
-.scroller {
-  display: block;
-  scrollbar-gutter: stable;
-}
+/* Core sets no gutter, and a table whose rows arrive after it renders needs one. */
+.scroller { display: block; scrollbar-gutter: stable; }
 
-.table {
-  inline-size: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  background: transparent;
-  outline: none;
-}
+/* Inside core's frame, and the part of it that scrolls. */
+.resizable { overflow: auto; border-radius: $pr-overlay-tooltip-radius; } /* the frame's radius less the nest floor */
 
-/* React Aria owns the resizing layout.
- *
- * `ResizableTableContainer` sets `table-layout: fixed` and `width: min-content`
- * on the table as inline styles. That makes the per-column widths it computes
- * authoritative and lets the container scroll when their sum exceeds the frame,
- * so a rule here would be redundant. The inline `width` also outranks
- * `inline-size: 100%` above. That is correct, and must not be overridden to
- * make the table fill its frame when resizing is on.
- */
+.table { outline: none; }
 
-.column, .selectColumn {
-  position: relative;
-  padding: $table-cell-block $table-cell-inline;
-  background: var(--pr-primary-soft);
-  color: var(--pr-on-primary-soft);
-  font-weight: 800;
-  text-align: start;
-  outline: none;
-  cursor: default;
-}
-
+.column, .selectColumn, .cell, .selectCell { outline: none; }
+.column { cursor: default; }
 .column[data-sort-direction] { cursor: pointer; }
 
 .column[data-focus-visible], .selectColumn[data-focus-visible],
 .cell[data-focus-visible], .selectCell[data-focus-visible], .row[data-focus-visible] {
   outline: $pr-focus-core-width solid var(--pr-focus-core);
   outline-offset: calc(#{$pr-focus-core-offset} * -1);
+  border-radius: $pr-overlay-tooltip-radius;
   box-shadow: var(--pr-focus-ring);
 }
-
-.header tr > :first-child { border-start-start-radius: calc(var(--pr-radius) - #{$table-header-inset}); }
-.header tr > :last-child { border-start-end-radius: calc(var(--pr-radius) - #{$table-header-inset}); }
 
 .columnLabel { display: inline-block; }
 .columnLabel[data-align='end'] { text-align: end; inline-size: 100%; }
 
-.selectHeading {
-  font-size: var(--pr-text-caption-size);
-  font-weight: 700;
-}
+.selectHeading { font-size: var(--pr-text-caption-size); font-weight: 700; }
 
 /* "A 44px target that does not shift the column it borders."
  *
@@ -94,38 +46,22 @@ $resizer-width: 12px; /* prismata-allow-literal: the grip's visual inset from th
  * It does not shift the column: the element is absolutely positioned inside a
  * header that is already `position: relative`.
  */
-.resizer {
-  position: absolute;
+/* Core draws the grip, and the line down the rows while it is held. Only the press area is
+ * this library's: core's is 16 wide and lies across the boundary.
+ */
+.resizer.resizer {
   inset-block: 0;
+  /* Inside its own column: past the edge, the next header's band covers half the grip. */
   inset-inline-end: 0;
   inline-size: $pr-action-min-target;
-  cursor: col-resize;
-  touch-action: none;
+  background-position: 100% 50%;
 }
-
-/* The line, on the boundary the resizer reports. */
-.resizer::before {
-  content: '';
-  position: absolute;
-  inset-block: $pr-spacing-2xs;
-  inset-inline-end: calc(#{$resizer-width} / 2);
-  inline-size: 1px;
-  background: var(--pr-on-primary-soft);
-  opacity: 0.4;
-}
-
-.resizer[data-resizing]::before, .resizer[data-hovered]::before { opacity: 1; }
+.resizer.resizer:dir(rtl) { background-position: 0 50%; }
+.resizer[data-hovered] { background-image: linear-gradient(var(--pr-primary), var(--pr-primary)); }
 
 .resizer[data-focus-visible] {
   outline: $pr-focus-core-width solid var(--pr-focus-core);
   outline-offset: calc(#{$pr-focus-core-offset} * -1);
-}
-
-.cell, .selectCell {
-  padding: $table-cell-block $table-cell-inline;
-  border-block-end: 1px solid var(--pr-edge);
-  vertical-align: top;
-  outline: none;
 }
 
 .cellInner {
@@ -136,20 +72,7 @@ $resizer-width: 12px; /* prismata-allow-literal: the grip's visual inset from th
 }
 .cellInner[data-align='end'] { text-align: end; font-variant-numeric: tabular-nums; }
 
-.body tr:last-child :is(td, th) { border-block-end: 0; }
-
-.row[data-hovered] :is(td, th) { background: var(--pr-label-fill); }
-
-/* Selection is label weight, "not a check badge on the row". The checkbox is
-   the control that makes the selection. The row shows that it is selected by
-   being heavier, as every selected thing in Prismata does. */
-.row[data-selected] :is(td, th) {
-  font-weight: 800;
-  background: var(--pr-primary-soft);
-  color: var(--pr-on-primary-soft);
-}
-
-.checkbox { display: inline-flex; cursor: pointer; }
+.checkbox { display: flex; cursor: pointer; }
 
 .empty {
   padding: var(--pr-space);
@@ -160,12 +83,5 @@ $resizer-width: 12px; /* prismata-allow-literal: the grip's visual inset from th
 .footer { display: flex; align-items: center; justify-content: space-between; gap: $pr-spacing-sm; }
 
 @media (forced-colors: active) {
-  .scroller { background: Canvas; border: 1px solid CanvasText; box-shadow: none; backdrop-filter: none; }
-  .scroller::before { display: none; }
-  .column, .selectColumn { background: Canvas; color: CanvasText; border-block-end: 1px solid CanvasText; }
-  .cell, .selectCell { border-block-end: 1px solid CanvasText; }
-  /* Selection is a Highlight ring, never a fill: Chromium's text backplate
-     erases a filled row's words. */
-  .row[data-selected] :is(td, th) { background: Canvas; color: CanvasText; outline: 2px solid Highlight; }
-  .resizer::before { background: CanvasText; opacity: 1; }
+  .resizer.resizer { background-image: linear-gradient(CanvasText, CanvasText); }
 }

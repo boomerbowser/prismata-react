@@ -21,6 +21,11 @@
    of its parent item, not a new block. */
 .list :is(ul, ol) { margin-block-start: $pr-spacing-xs; }
 
+/* A checklist's box stands where the bullet would, 40 before the words (build.js
+   proseListItems). */
+.check { position: relative; list-style: none; }
+.box { position: absolute; inset-block-start: 0; inset-inline-start: -40px; } /* prismata-allow-literal: the board's indent */
+
 /* The attribution of a quotation. */
 .cite {
   font-size: var(--pr-text-caption-size);

@@ -16,6 +16,8 @@ export const glyphs = {
   "folder": "<path d=\"M2 6.5a3 3 0 0 1 3-3h4.1a2 2 0 0 1 1.6.8l1.8 2.2H19a3 3 0 0 1 3 3v8.5a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3Z\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
   "info": "<circle cx=\"12\" cy=\"3.5\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M12 9.5v12\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
   "minus": "<path d=\"M2 12h20\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
+  "pause": "<rect x=\"5\" y=\"3\" width=\"4\" height=\"18\" rx=\"2\" fill=\"currentColor\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/><rect x=\"15\" y=\"3\" width=\"4\" height=\"18\" rx=\"2\" fill=\"currentColor\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
+  "play": "<path d=\"M6 4.2v15.6a1.6 1.6 0 0 0 2.45 1.35l12.4-7.8a1.6 1.6 0 0 0 0-2.7L8.45 2.85A1.6 1.6 0 0 0 6 4.2Z\" fill=\"currentColor\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
   "plus": "<path d=\"M12 2v20M2 12h20\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
   "search": "<circle cx=\"9.716\" cy=\"9.716\" r=\"9.136\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/><path d=\"M 16.225 16.225 23.42 23.42\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
   "star": "<path d=\"M12 2L15.17 8.63L22.46 9.6L17.14 14.67L18.47 21.9L12 18.4L5.53 21.9L6.86 14.67L1.54 9.6L8.83 8.63Z\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",

@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
 import { expectNoAxeViolations } from '../../test/axe.js';
 import { renderWithPrismata, screen } from '../../test/render.js';
 import { Marquee } from './Marquee.js';
@@ -26,6 +27,15 @@ describe('Marquee', () => {
       { theme: { reduceMotion: true } },
     );
     expect(screen.getAllByText('Prismata 2.1')).toHaveLength(1);
+  });
+
+  /* jsdom lays nothing out, so the strip is given a width to have something to move. */
+  it('is held by a control of its own, named for what a press does', async () => {
+    const width = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(400);
+    renderWithPrismata(<Marquee label="Latest releases"><span>One</span></Marquee>);
+    await userEvent.click(screen.getByRole('button', { name: 'Pause' }));
+    expect(screen.getByRole('button', { name: 'Play' })).not.toHaveAttribute('aria-pressed');
+    width.mockRestore();
   });
 
   it('has no accessibility violations', async () => {

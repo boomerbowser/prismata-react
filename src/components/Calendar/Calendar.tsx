@@ -16,11 +16,10 @@
  *   - The panel is Frost, because a calendar is a panel and not a control
  *     plane. Inside a picker it is already on one, so the standalone component
  *     carries the material and the body does not.
- *   - Today is a rule beneath the number, not a fill. With a filled "today"
- *     and a filled "selected", a reader would have to tell the two apart by
- *     shade.
- *   - Selection is label weight, with the soft fill as the second signal, as
- *     everywhere else in Prismata.
+ *   - Today is a ring in the info ink, not a fill. With a filled "today" and a
+ *     filled "selected", a reader would have to tell the two apart by shade.
+ *   - The chosen day dips under the selected tint and its number is heavier. A
+ *     range is one dip from end to end.
  */
 import type { ReactNode } from 'react';
 import {
@@ -50,9 +49,9 @@ export function Calendar<T extends DateValue>(
     <AriaCalendar
       {...props}
       {...(label === undefined ? {} : { 'aria-label': label })}
-      className={cx('pr-resin', styles['panel'], className)}
+      className={cx('pr-frost', styles['panel'], className)}
     >
-      <CalendarBody />
+      <CalendarBody standing />
     </AriaCalendar>
   );
 }
@@ -72,9 +71,9 @@ export function RangeCalendar<T extends DateValue>(
     <AriaRangeCalendar
       {...props}
       {...(label === undefined ? {} : { 'aria-label': label })}
-      className={cx('pr-resin', styles['panel'], className)}
+      className={cx('pr-frost', styles['panel'], className)}
     >
-      <CalendarBody />
+      <CalendarBody standing />
     </AriaRangeCalendar>
   );
 }

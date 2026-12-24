@@ -19,6 +19,9 @@
  * anything.
  */
 import { forwardRef, useEffect, useRef, type HTMLAttributes, type ReactNode } from 'react';
+import { AnimatePresence } from 'motion/react';
+import { Glyph } from '../../icons/Glyph.js';
+import { usePresenceMotion } from '../../motion/ListPresence.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { cx } from '../../styles/cx.js';
@@ -35,7 +38,7 @@ export interface AuthoredBubbleProps extends HTMLAttributes<HTMLElement> {
   time?: ReactNode;
   /** The reader's own message. Takes the content-own pair and the other corner. */
   own?: boolean;
-  /** Not the first in a run from the same author, so it carries no cut. */
+  /** Not the first in a run from the same author. The one before it is cut at the foot too, so the run reads as one. */
   grouped?: boolean;
   delivery?: BubbleDelivery;
   /** What `pending` and `failed` say. Shown, not just announced. */
@@ -66,27 +69,41 @@ export const AuthoredBubble = forwardRef<HTMLElement, AuthoredBubbleProps>(funct
       {...props}
       ref={mergeRefs(ref, scope)}
       data-own={own ? '' : undefined}
+      data-grouped={grouped ? '' : undefined}
       data-delivery={delivery}
-      className={cx(
-        styles['bubble'],
-        'pr-bubble',
-        own ? cx(styles['own'], 'own') : undefined,
-        grouped ? styles['grouped'] : undefined,
-        className,
-      )}
+      className={cx(styles['message'], className)}
     >
+      <div className={cx(styles['bubble'], 'pr-bubble', own ? cx(styles['own'], 'own') : undefined)}>
       <p className={styles['meta']}>
         <span className={styles['author']}>{author}</span>
         {time === undefined ? null : <span className={styles['time']}>{time}</span>}
       </p>
       <div className={styles['body']}>{children}</div>
-      {delivery === 'sent' || deliveryLabel === undefined ? null : (
-        /* A failure is an event, so it is announced when it arrives instead of
-           sitting silently under the message. */
-        <p role={delivery === 'failed' ? 'status' : undefined} className={styles['delivery']}>
-          {deliveryLabel}
-        </p>
-      )}
+      </div>
+      <AnimatePresence initial={false}>
+        {delivery === 'sent' || deliveryLabel === undefined ? null : (
+          <Delivery key="delivery" delivery={delivery}>{deliveryLabel}</Delivery>
+        )}
+      </AnimatePresence>
     </article>
   );
 });
+
+/* How the message is getting on, under it. The row opens its room as it comes and gives
+   it back as it goes (growth pattern E). */
+function Delivery({ delivery, children }: { delivery: BubbleDelivery; children: ReactNode }): React.JSX.Element {
+  const scope = usePresenceMotion('list-in', 'list-out', { room: true });
+  return (
+    /* A failure is an event, so it is announced when it arrives instead of
+       sitting silently under the message. */
+    <p
+      ref={scope as never}
+      role={delivery === 'failed' ? 'status' : undefined}
+      aria-busy={delivery === 'pending' ? true : undefined}
+      className={styles['delivery']}
+    >
+      {delivery === 'pending' ? <span aria-hidden="true" className={cx('pr-loading-ring', styles['ring'])} /> : <Glyph name="alert" size={14} />}
+      <span>{children}</span>
+    </p>
+  );
+}

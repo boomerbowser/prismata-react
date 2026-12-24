@@ -1,3 +1,4 @@
+@use '../../styles/status';
 @use '../../styles/tokens' as *;
 
 /* Image. A Haze placeholder under a reserved box.
@@ -23,6 +24,30 @@
 
 .rounded { border-radius: var(--pr-radius); }
 
+/* The board's media frame (build.js imageCell): Frost, with the picture the nest floor
+   inside it, or a raised Haze fill while there is none. */
+.frame { display: block; padding: var(--pr-floor-nest); }
+.inside { overflow: visible; border-radius: $pr-overlay-tooltip-radius; } /* the frame's radius less the nest floor */
+.inside > .media { border-radius: inherit; }
+.inside[data-state='loaded']::before { display: none; }
+
+/* Twice the size of a button's ring, in the middle of the space it holds. */
+.ring {
+  --pr-loading-ring-size: 32px; /* prismata-allow-literal: the board's ring, 16 drawn twice over */
+  --pr-loading-ring-stroke: 4px; /* prismata-allow-literal: as above */
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+
+/* The picture's own failure, so the danger pair without a status to read it from. */
+.well {
+  --status-surface: var(--pr-danger-surface);
+  --status-ink: var(--pr-danger-ink);
+
+  @include status.status-well(calc(var(--pr-floor-edge) * 2 + 4px)); /* prismata-allow-literal: the board's 36pt well */
+}
+
 .media {
   display: block;
   inline-size: 100%;
@@ -33,11 +58,12 @@
 .fallback {
   display: grid;
   place-items: center;
+  place-content: center;
+  gap: var(--pr-floor-gap);
   inline-size: 100%;
   block-size: 100%;
   min-block-size: $pr-spacing-2xl;
   padding: var(--pr-space);
-  background: var(--pr-surface-alt);
   color: var(--pr-muted);
   font-size: var(--pr-text-caption-size);
   text-align: center;

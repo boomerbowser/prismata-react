@@ -111,10 +111,37 @@ export const DataTable = forwardRef<HTMLDivElement, DataTableProps>(function Dat
   useEffect(() => { seen.current = new Set(rows.map((row) => row.id)); });
   const resizing = useRef<HTMLElement | null>(null);
 
+  /* The line core runs down the rows while a grip is held stands at that column's end,
+     measured from the table's start. It is measured whenever the header changes width,
+     because the width is React Aria's and arrives after `onResize` has been called. */
+  const watching = useRef<ResizeObserver | null>(null);
+  const release = (): void => {
+    watching.current?.disconnect();
+    watching.current = null;
+  };
+  useEffect(() => release, []);
+  const hold = (): void => {
+    const header = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>('[role=columnheader]');
+    const held = header?.closest<HTMLElement>('table');
+    if (!header || !held) return;
+    resizing.current = header.querySelector<HTMLElement>('[data-column-label]') ?? resizing.current;
+    if (watching.current || typeof ResizeObserver === 'undefined') return;
+    const place = (): void => {
+      const column = header.getBoundingClientRect();
+      const whole = held.getBoundingClientRect();
+      const rtl = getComputedStyle(held).direction === 'rtl';
+      held.style.setProperty('--pr-table-resize', `${rtl ? whole.right - column.left : column.right - whole.left}px`);
+    };
+    place();
+    held.setAttribute('data-resizing', '');
+    watching.current = new ResizeObserver(place);
+    watching.current.observe(header);
+  };
+
   const table = (
     <AriaTable
       aria-label={label}
-      className={cx(styles['table'])}
+      className={cx('pr-table', styles['table'])}
       selectionMode={selectionMode}
       {...(selectedKeys === undefined ? {} : { selectedKeys })}
       {...(defaultSelectedKeys === undefined ? {} : { defaultSelectedKeys })}
@@ -151,7 +178,7 @@ export const DataTable = forwardRef<HTMLDivElement, DataTableProps>(function Dat
                 header with its own padding. It sits inside the header's own
                 box, so it does not shift the column it borders. */}
             {resizable && (column.isResizable ?? false) ? (
-              <ColumnResizer aria-label={resizerLabel ?? 'Resize'} className={cx(styles['resizer'])} />
+              <ColumnResizer aria-label={resizerLabel ?? 'Resize'} className={cx('pr-table-resizer', styles['resizer'])} />
             ) : null}
           </Column>
         ))}
@@ -194,17 +221,22 @@ export const DataTable = forwardRef<HTMLDivElement, DataTableProps>(function Dat
           container, because a resized column can make the table wider than its
           frame. */}
       {resizable ? (
+        /* React Aria shares out the width of its own container, so that container stands
+           inside core's frame. On the frame itself it would share out the padding too. */
+        <div className="pr-table-scroll">
         <ResizableTableContainer
-          className={cx(styles['scroller'], 'pr-table-scroll')}
+          className={cx(styles['resizable'])}
           /* `resize-settle` plays on the column that was resized, once the
              resize ends: "after measured layout size changes". The resizer holds
              focus while it resizes, by pointer or by key, so its header is noted
              then. By the time a keyboard resize ends, focus has moved on. */
-          onResize={() => {
-            resizing.current = (document.activeElement as HTMLElement | null)
-              ?.closest('[role=columnheader]')?.querySelector<HTMLElement>('[data-column-label]') ?? resizing.current;
-          }}
+          onResizeStart={hold}
+          onResize={hold}
           onResizeEnd={() => {
+            release();
+            const held = resizing.current?.closest('table');
+            held?.removeAttribute('data-resizing');
+            held?.style.removeProperty('--pr-table-resize');
             const label = resizing.current;
             resizing.current = null;
             if (label) void settlers.current.get(label)?.('resize-settle');
@@ -212,6 +244,7 @@ export const DataTable = forwardRef<HTMLDivElement, DataTableProps>(function Dat
         >
           {table}
         </ResizableTableContainer>
+        </div>
       ) : (
         <div tabIndex={0} role="region" aria-label={label} className={cx(styles['scroller'], 'pr-table-scroll')}>
           {table}

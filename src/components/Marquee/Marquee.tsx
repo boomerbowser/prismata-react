@@ -21,6 +21,8 @@
  */
 import { forwardRef, useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import { usePrismataTheme } from '../../theme/PrismataProvider.js';
+import { Glyph } from '../../icons/Glyph.js';
+import { Button } from '../Button/Button.js';
 import { cx } from '../../styles/cx.js';
 import styles from './Marquee.module.scss';
 
@@ -32,10 +34,14 @@ export interface MarqueeProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chil
   speed?: number;
   /** Scroll towards the start rather than the end. */
   reverse?: boolean;
+  /** Names the control while the strip moves. */
+  pauseLabel?: string;
+  /** Names the control while the strip is paused. */
+  playLabel?: string;
 }
 
 export const Marquee = forwardRef<HTMLDivElement, MarqueeProps>(function Marquee(
-  { children, label, speed = 60, reverse = false, className, ...props },
+  { children, label, speed = 60, reverse = false, pauseLabel = 'Pause', playLabel = 'Play', className, ...props },
   ref,
 ) {
   const { reduceMotion } = usePrismataTheme();
@@ -65,31 +71,35 @@ export const Marquee = forwardRef<HTMLDivElement, MarqueeProps>(function Marquee
   /* Reduced motion removes the movement, and with it the second copy: a
      duplicate of the content is only there to make the loop seamless, and
      leaving it behind would read the same thing twice. */
+  const [paused, setPaused] = useState(false);
   const moving = !reduceMotion && duration !== null;
 
   return (
-    <div
-      {...props}
-      ref={ref}
-      role="region"
-      aria-label={label}
-      tabIndex={0}
-      className={cx(styles['marquee'], className)}
-    >
-      <div
-        ref={track}
-        className={cx(styles['track'], moving ? styles['moving'] : undefined)}
-        data-reverse={reverse ? '' : undefined}
-        /* The measured duration arrives as a custom property rather than as
-           `animationDuration`, so the stylesheet can still divide it by the
-           reader's motion-speed preference and multiply it by
-           `--pr-motion-enabled`. An inline `animation-duration` would outrank
-           the rule and remove the gate. */
-        style={moving ? ({ '--marquee-duration': `${duration}s` } as CSSProperties) : undefined}
-      >
-        <div className={styles['copy']}>{children}</div>
-        {moving ? <div className={styles['copy']} aria-hidden="true">{children}</div> : null}
+    <div {...props} ref={ref} className={cx(styles['marquee'], className)}>
+      <div role="region" aria-label={label} tabIndex={0} className={styles['strip']}>
+        <div
+          ref={track}
+          className={cx(styles['track'], moving ? styles['moving'] : undefined)}
+          data-reverse={reverse ? '' : undefined}
+          data-paused={paused ? '' : undefined}
+          style={moving ? ({ '--marquee-duration': `${duration}s` } as CSSProperties) : undefined}
+        >
+          <div className={styles['copy']}>{children}</div>
+          {moving ? <div className={styles['copy']} aria-hidden="true">{children}</div> : null}
+        </div>
       </div>
+      {/* Held down while the strip plays. Its name says what a press does, so it carries no
+          pressed state as well: the two together would read as their opposite. */}
+      {moving ? (
+        <Button
+          iconOnly
+          aria-label={paused ? playLabel : pauseLabel}
+          {...(paused ? {} : { state: 'dipped' as const })}
+          onPress={() => { setPaused((was) => !was); }}
+        >
+          <Glyph name={paused ? 'play' : 'pause'} />
+        </Button>
+      ) : null}
     </div>
   );
 });

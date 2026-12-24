@@ -27,23 +27,25 @@ export interface DescriptionListProps extends Omit<HTMLAttributes<HTMLElement>, 
   items: readonly DescriptionPair[];
   /** Term above value rather than beside it. */
   stacked?: boolean;
+  /** Put the pairs on a panel of their own: Frost, with a raised Haze reading fill. */
+  panelled?: boolean;
   /** Shown instead of the list when there are no pairs. */
   empty?: ReactNode;
 }
 
 export const DescriptionList = forwardRef<HTMLElement, DescriptionListProps>(function DescriptionList(
-  { items, stacked = false, empty, className, ...props },
+  { items, stacked = false, panelled = false, empty, className, ...props },
   ref,
 ) {
   if (items.length === 0 && empty !== undefined) {
-    return <div className={cx(styles['empty'], className)}>{empty}</div>;
+    return <div className={cx(styles['empty'], panelled ? cx('pr-frost reading', styles['panelled']) : undefined, className)}>{empty}</div>;
   }
 
   return (
     <dl
       {...props}
       ref={ref as never}
-      className={cx(styles['list'], stacked ? styles['stacked'] : undefined, className)}
+      className={cx(styles['list'], stacked ? styles['stacked'] : undefined, panelled ? cx('pr-frost reading', styles['panelled']) : undefined, className)}
     >
       {items.map((item) => (
         <div key={item.id} className={styles['pair']}>

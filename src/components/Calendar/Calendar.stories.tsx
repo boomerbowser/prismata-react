@@ -31,7 +31,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/** Today, unselected, so the rule beneath it is visible beside a selected day. */
+/** Today, unselected, so its ring is visible beside a selected day. */
 export const TodayAndSelected: Story = {
   args: { defaultValue: today(getLocalTimeZone()).add({ days: 2 }) },
 };

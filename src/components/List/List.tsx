@@ -35,34 +35,40 @@ export interface ListProps extends Omit<HTMLAttributes<HTMLElement>, 'children'>
   children?: ReactNode;
   /** Ordered, when the numbers mean something. */
   ordered?: boolean;
-  /** Hairline separators between rows. */
+  /** Hairlines between rows, as the board draws them. On by default. */
   separated?: boolean;
+  /** Draw the list's own frame: a Haze fill in a Resin panel. Turn it off for a list that already sits on one. */
+  framed?: boolean;
   /** Shown instead of the list when there is nothing in it. */
   empty?: ReactNode;
 }
 
-export function List({ children, ordered = false, separated = false, empty, className, ...props }: ListProps): ReactNode {
+export function List({ children, ordered = false, separated = true, framed = true, empty, className, ...props }: ListProps): ReactNode {
   const [settled, setSettled] = useState(false);
   useEffect(() => { setSettled(true); }, []);
 
   const isEmpty = children === undefined || children === null
     || (Array.isArray(children) && children.length === 0);
   if (isEmpty && empty !== undefined) {
-    return <div className={cx(styles['empty'], className)}>{empty}</div>;
+    const nothing = <div className={cx(framed ? 'pr-haze' : undefined, framed ? styles['fill'] : undefined, styles['empty'], framed ? undefined : className)}>{empty}</div>;
+    return framed ? <div className={cx('pr-resin panel', styles['frame'], className)}>{nothing}</div> : nothing;
   }
 
   const Element = ordered ? 'ol' : 'ul';
-  return (
-    <Settled.Provider value={settled}>
+  const list = (
       <Element
         {...props}
-        className={cx(styles['list'], separated ? styles['separated'] : undefined, className)}
+        className={cx(framed ? 'pr-haze' : undefined, framed ? styles['fill'] : undefined, styles['list'], separated ? styles['separated'] : undefined, framed ? undefined : className)}
       >
         {/* Held in presence so a removed row can be seen leaving. Keyed through
             `Children.toArray`, which keeps a product's own keys and gives static
             children stable ones, so two unkeyed rows are never taken for one. */}
         <AnimatePresence initial={false}>{Children.toArray(children)}</AnimatePresence>
       </Element>
+  );
+  return (
+    <Settled.Provider value={settled}>
+      {framed ? <div className={cx('pr-resin panel', styles['frame'], className)}>{list}</div> : list}
     </Settled.Provider>
   );
 }
@@ -127,11 +133,11 @@ export function ListItem({
   return (
     <li {...props} ref={scope as never} className={cx(styles['item'], className)}>
       {href !== undefined ? (
-        <a href={href} className={cx('pr-haze flat', styles['row'])} aria-current={isSelected ? 'true' : undefined}>{body}</a>
+        <a href={href} className={cx(styles['row'])} aria-current={isSelected ? 'true' : undefined}>{body}</a>
       ) : onPress !== undefined ? (
-        <button type="button" onClick={onPress} className={cx('pr-haze flat pr-bare', styles['row'])} aria-pressed={isSelected}>{body}</button>
+        <button type="button" onClick={onPress} className={cx('pr-bare', styles['row'])} aria-pressed={isSelected}>{body}</button>
       ) : (
-        <span className={cx('pr-haze flat', styles['row'])} data-selected={isSelected ? '' : undefined}>{body}</span>
+        <span className={cx(styles['row'])} data-selected={isSelected ? '' : undefined}>{body}</span>
       )}
       {trailing === undefined ? null : <span className={styles['trailing']}>{trailing}</span>}
     </li>

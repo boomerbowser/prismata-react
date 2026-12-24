@@ -48,6 +48,8 @@ interface Measure {
   right?: FloorName;
   small?: boolean;
   rim?: boolean;
+  /* A boundary of its own that the floor is measured from the outside of, as core's check has it. */
+  edge?: number;
   exempt?: string;
 }
 const MEASURE: Record<string, Measure> = {
@@ -59,6 +61,7 @@ const MEASURE: Record<string, Measure> = {
   status: { inline: 'textEdge', small: true },
   dialog: { all: 'nest' },
   dock: { all: 'nest' },
+  table: { all: 'nest', edge: 1 },
   'drag-handle': { all: 'edge', small: true },
   field: { rim: true },
   bare: { exempt: 'no surface: a bare control has no coat for its text to sit on' },
@@ -87,6 +90,9 @@ interface Drawn {
   density: Density | null;
   /* A tab strip, which wears the dock's material at its own measure. */
   strip: boolean;
+  /* A figure's pill, which the board draws closer than the small text floor: its words are
+     this far from the edge, and no closer. */
+  pill: number | null;
   selector: string; id: string; label: string; height: number;
   top: number; right: number; bottom: number; left: number; border: number; iconOnly: boolean;
   /* How far the outermost ink sits from the surface's outer edge, and whether it is
@@ -150,6 +156,8 @@ async function measure(page: Page, checks: { id: string; selector: string }[]): 
           coreDifference: samePadding ? 'bare core has the same padding' : null,
           density: pinned === 'compact' || pinned === 'comfortable' ? pinned : null,
           strip: element.matches('.pr-dock[role=tablist]'),
+          /* build.js badgePill has 8 either side of a count, and deltaBadgeCell 12 after a change. */
+          pill: element.matches('.count') ? 8 : element.matches('[class*="_delta_"]') ? 12 : null,
           selector, id, label: name || element.className.toString().slice(0, 40),
           height: box.height,
           top: px(style.paddingTop), right: px(style.paddingRight), bottom: px(style.paddingBottom), left: px(style.paddingLeft),
@@ -201,7 +209,7 @@ function judge(drawn: Drawn, density: Density): string[] {
       return found;
     }
     for (const [side, value] of Object.entries(sides)) {
-      if (value < table[m.all] - 0.5) found.push(`${side} padding ${value}px, under the ${label}${m.all} floor ${table[m.all]}px`);
+      if (value + (m.edge ?? 0) < table[m.all] - 0.5) found.push(`${side} padding ${value}px, under the ${label}${m.all} floor ${table[m.all]}px`);
     }
     return found;
   }
@@ -214,8 +222,9 @@ function judge(drawn: Drawn, density: Density): string[] {
     const at = ink[side];
     if (!named || !at) continue;
     const floor: FloorName = at.glyph ? 'edge' : named;
-    if (at.distance < table[floor] - 0.5) {
-      (at.glyph ? notes : found).push(`${at.glyph ? 'glyph' : 'text'} ${Math.round(at.distance * 10) / 10}px from the ${side} edge, under the ${label}${floor} floor ${table[floor]}px`);
+    const least = !at.glyph && drawn.pill !== null ? drawn.pill : table[floor];
+    if (at.distance < least - 0.5) {
+      (at.glyph ? notes : found).push(`${at.glyph ? 'glyph' : 'text'} ${Math.round(at.distance * 10) / 10}px from the ${side} edge, under the ${least === table[floor] ? `${label}${floor} floor` : 'board\'s measure'} ${least}px`);
     }
   }
   return found;

@@ -85,7 +85,10 @@ export function CopyButton({
         onPress={() => void copy()}
       >
         <Glyph name={copied ? 'check' : outcome ? 'alert' : 'copy'} />
-        {copied ? copiedLabel : outcome ? errorLabel : label}
+        {/* An icon alone keeps the words for anyone who cannot see the glyph change. */}
+        {props.iconOnly
+          ? <VisuallyHidden as="span">{copied ? copiedLabel : outcome ? errorLabel : label}</VisuallyHidden>
+          : copied ? copiedLabel : outcome ? errorLabel : label}
         {subject && !outcome ? <>{' '}<VisuallyHidden as="span">{subject}</VisuallyHidden></> : null}
       </Button>
       {/* Announced as well as drawn. A label change is visual only, so the

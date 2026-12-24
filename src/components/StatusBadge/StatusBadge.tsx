@@ -26,7 +26,9 @@
  * withdrawn from 2.0 deliberately.
  */
 import { forwardRef, useEffect, useRef, type HTMLAttributes, type ReactNode } from 'react';
-import { STATUS_RECIPE, STATUS_SYMBOL, type FeedbackStatus } from '../../feedback/status.js';
+import { STATUS_RECIPE, type FeedbackStatus } from '../../feedback/status.js';
+import { StatusGlyph } from '../../feedback/StatusGlyph.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { cx } from '../../styles/cx.js';
@@ -41,12 +43,6 @@ export interface StatusBadgeProps extends HTMLAttributes<HTMLSpanElement> {
   /** The word. Required, because the word is what carries the meaning. */
   children: ReactNode;
 }
-
-/* The symbol vocabulary is Prismata's, read once in `feedback/status.ts` and
-   shared with every other component in the feedback slice that draws a well.
-   `neutral` shows none: it is the absence of a status rather than a fifth one,
-   and a glyph would imply a meaning the state does not have. */
-const SYMBOL: Record<StatusBadgeStatus, string | null> = { ...STATUS_SYMBOL, neutral: null };
 
 export const StatusBadge = forwardRef<HTMLSpanElement, StatusBadgeProps>(function StatusBadge(
   { status, children, className, ...props },
@@ -63,20 +59,16 @@ export const StatusBadge = forwardRef<HTMLSpanElement, StatusBadgeProps>(functio
     if (recipe) play(recipe);
   }, [status, play]);
 
-  const symbol = SYMBOL[status];
-
   return (
     <span
       {...props}
       ref={mergeRefs(ref, scope)}
       data-status={status}
-      className={cx(styles['statusBadge'], 'pr-status', className)}
+      className={cx('pr-frost-haze', styles['statusBadge'], className)}
     >
-      {symbol === null ? null : (
-        <span aria-hidden="true" className={styles['well']}>{symbol}</span>
-      )}
-      {/* Bare text, not a span: Prismata's well is `span.pr-status > span`, so a
-          second span here is painted as a second well. */}
+      <span aria-hidden="true" className={styles['well']}>
+        {status === 'neutral' ? <Glyph name="minus" size={18} /> : <StatusGlyph status={status} size={18} />}
+      </span>
       {children}
     </span>
   );

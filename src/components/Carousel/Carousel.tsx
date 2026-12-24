@@ -30,6 +30,7 @@ import {
   forwardRef, useCallback, useEffect, useRef, useState,
   type CSSProperties, type HTMLAttributes, type ReactNode,
 } from 'react';
+import { Glyph } from '../../icons/Glyph.js';
 import { cx } from '../../styles/cx.js';
 import { spacingValue, type PrismataSpacing } from '../../styles/spacing.js';
 import styles from './Carousel.module.scss';
@@ -49,9 +50,9 @@ export interface CarouselProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
   /** What the previous control says. */
   previousLabel?: string;
   nextLabel?: string;
-  /** Space between slides, from Prismata's scale. Defaults to `md`. */
+  /** Space between slides, from Prismata's scale. Defaults to the board's 16. */
   gap?: PrismataSpacing;
-  /** Space inside each slide, from Prismata's scale. Defaults to `lg`. */
+  /** Space inside each slide, from Prismata's scale. By default the words keep clear of the controls floating over them. */
   padding?: PrismataSpacing;
 }
 
@@ -61,7 +62,7 @@ function Slide(
 ): ReactNode {
   return (
     <li
-      className={cx('pr-haze flush', styles['slide'])}
+      className={cx('pr-haze raised', styles['slide'])}
       aria-label={slide.label}
       aria-setsize={count}
       aria-posinset={index + 1}
@@ -137,7 +138,8 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(function Carou
       role="group"
       aria-roledescription="carousel"
       aria-label={label}
-      className={cx(styles['carousel'], className)}
+      data-single={count < 2 ? '' : undefined}
+      className={cx('pr-frost', styles['carousel'], className)}
       style={{
         ...(gap !== undefined ? { '--pr-carousel-gap': spacingValue(gap) } : {}),
         ...(padding !== undefined ? { '--pr-carousel-padding': spacingValue(padding) } : {}),
@@ -161,15 +163,17 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(function Carou
         ))}
       </ul>
 
-      <div className={styles['controls']}>
+      {/* One slide has nowhere to go, so it has no controls. */}
+      {count < 2 ? null : (
+      <>
         <button
           type="button"
-          className="pr-button"
+          className={cx('pr-button icon-only', styles['previous'])}
+          aria-label={previousLabel}
           disabled={atStart}
           onClick={() => { goTo(index - 1); }}
         >
-          <span aria-hidden="true">←</span>
-          <span className={styles['stepLabel']}>{previousLabel}</span>
+          <Glyph name="chevron-left" />
         </button>
 
         {/* Indicators are buttons, as the catalogue says. A row of dots that
@@ -193,14 +197,15 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(function Carou
 
         <button
           type="button"
-          className="pr-button"
+          className={cx('pr-button icon-only', styles['next'])}
+          aria-label={nextLabel}
           disabled={atEnd}
           onClick={() => { goTo(index + 1); }}
         >
-          <span className={styles['stepLabel']}>{nextLabel}</span>
-          <span aria-hidden="true">→</span>
+          <Glyph name="chevron-right" />
         </button>
-      </div>
+      </>
+      )}
     </div>
   );
 });

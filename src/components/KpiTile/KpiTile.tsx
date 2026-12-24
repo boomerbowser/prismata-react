@@ -26,8 +26,10 @@
  * fill on the soft one, from `component.slider.trackHeight`. One token, so the
  * tile's bar and the feedback component cannot drift.
  */
-import { forwardRef, useId, type HTMLAttributes, type ReactNode } from 'react';
-import { Card } from '../Card/Card.js';
+import { forwardRef, useId, useMemo, type HTMLAttributes, type ReactNode } from 'react';
+import { useListItemMotion } from '../../motion/ListPresence.js';
+import { mergeRefs } from '../../utils/mergeRefs.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { Statistic, type StatisticTrend } from '../Statistic/Statistic.js';
 import { cx } from '../../styles/cx.js';
 import styles from './KpiTile.module.scss';
@@ -57,17 +59,25 @@ export const KpiTile = forwardRef<HTMLElement, KpiTileProps>(function KpiTile(
     loading = false, className, ...props },
   ref,
 ) {
+  const named = Boolean(props['aria-label'] ?? props['aria-labelledby']);
+  const Element = named ? 'section' : 'div';
+  const scope = useListItemMotion();
+  const merged = useMemo(() => mergeRefs(ref, scope as never), [ref, scope]);
   const barId = useId();
   const fraction = Math.min(1, Math.max(0, attainment));
   const state = loading ? 'loading' : onTarget === undefined ? 'at-rest' : onTarget ? 'on-target' : 'off-target';
 
   return (
-    <Card
+    /* The board's tile is a Resin frame around a Haze fill, and the fill rises when
+       the target is met (build.js statCell). The frame joins and leaves a list as a
+       card does. */
+    <Element
       {...props}
-      ref={ref}
+      ref={merged as never}
       data-state={state}
-      className={cx(styles['tile'], className)}
+      className={cx('pr-resin panel', styles['tile'], className)}
     >
+      <div className={cx(state === 'on-target' ? 'pr-haze raised' : 'pr-haze', styles['fill'])}>
       <Statistic
         label={label}
         value={value}
@@ -76,6 +86,7 @@ export const KpiTile = forwardRef<HTMLElement, KpiTileProps>(function KpiTile(
         loading={loading}
       />
       <p className={styles['target']} id={barId}>
+        {state === 'on-target' ? <Glyph name="check" size={16} /> : null}
         <span className={styles['targetValue']}>{target}</span>
         <span className={styles['attainment']}>{attainmentLabel}</span>
       </p>
@@ -88,6 +99,7 @@ export const KpiTile = forwardRef<HTMLElement, KpiTileProps>(function KpiTile(
         max={1}
         {...(loading ? {} : { value: fraction })}
       />
-    </Card>
+      </div>
+    </Element>
   );
 });

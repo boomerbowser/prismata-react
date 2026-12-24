@@ -3,22 +3,28 @@ import { expectNoAxeViolations } from '../../test/axe.js';
 import { renderWithPrismata, screen } from '../../test/render.js';
 import { TrendIndicator } from './TrendIndicator.js';
 
+/* The board draws one arrow, turned over for down, and a minus for no change. */
+const glyph = (): string => {
+  const drawn = document.querySelector<SVGElement>('[data-pr-glyph]')!;
+  return `${drawn.dataset['prGlyph']}, ${drawn.parentElement!.style.rotate === '180deg' ? 'turned' : 'upright'}`;
+};
+
 describe('TrendIndicator', () => {
   /* "Direction is carried by a word and a symbol, never by colour alone." A
      reader who hears both hears it twice. The glyph is for the eye. */
   it('announces the words and hides the arrow', () => {
     renderWithPrismata(<TrendIndicator direction="up">4.2% up on last month</TrendIndicator>);
-    expect(screen.getByText('↑')).toHaveAttribute('aria-hidden', 'true');
+    expect(document.querySelector('[data-pr-glyph="upload"]')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByText('4.2% up on last month')).toBeInTheDocument();
   });
 
   it('draws a different glyph for each direction', () => {
     const { rerenderWithPrismata } = renderWithPrismata(<TrendIndicator direction="up">up</TrendIndicator>);
-    expect(screen.getByText('↑')).toBeInTheDocument();
+    expect(glyph()).toBe('upload, upright');
     rerenderWithPrismata(<TrendIndicator direction="down">down</TrendIndicator>);
-    expect(screen.getByText('↓')).toBeInTheDocument();
+    expect(glyph()).toBe('upload, turned');
     rerenderWithPrismata(<TrendIndicator direction="flat">flat</TrendIndicator>);
-    expect(screen.getByText('→')).toBeInTheDocument();
+    expect(glyph()).toBe('minus, upright');
   });
 
   it('carries the direction as data, so one rule per direction selects the ink', () => {

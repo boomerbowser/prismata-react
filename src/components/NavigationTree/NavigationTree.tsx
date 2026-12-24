@@ -49,6 +49,7 @@ import {
   type NavigationTreeProps as AriaNavigationTreeProps,
 } from 'react-aria-components';
 import { useMotion } from '../../motion/useMotion.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { cx } from '../../styles/cx.js';
 import styles from './NavigationTree.module.scss';
 
@@ -84,12 +85,6 @@ const Settled = createContext({ current: false });
 
 
 
-const ChevronIcon = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-    <path d="m10 8 4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
 export function NavigationTree(
   { items, label, className, onExpandedChange, selectedRoute, ...props }: NavigationTreeProps,
 ): ReactNode {
@@ -110,7 +105,7 @@ export function NavigationTree(
           items={items}
           onExpandedChange={handleExpandedChange}
           {...(selectedRoute === undefined ? {} : { selectedRoute })}
-          className={cx(styles['tree'])}
+          className={cx('pr-resin panel', styles['tree'])}
         >
           {(node: NavigationTreeNode) => <Row node={node} />}
         </AriaNavigationTree>
@@ -163,19 +158,14 @@ function RowContent(
   return (
     <div
       ref={scope as never}
-      className={cx('pr-haze flush', styles['row'])}
+      className={cx('pr-haze', styles['row'])}
       /* The depth as a number, so one rule indents every level. CSS cannot read
          `aria-level`. */
       style={{ '--pr-tree-level': level - 1 } as CSSProperties}
     >
       {hasChildItems ? (
-        <Button slot="chevron" className={cx(styles['chevron'], 'pr-bare')}>{ChevronIcon}</Button>
-      ) : (
-        /* The chevron's space, held open on a leaf. Without it every leaf label
-           sits one chevron to the left of its siblings', and the indentation no
-           longer shows the depth. */
-        <span aria-hidden="true" className={cx(styles['chevron'], styles['chevronEmpty'])} />
-      )}
+        <Button slot="chevron" className={cx(styles['chevron'], 'pr-bare')}><Glyph name="chevron-right" size={18} /></Button>
+      ) : null}
       {node.icon ? <span aria-hidden="true" className={cx(styles['icon'])}>{node.icon}</span> : null}
       <span className={cx(styles['label'])}>{node.label}</span>
     </div>

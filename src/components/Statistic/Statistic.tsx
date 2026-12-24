@@ -14,6 +14,7 @@
  */
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { TrendIndicator, type TrendDirection } from '../TrendIndicator/TrendIndicator.js';
+import { SkeletonBox } from '../Skeleton/Skeleton.js';
 import { cx } from '../../styles/cx.js';
 import { ChangeHighlight } from '../../feedback/ChangeHighlight.js';
 import styles from './Statistic.module.scss';
@@ -35,22 +36,24 @@ export interface StatisticProps extends Omit<HTMLAttributes<HTMLElement>, 'child
   /** A unit or a period, shown quietly beside the figure. */
   unit?: ReactNode;
   trend?: StatisticTrend;
+  /** Put the figure on a panel of its own: Frost, with a raised Haze reading fill. */
+  panelled?: boolean;
   /** No figure yet. The box keeps its size so the row does not reflow. */
   loading?: boolean;
 }
 
 export const Statistic = forwardRef<HTMLElement, StatisticProps>(function Statistic(
-  { label, value, unit, trend, loading = false, className, ...props },
+  { label, value, unit, trend, panelled = false, loading = false, className, ...props },
   ref,
 ) {
   return (
-    <div {...props} ref={ref as never} className={cx(styles['statistic'], className)}>
+    <div {...props} ref={ref as never} className={cx(styles['statistic'], panelled ? cx('pr-frost reading', styles['panelled']) : undefined, className)}>
       <span className={styles['label']}>{label}</span>
       <span className={styles['value']} data-loading={loading ? '' : undefined}>
         {/* The figure is replaced by a placeholder rather than removed. A box
             that empties while it loads changes height, and a row of statistics
             would reflow. */}
-        {loading ? <span aria-hidden="true" className={cx('pr-haze flat sunken', styles['placeholder'])} /> : value}
+        {loading ? <span aria-hidden="true" className={cx('pr-skeleton', styles['placeholder'])}><SkeletonBox shape="title" className={cx('pr-skeleton-item', styles['bone'])} /></span> : value}
         {/* \`highlight\` plays when the figure is replaced by a new one. It does
             not play when the figure first arrives or when loading ends, which is
             also arrival. */}

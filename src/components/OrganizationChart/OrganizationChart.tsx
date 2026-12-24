@@ -84,7 +84,7 @@ export function OrganizationChart(
         aria-label={label}
         items={items}
         onExpandedChange={handleExpandedChange}
-        className={cx(styles['chart'], className)}
+        className={cx('pr-resin panel', styles['chart'], className)}
       >
         {(node: OrganizationNode) => <Node node={node} />}
       </Tree>
@@ -135,7 +135,7 @@ function NodeBox(
       ) : (
         <span aria-hidden="true" className={cx(styles['chevron'], styles['chevronEmpty'])} />
       )}
-      <div className={cx('pr-haze flush', styles['node'])}>
+      <div className={cx('pr-haze', styles['node'])}>
         {node.leading ? <span className={styles['leading']}>{node.leading}</span> : null}
         <span className={styles['names']}>
           <span className={styles['name']}>{node.name}</span>

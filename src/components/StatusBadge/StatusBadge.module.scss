@@ -1,54 +1,45 @@
 @use '../../styles/tokens' as *;
 
-/* StatusBadge. A Resin pill with a tinted well.
+/* StatusBadge: a pill 43 high with a tinted well 8 inside it (build.js statusBadgeCell). It
+ * is static, so its frame is Frost, core's `.pr-frost-haze` (6A, 16 December 2026, d137sl).
  *
- * Prismata's `.pr-status` puts the semantic pair on the well and leaves the pill
- * itself Resin with ordinary text. That is how "never a coloured perimeter
- * stroke" and "the word carries the meaning" render. A status-coloured pill
- * would make the word decoration on a coloured ground.
- *
- * The 18px radius, the 18px inline padding, the 36px floor and the 7px gap come
- * from wearing `span.pr-status`, as do the status pairs from Prismata's own
- * `[data-status]` rules (R-19). "Prismata publishes these as rules rather than as
- * tokens", and the class reaches them, so none is restated here as a literal.
- *
- * Measured against a planted `.pr-status`, the pill agrees on radius, padding,
- * floor, gap, background, ink, weight, size and display.
- *
- * The word is bare text rather than a span. Prismata's well is
- * `span.pr-status > span`, so a span around the word is painted as a second 24px
- * circle in the status colour.
+ * The status's colour is on the well alone and the word keeps ordinary ink. A coloured pill
+ * would make the word decoration on a coloured ground, and the word carries the meaning.
  */
 
 .statusBadge {
-  /* A status pill is one line. The word has no span of its own to hold this, so
-     the pill holds it. */
+  --pr-haze-inset: 2px; /* prismata-allow-literal: the board's fill inset */
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pr-floor-corner);
+  box-sizing: border-box;
+  min-block-size: 43px; /* prismata-allow-literal: the board's badge, its well and 8 either side */
+  padding: 0 15px 0 7px; /* prismata-allow-literal: the board's 16 and 8, less the rim */
+  border-radius: $pr-action-radius;
+  color: var(--pr-text);
+  font-size: var(--pr-text-body-size);
+  font-weight: 700;
   white-space: nowrap;
 }
 
-/* Neutral is the absence of a status rather than a fifth one, so it takes the
-   ordinary surface pair. Prismata publishes four, and this is the one that is not
-   among them. It also renders no symbol, because a glyph would imply a meaning
-   the state does not have. */
-.statusBadge[data-status='neutral'] {
-  --status-surface: var(--pr-surface-alt);
-  --status-ink: var(--pr-text);
-}
-
-/* The circle itself is Prismata's. This says only that a wider glyph should not
-   clip: the well's square is a floor rather than a size. */
 .well {
-  min-inline-size: $pr-icon-action;
-  inline-size: auto;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 27px; /* prismata-allow-literal: the board's well (R-67) */
+  block-size: 27px; /* prismata-allow-literal: the board's well */
+  border-radius: 50%;
 }
+.well svg { margin: 0; }
+
+.statusBadge[data-status='success'] .well { background: var(--pr-success-surface); color: var(--pr-success-ink); }
+.statusBadge[data-status='attention'] .well { background: var(--pr-attention-surface); color: var(--pr-attention-ink); }
+.statusBadge[data-status='danger'] .well { background: var(--pr-danger-surface); color: var(--pr-danger-ink); }
+.statusBadge[data-status='info'] .well { background: var(--pr-info-surface); color: var(--pr-info-ink); }
+/* Neutral is the absence of a status: a dash, on the page's own second surface. */
+.statusBadge[data-status='neutral'] .well { background: var(--pr-surface-alt); color: var(--pr-muted); }
 
 @media (forced-colors: active) {
-  /* Prismata supplies `forced-color-adjust: auto` and the `ButtonText` border for
-     `.pr-status`, and the well's own system pair. The material has to be told to
-     go: a float shadow survives the forced palette and reads as dirt. */
-  .statusBadge {
-    background: Canvas;
-    color: CanvasText;
-    box-shadow: none;
-  }
+  .statusBadge { color: CanvasText; }
+  .statusBadge[data-status] .well { background: Canvas; color: CanvasText; }
 }

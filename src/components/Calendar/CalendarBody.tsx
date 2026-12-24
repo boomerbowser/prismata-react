@@ -34,7 +34,10 @@ const Chevron = ({ back }: { back: boolean }): ReactNode => <Glyph name={back ? 
  * carries the material. A Frost panel inside a Frost popover would be two panes
  * of the same glass, and neither would read as the panel.
  */
-export function CalendarBody(): ReactNode {
+export function CalendarBody({ standing = false }: {
+  /** On a page of its own: one reading fill under every day, where a picker's days each have theirs. */
+  standing?: boolean;
+} = {}): ReactNode {
   return (
     <>
       {/* A `div`, not a `header`. A bare `header` is a `banner` landmark, and a
@@ -49,14 +52,16 @@ export function CalendarBody(): ReactNode {
         <Heading className={cx(styles['heading'])} />
         <Button slot="next" className={cx(styles['navButton'], 'pr-bare')}><Chevron back={false} /></Button>
       </div>
+      <div className={standing ? cx('pr-haze', styles['fill']) : undefined}>
       <MonthGrid>
         <CalendarGridHeader>
           {(day) => <CalendarHeaderCell className={cx(styles['weekday'])}>{day}</CalendarHeaderCell>}
         </CalendarGridHeader>
         <CalendarGridBody>
-          {(date) => <Day date={date} />}
+          {(date) => <Day date={date} standing={standing} />}
         </CalendarGridBody>
       </MonthGrid>
+      </div>
     </>
   );
 }
@@ -79,9 +84,9 @@ function MonthGrid({ children }: { children: React.ReactElement[] }): React.JSX.
   return <CalendarGrid ref={scope as never} className={cx(styles['grid'], isRange && styles['range'])}>{children}</CalendarGrid>;
 }
 
-function Day({ date }: { date: CalendarDate }): React.JSX.Element {
+function Day({ date, standing }: { date: CalendarDate; standing: boolean }): React.JSX.Element {
   const state = useCalendarState();
   const scope = useChangeMotion(state?.isSelected(date) ?? false, entered('selection'));
-  return <CalendarCell ref={scope as never} date={date} className={cx('pr-haze', styles['cell'])} />;
+  return <CalendarCell ref={scope as never} date={date} className={cx(standing ? undefined : 'pr-haze', styles['cell'])} />;
 }
 

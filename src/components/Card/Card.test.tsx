@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
 import { expectNoAxeViolations } from '../../test/axe.js';
 import { renderWithPrismata, screen } from '../../test/render.js';
 import { Card } from './Card.js';
@@ -37,6 +38,25 @@ describe('Card', () => {
     /* Prismata's own class must survive a consumer className, or the material is
        lost as soon as someone adds a class for a margin. */
     expect(el.className.split(' ').length).toBeGreaterThan(1);
+  });
+
+  /* A pressable div is not a control to anyone who does not use a pointer. */
+  it('becomes the control its props say it is', async () => {
+    const onPress = vi.fn();
+    const { container } = renderWithPrismata(
+      <>
+        <Card href="/report">Quarterly report</Card>
+        <Card onPress={onPress}>Open</Card>
+        <Card isSelected onPress={onPress}>Basic plan</Card>
+        <Card onPress={onPress} isDisabled>Closed</Card>
+      </>,
+    );
+    expect(screen.getByRole('link', { name: 'Quarterly report' })).toHaveAttribute('href', '/report');
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Basic plan' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Closed' })).toBeDisabled();
+    await expectNoAxeViolations(container);
   });
 
   /* Card carries no recipe in Prismata's catalogue. A library must not invent
