@@ -17,22 +17,11 @@
 /* The frame is Prismata's `.pr-field-shell` holding a `.pr-editor`, worn in
    the markup: the Resin surround, the Haze well, and the column at the content
    radius padded by the well's inset are the recipe's
-   (`.pr-field-shell:has(> .pr-editor)`). It is not `overflow: hidden`, because
+   (`.pr-field-shell:has(> .pr-scroll-area > .pr-editor)`). It is not `overflow: hidden`, because
    that would stop the toolbar sticking above a touch keyboard; the surface
    scrolls on its own. */
 .frame {
   max-inline-size: 100%;
-  /* Core's editor recipe (`.pr-field-shell:has(> .pr-editor)`) reaches a surface
-     that is the shell's direct child. This one stands inside the drawn scroll
-     area, so the same column, rim and radius are stated here until core's recipe
-     reaches it (named in the plan). */
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  inline-size: 100%;
-  min-inline-size: 0;
-  padding: calc(var(--pr-field-rim) - 1px);
-  border-radius: var(--pr-radius);
 }
 .scroll { min-block-size: 0; }
 
