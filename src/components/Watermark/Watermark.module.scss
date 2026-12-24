@@ -32,11 +32,13 @@
   background-color: currentColor;
   mask-image: var(--pr-watermark-image);
   mask-repeat: repeat;
+  mask-position: center;
   mask-size: var(--pr-watermark-size);
   -webkit-mask-image: var(--pr-watermark-image);
   -webkit-mask-repeat: repeat;
+  -webkit-mask-position: center;
   -webkit-mask-size: var(--pr-watermark-size);
-  opacity: var(--pr-watermark-opacity, 0.06);
+  opacity: var(--pr-watermark-opacity, 0.1);
 }
 
 /* Forced colours is the operating system deciding what is legible. A decorative

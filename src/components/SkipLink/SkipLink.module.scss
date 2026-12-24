@@ -12,15 +12,17 @@
 .skipLink {
   position: absolute;
   inset-block-start: -100%;
-  inset-inline-start: $pr-spacing-sm;
+  inset-inline-start: var(--pr-floor-edge);
   z-index: 100;  /* prismata-allow-literal: stacking order, not a design value */
   display: inline-flex;
   align-items: center;
-  min-block-size: $pr-action-min-target;
-  padding: $pr-action-padding-block $pr-action-padding-inline;
-  border: 1px solid var(--pr-edge);
+  box-sizing: border-box;
+  min-block-size: 48px; /* prismata-allow-literal: the board's skip link, a button's height */
+  padding: $pr-spacing-2xs var(--pr-floor-text-edge);
   border-radius: $pr-action-radius;
+  /* Opaque, because what it lands on is not known, with the float shadow. */
   background: var(--pr-surface);
+  box-shadow: var(--pr-shadow-float);
   color: var(--pr-text);
   font-weight: 700;
   text-decoration: none;
@@ -31,9 +33,15 @@
    their cursor. */
 .skipLink:focus-visible,
 .skipLink:focus {
-  inset-block-start: $pr-spacing-sm;
+  inset-block-start: var(--pr-floor-edge);
+}
+
+.skipLink:focus-visible {
+  outline: $pr-focus-core-width solid var(--pr-focus-core);
+  outline-offset: $pr-focus-core-offset;
+  box-shadow: var(--pr-focus-ring);
 }
 
 @media (forced-colors: active) {
-  .skipLink { background: Canvas; color: CanvasText; border-color: CanvasText; }
+  .skipLink { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
 }

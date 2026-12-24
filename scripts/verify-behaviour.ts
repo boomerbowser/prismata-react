@@ -794,14 +794,16 @@ for (const { edge, flush, square } of EDGES) {
     const first = bar.querySelector<HTMLElement>('button')!.getBoundingClientRect();
     const time = bar.querySelector<HTMLElement>('[class*="time"]')!;
     const thumb = bar.querySelector<HTMLElement>('[class*="thumb"]')?.getBoundingClientRect();
+    const boxes = [...bar.querySelectorAll<HTMLElement>('button')].map((button) => button.getBoundingClientRect());
     return {
       ratio: stage.width / stage.height,
       insetStart: pill.left - stage.left,
       insetEnd: stage.bottom - pill.bottom,
       firstPad: first.left - pill.left,
       timeFill: getComputedStyle(time).backgroundColor,
-      timeEnd: time.getBoundingClientRect().right,
-      thumbStart: thumb?.left ?? null,
+      timeStart: time.getBoundingClientRect().left,
+      thumbEnd: thumb?.right ?? null,
+      spills: boxes.filter((box) => box.left < pill.left || box.right > pill.right || box.top < pill.top || box.bottom > pill.bottom).length,
       hasAudioTracks: 'audioTracks' in HTMLMediaElement.prototype,
     };
   });
@@ -818,8 +820,13 @@ for (const { edge, flush, square } of EDGES) {
   );
   record(
     'the time readouts sit on Haze, and the scrubber\'s thumb does not cover them',
-    geometry.timeFill !== 'rgba(0, 0, 0, 0)' && geometry.thumbStart !== null && geometry.thumbStart >= geometry.timeEnd,
-    `the readout is filled ${geometry.timeFill}; it ends at ${geometry.timeEnd} and the thumb starts at ${geometry.thumbStart}`,
+    geometry.timeFill !== 'rgba(0, 0, 0, 0)' && geometry.thumbEnd !== null && geometry.thumbEnd <= geometry.timeStart,
+    `the readout is filled ${geometry.timeFill}; the thumb ends at ${geometry.thumbEnd} and the readout starts at ${geometry.timeStart}`,
+  );
+  record(
+    'every control is inside the transport',
+    geometry.spills === 0,
+    `${geometry.spills} controls lie outside the bar. One that does not fit belongs on a second row`,
   );
 
   await page.getByRole('button', { name: 'Settings' }).click();
@@ -852,12 +859,12 @@ for (const { edge, flush, square } of EDGES) {
     const player = document.querySelector<HTMLAudioElement>('#storybook-root audio')!.parentElement!;
     const box = player.getBoundingClientRect();
     const pill = player.querySelector<HTMLElement>('.pr-resin')!.getBoundingClientRect();
-    return { haze: player.classList.contains('pr-haze'), inset: pill.left - box.left };
+    return { haze: player.classList.contains('pr-haze') && player.parentElement!.matches('.pr-resin.panel'), inset: pill.left - box.left };
   });
   record(
-    'the audio player is a Haze card with the transport inset by the card padding',
-    card.haze && card.inset >= 19.5,
-    `pr-haze ${card.haze ? 'worn' : 'missing'}; the transport is ${card.inset.toFixed(1)}px from the card's edge`,
+    'the audio player is a Haze card in a Resin frame, with the transport inset by the nest floor',
+    card.haze && card.inset >= 15.5,
+    `the card and its frame are ${card.haze ? 'worn' : 'missing'}; the transport is ${card.inset.toFixed(1)}px from the card's edge`,
   );
 }
 

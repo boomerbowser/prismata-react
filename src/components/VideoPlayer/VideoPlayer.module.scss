@@ -33,8 +33,43 @@
   .bar { opacity: 1; }
 }
 
+/* Paused and ended dim the picture and leave the transport as it is (build.js
+   videoCell). */
+.surface > video { transition: opacity calc(var(--pr-motion-enabled) * #{$pr-motion-duration-state} / var(--pr-motion-speed)) #{$pr-motion-easing-settle}; }
+.player[data-quiet] .surface > video { opacity: $pr-action-disabled-opacity; }
+
+/* Sixty-four across, in the middle of the picture the transport leaves. */
+.start {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 calc(var(--pr-player-bar, 80px) + #{$pr-spacing-sm}) 0; /* prismata-allow-literal: the transport's one-row height, until it is measured */
+  margin: auto;
+  inline-size: 64px; /* prismata-allow-literal: the board's big play */
+  block-size: 64px; /* prismata-allow-literal: the board's big play */
+  min-block-size: 0;
+}
+
+.control { min-block-size: 44px; } /* prismata-allow-literal: the component model's control.minTarget */
+.cc { font-weight: 700; }
+
+/* On a small stage the scrubber and the arrow keys skip, so the buttons for it give their
+   room to the rest. */
+@container (max-width: 480px) { /* prismata-allow-literal: the width where the full set would need a third row */
+  .bar :global([data-pr-part='skip']) { display: none; }
+}
+
+/* The smallest stages hold one row: play, the scrubber and full screen, which brings the
+   rest back. */
+@container (max-width: 300px) { /* prismata-allow-literal: the width where a second row would leave the picture */
+  .bar :global([data-pr-part='time']),
+  .bar :global([data-pr-part='trail'] > :not([data-pr-part='full-screen'])),
+  .start { display: none; }
+  .bar > :global(.transport) { flex-wrap: nowrap; }
+}
+
 /* A cue can be several lines, one element each; they stack and centre. */
 .captions {
+  --pr-media-transport: calc(var(--pr-player-bar, 80px) + 4px); /* prismata-allow-literal: the recipe's 12 over the bar, made the board's 16 */
   flex-direction: column;
   align-items: center;
   gap: 2px;
@@ -53,7 +88,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bar { transition: none; }
+  .bar, .surface > video { transition: none; }
 }
 
 .announcement {

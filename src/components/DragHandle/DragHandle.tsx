@@ -16,12 +16,17 @@
  * bound to the drag state and not to pointer events, so the keyboard path
  * animates exactly as the pointer one does.
  *
+ * The item is a Haze row with the grip at its start (build.js dragHandleCell), so it goes
+ * inside a frame. While it is carried it is opaque, with the float shadow. A row another
+ * item is held over is raised to receive it: the product says which with `isDropTarget`.
+ *
  * The product owns what may be dragged where, and what a drop means. This
  * component moves nothing on its own. It reports.
  */
 import { forwardRef, useRef, type HTMLAttributes, type ReactNode } from 'react';
 import { useDrag } from 'react-aria';
 import { useMotion } from '../../motion/useMotion.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { cx } from '../../styles/cx.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import styles from './DragHandle.module.scss';
@@ -36,13 +41,15 @@ export interface DragHandleProps extends HTMLAttributes<HTMLDivElement> {
   /** Accessible name for the grip: what it moves. */
   handleLabel?: string;
   isDisabled?: boolean;
+  /** Something is being carried over this item, and it can be dropped here. */
+  isDropTarget?: boolean;
   onDragStart?: () => void;
   onDragEnd?: () => void;
   children?: ReactNode;
 }
 
 export const DragHandle = forwardRef<HTMLDivElement, DragHandleProps>(function DragHandle(
-  { getItems, handleLabel = 'Drag to reorder', isDisabled = false, onDragStart, onDragEnd, className, children, ...props },
+  { getItems, handleLabel = 'Drag to reorder', isDisabled = false, isDropTarget = false, onDragStart, onDragEnd, className, children, ...props },
   ref,
 ) {
   const [scope, play] = useMotion();
@@ -67,10 +74,9 @@ export const DragHandle = forwardRef<HTMLDivElement, DragHandleProps>(function D
       {...props}
       {...(isDisabled ? {} : dragProps)}
       ref={mergeRefs(scope as never, ref)}
-      data-pr-state={isDragging ? 'dragging' : 'at-rest'}
-      className={cx(styles['draggable'], isDragging ? styles['dragging'] : undefined, className)}
+      data-pr-state={isDragging ? 'dragging' : isDropTarget ? 'drop-target' : 'at-rest'}
+      className={cx(isDropTarget ? 'pr-haze raised' : 'pr-haze', styles['draggable'], isDragging ? styles['dragging'] : undefined, className)}
     >
-      {children}
       {/* A button, not a decorated div. React Aria's drag button carries the
           keyboard state machine, and a screen reader needs something it can
           activate to start one. */}
@@ -82,11 +88,13 @@ export const DragHandle = forwardRef<HTMLDivElement, DragHandleProps>(function D
         data-pr-state={isDragging ? 'dragging' : 'at-rest'}
         /* Prismata's lift keys on this. */
         data-dragging={isDragging || undefined}
-        /* Prismata's drag handle (2.2.0): a bare control with a grip and a lift.
-           Prismata also draws the grip, a dot grid in the handle's own ink, so
-           this component draws no glyph of its own. */
+        /* Prismata's drag handle: a bare control with the grab cursor. The grip is
+           core's icon (IC-1), which took the place of the recipe's dot grid. */
         className={cx(styles['handle'], 'pr-bare', 'pr-drag-handle')}
-      />
+      >
+        <Glyph name="grip" size={30} />
+      </button>
+      {children}
     </div>
   );
 });

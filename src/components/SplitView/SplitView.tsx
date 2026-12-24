@@ -77,6 +77,7 @@ export function SplitView({
     <Resizable
       {...props}
       data-pr-state="at-rest"
+      framed={false}
       className={className}
       {...(secondary === undefined ? {} : { secondary })}
       {...(size === undefined ? {} : { size })}

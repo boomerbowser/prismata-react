@@ -29,7 +29,8 @@ const FLOOR: Record<string, number> = {
    would also excuse the next file that forgets its component. */
 /* The category boards lay many components out in the board's order, so none is the subject. */
 const NOT_A_COMPONENT = new Set(['styles/parity/Parity.stories.tsx', 'components/Dialog/Board.stories.tsx',
-  'components/Alert/Board.stories.tsx', 'components/FormField/InputsBoard.stories.tsx', 'components/Card/DataBoard.stories.tsx', 'motion/Growth.stories.tsx']);
+  'components/Alert/Board.stories.tsx', 'components/FormField/InputsBoard.stories.tsx', 'components/Card/DataBoard.stories.tsx',
+  'components/VideoPlayer/MediaBoard.stories.tsx', 'components/Toolbar/UtilityBoard.stories.tsx', 'motion/Growth.stories.tsx']);
 
 function storyFiles(directory: string): string[] {
   const found: string[] = [];
@@ -97,6 +98,7 @@ const counts = {
  * floor would let this get worse one story at a time.
  */
 const RENDER_ONLY_BY_DESIGN = new Map([
+  ['components/Toolbar/UtilityBoard.stories.tsx::EveryState', 'the whole category in the board\'s order; the toolbar is one part of it'],
   ['components/Menu/Overlays.stories.tsx::OnRightClick', 'the subject is the right-click gesture on a target, not the menu\'s own props'],
   ['components/Stack/Stack.stories.tsx::TheScale', 'seven gaps at once; the subject is the scale, and the single Stack is the frame around it'],
   ['components/VisuallyHidden/Utilities.stories.tsx::Hidden', 'its only prop is children, and the subject is the sentence it sits inside'],

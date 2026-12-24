@@ -80,4 +80,18 @@ describe('MediaControls', () => {
     );
     await expectNoAxeViolations(container);
   });
+
+  it('shows that a finished one starts over, under the same name', () => {
+    renderWithPrismata(<MediaControls {...base} currentTime={296} isEnded />);
+    expect(screen.getByRole('button', { name: 'Play' }).querySelector('[data-pr-glyph="refresh"]')).not.toBeNull();
+  });
+
+  it('holds the play control while it waits, and lets it be pressed', async () => {
+    const onPlayPause = vi.fn();
+    renderWithPrismata(<MediaControls {...base} isPlaying isBuffering onPlayPause={onPlayPause} />);
+    const toggle = screen.getByRole('button', { name: 'Play' });
+    expect(toggle).toHaveAttribute('aria-busy', 'true');
+    await userEvent.click(toggle);
+    expect(onPlayPause).toHaveBeenCalledTimes(1);
+  });
 });

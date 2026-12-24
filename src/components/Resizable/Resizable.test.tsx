@@ -49,4 +49,12 @@ describe('Resizable', () => {
     );
     expect(screen.getByRole('separator', { name: 'Resize' }).dataset['prState']).toBe('at-min');
   });
+
+  it('draws the frame and its panes, or leaves both to the panes', () => {
+    const { container, rerender } = renderWithPrismata(<Resizable secondary="Two">One</Resizable>);
+    expect(container.querySelectorAll('.pr-resin.panel > .pr-haze')).toHaveLength(2);
+    rerender(<Resizable framed={false} secondary="Two">One</Resizable>);
+    expect(container.querySelector('.pr-haze')).toBeNull();
+    expect(screen.getByRole('separator')).toHaveClass('divider');
+  });
 });

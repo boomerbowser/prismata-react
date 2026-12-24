@@ -38,6 +38,8 @@ export interface MediaState {
   playbackRate: number;
   /** The video is in the browser's picture-in-picture window. Always false for audio. */
   isPictureInPicture: boolean;
+  /** Seconds loaded from the current position on, as the end of that range. */
+  bufferedTo: number;
 }
 
 export interface MediaControlsApi extends MediaState {
@@ -63,7 +65,18 @@ const AT_REST: MediaState = {
   duration: 0,
   playbackRate: 1,
   isPictureInPicture: false,
+  bufferedTo: 0,
 };
+
+/* The end of the loaded range the playhead is in. Ranges elsewhere in the media, left
+   by an earlier seek, are not what plays next. */
+function bufferedEnd(element: HTMLMediaElement): number {
+  const { buffered, currentTime } = element;
+  for (let at = 0; at < (buffered?.length ?? 0); at += 1) {
+    if (buffered.start(at) <= currentTime + 0.1 && buffered.end(at) >= currentTime) return buffered.end(at);
+  }
+  return 0;
+}
 
 /* Picture in picture is a video feature, behind a document flag (Firefox has
    its own window and no API, so the flag is absent there), and an element can
@@ -104,6 +117,7 @@ export function useMediaElement(
         playbackRate: element.playbackRate,
         isPictureInPicture: typeof document !== 'undefined'
           && (document as Document & { pictureInPictureElement?: Element | null }).pictureInPictureElement === element,
+        bufferedTo: bufferedEnd(element),
       };
       const before = last.current;
       if (
@@ -115,6 +129,7 @@ export function useMediaElement(
         && before.duration === next.duration
         && before.playbackRate === next.playbackRate
         && before.isPictureInPicture === next.isPictureInPicture
+        && Math.abs(before.bufferedTo - next.bufferedTo) < 0.5
         && Math.abs(before.currentTime - next.currentTime) < 0.05
       ) return;
       last.current = next;
@@ -125,7 +140,7 @@ export function useMediaElement(
        in this library fires: the operating system's media keys land here too. */
     const events = [
       'play', 'pause', 'ended', 'timeupdate', 'durationchange', 'loadedmetadata',
-      'volumechange', 'waiting', 'playing', 'canplay', 'seeked', 'emptied',
+      'volumechange', 'progress', 'waiting', 'playing', 'canplay', 'seeked', 'emptied',
       'ratechange', 'enterpictureinpicture', 'leavepictureinpicture',
     ] as const;
     for (const event of events) element.addEventListener(event, read);

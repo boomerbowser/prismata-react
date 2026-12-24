@@ -43,7 +43,7 @@
   content: '';
   position: absolute;
   inset-inline: 0;
-  block-size: $pr-slider-track-height;
+  block-size: var(--pr-slider-track, #{$pr-slider-track-height});
   border-radius: $pr-slider-track-height;
   /* The track is a dipped well in primary-soft, and the fill over it is primary
      (build.js sliderCell, trackWell). */
@@ -53,12 +53,14 @@
 
 .fill {
   position: absolute;
-  block-size: $pr-slider-track-height;
+  block-size: var(--pr-slider-track, #{$pr-slider-track-height});
   border-radius: $pr-slider-track-height;
   background: var(--pr-primary);
   inset-inline-start: var(--pr-fill-start, 0%);
   inline-size: var(--pr-fill-size, 0%);
 }
+
+.buffered { opacity: 0.4; } /* prismata-allow-literal: the board's buffered range (build.js transport) */
 
 /* React Aria places the thumb with an inline `left` and `translate(-50%, -50%)`
    and leaves the top to the stylesheet. The vertical half of the translate

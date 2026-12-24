@@ -43,6 +43,18 @@ describe('IconButton', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Favourite' }));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
+
+  it('holds with a ring in the glyph\'s place and can still be pressed', async () => {
+    const onPress = vi.fn();
+    const { rerender } = renderWithPrismata(<IconButton label="Play" icon={Star} isPending onPress={onPress} />);
+    const button = screen.getByRole('button', { name: 'Play' });
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    expect(button.querySelector('.pr-loading-ring')).not.toBeNull();
+    await userEvent.click(button);
+    expect(onPress).toHaveBeenCalledTimes(1);
+    rerender(<IconButton label="Play" icon={Star} onPress={onPress} />);
+    expect(button).not.toHaveAttribute('aria-busy');
+  });
 });
 
 describe('CloseButton', () => {

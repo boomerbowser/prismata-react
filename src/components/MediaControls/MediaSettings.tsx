@@ -30,8 +30,9 @@
  * The menu is Frost, as every transient overlay is, and plays `menu-in` and
  * `menu-out` through `Menu`.
  */
-import { type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { IconButton } from '../IconButton/IconButton.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { Menu, MenuGroup, MenuItem, MenuTrigger, Submenu } from '../Menu/Menu.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import styles from './MediaSettings.module.scss';
@@ -80,6 +81,8 @@ export interface MediaSettingsProps {
    *  handler and at least one caption track. */
   captionStyle?: CaptionStyle;
   onCaptionStyleChange?: (style: CaptionStyle) => void;
+  /** Where the menu opens: `above` the transport, as over a video, or `below` the player. */
+  placement?: 'above' | 'below';
   /** Called with a sentence describing each change, for a live region. */
   onAnnounce?: (sentence: string) => void;
   /** Words, so a product can translate them. */
@@ -120,14 +123,6 @@ const WORDS: MediaSettingsWords = {
   spokenRate: (rate) => `${rate} times`,
 };
 
-const SettingsIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
-    <circle cx="16" cy="7" r="2" />
-    <circle cx="8" cy="17" r="2" />
-  </svg>
-);
-
 const OFF = '__off__';
 
 /** The speeds both players offer by default. */
@@ -140,8 +135,16 @@ export function MediaSettings({
   audioTracks = [], activeAudioTrack = null, onAudioTrackChange,
   qualities = [], quality = null, onQualityChange,
   captionStyle = DEFAULT_CAPTION_STYLE, onCaptionStyleChange,
-  onAnnounce, words: given,
+  placement = 'below', onAnnounce, words: given,
 }: MediaSettingsProps): ReactNode {
+  /* The menu clears the whole transport, or the whole card, with its end on theirs
+     (build.js videoCell, audioCell). Against its own button it would cover the readout. */
+  const button = useRef<HTMLButtonElement>(null);
+  const anchor = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    anchor.current = button.current?.closest<HTMLElement>(placement === 'above' ? '.transport' : '.pr-resin.panel, .transport') ?? button.current;
+  });
+  const position = { triggerRef: anchor, placement: placement === 'above' ? 'top end' : 'bottom end', offset: 12 } as const; /* prismata-allow-literal: the board's distance from the player */
   const words = { ...WORDS, ...given };
   const speeds = onPlaybackRateChange && playbackRates && playbackRates.length > 1 ? playbackRates : [];
   const subtitles = onTextTrackChange && textTracks.length > 0 ? textTracks : [];
@@ -239,8 +242,8 @@ export function MediaSettings({
     const [only] = choices as [Choice];
     return (
       <MenuTrigger>
-        <IconButton variant="bare" label={label} icon={SettingsIcon} />
-        <Menu label={label}>
+        <IconButton ref={button} className={styles['control'] ?? ''} openState="selected" label={label} icon={<Glyph name="settings" />} />
+        <Menu label={label} {...position}>
           <MenuGroup
             label={only.title}
             selectionMode="single"
@@ -256,8 +259,8 @@ export function MediaSettings({
 
   return (
     <MenuTrigger>
-      <IconButton variant="bare" label={label} icon={SettingsIcon} />
-      <Menu label={label}>
+      <IconButton ref={button} className={styles['control'] ?? ''} openState="selected" label={label} icon={<Glyph name="settings" />} />
+      <Menu label={label} {...position}>
         {choices.map((choice) => {
           const option = choice.options.find((one) => one.id === choice.selected);
           const current = option?.label ?? '';
