@@ -18,7 +18,7 @@ npm install @prismata/react@alpha @prismata/core
 ```
 
 **It is an alpha, published as it stands.** Its API can change between alphas
-without notice. It depends on `@prismata/core` 5.0.1 and follows each new release on its own (`.github/workflows/follow-prismata.yml`).
+without notice. It depends on `@prismata/core` 5.3.0. New core releases are taken up by hand, in a pull request.
 
 Prismata was called Crystal until core 3.0.0, and this library was published as
 `@crystal-ui/react` until 0.2.0-alpha.1. Both old packages are deprecated. Records
