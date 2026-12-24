@@ -190,3 +190,23 @@ export const GoingDeeper: Story = {
     );
   },
 };
+
+/* Too little room. Tabs keep their size and the strip scrolls, with the chosen tab
+   kept in view. Segments keep theirs too, and the control becomes a select with the
+   same choices until there is room again (CONTRACT 10). */
+export const TooLittleRoom: Story = {
+  render: () => (
+    <div data-room="" style={{ display: 'grid', gap: 32, inlineSize: 280 }}>
+      <Tabs
+        label="Report"
+        defaultSelectedKey="history"
+        items={['Overview', 'Figures', 'Comments', 'Files', 'History'].map((label) => ({ id: label.toLowerCase(), label, content: <Text>{label}</Text> }))}
+      />
+      <SegmentedControl
+        label="Range"
+        defaultValue="week"
+        options={['Day', 'Week', 'Month', 'Quarter', 'Year'].map((label) => ({ value: label.toLowerCase(), label }))}
+      />
+    </div>
+  ),
+};

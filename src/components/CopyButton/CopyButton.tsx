@@ -15,8 +15,10 @@
  * `copy-confirm` is the recipe Prismata's catalogue assigns this. It plays on the
  * state change, not on the click, so a keyboard user sees it too.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useChangeMotion, entered } from '../../motion/useChangeMotion.js';
+import { useFitMotion } from '../../motion/useFitMotion.js';
+import { mergeRefs } from '../../utils/mergeRefs.js';
 import { Button, type ButtonProps } from '../Button/Button.js';
 import { Glyph } from '../../icons/Glyph.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
@@ -47,6 +49,12 @@ export function CopyButton({
      press, and not when the label reverts. */
   const confirm = useChangeMotion(copied, entered('copy-confirm'));
 
+  /* The label changes with the outcome, and the button takes the new one's width
+     (growth pattern B). */
+  const button = useRef<HTMLElement | null>(null);
+  useFitMotion(button);
+  const merged = useMemo(() => mergeRefs(button as never, confirm as never), [confirm]);
+
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
   const copy = useCallback(async () => {
@@ -72,7 +80,7 @@ export function CopyButton({
           takes that status's pair until it resets. */}
       <Button
         {...props}
-        ref={confirm as never}
+        ref={merged as never}
         {...(outcome ? { signal: copied ? 'success' as const : 'danger' as const } : {})}
         onPress={() => void copy()}
       >

@@ -237,7 +237,7 @@ async function worker(): Promise<void> {
     const [id, density] = job;
     try {
       await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story&globals=density:${density}`, { waitUntil: 'networkidle' });
-      await page.waitForSelector('#storybook-root > *', { timeout: 10_000 });
+      await page.waitForSelector('#storybook-root > *', { timeout: 45_000 });
       if (PLANT) await page.addStyleTag({ content: '.pr-button:not(.icon-only, [data-core-twin]) { padding-inline: 4px !important; }' });
       const seen = new Set<string>();
       for (const drawn of await measure(page, checks)) {

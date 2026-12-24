@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { expectNoAxeViolations } from '../../test/axe.js';
-import { renderWithPrismata, screen } from '../../test/render.js';
+import { renderWithPrismata, screen, waitFor } from '../../test/render.js';
 import { Accordion } from './Accordion.js';
 
 const items = [
@@ -21,7 +21,8 @@ describe('Accordion', () => {
     renderWithPrismata(<Accordion items={items} />);
     await userEvent.click(screen.getByRole('button', { name: 'Shipping' }));
     expect(screen.getByRole('button', { name: 'Shipping' })).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByText('Two to four days.')).toBeVisible();
+    /* It fades in, so it is seen a moment after the press. */
+    await waitFor(() => { expect(screen.getByText('Two to four days.')).toBeVisible(); });
   });
 
   /* "Only one at a time" is a property of the group, not of five rows each

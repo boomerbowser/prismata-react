@@ -12,8 +12,12 @@
  * because it is typographic and survives greyscale, forced colours and a poor
  * screen. In forced colours the fill goes and a ring takes its place, because
  * Chromium's text backplate erases a filled label.
+ *
+ * Segments are never squeezed. Where they don't all fit, the control is a select with
+ * the same choices and the same value (CONTRACT 10), and it goes back when there is
+ * room.
  */
-import type { ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import {
   RadioGroup, Radio, Label, Text, type RadioGroupProps,
 } from 'react-aria-components';
@@ -21,6 +25,8 @@ import { cx } from '../../styles/cx.js';
 import { useTravelMotion } from '../../motion/useTravelMotion.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import { ErrorMessage } from '../FormField/Message.js';
+import { Select } from '../Select/Select.js';
+import { useSegmentsFit } from './useSegmentsFit.js';
 import styles from './SegmentedControl.module.scss';
 
 export interface SegmentedOption {
@@ -41,7 +47,8 @@ export interface SegmentedControlProps extends Omit<RadioGroupProps, 'className'
 }
 
 export function SegmentedControl({
-  label, options, description, errorMessage, labelHidden = false, className, ...props
+  label, options, description, errorMessage, labelHidden = false, className,
+  value: given, defaultValue, onChange, ...props
 }: SegmentedControlProps): React.JSX.Element {
   /* A hidden label still has to name the group. Only a string can become an
      `aria-label`, so a rich label is rendered visually hidden instead. Dropping
@@ -51,19 +58,50 @@ export function SegmentedControl({
      when a person chooses another (D-37). React Aria marks the chosen
      segment's label `data-selected`. */
   const { planeRef } = useTravelMotion('selection-travel', 'label[data-selected]');
+  /* The value is held here, because it outlives whichever of the two is drawn. */
+  const [chosen, setChosen] = useState<string | null>(defaultValue ?? null);
+  const value = given === undefined ? chosen : given;
+  const choose = (next: string): void => { setChosen(next); onChange?.(next); };
+  const holder = useRef<HTMLDivElement>(null);
+  const { fits, needs } = useSegmentsFit(holder, options.map((option) => (typeof option.label === 'string' ? option.label : option.value)).join('\n'));
+
+  if (!fits) {
+    return (
+      <div ref={holder} className={cx(styles['holder'])}>
+        {/* Holds the segments' width open, so the holder shows when there is room again. */}
+        <span aria-hidden="true" className={cx(styles['room'])} style={{ inlineSize: needs }} />
+        <Select
+          label={labelHidden ? <VisuallyHidden as="span">{label}</VisuallyHidden> : label}
+          options={options}
+          value={value}
+          onChange={(next) => { if (next !== null) choose(String(next)); }}
+          {...(description === undefined ? {} : { description })}
+          {...(errorMessage === undefined ? {} : { errorMessage })}
+          {...(props.isDisabled === undefined ? {} : { isDisabled: props.isDisabled })}
+          {...(props.isRequired === undefined ? {} : { isRequired: props.isRequired })}
+          {...(props.isInvalid === undefined ? {} : { isInvalid: props.isInvalid })}
+          {...(props.name === undefined ? {} : { name: props.name })}
+          {...(className === undefined ? {} : { className })}
+        />
+      </div>
+    );
+  }
 
   return (
     /* A radio group, not a tablist. The options are mutually exclusive values,
        not views, and screen readers announce the two differently. */
+    <div ref={holder} className={cx(styles['holder'])}>
     <RadioGroup
       {...props}
+      value={value}
+      onChange={choose}
       className={cx(styles['group'], className)}
       {...(hiddenStringLabel ? { 'aria-label': hiddenStringLabel } : {})}
     >
       {labelHidden
         ? (hiddenStringLabel ? null : <VisuallyHidden as="span"><Label>{label}</Label></VisuallyHidden>)
         : <Label className={cx(styles['legend'])}>{label}</Label>}
-      <div ref={planeRef} className={cx(styles['strip'], 'pr-group')}>
+      <div ref={planeRef} data-segments="" className={cx(styles['strip'], 'pr-group')}>
         {options.map((option) => <Segment key={option.value} option={option} />)}
       </div>
       {description ? (
@@ -71,6 +109,7 @@ export function SegmentedControl({
       ) : null}
       <ErrorMessage>{errorMessage}</ErrorMessage>
     </RadioGroup>
+    </div>
   );
 }
 

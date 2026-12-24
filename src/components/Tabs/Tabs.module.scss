@@ -9,6 +9,7 @@
  */
 
 .tabs {
+  min-inline-size: 0; /* the strip scrolls before it widens what holds it */
   display: flex;
   flex-direction: column;
   gap: $pr-spacing-sm;
@@ -29,7 +30,17 @@
   gap: 6px; /* prismata-allow-literal: the board's strip */
   padding: 5px; /* prismata-allow-literal: the board's 6px, less the 1px rim */
   border-radius: 26px; /* prismata-allow-literal: half the board's 52px strip */
+  max-inline-size: 100%;
 }
+
+/* Tabs that don't fit keep their size and scroll inside the strip (core's sizing). */
+.strip:not([aria-orientation='vertical'])[data-scrolls] {
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+.strip:not([aria-orientation='vertical']) .tab { flex: none; scroll-snap-align: center; }
 
 /* The tab is Prismata's dock control. From 2.3.0 `.pr-dock` reaches `[role=tab]`
    (D-26) and supplies its fill, its weight, its focus ring and its
