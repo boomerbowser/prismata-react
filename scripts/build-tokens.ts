@@ -122,6 +122,15 @@ for (const category of ['actions', 'typography']) {
 }
 if (holds['copy-button']?.['copied'] === undefined) throw new Error("The component model gives the copy button's `copied` growth no `hold`, which CopyButton reads (core 5.11.0).");
 
+/* How far an input is followed before the change it drives is complete (CONTRACT §16,
+   `follows`): the app bar's 16 points of scroll. */
+const follows: Record<string, number> = {};
+{
+  const { components } = model('@prismata/core/components/layout.json') as { components: { id: string; follows?: { distance: number } }[] };
+  for (const one of components) if (one.follows) follows[one.id] = one.follows.distance;
+}
+if (follows['app-bar'] === undefined) throw new Error("The component model gives the app bar no `follows`, which AppBar reads (core 5.11.0).");
+
 const ts = [
   "/* Generated from Prismata's design tokens. Do not edit, and do not commit. */",
   '',
@@ -133,6 +142,9 @@ const ts = [
   '',
   '/** Milliseconds a confirmation stays after its opening recipe settles, by component and state. */',
   `export const prismataHolds = ${JSON.stringify(holds)} as const;`,
+  '',
+  '/** Points of input a component follows from one state to the next. */',
+  `export const prismataFollows = ${JSON.stringify(follows)} as const;`,
   '',
 ].join('\n');
 
