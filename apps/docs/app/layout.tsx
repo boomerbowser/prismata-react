@@ -8,7 +8,7 @@ import '@prismata/core/fidelity';
 import '@prismata/react/styles.css';
 import './site.css';
 import { SiteFrame } from './_site/SiteFrame';
-import { counts, navModel, searchIndex } from '../lib/site';
+import { counts } from '../lib/site';
 import reactPackage from '@prismata/react/package.json';
 
 export const metadata: Metadata = {
@@ -31,7 +31,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: PRE_PAINT }} />
       </head>
       <body>
-        <SiteFrame nav={navModel} search={searchIndex()} version={(reactPackage as { version: string }).version} componentPages={counts.componentPages}>
+        <SiteFrame version={(reactPackage as { version: string }).version} componentPages={counts.componentPages}>
           {children}
         </SiteFrame>
       </body>

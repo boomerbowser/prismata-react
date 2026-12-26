@@ -1,20 +1,21 @@
 /* The site's information architecture, read from the installed @prismata/core
- * at build time. Server only: the client receives the navigation and search
- * models below as props, never the catalogue itself.
+ * at build time. Server only: the client never sees the catalogue itself.
  *
- * Only server components import this file.
+ * Only server components and scripts/site-index.ts import this file. The script
+ * writes the navigation and search models below to files the browser downloads
+ * once. They are not handed to the client as props: Next writes a layout's
+ * props into every page it exports, and these made each of 349 pages about
+ * half a megabyte larger.
  *
  * Deliberately absent: the catalogue's `parity` field. It is an internal
  * measure and never reaches a page or the browser (Meridian, 26 November
  * 2026). It is dropped here, at the door, before anything is passed to a
  * client component, and scripts/check-parity.ts fails the build if the
  * exported site contains it. */
-import catalogue from '@prismata/core/catalogue';
-import surfaceRecipes from '@prismata/core/surface-recipes';
-import libraryRegistry from '@prismata/core/libraries';
-import families from './families.json';
-import exportsList from './exports.generated.json';
-import propsGenerated from './props.generated.json';
+import catalogue from '@prismata/core/catalogue' with { type: 'json' };
+import surfaceRecipes from '@prismata/core/surface-recipes' with { type: 'json' };
+import libraryRegistry from '@prismata/core/libraries' with { type: 'json' };
+import families from './families.json' with { type: 'json' };
 
 export interface Entry {
   id: string;
@@ -168,17 +169,6 @@ export const surfaceName = new Map(surfaces.map((s) => [s.id, s.name]));
 export const componentPages = pages.filter((p) => p.section === 'components');
 export const pageFor = (id: string): Page | undefined =>
   pageById.get(id) ?? pageById.get(memberOf.get(id) ?? '');
-
-/* The export a catalogue name refers to, matched against what the library
-   really exports (lib/exports.generated.json, from scripts/extract-props.ts).
-   No match, no import line: a guessed name is worse than none. */
-const norm = (s: string) => s.toLowerCase().replace(/colour/g, 'color').replace(/centre/g, 'center').replace(/[\s-]/g, '');
-const exportByName = new Map((exportsList as string[]).map((e) => [norm(e), e]));
-export const exportFor = (name: string): string | undefined => exportByName.get(norm(name));
-
-export interface PropsMember { name: string; type: string; required: boolean; doc: string; default: string | null }
-export interface PropsEntry { name: string; extends: string | null; file?: string; members?: PropsMember[] }
-export const propsFor = (key: string): PropsEntry[] => (propsGenerated as unknown as Record<string, PropsEntry[]>)[key] ?? [];
 
 /* Components and blocks made of a surface, members included. */
 export const wornBy = (surfaceId: string) =>
