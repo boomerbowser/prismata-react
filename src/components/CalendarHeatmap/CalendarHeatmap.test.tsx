@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
 import { expectNoAxeViolations } from '../../test/axe.js';
 import { renderWithPrismata, screen } from '../../test/render.js';
 import { CalendarHeatmap, place } from './CalendarHeatmap.js';
@@ -36,5 +37,19 @@ describe('CalendarHeatmap', () => {
   it('has no accessibility violations', async () => {
     const { container } = renderWithPrismata(<CalendarHeatmap label="Commits" days={days} />);
     await expectNoAxeViolations(container);
+  });
+
+  /* A week is a column: across is a week, down is a day (d133l1). 5 January 2026 is a Monday. */
+  it('moves a week across and a day down', async () => {
+    const user = userEvent.setup();
+    const days = Array.from({ length: 14 }, (_, at) => ({ date: `2026-01-${String(5 + at).padStart(2, '0')}`, value: at }));
+    renderWithPrismata(<CalendarHeatmap label="Commits" days={days} />);
+    screen.getByLabelText(/^2026-01-05/).focus();
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByLabelText(/^2026-01-12/)).toHaveFocus();
+    await user.keyboard('{ArrowDown}{ArrowLeft}');
+    expect(screen.getByLabelText(/^2026-01-06/)).toHaveFocus();
+    await user.keyboard('{ArrowUp}{ArrowUp}');
+    expect(screen.getByLabelText(/^2026-01-05/)).toHaveFocus();
   });
 });

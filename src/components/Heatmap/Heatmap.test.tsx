@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
 import { expectNoAxeViolations } from '../../test/axe.js';
 import { renderWithPrismata, screen } from '../../test/render.js';
 import { Heatmap } from './Heatmap.js';
@@ -57,5 +58,16 @@ describe('Heatmap', () => {
       <Heatmap label="Incidents by day" rows={rows} rowLabels={rowLabels} columnLabels={columnLabels} />,
     );
     await expectNoAxeViolations(container);
+  });
+
+  /* Rows and columns, so each arrow is one of them (d133l1). */
+  it('moves by row and by column, and stops at an edge', async () => {
+    const user = userEvent.setup();
+    renderWithPrismata(<Heatmap label="Hours" rowLabels={['Mon', 'Tue']} columnLabels={['9', '10', '11']} rows={[[1, 2, 3], [4, 5, 6]]} />);
+    screen.getByLabelText(/^Mon, 9,/).focus();
+    await user.keyboard('{ArrowRight}{ArrowDown}');
+    expect(screen.getByLabelText(/^Tue, 10,/)).toHaveFocus();
+    await user.keyboard('{ArrowDown}{ArrowLeft}{ArrowLeft}');
+    expect(screen.getByLabelText(/^Tue, 9,/)).toHaveFocus();
   });
 });

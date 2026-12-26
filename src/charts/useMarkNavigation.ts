@@ -42,7 +42,20 @@ export interface MarkNavigation {
   };
 }
 
-export function useMarkNavigation(count: number): MarkNavigation {
+/** One step across a grid of marks: -1, 0 or 1 each way. */
+export interface GridStep { across: number; down: number }
+
+const STEPS: Record<string, GridStep> = {
+  ArrowRight: { across: 1, down: 0 }, ArrowLeft: { across: -1, down: 0 },
+  ArrowDown: { across: 0, down: 1 }, ArrowUp: { across: 0, down: -1 },
+};
+
+/**
+ * `neighbour` is for marks laid out in a grid (d133l1): the mark one step from `index`, or
+ * `index` itself at an edge. Without it the marks are a line, and Up and Down are Left and
+ * Right.
+ */
+export function useMarkNavigation(count: number, neighbour?: (index: number, step: GridStep) => number): MarkNavigation {
   const [active, setActive] = useState(0);
   const marks = useRef(new Map<number, SVGGElement>());
   const wanted = useRef<number | null>(null);
@@ -68,11 +81,12 @@ export function useMarkNavigation(count: number): MarkNavigation {
       ArrowLeft: active - 1, ArrowUp: active - 1,
       Home: 0, End: count - 1,
     };
-    const to = keys[event.key];
+    const step = STEPS[event.key];
+    const to = neighbour && step ? neighbour(active, step) : keys[event.key];
     if (to === undefined || count === 0) return;
     event.preventDefault();
     move(to);
-  }, [active, count, move]);
+  }, [active, count, move, neighbour]);
 
   /* The tab stop, which is not simply `active`. A chart whose data shrinks (six
      categories replaced with three) leaves `active` past the end, and then no

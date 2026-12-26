@@ -44,7 +44,12 @@ export function Heatmap({
 }: HeatmapProps): ReactNode {
   const values = rows.flat().filter((value): value is number => value !== null);
   const [low, high] = domain ?? [Math.min(0, ...values), Math.max(1, ...values)];
-  const marks = useMarkNavigation(rowLabels.length * columnLabels.length);
+  const marks = useMarkNavigation(rowLabels.length * columnLabels.length, (index, { across, down }) => {
+    const wide = columnLabels.length;
+    const row = Math.min(rowLabels.length - 1, Math.max(0, Math.floor(index / wide) + down));
+    const column = Math.min(wide - 1, Math.max(0, (index % wide) + across));
+    return row * wide + column;
+  });
 
   return (
     <ChartSurface
