@@ -86,7 +86,7 @@ export function Stepper({
       aria-label={props['aria-label'] ?? 'Progress'}
       data-orientation={orientation}
       data-shape={shape}
-      className={cx(styles['stepper'], className)}
+      className={cx(shape === 'pill' ? 'pr-resin panel' : undefined, styles['stepper'], className)}
     >
       {steps.map((step, index) => {
         const state: StepState = step.state ?? 'upcoming';
@@ -97,11 +97,16 @@ export function Stepper({
           + `, ${stateLabels[state]}`;
         const isNavigable = Boolean(onNavigate) && !step.isDisabled;
 
+        const glyph = shape === 'pill' ? { size: 16, room: true } as const : {};
         const body = (
           <>
+            {/* A pill is named by its words; only a step that has been checked, one way or
+                the other, carries a symbol (build.js checkoutSteps). */}
+            {shape === 'pill' && state !== 'complete' && state !== 'error' ? null : (
             <span className={cx(shape === 'marker' && 'pr-resin flat', styles['marker'])} aria-hidden="true">
-              {state === 'complete' ? <Glyph name="check" /> : state === 'error' ? <Glyph name="alert" /> : index + 1}
+              {state === 'complete' ? <Glyph name="check" {...glyph} /> : state === 'error' ? <Glyph name="alert" {...glyph} /> : index + 1}
             </span>
+            )}
             <span className={cx(styles['text'])}>
               <span className={cx(styles['label'])}>{step.label}</span>
               {step.description ? <span className={cx(styles['description'])}>{step.description}</span> : null}
@@ -119,13 +124,13 @@ export function Stepper({
             className={cx(styles['step'])}
           >
             {isNavigable ? (
-              <Button aria-label={name} onPress={() => onNavigate?.(step.id)} className={cx(styles['control'], shape === 'marker' ? 'pr-bare' : 'pr-haze flush')}>
+              <Button aria-label={name} onPress={() => onNavigate?.(step.id)} className={cx(styles['control'], shape === 'marker' ? 'pr-bare' : 'pr-haze')}>
                 {body}
               </Button>
             ) : (
               /* Not focusable. A control that takes focus and does nothing is
                  worse than one that is plainly inert. */
-              <span className={cx(styles['control'], shape === 'pill' && 'pr-haze flush')} aria-label={name} role="text">{body}</span>
+              <span className={cx(styles['control'], shape === 'pill' && 'pr-haze')} aria-label={name} role="text">{body}</span>
             )}
           </StepItem>
         );

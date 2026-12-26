@@ -1,35 +1,20 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/commerce' as commerce;
 
-/* "Haze content fill on the surrounding material; content radius." */
-.order {
-  /* The element wears Prismata's `.pr-haze.inset` (2.7.0): the Haze fill inset by `--pr-haze-inset`, with Prismata's fallbacks. */
-  display: grid;
-  gap: var(--pr-block-gap, $pr-spacing-md);
-  border-radius: $pr-shape-content-radius;
-  padding: calc(var(--pr-haze-inset) + var(--pr-block-padding, $pr-spacing-md));
-  color: var(--pr-text);
-}
+/* OrderSummary: an order on a Haze fill in a Resin frame, its reference and where it has got
+ * to on the first line (build.js orderCell). A cancelled one goes quiet. */
 
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: $pr-spacing-sm;
-}
+.order { @include commerce.frame; }
+.fill { @include commerce.fill; display: grid; gap: var(--pr-floor-text-line); }
 
-.who { display: grid; gap: $pr-spacing-2xs; }
-.reference { margin: 0; font-weight: 750; font-size: var(--pr-text-subheading-size); }
+.header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--pr-floor-corner) var(--pr-floor-gap); }
+.who { display: grid; gap: 2px; }
+.reference { margin: 0; font-weight: 700; }
 .placed { margin: 0; color: var(--pr-muted); font-size: var(--pr-text-caption-size); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--pr-floor-beside); }
 
-.actions { display: flex; flex-wrap: wrap; gap: $pr-spacing-xs; }
-
-/* A cancelled order is no longer live, and reads quieter while keeping the
-   contrast its own words need. The status badge carries the state, so only the
-   surrounding text steps back. */
-.order[data-state='cancelled'] .placed { color: var(--pr-muted); }
+.order[data-state='cancelled'] .reference { color: var(--pr-muted); }
 
 @media (forced-colors: active) {
-  .order { border: 1px solid CanvasText; }
   .placed { color: CanvasText; }
 }

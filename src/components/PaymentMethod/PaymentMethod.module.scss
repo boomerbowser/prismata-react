@@ -1,36 +1,40 @@
 @use '../../styles/tokens' as *;
-@use '../../styles/option' as option;
+@use '../../styles/commerce' as commerce;
 
-.group > * { inline-size: 100%; }
+/* PaymentMethod: Haze options 68 high in one Resin frame, each with a radio, a name and a
+ * line about it (build.js paymentCell). */
 
-.option {
-  @include option.option;
-  @include option.option-states;
-  @include option.option-selected;
+.frame {
+  @include commerce.frame;
 
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: $pr-spacing-2xs $pr-spacing-sm;
-  align-items: center;
+  gap: var(--pr-floor-beside);
+  inline-size: 100%;
 }
 
-.mark { grid-row: 1 / span 2; display: inline-flex; }
+.option {
+  @include commerce.option;
+
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: var(--pr-floor-gap);
+  align-items: center;
+  min-block-size: 68px; /* prismata-allow-literal: the board's option (build.js choiceList) */
+  padding: 10px var(--pr-floor-text-edge) 10px var(--pr-floor-edge); /* prismata-allow-literal: two lines in the middle of the 68 */
+  border-radius: commerce.$fill-radius;
+}
+
+.box { grid-row: 1 / span 2; align-self: center; }
+.name { grid-column: 2; font-weight: 700; }
+.detail { grid-column: 2; grid-row: 2; color: var(--pr-muted); font-size: var(--pr-text-caption-size); font-weight: 500; }
+.option[data-selected] .name { font-weight: 800; }
+.name:only-of-type { grid-row: 1 / span 2; }
+
+.mark { grid-column: 3; grid-row: 1 / span 2; display: inline-flex; }
 .mark svg, .mark img { inline-size: $pr-icon-action; block-size: auto; }
 
-.name { grid-column: 2; }
-
-.detail {
-  grid-column: 2;
-  color: var(--pr-muted);
-  font-size: var(--pr-text-caption-size);
-  font-weight: 500;
-}
-
-.new { display: grid; gap: $pr-spacing-xs; }
-
-/* The provider's element sits under the option it belongs to, indented so it
-   reads as part of that choice rather than as a section of the form. */
-.provider { padding-inline-start: $pr-spacing-md; }
+.new { display: grid; gap: var(--pr-floor-beside); }
+.provider { padding-inline: calc(var(--pr-floor-text-edge) - var(--pr-floor-nest)); }
 
 @media (forced-colors: active) {
   .detail { color: CanvasText; }

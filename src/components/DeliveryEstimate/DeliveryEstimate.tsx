@@ -20,6 +20,7 @@
  */
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { useDateFormatter, type DateFormatterOptions } from 'react-aria';
+import { Glyph } from '../../icons/Glyph.js';
 import { cx } from '../../styles/cx.js';
 import styles from './DeliveryEstimate.module.scss';
 
@@ -67,8 +68,9 @@ export const DeliveryEstimate = forwardRef<HTMLSpanElement, DeliveryEstimateProp
        It is polite because an estimate settling does not need to interrupt. */
     if (loading) {
       return (
-        <span {...props} ref={ref} role="status" className={cx(styles['estimate'], className)}>
-          {loadingLabel}
+        <span {...props} ref={ref} role="status" aria-busy="true" className={cx(styles['estimate'], className)}>
+          <span aria-hidden="true" className="pr-loading-ring" />
+          <span>{loadingLabel}</span>
         </span>
       );
     }
@@ -76,7 +78,8 @@ export const DeliveryEstimate = forwardRef<HTMLSpanElement, DeliveryEstimateProp
     if (on === undefined) {
       return (
         <span {...props} ref={ref} data-unavailable="" className={cx(styles['estimate'], className)}>
-          {unavailableLabel}
+          <Glyph name="calendar" size={18} />
+          <span>{unavailableLabel}</span>
         </span>
       );
     }
@@ -85,8 +88,11 @@ export const DeliveryEstimate = forwardRef<HTMLSpanElement, DeliveryEstimateProp
 
     return (
       <span {...props} ref={ref} className={cx(styles['estimate'], className)}>
-        {(sentence ?? ((one) => <>Arrives {one}</>))(date)}
-        {relative === undefined ? null : <span className={styles['relative']}> ({relative})</span>}
+        <Glyph name="calendar" size={18} />
+        <span>
+          {(sentence ?? ((one) => <>Arrives {one}</>))(date)}
+          {relative === undefined ? null : <span className={styles['relative']}> ({relative})</span>}
+        </span>
       </span>
     );
   },

@@ -1,17 +1,11 @@
 @use '../../styles/tokens' as *;
 
-/* The pill needs nothing here. `Button` carries the pressed state in Prismata's
-   own vocabulary, with the reading pad in `--pr-primary`, `--pr-on-primary` ink
-   and the label at weight 800. A filled heart on top would be a second treatment
-   for one state, and a reader would look for a difference between the two.
- *
- * The icon shape does need one. A circle has a tinted pad but no label to
- * weight, so the mark filling in stands in for the weight. The gallery
- * thumbnail follows the same rule. Never an outline, because focus is drawn
- * with an outline. */
-.wish[aria-pressed='true'] svg { fill: currentColor; }
+/* WishlistButton: 44 across with a heart, which fills in the primary colour once the item is
+ * saved, while the button stays dipped (build.js wishlistCell). */
 
-.pill { display: inline-flex; align-items: center; gap: $pr-spacing-2xs; }
+.wish { min-block-size: 44px; } /* prismata-allow-literal: the component model's control.minTarget */
+.wish[aria-pressed='true'] svg,
+.pill[aria-pressed='true'] svg { color: var(--pr-primary); }
 
-.mark { display: inline-flex; }
-.mark svg { inline-size: $pr-icon-size; block-size: $pr-icon-size; }
+.pill { display: inline-flex; align-items: center; }
+.mark { display: inline-flex; margin-inline-end: var(--pr-floor-corner); }

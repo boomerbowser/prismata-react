@@ -1,37 +1,41 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/commerce' as commerce;
 
-/* "Haze content fill on the surrounding material; content radius." */
-.item {
-  /* The element wears Prismata's `.pr-haze.inset` (2.7.0): the Haze fill inset by `--pr-haze-inset`, with Prismata's fallbacks. */
-  /* Flex instead of a five-column grid, and no container query. The line wraps
-     on its own when the space runs out, so it behaves the same at any width
-     with no breakpoint to maintain. */
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--pr-block-gap, $pr-spacing-md);
-  border-radius: $pr-shape-content-radius;
-  padding: calc(var(--pr-haze-inset) + var(--pr-block-padding, $pr-spacing-md));
-  color: var(--pr-text);
+/* CartItem: a Haze line in a Resin frame, with a 72 picture 16 in, the name and its details
+ * beside it, and the line's total at the end (build.js cartRow). The quantity and the way
+ * out come under them, and everything wraps before it is squeezed.
+ */
+
+.frame { @include commerce.frame; }
+
+.fill {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--pr-floor-text-line) var(--pr-floor-gap);
+  align-items: start;
+  box-sizing: border-box;
+  padding: var(--pr-floor-edge) var(--pr-floor-text-edge) var(--pr-floor-edge) var(--pr-floor-edge);
+  border: 0;
+  border-radius: commerce.$fill-radius;
 }
+.fill:not(:has(> .media)) { grid-template-columns: minmax(0, 1fr) auto; padding-inline-start: var(--pr-floor-text-edge); }
 
-/* The thumbnail is the product's, at the product's size. Prismata publishes no
-   thumbnail scale, and a consumer must not author a token, so this gives it a
-   radius and a block and nothing else. */
-.media { display: flex; }
-.media img { block-size: auto; border-radius: $pr-shape-content-radius; }
+.media { inline-size: 72px; block-size: 72px; overflow: hidden; border-radius: 14px; } /* prismata-allow-literal: the board's picture (build.js cartRow) */
+.media > *, .media img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
 
-.text { display: grid; gap: $pr-spacing-2xs; flex: 1 1 $pr-layout-min-cell-width; min-inline-size: 0; }
-.name { margin: 0; font-weight: 750; }
+.text { display: grid; gap: 2px; min-inline-size: 0; }
+.name { margin: 0; font-weight: 700; }
 .detail, .unit { margin: 0; color: var(--pr-muted); font-size: var(--pr-text-caption-size); }
+.detail :global(a), .detail [role='link'] { color: var(--pr-primary); font-weight: 700; cursor: pointer; }
 
+.total { display: flex; justify-content: flex-end; min-inline-size: var(--pr-floor-gap); }
+.subtotal { margin: 0; font-size: var(--pr-text-subheading-size); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.controls { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--pr-floor-beside); }
 .quantity { inline-size: auto; }
-.subtotal { margin: 0; font-weight: 750; margin-inline-start: auto; }
 
-/* Updating: the line is held, not dimmed (R-6). It keeps its figures at full
-   strength, and core's loading ring turns before the subtotal being worked out. */
-.ring { margin-inline-start: auto; }
-.ring + .subtotal { margin-inline-start: 0; }
+.item[data-removed] :is(.media, .subtotal) { opacity: $pr-action-disabled-opacity; }
+.item[data-removed] .name { color: var(--pr-muted); }
 
 .announcement {
   position: absolute;
@@ -43,6 +47,5 @@
 }
 
 @media (forced-colors: active) {
-  .item { border: 1px solid CanvasText; }
   .detail, .unit { color: CanvasText; }
 }

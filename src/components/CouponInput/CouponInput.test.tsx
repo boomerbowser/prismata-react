@@ -39,7 +39,7 @@ describe('CouponInput', () => {
       <CouponInput value="NOPE" onValueChange={() => {}} onApply={() => {}} error="That code has expired" />,
     );
     expect(screen.getByRole('alert')).toHaveTextContent('That code has expired');
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
 
   it('announces a success politely', () => {
@@ -68,12 +68,17 @@ describe('CouponInput', () => {
   });
 
   /* A control that vanishes under the cursor mid-press has to be found again,
-     so applying disables the action and does not replace it with a spinner. */
-  it('keeps the action in place while a code is on its way', () => {
+     so the action stays, still focusable and named, and refuses a second press. */
+  it('keeps the action in place while a code is on its way', async () => {
+    const user = userEvent.setup();
+    const onApply = vi.fn();
     renderWithPrismata(
-      <CouponInput value="HARBOUR10" onValueChange={() => {}} onApply={() => {}} isApplying />,
+      <CouponInput value="HARBOUR10" onValueChange={() => {}} onApply={onApply} isApplying />,
     );
-    expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled();
+    const button = screen.getByRole('button', { name: /Apply/ });
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    await user.click(button);
+    expect(onApply).not.toHaveBeenCalled();
   });
 
   it('has no axe violations', async () => {

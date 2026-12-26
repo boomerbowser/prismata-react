@@ -15,8 +15,10 @@
  * doubles the stroke where the two meet, which reads as a thicker outline on the
  * partial symbol.
  */
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useContext, useState, type CSSProperties, type ReactNode } from 'react';
 import { RadioGroup, Radio, Label, type RadioProps } from 'react-aria-components';
+import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
+import { RatingPlace } from './place.js';
 import { cx } from '../../styles/cx.js';
 import { useChangeMotion, entered } from '../../motion/useChangeMotion.js';
 import styles from './Rating.module.scss';
@@ -58,12 +60,14 @@ export function Rating({
     onChange?.(next);
   };
 
+  const inLine = useContext(RatingPlace) === 'line';
+
   if (isReadOnly) {
     /* Text with a picture beside it. A disabled radio group would announce "you
        may not change this", which is not what a published score means. */
     return (
-      <div className={cx(styles['field'], styles['readonly'], className)}>
-        <span className={cx(styles['label'])}>{label}</span>
+      <div className={cx(styles['field'], styles['readonly'], inLine ? styles['inLine'] : undefined, className)}>
+        {inLine ? <VisuallyHidden>{label}</VisuallyHidden> : <span className={cx(styles['label'])}>{label}</span>}
         <div className={cx(styles['row'])}>
           <span className={cx(styles['symbols'])} aria-hidden="true">
             {Array.from({ length: max }, (_, index) => {

@@ -1,25 +1,32 @@
 @use '../../styles/tokens' as *;
 @use '../../styles/field' as field;
 
-/* "Resin shell with a Haze well" and "Pill". The field shell is already the
-   first, so this adds the pill and the horizontal arrangement. */
+/* QuantityStepper: a Resin pill 76 high, the two buttons one nest floor in and the figure in
+ * a dipped well between them (build.js qtyStepper). At either end of its range the button
+ * that can go no further rests at the disabled opacity.
+ */
+
+$control: 44px; /* prismata-allow-literal: the component model's control.minTarget */
+
 .field { @include field.field; }
 .label { @include field.label; }
 
 .shell {
-  /* The shell wears Prismata's `.pr-field-shell.block` (2.7.0): the shell as a block that fills its row. */
-
-  /* A pill, because the catalogue makes this an action control. Half the
-     target height keeps it a pill at every size. */
-  border-radius: $pr-action-radius;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px; /* prismata-allow-literal: the board's, from a button to the well */
+  box-sizing: border-box;
   inline-size: fit-content;
-  min-inline-size: 0; /* core sizes a quantity stepper as fixed, where a field fills */
+  padding: calc(var(--pr-floor-nest) - 1px); /* prismata-allow-literal: the rim */
+  border-radius: $pr-action-radius;
+}
+/* The figure is the field, so its focus is the whole shell's. */
+.shell:has(input:focus-visible) {
+  outline: $pr-focus-core-width solid var(--pr-focus-core);
+  outline-offset: $pr-focus-core-offset;
+  box-shadow: var(--pr-focus-ring);
 }
 
-
-/* The label is still the control's accessible name when it is not shown. This
-   is `VisuallyHidden`'s own recipe; `display: none` would remove the name with
-   the text. */
 .hidden {
   position: absolute;
   inline-size: 1px;
@@ -29,51 +36,46 @@
   white-space: nowrap;
 }
 
-/* The value between the two controls. Narrow, because a quantity is one or two
-   digits. */
-.control {
-  @include field.control;
-
-  inline-size: 3ch;
-  flex: 0 0 auto;
-  padding-inline: 0;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
+.well {
+  display: grid;
+  min-inline-size: $control;
+  block-size: $control;
+  border: 0;
+  border-radius: $pr-action-radius;
 }
 
-.control:focus { outline: none; }
-
-/* "Both controls reach 44px." Each control does, because this is pressed with
-   a thumb beside a Remove control it must not be mistaken for. */
-.step {
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  inline-size: $pr-action-min-target;
-  /* "Both controls reach 44px". This is the floor Prismata gives the value
-     beside them, so the pill is a field's height and no taller. */
-  min-block-size: field.$field-control-floor;
+.control {
+  field-sizing: content;
+  min-inline-size: $control;
+  max-inline-size: 8ch;
+  block-size: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 var(--pr-floor-small-edge);
   border: 0;
-  border-radius: inherit;
-  background: transparent;
-  color: var(--pr-muted);
+  background: none;
+  color: var(--pr-text);
+  font: inherit;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.control:focus { outline: none; }
+@supports not (field-sizing: content) { .control { inline-size: 5ch; } }
+
+.step {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: $control;
+  block-size: $control;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--pr-text);
   cursor: pointer;
 }
-
-.step:hover:not(:disabled) { color: var(--pr-text); }
-
-/* A bound is shown here and said in the live region. Shown alone, it looks
-   broken to anyone who can see it and is silent to anyone who cannot. */
 .step:disabled { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
 
-.step svg { inline-size: $pr-icon-size; block-size: $pr-icon-size; }
-
 .field[data-disabled] { opacity: $pr-action-disabled-opacity; }
-
-/* The shell's forced-colours border is Prismata's. */
-@media (forced-colors: active) {
-  .step { color: CanvasText; }
-}
+.field[data-disabled] .step:disabled { opacity: 1; }

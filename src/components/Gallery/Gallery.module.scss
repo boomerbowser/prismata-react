@@ -37,9 +37,10 @@
   cursor: pointer;
   line-height: 0;
   padding: $pr-spacing-2xs;
+  border: 0;
 }
 
-.thumb :global(img) {
+.thumb > * {
   display: block;
   inline-size: 100%;
   block-size: 100%;
@@ -47,22 +48,19 @@
   border-radius: calc(#{$pr-overlay-tooltip-radius} - #{$pr-spacing-2xs});
 }
 
-/* Selection, in Prismata's own vocabulary for it.
- *
- * Prismata marks a selected control by tinting its reading pad (`::before` in
- * `--pr-primary` with the feather off) and weighting its label. A thumbnail
- * has no label to weight, but it has the pad, so it takes that half of the
- * rule.
- *
- * It must not take an outline. Prismata paints focus as a 2px primary outline,
- * so a selected thumbnail outlined in 2px of primary looks focused, and goes
- * on looking focused after focus has left the strip. Every thumbnail carries
- * the padding whether it is selected or not, so selecting one tints a frame
- * that is already there and moves nothing. */
-.thumb[aria-selected='true']::before {
-  background: var(--pr-primary);
-  filter: none;
-}
+/* The current picture's tile is dipped under the selected tint, as any chosen Haze is
+   (build.js productGalleryCell). Not an outline: that is how focus is drawn, and a selected
+   thumbnail would go on looking focused after focus had left the strip. */
+.thumb[aria-selected='true']::before { box-shadow: inset 0 0 0 99px var(--pr-selected-tint), var(--pr-shadow-dipped); } /* prismata-allow-literal: core's selected tint over the dip */
+
+/* One large picture over its thumbnails, in one frame. */
+.staged { display: grid; gap: var(--pr-floor-nest); box-sizing: border-box; padding: var(--pr-floor-nest); }
+.stage { display: block; inline-size: 100%; aspect-ratio: 288 / 200; padding: 0; overflow: hidden; border: 0; border-radius: $pr-overlay-tooltip-radius; cursor: zoom-in; } /* prismata-allow-literal: the board's picture */
+.stage > span { display: block; inline-size: 100%; block-size: 100%; }
+.stage :global(img), .stage > span > * { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.under { --pr-gallery-thumb: 60px; justify-content: start; max-inline-size: 100%; padding: 0; } /* prismata-allow-literal: the board's product thumbnail */
+.under .thumb { padding: 6px; } /* prismata-allow-literal: as above */
+.under .thumb > * { border-radius: 12px; } /* prismata-allow-literal: as above */
 
 /* Forced colours has no pad to tint, because Prismata drops a translucent fill
    over system colours (and draws the CanvasText boundary). Selection falls back

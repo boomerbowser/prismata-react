@@ -27,6 +27,7 @@
 import { forwardRef, type ReactNode } from 'react';
 import { Table } from '../Table/Table.js';
 import type { TableProps } from '../Table/Table.js';
+import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import { cx } from '../../styles/cx.js';
 import styles from './CompareTable.module.scss';
 
@@ -109,14 +110,15 @@ export const CompareTable = forwardRef<HTMLDivElement, CompareTableProps>(
                 <>
                   {attribute.label}
                   {note ? (
-                    <span className={cx(styles['note'], apart ? styles['differs'] : undefined)}>
-                      , {note}
-                    </span>
+                    <VisuallyHidden>, {note}</VisuallyHidden>
                   ) : null}
                 </>
               ),
               ...Object.fromEntries(
-                products.map((one, index) => [one.id, attribute.values[index] ?? '—']),
+                products.map((one, index) => [one.id, apart ? (
+                  /* Bold, with a mark at the end of the line: never a colour alone. */
+                  <span className={styles['differs']} data-last={index === products.length - 1 ? '' : undefined}>{attribute.values[index] ?? '—'}</span>
+                ) : attribute.values[index] ?? '—']),
               ),
             },
           };

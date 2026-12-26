@@ -26,6 +26,7 @@ import {
   Text, type SelectProps as AriaSelectProps,
 } from 'react-aria-components';
 import type { PrismataStateFamily } from '../../theme/state.js';
+import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import { cx } from '../../styles/cx.js';
 import { ArrivingPopover } from '../../overlays/ArrivingPopover.js';
 import { DrawnScroll } from '../ScrollArea/DrawnScroll.js';
@@ -50,27 +51,31 @@ export interface SelectProps extends Omit<AriaSelectProps<SelectOption>, 'classN
   description?: ReactNode;
   errorMessage?: ReactNode;
   placeholder?: string;
+  /** Keep the label for assistive technology and off the page. */
+  hideLabel?: boolean;
+  /** Words before the chosen value, inside the field: "Sort:". */
+  prefix?: ReactNode;
   className?: string;
   /** Draws a state family on purpose, where no DOM state says it (R4-2). */
   state?: PrismataStateFamily;
 }
 
 export function Select({
-  label, options, description, errorMessage, placeholder = 'Choose one', className, state, ...props
+  label, options, description, errorMessage, placeholder = 'Choose one', hideLabel = false, prefix, className, state, ...props
 }: SelectProps): React.JSX.Element {
 
   return (
     <AriaSelect {...props} {...declaredInvalid(props.isInvalid, errorMessage)} className={cx(styles['field'], className)}>
       {({ isInvalid }) => (
       <>
-      <Label className={cx(styles['label'])}>{label}</Label>
+      {hideLabel ? <VisuallyHidden><Label>{label}</Label></VisuallyHidden> : <Label className={cx(styles['label'])}>{label}</Label>}
       {/* The validity React Aria resolved, not the one the caller declared, so a
           server's rejection moves the field exactly as a local rule would. */}
       <FieldButtonShell isInvalid={isInvalid} {...(state ? { state } : {})} className={cx(styles['shell'], 'pr-field-shell block')} triggerClassName={cx(styles['trigger'])}>
         <SelectValue className={cx(styles['value'])}>
           {({ selectedText, isPlaceholder }) => (
             <span className={cx(isPlaceholder ? styles['placeholder'] : undefined)}>
-              {isPlaceholder ? placeholder : selectedText}
+              {prefix ? <>{prefix} </> : null}{isPlaceholder ? placeholder : selectedText}
             </span>
           )}
         </SelectValue>

@@ -1,0 +1,53 @@
+@use 'tokens' as *;
+
+/* What the commerce components share (build.js, batch 5): a frame one nest floor thick
+ * around a Haze fill, and the option a choice is made from. The frame is Resin where the
+ * part answers and Frost where it only shows (R-9, R-10); the markup wears core's classes
+ * for both, and these are their measures. */
+
+$fill-radius: $pr-overlay-tooltip-radius; /* the frame's radius less the nest floor */
+
+@mixin frame {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: var(--pr-floor-nest);
+  color: var(--pr-text);
+}
+
+@mixin fill {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: var(--pr-floor-text-line) var(--pr-floor-text-edge);
+  border: 0;
+  border-radius: $fill-radius;
+}
+
+/* A Haze option: raised under the pointer, dipped under the selected tint when it is the
+   one, with the ring round it from the keyboard. One that can't be had stays in its place,
+   quiet and struck through, and says why in words. */
+@mixin option {
+  position: relative;
+  box-sizing: border-box;
+  border: 0;
+  color: var(--pr-text);
+  cursor: pointer;
+
+  &[data-hovered]:not([data-selected])::before { box-shadow: var(--pr-shadow-raised); }
+
+  &[data-selected] { color: var(--pr-on-primary-soft); }
+  &[data-selected]::before { box-shadow: inset 0 0 0 99px var(--pr-selected-tint), var(--pr-shadow-dipped); } /* prismata-allow-literal: core's selected tint over the dip */
+
+  &[data-focus-visible] {
+    outline: $pr-focus-core-width solid var(--pr-focus-core);
+    outline-offset: $pr-focus-core-offset;
+    box-shadow: var(--pr-focus-ring);
+  }
+
+  &[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
+
+  @media (forced-colors: active) {
+    & { border: 1px solid CanvasText; color: CanvasText; }
+    &[data-selected] { border: 2px solid Highlight; }
+    &[data-disabled] { color: GrayText; border-color: GrayText; opacity: 1; }
+  }
+}

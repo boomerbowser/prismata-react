@@ -21,8 +21,9 @@
  * updating, and the announcement is polite because a total settling does not
  * need to interrupt the reader.
  */
-import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
-import { Price } from '../Price/Price.js';
+import { useContext, forwardRef, type HTMLAttributes, type ReactNode } from 'react';
+import { Amount } from '../../commerce/Amount.js';
+import { CommercePlace } from '../../commerce/place.js';
 import { cx } from '../../styles/cx.js';
 import type { Money } from '../../commerce/money.js';
 import styles from './CartSummary.module.scss';
@@ -47,14 +48,17 @@ export interface CartSummaryProps extends Omit<HTMLAttributes<HTMLElement>, 'chi
   /** Shown instead of the lines when there is nothing in the basket. */
   empty?: ReactNode;
   label?: string;
+  /** The way on, such as a checkout button, full width under the total. */
+  action?: ReactNode;
 }
 
 export const CartSummary = forwardRef<HTMLElement, CartSummaryProps>(
   function CartSummary({
     lines, total, totalLabel = 'Total', isUpdating = false,
-    updatingLabel = 'Updating the total', empty, label = 'Order summary',
+    updatingLabel = 'Updating the total', empty, label = 'Order summary', action,
     className, ...props
   }, ref) {
+    const framed = useContext(CommercePlace) === 'page';
     const isEmpty = lines.length === 0 && empty !== undefined;
 
     return (
@@ -63,10 +67,11 @@ export const CartSummary = forwardRef<HTMLElement, CartSummaryProps>(
         ref={ref}
         aria-label={label}
         {...(isUpdating ? { 'data-updating': '' } : {})}
-        className={cx('pr-haze inset', styles['summary'], className)}
+        className={cx(framed ? cx('pr-resin panel', styles['frame']) : undefined, styles['summary'], className)}
       >
+        <div className={cx('pr-haze', styles['fill'])}>
         {isEmpty ? (
-          <p className={styles['empty']}>{empty}</p>
+          <div className={styles['empty']}>{empty}</div>
         ) : (
           <dl className={styles['lines']}>
             {lines.map((line) => (
@@ -78,7 +83,7 @@ export const CartSummary = forwardRef<HTMLElement, CartSummaryProps>(
                   {line.note ? <span className={styles['note']}>{line.note}</span> : null}
                 </dt>
                 <dd className={styles['amount']}>
-                  <Price value={line.amount} as="span" />
+                  <Amount value={line.amount} />
                 </dd>
               </div>
             ))}
@@ -87,11 +92,13 @@ export const CartSummary = forwardRef<HTMLElement, CartSummaryProps>(
               <dt className={styles['term']}><strong>{totalLabel}</strong></dt>
               <dd className={styles['amount']} {...(isUpdating ? { 'aria-busy': true } : {})}>
                 {isUpdating ? <span className="pr-loading-ring" aria-hidden="true" /> : null}
-                <Price value={total} as="span" />
+                <Amount value={total} />
               </dd>
             </div>
           </dl>
         )}
+        {action && !isEmpty ? <div className={styles['action']}>{action}</div> : null}
+        </div>
 
         {/* Polite and always rendered. A live region that is mounted with its
             text already in it announces nothing. */}

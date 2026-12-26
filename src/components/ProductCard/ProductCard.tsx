@@ -22,10 +22,12 @@
  * nothing to press; the name stays a link, because the product page is still
  * where a reader goes to find out when it will be back.
  */
-import { forwardRef, useMemo, type HTMLAttributes, type ReactNode } from 'react';
-import { Price } from '../Price/Price.js';
+import { useContext, forwardRef, useMemo, type HTMLAttributes, type ReactNode } from 'react';
+import { Amount } from '../../commerce/Amount.js';
 import { DiscountBadge } from '../DiscountBadge/DiscountBadge.js';
+import { RatingPlace } from '../Rating/place.js';
 import { StockIndicator } from '../StockIndicator/StockIndicator.js';
+import { CommercePlace } from '../../commerce/place.js';
 import { cx } from '../../styles/cx.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { useListItemMotion } from '../../motion/ListPresence.js';
@@ -69,8 +71,11 @@ export const ProductCard = forwardRef<HTMLElement, ProductCardProps>(function Pr
   const scope = useListItemMotion();
   const merged = useMemo(() => mergeRefs(ref, scope as never), [ref, scope]);
   const Heading = `h${headingLevel}` as 'h3';
+  const isGone = availability === 'out-of-stock';
+  const framed = useContext(CommercePlace) === 'page';
   return (
-    <article {...props} ref={merged as never} className={cx('pr-haze inset', styles['card'], className)}>
+    <article {...props} ref={merged as never} data-unavailable={isGone ? '' : undefined} className={cx(framed ? cx(isGone ? 'pr-frost' : 'pr-resin panel', styles['frame']) : undefined, styles['card'], className)}>
+      <div className={cx('pr-haze', styles['fill'])}>
       {media ? (
         <div aria-hidden="true" className={styles['media']}>{media}</div>
       ) : null}
@@ -88,22 +93,22 @@ export const ProductCard = forwardRef<HTMLElement, ProductCardProps>(function Pr
         </Heading>
 
         <p className={styles['prices']}>
-          <Price value={price} as="span" />
-          {was === undefined ? null : (
+          {isGone ? <span className={styles['gone']}>{availabilityLabel ?? 'Sold out'}</span> : <Amount value={price} />}
+          {was === undefined || isGone ? null : (
             <>
               {/* The old price, struck through and said. A line through text
                   is only drawn; `<s>` carries it to a reader. */}
               <s className={styles['was']}>
-                <Price value={was} as="span" tabular={false} />
+                <Amount value={was} />
               </s>
               <DiscountBadge from={was} to={price} />
             </>
           )}
         </p>
 
-        {rating ? <div className={styles['rating']}>{rating}</div> : null}
+        {rating ? <RatingPlace.Provider value="line"><div className={styles['rating']}>{rating}</div></RatingPlace.Provider> : null}
 
-        {availability ? (
+        {availability && !isGone ? (
           <StockIndicator availability={availability}>{availabilityLabel}</StockIndicator>
         ) : null}
       </div>
@@ -111,9 +116,10 @@ export const ProductCard = forwardRef<HTMLElement, ProductCardProps>(function Pr
       {/* An unavailable product keeps its card and loses its action: there is
           nothing to press, and the product page is still where a reader goes to
           find out when it will be back. */}
-      {action && availability !== 'out-of-stock' ? (
+      {action && !isGone ? (
         <div className={styles['action']}>{action}</div>
       ) : null}
+      </div>
     </article>
   );
 });

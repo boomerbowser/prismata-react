@@ -26,7 +26,8 @@
 import { type ReactNode } from 'react';
 import { RadioGroup, type RadioGroupProps } from '../Checkbox/Checkbox.js';
 import { SelectedRadio } from '../Checkbox/SelectedRadio.js';
-import { Price } from '../Price/Price.js';
+import { Amount } from '../../commerce/Amount.js';
+import { ChoiceBox } from '../Checkbox/ChoiceBox.js';
 import { cx } from '../../styles/cx.js';
 import type { Money } from '../../commerce/money.js';
 import styles from './ShippingSelector.module.scss';
@@ -52,14 +53,16 @@ export function ShippingSelector({
   options, label = 'Delivery', className, ...props
 }: ShippingSelectorProps): React.JSX.Element {
   return (
-    <RadioGroup {...props} label={label} className={cx(styles['group'], className)}>
+    <RadioGroup {...props} label={label} className={cx(styles['group'], className)} optionsClassName={cx('pr-resin panel', styles['frame'])}>
       {options.map((option) => (
         <SelectedRadio
           key={option.value}
           value={option.value}
           isDisabled={option.unavailable !== undefined}
-          className={cx('pr-haze flush', styles['option'])}
+          className={cx('pr-haze', styles['option'])}
         >
+          {({ isSelected, isInvalid }) => (<>
+          <ChoiceBox kind="radio" isSelected={isSelected} isInvalid={isInvalid} className={styles['box']} />
           {/* No `aria-label`. The card's own text is its name, and it already
               holds all three facts in one place, as "states price and estimate
               together" asks. An `aria-label` would be a second copy of the same
@@ -69,7 +72,8 @@ export function ShippingSelector({
           <span className={styles['estimate']}>
             {option.unavailable ?? option.estimate}
           </span>
-          <Price value={option.price} as="span" className={cx(styles['price'])} />
+          <span className={styles['price']}><Amount value={option.price} /></span>
+          </>)}
         </SelectedRadio>
       ))}
     </RadioGroup>

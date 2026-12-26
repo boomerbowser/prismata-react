@@ -1,64 +1,61 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/commerce' as commerce;
 
-/* "Haze content fill on the surrounding material; content radius." */
-.card {
-  /* The element wears Prismata's `.pr-haze.inset` (2.7.0): the Haze fill inset by `--pr-haze-inset`, with Prismata's fallbacks. */
-  position: relative;
+/* ProductCard: a Haze card in a frame, with the picture 8 inside it and the words at the
+ * text floor (build.js productCardBody). The frame is Resin while there is something to
+ * open and Frost once there is not. It bends as a card does: raised under the pointer.
+ */
+
+.card { position: relative; }
+.frame { @include commerce.frame; }
+
+.fill {
   display: grid;
   grid-template-rows: auto 1fr auto;
-  gap: var(--pr-block-gap, $pr-spacing-sm);
-  border-radius: $pr-shape-content-radius;
-  padding: calc(var(--pr-haze-inset) + var(--pr-block-padding, $pr-spacing-md));
-  color: var(--pr-text);
+  gap: var(--pr-floor-text-line);
+  box-sizing: border-box;
+  block-size: 100%;
+  padding-block-end: var(--pr-floor-text-line);
+  border: 0;
+  border-radius: commerce.$fill-radius;
 }
+.card:not([data-unavailable]):hover > .fill::before { box-shadow: var(--pr-shadow-raised); }
 
 .media {
   display: block;
-  /* Whatever the media is (a photograph, or a drawn tile) it takes the content
-     radius less the card's padding, so its corners sit concentric inside the
-     card's instead of square against a rounded fill. On the wrapper, clipping,
-     so media that inherits its radius gets it too. */
-  border-radius: calc(#{$pr-shape-content-radius} - var(--pr-block-padding, #{$pr-spacing-md}) + #{$pr-spacing-2xs});
+  margin: var(--pr-floor-corner) var(--pr-floor-corner) 0;
+  border-radius: calc(#{commerce.$fill-radius} - var(--pr-floor-corner));
   overflow: hidden;
 }
 .media > *, .media img { display: block; inline-size: 100%; border-radius: inherit; }
 .media img { block-size: auto; }
 
-/* Over the media, and outside the link. A control inside an anchor is invalid
-   markup; `z-index` is what keeps it above the name's stretched hit area. */
-.aside { position: absolute; z-index: 2; inset-block-start: $pr-spacing-md; inset-inline-end: $pr-spacing-md; }
+.aside { position: absolute; z-index: 2; inset-block-start: calc(var(--pr-floor-nest) + var(--pr-floor-edge)); inset-inline-end: calc(var(--pr-floor-nest) + var(--pr-floor-edge)); }
+.card:not(.frame) .aside { inset-block-start: var(--pr-floor-edge); inset-inline-end: var(--pr-floor-edge); }
 
-.body { display: grid; gap: $pr-spacing-xs; align-content: start; }
+.body { display: grid; gap: var(--pr-floor-corner); align-content: start; padding-inline: var(--pr-floor-text-edge); }
+.fill > .body:first-child { padding-block-start: var(--pr-floor-text-line); }
 
-.heading { margin: 0; font-size: var(--pr-text-subheading-size); font-weight: 750; }
-
+.heading { margin: 0; font-size: var(--pr-text-body-size); line-height: var(--pr-text-body-leading); font-weight: 700; }
 .name { color: inherit; text-decoration: none; }
-
-/* The pointer affordance: the link's hit area covers the card. It is one
-   pseudo-element on the existing link rather than a second control, so the tab
-   order stays at two: the name and the action. */
+/* The name is the link and the whole card is where it is pressed. */
 .name::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
-
-.name:hover { text-decoration: underline; }
-
-.name:focus-visible {
+.name:focus-visible { outline: none; }
+.fill:has(.name:focus-visible) {
   outline: $pr-focus-core-width solid var(--pr-focus-core);
-  outline-offset: $pr-focus-core-offset;
+  outline-offset: 0;
   box-shadow: var(--pr-focus-ring);
-  border-radius: $pr-action-radius;
 }
 
-.prices { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: $pr-spacing-xs; font-weight: 750; }
-
-.was { color: var(--pr-muted); font-weight: 500; }
-
+.prices { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--pr-floor-corner); font-size: var(--pr-text-subheading-size); font-weight: 700; }
+.was { color: var(--pr-muted); font-size: var(--pr-text-caption-size); font-weight: 500; }
+.gone { color: var(--pr-muted); }
 .rating { display: flex; }
+.action { position: relative; z-index: 2; padding-inline: var(--pr-floor-text-edge); }
 
-/* Above the stretched hit area, so it is pressable rather than covered by the
-   link that sits over the whole card. */
-.action { position: relative; z-index: 2; }
+.card[data-unavailable] .media { opacity: $pr-action-disabled-opacity; }
+.card[data-unavailable] .name { color: var(--pr-muted); }
 
 @media (forced-colors: active) {
-  .card { border: 1px solid CanvasText; }
-  .was { color: CanvasText; }
+  .was, .gone { color: CanvasText; }
 }

@@ -26,7 +26,7 @@
  * whose count changes from 12 to 3 stays in the same place, and the list never
  * reorders itself by count under the reader's cursor.
  */
-import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
+import { useId, forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { Button } from '../Button/Button.js';
 import { Chip } from '../Chip/Chip.js';
 import { cx } from '../../styles/cx.js';
@@ -77,7 +77,7 @@ export const FilterPanel = forwardRef<HTMLElement, FilterPanelProps>(function Fi
       ref={ref}
       aria-label={label}
       {...(isLoading ? { 'data-loading': '' } : {})}
-      className={cx('pr-frost pane flat reading', styles['panel'], className)}
+      className={cx('pr-frost', styles['panel'], className)}
     >
       {applied.length > 0 ? (
         <div className={styles['applied']}>
@@ -101,7 +101,6 @@ export const FilterPanel = forwardRef<HTMLElement, FilterPanelProps>(function Fi
       ) : null}
 
       <div className={styles['facets']} {...(isLoading ? { 'aria-busy': true } : {})}>
-        {isLoading ? <span className="pr-loading-ring" aria-hidden="true" /> : null}
         {children}
       </div>
 
@@ -112,3 +111,26 @@ export const FilterPanel = forwardRef<HTMLElement, FilterPanelProps>(function Fi
     </section>
   );
 });
+
+export interface FilterGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
+  /** What the group filters by: "Size", "Colour". */
+  label: string;
+  /** Its options are on their way: a ring at the end of its title. */
+  isLoading?: boolean;
+  children?: ReactNode;
+}
+
+/** One facet of the panel: a title over its controls, on a raised Haze fill. */
+export function FilterGroup({ label, isLoading = false, children, className, ...props }: FilterGroupProps): React.JSX.Element {
+  const id = useId();
+  return (
+    <div {...props} role="group" aria-labelledby={id} {...(isLoading ? { 'aria-busy': true } : {})} className={cx('pr-haze raised', styles['group'], className)}>
+      <p className={styles['groupTitle']}>
+        <span id={id}>{label}</span>
+        {/* Core turns a ring whose own parent is busy. */}
+        {isLoading ? <span className={styles['ring']} aria-busy="true" aria-hidden="true"><span className="pr-loading-ring" /></span> : null}
+      </p>
+      <div className={styles['options']}>{children}</div>
+    </div>
+  );
+}

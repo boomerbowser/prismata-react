@@ -39,6 +39,7 @@ import {
   type NumberFieldProps,
 } from 'react-aria-components';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { cx } from '../../styles/cx.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { useChangeMotion } from '../../motion/useChangeMotion.js';
@@ -63,18 +64,6 @@ export interface QuantityStepperProps
   className?: string;
   style?: React.CSSProperties;
 }
-
-const Minus = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M5 12h14" />
-  </svg>
-);
-
-const Plus = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M12 5v14M5 12h14" />
-  </svg>
-);
 
 export const QuantityStepper = forwardRef<HTMLInputElement, QuantityStepperProps>(
   function QuantityStepper({
@@ -113,15 +102,15 @@ export const QuantityStepper = forwardRef<HTMLInputElement, QuantityStepperProps
         </Label>
         {/* A `Group` carries React Aria's field context to the three controls
             inside it. */}
-        <Group className={cx(styles['shell'], 'pr-field-shell block')}>
+        <Group className={cx('pr-resin', styles['shell'])}>
           {/* React Aria names these from the field's own label, so a page with
               four steppers does not have four buttons called "One more". */}
           <Button slot="decrement" aria-label={decrementLabel} className={cx(styles['step'], 'pr-bare')}>
-            {Minus}
+            <Glyph name="minus" size={18} />
           </Button>
-          <SteppedInput inputRef={forwardedRef} className={cx(styles['control'])} />
+          <span className={cx('pr-haze dipped', styles['well'])}><SteppedInput inputRef={forwardedRef} className={cx(styles['control'])} /></span>
           <Button slot="increment" aria-label={incrementLabel} className={cx(styles['step'], 'pr-bare')}>
-            {Plus}
+            <Glyph name="plus" size={18} />
           </Button>
         </Group>
         {/* Polite, because a bound reports what just happened. Always rendered

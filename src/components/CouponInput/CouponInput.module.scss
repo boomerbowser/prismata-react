@@ -1,32 +1,27 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/field' as field;
 
-.coupon { display: grid; gap: $pr-spacing-xs; }
+/* CouponInput: one Resin shell holding the code's well and the button beside it, 12 inside
+ * its rim and 16 apart (build.js couponCell). */
 
-/* "Field and action share one pill row." The action aligns to the bottom of the
-   row, because the field is taller than its control. It carries a label above
-   and a message below, and centring against the whole field would float the
-   button beside the label instead of beside the input. */
-.row {
-  display: flex;
-  align-items: flex-end;
-  gap: $pr-spacing-xs;
-}
+$button: 96px; /* prismata-allow-literal: the board's Apply */
 
-.field { flex: 1; min-inline-size: 0; }
+.coupon { display: grid; gap: var(--pr-floor-corner); }
+.field { @include field.field; }
+.label { @include field.label; }
 
-/* The applied state is a statement, because there is nothing left to type. */
-.applied {
-  display: flex;
-  align-items: center;
-  gap: $pr-spacing-2xs;
-  margin: 0;
-  font-weight: 750;
-  color: var(--pr-text);
-}
+.shell { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--pr-floor-beside); padding-inline-end: calc(var(--pr-field-rim, 12px) - 1px); } /* prismata-allow-literal: core's own fallback for its rim */
+/* Core's well fills the shell. This one stops short of the button. */
+.shell:has(> .apply)::before { inset-inline-end: calc(var(--pr-field-rim, 12px) - 1px + #{$button} + var(--pr-floor-beside)); } /* prismata-allow-literal: as above */
 
-/* A check mark here means validated, which is the one legitimate use of the
-   glyph in Prismata. It never means "selected". */
-.tick { color: var(--pr-success-ink); }
+.input { @include field.control; }
+.apply { inline-size: $button; min-block-size: 44px; } /* prismata-allow-literal: the component model's control.minTarget */
+
+/* Core lays a read-only well flat. The board keeps this one dipped while a code is sent and
+   once it is taken, because the field is still the answer to the question above it. */
+.input[readonly] { box-shadow: var(--pr-shadow-dipped); }
+.shell[data-prismata-signal='success'] .input[readonly] { box-shadow: var(--pr-shadow-dipped), inset 0 0 0 1.5px var(--pr-success-ink); } /* prismata-allow-literal: core's own signal edge */
+.taken { display: flex; align-items: center; gap: var(--pr-floor-corner); margin: 0; padding-inline-start: 12px; color: var(--pr-success-ink); font-size: var(--pr-text-caption-size); } /* prismata-allow-literal: under the well, as a field's message is */
 
 .announcement {
   position: absolute;
@@ -38,5 +33,5 @@
 }
 
 @media (forced-colors: active) {
-  .applied, .tick { color: CanvasText; }
+  .taken { color: CanvasText; }
 }
