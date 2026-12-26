@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prismata React docs: the redesign</title>
+<meta name="claude:search" content="Review page for the redesign of the Prismata React documentation site: Sketch mockups of the home page, a component page, the theme panel and the components index, at desktop and phone sizes in light and dark, with one layout choice.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;750;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f8f6ff,#120d1c);--ink:light-dark(#1c152f,#f1ecfd);--muted:light-dark(#4b3d71,#b9aedb);--line:light-dark(#ddd5f0,#33294b);--accent:light-dark(#7c4fd8,#b8a4f8);--card:light-dark(#ffffff,#1b1429)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:48px;line-height:1.05;font-weight:800;letter-spacing:-.03em;margin:0 0 16px}
+h2{font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:0 0 8px}
+h3{font-size:18px;margin:24px 0 8px}
+p{max-width:70ch;margin:0 0 12px}
+.lead{font-size:19px;color:var(--muted);max-width:62ch}
+.rec{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;margin:28px 0 48px}
+.rec strong{color:var(--accent)}
+section{margin:56px 0;padding-top:24px;border-top:1px solid var(--line)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}
+.pair.phones{grid-template-columns:repeat(2,minmax(0,320px))}
+figure{margin:0}
+img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line)}
+figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+.meta{color:var(--muted);font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border-top:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+th{font-weight:750}
+ul{padding-left:20px;max-width:75ch}
+li{margin:4px 0}
+.scroll{overflow-x:auto}
+@media(max-width:720px){.pair,.pair.phones{grid-template-columns:minmax(0,1fr)}h1{font-size:36px}}
+</style></head><body><main>
+<h1>Prismata React docs: the redesign</h1>
+<p class="lead">Mockups drawn in Sketch from the baseline, in the look you approved for the design-system site. Select any picture to see it full size.</p>
+<div class="rec"><p><strong>What this is for.</strong> Your word on the design before a build plan is written.</p>
+<p>The site keeps its six sections and your rulings on them. Type above 32pt, the header with its links, and the footer are stand-ins, because the baseline doesn't draw them. The numbers in the working screen are sample content.</p>
+<p class="meta">Checked: no text sits closer than 8pt to its surface's edge, and every board was looked at in both modes. Tablet width, each part's states and the other pages come at the next stage.</p></div>
+<section id="home"><h2>Home</h2><p>The card from the design-system site, read as code: each line of JSX sits level with the part it draws. Below it, a working screen and its theme controls.</p><div class="pair"><figure><a href="img/home-desktop-light.jpg"><img loading="lazy" src="img/home-desktop-light.jpg" alt="Home, desktop, light"></a><figcaption>Light</figcaption></figure><figure><a href="img/home-desktop-dark.jpg"><img loading="lazy" src="img/home-desktop-dark.jpg" alt="Home, desktop, dark"></a><figcaption>Dark</figcaption></figure></div><div class="pair phones"><figure><a href="img/home-phone-light.jpg"><img loading="lazy" src="img/home-phone-light.jpg" alt="Home, phone, light"></a><figcaption>Light</figcaption></figure><figure><a href="img/home-phone-dark.jpg"><img loading="lazy" src="img/home-phone-dark.jpg" alt="Home, phone, dark"></a><figcaption>Dark</figcaption></figure></div></section><section id="button"><h2>A component page</h2><p>The example, its controls and its code share one panel. The navigation opens one category at a time.</p><div class="pair"><figure><a href="img/button-desktop-light.jpg"><img loading="lazy" src="img/button-desktop-light.jpg" alt="A component page, desktop, light"></a><figcaption>Light</figcaption></figure><figure><a href="img/button-desktop-dark.jpg"><img loading="lazy" src="img/button-desktop-dark.jpg" alt="A component page, desktop, dark"></a><figcaption>Dark</figcaption></figure></div><div class="pair phones"><figure><a href="img/button-phone-light.jpg"><img loading="lazy" src="img/button-phone-light.jpg" alt="A component page, phone, light"></a><figcaption>Light</figcaption></figure><figure><a href="img/button-phone-dark.jpg"><img loading="lazy" src="img/button-phone-dark.jpg" alt="A component page, phone, dark"></a><figcaption>Dark</figcaption></figure></div></section><section id="theme"><h2>The theme panel</h2><p>Takes the place of the page contents on a desktop, and opens as a sheet on a phone. It applies to the whole site or to one example.</p><div class="pair"><figure><a href="img/theme-desktop-light.jpg"><img loading="lazy" src="img/theme-desktop-light.jpg" alt="The theme panel, desktop, light"></a><figcaption>Light</figcaption></figure><figure><a href="img/theme-desktop-dark.jpg"><img loading="lazy" src="img/theme-desktop-dark.jpg" alt="The theme panel, desktop, dark"></a><figcaption>Dark</figcaption></figure></div><div class="pair phones"><figure><a href="img/theme-phone-light.jpg"><img loading="lazy" src="img/theme-phone-light.jpg" alt="The theme panel, phone, light"></a><figcaption>Light</figcaption></figure><figure><a href="img/theme-phone-dark.jpg"><img loading="lazy" src="img/theme-phone-dark.jpg" alt="The theme panel, phone, dark"></a><figcaption>Dark</figcaption></figure></div></section><section id="components"><h2>The components index</h2><p>One live part for each of the thirteen categories.</p><div class="pair"><figure><a href="img/components-desktop-light.jpg"><img loading="lazy" src="img/components-desktop-light.jpg" alt="The components index, desktop, light"></a><figcaption>Light</figcaption></figure><figure><a href="img/components-desktop-dark.jpg"><img loading="lazy" src="img/components-desktop-dark.jpg" alt="The components index, desktop, dark"></a><figcaption>Dark</figcaption></figure></div><div class="pair phones"><figure><a href="img/components-phone-light.jpg"><img loading="lazy" src="img/components-phone-light.jpg" alt="The components index, phone, light"></a><figcaption>Light</figcaption></figure><figure><a href="img/components-phone-dark.jpg"><img loading="lazy" src="img/components-phone-dark.jpg" alt="The components index, phone, dark"></a><figcaption>Dark</figcaption></figure></div></section><section id="option"><h2>Choice: where the code goes</h2><p>On the component page above, code sits below each example (A). Here it sits beside it (B). B makes pages shorter, but long lines have to scroll and wide examples get half the room. On a phone both look the same. We recommend A.</p><div class="pair"><figure><a href="img/option-b-code-beside-desktop-light.jpg"><img loading="lazy" src="img/option-b-code-beside-desktop-light.jpg" alt="Option B, code beside, light"></a><figcaption>Light</figcaption></figure><figure><a href="img/option-b-code-beside-desktop-dark.jpg"><img loading="lazy" src="img/option-b-code-beside-desktop-dark.jpg" alt="Option B, code beside, dark"></a><figcaption>Dark</figcaption></figure></div></section></main></body></html>

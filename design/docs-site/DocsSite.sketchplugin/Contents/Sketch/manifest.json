@@ -1,0 +1,9 @@
+{
+  "name": "Prismata React Docs Site",
+  "identifier": "digital.meridian.prismata.react-docs-site",
+  "version": "0.1.0",
+  "compatibleVersion": "2026",
+  "description": "Builds design/docs-site/docs-site.sketch: the React docs site's mockup, from the baseline record.",
+  "commands": [{ "name": "Build", "identifier": "build", "script": "build.js", "handler": "onBuild" }],
+  "menu": { "items": ["build"] }
+}
