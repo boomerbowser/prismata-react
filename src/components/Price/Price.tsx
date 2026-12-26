@@ -32,6 +32,7 @@ export interface PriceProps extends Omit<NumberFormatterProps, 'value' | 'format
 export function Price({ value, currencyDisplay, ...props }: PriceProps): React.JSX.Element {
   return (
     <NumberFormatter
+      weight="strong"
       {...props}
       value={value.amount}
       format={moneyFormat(value, currencyDisplay)}

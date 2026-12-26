@@ -10,11 +10,11 @@ describe('StockIndicator', () => {
     expect(screen.getByTestId('s')).toHaveTextContent('Low stock');
   });
 
-  /* Backorder can be bought and arrives later, so it is `info` rather than a
-     warning about an ordinary outcome. */
-  it('reports backorder as information, not as a warning', () => {
+  /* A longer wait is something to notice before buying: core marks low and backorder with
+     the attention pair. */
+  it('asks for attention on backorder', () => {
     renderWithPrismata(<StockIndicator availability="backorder" data-testid="s" />);
-    expect(screen.getByTestId('s')).toHaveAttribute('data-status', 'info');
+    expect(screen.getByTestId('s')).toHaveAttribute('data-status', 'attention');
   });
 
   it('maps each state to its status', () => {

@@ -1681,9 +1681,9 @@ for (const id of ['inputs-text-and-choice--text-family', 'inputs-composite--toke
       await page.locator('#storybook-root [role=group] button').last().click();
     }, 'input', 'slider-step'],
     ['data-display-statistic--default', async (id) => setArgs(id, { value: '£51,004' }), '[class*="_value_"] > [class*="_layer_"]', 'highlight'],
-    ['data-display-badge--default', async (id) => setArgs(id, { count: 4, description: '4 unread messages' }), '[class*="_badge_"] > [class*="_layer_"]', 'highlight'],
+    ['data-display-badge--default', async (id) => setArgs(id, { count: 4, description: '4 unread messages' }), '[class*="_badge_"] [class*="_layer_"]', 'highlight'],
     ['data-display-badge--default', async (id) => setArgs(id, { count: 5, description: '5 unread messages' }), '[class*="_badge_"]', 'attention'],
-    ['data-display-delta-badge--default', async (id) => setArgs(id, { value: 7.5 }), '[class*="_delta_"] > [class*="_layer_"]', 'highlight'],
+    ['data-display-delta-badge--default', async (id) => setArgs(id, { value: 7.5 }), '[class*="_delta_"] [class*="_layer_"]', 'highlight'],
   ];
   for (const [id, act, where, recipe] of ROWS) {
     await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });

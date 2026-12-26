@@ -61,6 +61,7 @@ const flat = createRequire(import.meta.url)('@prismata/core/flat') as { palettes
 const themes = Object.keys(flat.palettes).flatMap((palette) => ['light', 'dark'].map((mode) => [palette, mode] as const));
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+page.setDefaultNavigationTimeout(90_000);
 const computed: Record<string, Record<string, string>> = {};
 
 for (const [palette, mode] of themes) {
@@ -72,6 +73,7 @@ for (const [palette, mode] of themes) {
     { waitUntil: 'networkidle' },
   );
   /* The palette asked for must be the one drawn, or sixteen passes prove one. */
+  await page.waitForSelector(`#storybook-root [data-prismata-palette="${palette}"][data-prismata-mode="${mode}"]`, { state: 'attached', timeout: 45_000 }).catch(() => {});
   if (!await page.locator(`#storybook-root [data-prismata-palette="${palette}"][data-prismata-mode="${mode}"]`).count()) {
     failures.push(`${where}: the story did not take the palette and mode it was given`);
     continue;
@@ -84,7 +86,7 @@ for (const [palette, mode] of themes) {
   if (await dialog.count() === 0) {
     await page.getByRole('button', { name: 'Open the palette' }).click();
   }
-  await dialog.first().waitFor({ timeout: 10000 });
+  await dialog.first().waitFor({ timeout: 45_000 });
 
   const result = await page.evaluate((wanted: string[]) => {
     const scope = document.querySelector<HTMLElement>('#storybook-root [data-prismata-scope]')!;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { expectNoAxeViolations } from '../../test/axe.js';
-import { renderWithPrismata, screen } from '../../test/render.js';
+import { renderWithPrismata, screen, within } from '../../test/render.js';
 import { PriceRange } from './PriceRange.js';
 
 const forty = { amount: 40, currency: 'GBP' };
@@ -8,12 +8,13 @@ const sixty = { amount: 60, currency: 'GBP' };
 
 describe('PriceRange', () => {
   /* "Reads as a sentence rather than two numbers with a dash." A dash is a
-     glyph that means nothing out loud. */
+     glyph that means nothing out loud, so it is drawn and hidden, and "to" is said. */
   it('reads as a sentence, not two numbers with a dash', () => {
     renderWithPrismata(<PriceRange from={forty} to={sixty} data-testid="r" />);
     const range = screen.getByTestId('r');
     expect(range).toHaveTextContent('£40.00 – to £60.00');
-    expect(range.textContent).not.toMatch(/[–—-]/);
+    expect(within(range).getByText('–')).toHaveAttribute('aria-hidden', 'true');
+    expect(within(range).getByText('to')).not.toHaveAttribute('aria-hidden');
   });
 
   /* A range whose ends are equal is a price, and saying it twice tells a reader

@@ -26,7 +26,7 @@
  */
 import { useId, type ReactNode } from 'react';
 import { Button } from '../Button/Button.js';
-import { Price } from '../Price/Price.js';
+import { Amount } from '../../commerce/Amount.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import type { Money } from '../../commerce/money.js';
 import { Glyph } from '../../icons/Glyph.js';
@@ -117,7 +117,7 @@ function Plan({ plan, isCurrent, onChoose, headingLevel, recommendedLabel, curre
           ) : null}
         </Heading>
         <p className={cx(styles['price'])}>
-          <Price value={plan.price} className={cx(styles['amount'])} />
+          <span className={styles['amount']}><Amount value={plan.price} /></span>
           {plan.period ? <span className={cx(styles['period'])}> / {plan.period}</span> : null}
         </p>
         {plan.description ? <p className={cx(styles['description'])}>{plan.description}</p> : null}

@@ -34,7 +34,7 @@
 .option[data-selected] .service { font-weight: 800; }
 .service:only-of-type { grid-row: 1 / span 2; }
 
-.price { grid-column: 3; grid-row: 1 / span 2; font-size: var(--pr-text-caption-size); font-weight: 700; }
+.price { grid-column: 3; grid-row: 1 / span 2; font-size: var(--pr-text-caption-size); font-weight: 700; font-variant-numeric: tabular-nums; }
 
 @media (forced-colors: active) {
   .estimate { color: CanvasText; }

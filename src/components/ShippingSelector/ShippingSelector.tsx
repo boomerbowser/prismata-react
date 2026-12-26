@@ -26,7 +26,7 @@
 import { type ReactNode } from 'react';
 import { RadioGroup, type RadioGroupProps } from '../Checkbox/Checkbox.js';
 import { SelectedRadio } from '../Checkbox/SelectedRadio.js';
-import { Price } from '../Price/Price.js';
+import { Amount } from '../../commerce/Amount.js';
 import { ChoiceBox } from '../Checkbox/ChoiceBox.js';
 import { useFramePlace } from '../../surfaces/framePlace.js';
 import { cx } from '../../styles/cx.js';
@@ -74,7 +74,7 @@ export function ShippingSelector({
           <span className={styles['estimate']}>
             {option.unavailable ?? option.estimate}
           </span>
-          <Price value={option.price} as="span" className={cx(styles['price'])} />
+          <span className={styles['price']}><Amount value={option.price} /></span>
           </>)}
         </SelectedRadio>
       ))}
