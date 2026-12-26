@@ -143,13 +143,14 @@ export function MenuItem({
     <AriaMenuItem
       {...(id !== undefined ? { id } : {})}
       {...(textValue ? { textValue } : {})}
-      {...reachable(isDisabled)}
+      /* A check is the item's own and not the menu's selection, so the item says it. */
+      {...reachable(isDisabled, checkable ? { role: 'menuitemcheckbox', 'aria-checked': isChecked } : undefined)}
       {...(onAction && !isDisabled ? { onAction } : {})}
       /* A link that goes nowhere is only a name, so a disabled one has no address. */
       {...(href !== undefined && !isDisabled ? { href } : {})}
       {...(target !== undefined && !isDisabled ? { target } : {})}
-      /* React Aria turns this into role="menuitemcheckbox" and aria-checked. */
-      {...(checkable ? { selectionMode: 'multiple' as const } : {})}
+      /* Several are often changed in one visit (d133l1). */
+      {...(checkable ? { shouldCloseOnSelect: false } : {})}
       {...(isDestructive ? { 'data-destructive': true } : {})}
       {...prismataStateProps(state)}
       className={({ isFocused, isHovered }) => cx(styles['item'], (isFocused || isHovered || state === 'convex') && 'pr-haze raised', className)}

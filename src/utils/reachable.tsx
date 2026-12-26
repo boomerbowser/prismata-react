@@ -20,9 +20,10 @@ const PRESSES = [
 
 type Dom = JSX.IntrinsicElements['div'];
 
-/** What to spread on a React Aria item in place of `isDisabled`. */
-export function reachable(isDisabled: boolean | undefined): { render?: (props: object) => ReactElement } {
-  if (!isDisabled) return {};
+/** What to spread on a React Aria item in place of `isDisabled`. `said` is anything else its
+ *  element has to say that React Aria doesn't know, such as that it is checked. */
+export function reachable(isDisabled: boolean | undefined, said?: Pick<Dom, 'role' | 'aria-checked'>): { render?: (props: object) => ReactElement } {
+  if (!isDisabled) return said ? { render: (props) => <div {...props} {...said} /> } : {};
   return {
     render: (all) => {
       const given = all as Dom;
@@ -32,6 +33,7 @@ export function reachable(isDisabled: boolean | undefined): { render?: (props: o
       return (
         <div
           {...props}
+          {...said}
           aria-disabled="true"
           data-disabled="true"
           /* A press keeps focus where it is, and goes no further than the item. */
