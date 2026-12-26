@@ -58,8 +58,8 @@ import { PresenceExit } from '../../motion/PresenceExit.js';
 import styles from './CommandPalette.module.scss';
 import { OverlayWash, washHolder } from '../../overlays/OverlayWash.js';
 
-/* The query well's magnifier is drawn at 16pt, 24 in its box (R-65). */
-const SearchIcon = <Glyph name="search" size={24} />; /* prismata-allow-literal: the magnifier's 24 box (build.js IBOX(16)) */
+/* The query well's magnifier, 16 in a place of 24 (build.js paletteCell). */
+const SearchIcon = <Glyph name="search" size={16} room />;
 
 export interface Command {
   id: string;

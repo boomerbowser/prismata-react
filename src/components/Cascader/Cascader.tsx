@@ -182,7 +182,7 @@ export function Cascader({
                       {isBranch ? (
                         <>
                           <VisuallyHidden as="span">, opens a further list</VisuallyHidden>
-                          <span className={cx(styles['branch'])} aria-hidden="true"><Glyph name="chevron-right" size={27} /></span>
+                          <span className={cx(styles['branch'])} aria-hidden="true"><Glyph name="chevron-right" size={18} room /></span>
                         </>
                       ) : null}
                     </ListBoxItem>

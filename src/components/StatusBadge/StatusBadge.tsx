@@ -64,10 +64,10 @@ export const StatusBadge = forwardRef<HTMLSpanElement, StatusBadgeProps>(functio
       {...props}
       ref={mergeRefs(ref, scope)}
       data-status={status}
-      className={cx('pr-frost-haze', styles['statusBadge'], className)}
+      className={cx('pr-status', styles['statusBadge'], className)}
     >
       <span aria-hidden="true" className={styles['well']}>
-        {status === 'neutral' ? <Glyph name="minus" size={18} /> : <StatusGlyph status={status} size={18} />}
+        {status === 'neutral' ? <Glyph name="minus" size={12} /> : <StatusGlyph status={status} size={12} />}
       </span>
       {children}
     </span>

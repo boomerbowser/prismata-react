@@ -131,8 +131,8 @@ function Grip({ isDragging }: { isDragging: boolean }): React.JSX.Element {
       data-prismata-state={isDragging ? 'dipped' : undefined}
       className={cx('pr-resin-haze', styles['grip'])}
     >
-      <Glyph name="chevron-left" size={18} />
-      <Glyph name="chevron-right" size={18} />
+      <Glyph name="chevron-left" size={12} room />
+      <Glyph name="chevron-right" size={12} room />
     </span>
   );
 }

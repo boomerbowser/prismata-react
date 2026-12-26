@@ -34,10 +34,10 @@ import { Departure } from '../../motion/Departure.js';
 import { SurfaceProvider, useOverlayMaterial, overlayMaterialProps, overlayMaterialClass } from '../../overlays/surface.js';
 import styles from './Menu.module.scss';
 
-/* The builder draws a menu's check and chevron at 18pt, 27 in their box (R-65). */
-const MARK = 27;
-const CheckIcon = <Glyph name="check" size={MARK} />;
-const ChevronIcon = <Glyph name="chevron-right" size={MARK} />;
+/* A menu's check and chevron, 18 in a place of 27 (build.js menuRows). */
+const MARK = 18;
+const CheckIcon = <Glyph name="check" size={MARK} room />;
+const ChevronIcon = <Glyph name="chevron-right" size={MARK} room />;
 
 export interface MenuProps<T extends object> extends Omit<AriaMenuProps<T>, 'className'> {
   /** The menu's accessible name, when the trigger's own name is not enough. */

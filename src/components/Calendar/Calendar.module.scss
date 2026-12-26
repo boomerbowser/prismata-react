@@ -40,7 +40,7 @@
 }
 
 .navButton:hover { background: var(--pr-surface-alt); }
-.navButton svg { inline-size: 22px; block-size: 22px; margin: 0; } /* prismata-allow-literal: the field glyph box */
+.navButton svg { inline-size: 18px; block-size: 18px; margin: 0; } /* prismata-allow-literal: the board's (build.js calendarCell) */
 
 .navButton[data-focus-visible] {
   outline: $pr-focus-core-width solid var(--pr-focus-core);

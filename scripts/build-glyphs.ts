@@ -23,8 +23,12 @@ const NAMES = [
   'star', 'star-filled', 'upload', 'volume', 'volume-off',
 ];
 
+/* Core draws these again for a box of 16 and under, where the full drawing closes up
+   (IC-1.4). `Glyph` picks the small one by size, so nobody asks for it by name. */
+const SMALL = ['alert-16', 'attention-16', 'calendar-16', 'copy-16'];
+
 const missing: string[] = [];
-const entries = NAMES.map((name) => {
+const entries = [...NAMES, ...SMALL].map((name) => {
   let icon: string;
   try { icon = readFileSync(require.resolve(`@prismata/core/icons/${name}.svg`), 'utf8'); } catch { missing.push(name); return ''; }
   const markup = /<svg[^>]*>([\s\S]*)<\/svg>/.exec(icon)?.[1] ?? '';
@@ -40,7 +44,7 @@ writeFileSync(join(ROOT, 'src/icons/glyphs.generated.ts'), [
   ...entries,
   '} as const;',
   '',
-  'export type GlyphName = keyof typeof glyphs;',
+  "export type GlyphName = Exclude<keyof typeof glyphs, `${string}-16`>;",
   '',
 ].join('\n'));
 console.log(`${NAMES.length} glyphs -> src/icons/glyphs.generated.ts`);

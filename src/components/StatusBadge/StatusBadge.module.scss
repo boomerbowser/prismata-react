@@ -1,43 +1,22 @@
 @use '../../styles/tokens' as *;
 
-/* StatusBadge: a pill 43 high with a tinted well 8 inside it (build.js statusBadgeCell). It
- * is static, so its frame is Frost, core's `.pr-frost-haze` (6A, 16 December 2026, d137sl).
+/* StatusBadge: core's `.pr-status`, a Frost pill 43 high with a tinted well 8 inside it and
+ * no Haze (build.js statusBadgeCell). This file gives the well its status.
  *
  * The status's colour is on the well alone and the word keeps ordinary ink. A coloured pill
  * would make the word decoration on a coloured ground, and the word carries the meaning.
  */
 
-.statusBadge {
-  --pr-haze-inset: 2px; /* prismata-allow-literal: the board's fill inset */
-  display: inline-flex;
-  align-items: center;
-  gap: var(--pr-floor-corner);
-  box-sizing: border-box;
-  min-block-size: 43px; /* prismata-allow-literal: the board's badge, its well and 8 either side */
-  padding: 0 15px 0 7px; /* prismata-allow-literal: the board's 16 and 8, less the rim */
-  border-radius: $pr-action-radius;
-  color: var(--pr-text);
-  font-size: var(--pr-text-body-size);
-  font-weight: 700;
-  white-space: nowrap;
-}
+.statusBadge { color: var(--pr-text); white-space: nowrap; }
 
-.well {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  inline-size: 27px; /* prismata-allow-literal: the board's well (R-67) */
-  block-size: 27px; /* prismata-allow-literal: the board's well */
-  border-radius: 50%;
-}
-.well svg { margin: 0; }
+.well { flex: none; }
 
-.statusBadge[data-status='success'] .well { background: var(--pr-success-surface); color: var(--pr-success-ink); }
-.statusBadge[data-status='attention'] .well { background: var(--pr-attention-surface); color: var(--pr-attention-ink); }
-.statusBadge[data-status='danger'] .well { background: var(--pr-danger-surface); color: var(--pr-danger-ink); }
-.statusBadge[data-status='info'] .well { background: var(--pr-info-surface); color: var(--pr-info-ink); }
+.statusBadge[data-status='success'] { --status-surface: var(--pr-success-surface); --status-ink: var(--pr-success-ink); }
+.statusBadge[data-status='attention'] { --status-surface: var(--pr-attention-surface); --status-ink: var(--pr-attention-ink); }
+.statusBadge[data-status='danger'] { --status-surface: var(--pr-danger-surface); --status-ink: var(--pr-danger-ink); }
+.statusBadge[data-status='info'] { --status-surface: var(--pr-info-surface); --status-ink: var(--pr-info-ink); }
 /* Neutral is the absence of a status: a dash, on the page's own second surface. */
-.statusBadge[data-status='neutral'] .well { background: var(--pr-surface-alt); color: var(--pr-muted); }
+.statusBadge[data-status='neutral'] { --status-surface: var(--pr-surface-alt); --status-ink: var(--pr-muted); }
 
 @media (forced-colors: active) {
   .statusBadge { color: CanvasText; }

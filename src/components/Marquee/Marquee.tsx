@@ -97,7 +97,7 @@ export const Marquee = forwardRef<HTMLDivElement, MarqueeProps>(function Marquee
           {...(paused ? {} : { state: 'dipped' as const })}
           onPress={() => { setPaused((was) => !was); }}
         >
-          <Glyph name={paused ? 'play' : 'pause'} />
+          <Glyph name={paused ? 'play' : 'pause'} size={18} />
         </Button>
       ) : null}
     </div>

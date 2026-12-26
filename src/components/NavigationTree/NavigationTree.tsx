@@ -164,7 +164,7 @@ function RowContent(
       style={{ '--pr-tree-level': level - 1 } as CSSProperties}
     >
       {hasChildItems ? (
-        <Button slot="chevron" className={cx(styles['chevron'], 'pr-bare')}><Glyph name="chevron-right" size={18} /></Button>
+        <Button slot="chevron" className={cx(styles['chevron'], 'pr-bare')}><Glyph name="chevron-right" size={12} /></Button>
       ) : null}
       {node.icon ? <span aria-hidden="true" className={cx(styles['icon'])}>{node.icon}</span> : null}
       <span className={cx(styles['label'])}>{node.label}</span>

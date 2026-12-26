@@ -223,7 +223,7 @@ export function Toast({
         variant="quiet"
         className={cx(styles['dismiss'])}
         label={dismissLabel ?? (typeof title === 'string' ? `Dismiss: ${title}` : 'Dismiss')}
-        icon={<Glyph name="close" />}
+        icon={<Glyph name="close" size={18} />}
         onPress={leave}
       />
     </li>

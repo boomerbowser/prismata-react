@@ -23,10 +23,10 @@ export type TimelineStatus = 'complete' | 'current' | 'upcoming' | 'error';
 
 /* The board's marks: a check, a dot, an open ring and the alert (build.js timelineItems). */
 const MARK: Record<TimelineStatus, ReactNode> = {
-  complete: <Glyph name="check" size={18} />,
+  complete: <Glyph name="check" size={12} />,
   current: <span className={styles['dot']} />,
   upcoming: <span className={styles['open']} />,
-  error: <Glyph name="alert" size={18} />,
+  error: <Glyph name="alert" size={12} />,
 };
 
 export interface TimelineEvent {

@@ -46,7 +46,7 @@ export interface CellPickerProps {
   cells: PickerCell[];
   selectedKey: string | null;
   onSelect: (key: string) => void;
-  /** Year and clock cells are 46 wide, month cells 40 (the board). */
+  /** Year and clock cells are as wide as their widest label, month cells 40 (the board). */
   wide?: boolean;
   /** Bounds the cells and draws core's scrollbar past it. */
   maxBlockSize?: string;

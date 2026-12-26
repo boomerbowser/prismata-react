@@ -33,6 +33,10 @@ export const glyphs = {
   "upload": "<path d=\"M12 17V3M6 9l6-6 6 6M3 21.5h18\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
   "volume": "<path d=\"M2.5 9.5v5A1.5 1.5 0 0 0 4 16h2.6l4.7 4.2a1 1 0 0 0 1.7-.8V4.6a1 1 0 0 0-1.7-.8L6.6 8H4a1.5 1.5 0 0 0-1.5 1.5Z\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/><path d=\"M17 8.8a4.6 4.6 0 0 1 0 6.4M20 5.5a9 9 0 0 1 0 13\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
   "volume-off": "<path d=\"M2.5 9.5v5A1.5 1.5 0 0 0 4 16h2.6l4.7 4.2a1 1 0 0 0 1.7-.8V4.6a1 1 0 0 0-1.7-.8L6.6 8H4a1.5 1.5 0 0 0-1.5 1.5Z\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/><path d=\"M17 8.5l5 7M22 8.5l-5 7\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
+  "alert-16": "<path d=\"M12 3v9.5\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/><circle cx=\"12\" cy=\"20\" r=\"2.25\" fill=\"currentColor\" stroke=\"none\"/>",
+  "attention-16": "<path d=\"M10.8 3.69Q12 1.5 13.2 3.69L21.8 19.31Q23 21.5 20.5 21.5L3.5 21.5Q1 21.5 2.2 19.31Z\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/><path d=\"M12 10.5v3\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/><circle cx=\"12\" cy=\"17.5\" r=\"1.75\" fill=\"currentColor\" stroke=\"none\"/>",
+  "calendar-16": "<rect x=\"-0.24\" y=\"2.208\" width=\"24.48\" height=\"22.032\" rx=\"4.896\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/><path d=\"M -0.24 10.776 h 24.48 M 7.104 -0.852 v 4.896 M 16.896 -0.852 v 4.896\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
+  "copy-16": "<path d=\"M 0.984 15.888 A 1.944 1.944 0 0 1 -0.96 13.944 v -12.96 A 1.944 1.944 0 0 1 0.984 -0.96 h 12.96 A 1.944 1.944 0 0 1 15.888 0.984\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/><rect x=\"8.112\" y=\"8.112\" width=\"16.848\" height=\"16.848\" rx=\"3.888\" stroke-width=\"2\" vector-effect=\"non-scaling-stroke\"/>",
 } as const;
 
-export type GlyphName = keyof typeof glyphs;
+export type GlyphName = Exclude<keyof typeof glyphs, `${string}-16`>;

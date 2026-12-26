@@ -13,10 +13,14 @@
  *     buttons on one page apart.
  *
  * `copy-confirm` is the recipe Prismata's catalogue assigns this. It plays on the
- * state change, not on the click, so a keyboard user sees it too.
+ * state change, not on the click, so a keyboard user sees it too. The confirmation then
+ * stays for core's `hold`, counted from when that recipe has settled (CONTRACT §12): at a
+ * slower motion speed it is read for as long, after a longer movement.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useChangeMotion, entered } from '../../motion/useChangeMotion.js';
+import { getRecipe, useMotion } from '../../motion/useMotion.js';
+import { usePrismataTheme } from '../../theme/PrismataProvider.js';
+import { prismataHolds } from '../../theme/tokens.generated.js';
 import { useFitMotion } from '../../motion/useFitMotion.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { Button, type ButtonProps } from '../Button/Button.js';
@@ -35,19 +39,18 @@ export interface CopyButtonProps extends Omit<ButtonProps, 'onPress' | 'children
   copiedLabel?: string;
   /** What it says when the clipboard refused. */
   errorLabel?: string;
-  /** How long the confirmation lasts. */
+  /** How long the confirmation stays once its movement has settled. Core's 2 seconds by default. */
   resetAfterMs?: number;
 }
 
 export function CopyButton({
-  value, label = 'Copy', subject, copiedLabel = 'Copied', errorLabel = 'Couldn’t copy', resetAfterMs = 2000, ...props
+  value, label = 'Copy', subject, copiedLabel = 'Copied', errorLabel = 'Couldn’t copy', resetAfterMs = prismataHolds['copy-button'].copied, ...props
 }: CopyButtonProps): React.JSX.Element {
   const [outcome, setOutcome] = useState<'copied' | 'failed' | null>(null);
   const copied = outcome === 'copied';
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  /* `copy-confirm` plays when the clipboard write has resolved, never on the
-     press, and not when the label reverts. */
-  const confirm = useChangeMotion(copied, entered('copy-confirm'));
+  const [confirm, play] = useMotion();
+  const { resolveDuration } = usePrismataTheme();
 
   /* The label changes with the outcome, and the button takes the new one's width
      (growth pattern B). */
@@ -57,11 +60,27 @@ export function CopyButton({
 
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
+  const hold = useCallback((after = 0): void => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => { timer.current = null; setOutcome(null); }, after + resetAfterMs);
+  }, [resetAfterMs]);
+
+  /* `copy-confirm` plays when the clipboard write has resolved, never on the press, and
+     not when the label reverts. The hold starts when it settles. A tab in the background
+     may never finish a movement, so the recipe's own length is the most it waits. */
+  useEffect(() => {
+    if (!copied) return undefined;
+    let current = true;
+    hold(resolveDuration(getRecipe('copy-confirm')?.duration ?? 0));
+    void play('copy-confirm').then(() => { if (current) hold(); });
+    return () => { current = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per confirmation, whatever else changes under it
+  }, [copied]);
+
   const copy = useCallback(async () => {
     const settle = (next: 'copied' | 'failed'): void => {
       setOutcome(next);
-      if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(() => setOutcome(null), resetAfterMs);
+      hold();
     };
     try {
       await navigator.clipboard.writeText(value);
@@ -72,7 +91,7 @@ export function CopyButton({
          The value is still on screen to select. */
       settle('failed');
     }
-  }, [value, resetAfterMs]);
+  }, [value, hold]);
 
   return (
     <>

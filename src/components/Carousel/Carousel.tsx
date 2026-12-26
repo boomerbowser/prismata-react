@@ -173,7 +173,7 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(function Carou
           disabled={atStart}
           onClick={() => { goTo(index - 1); }}
         >
-          <Glyph name="chevron-left" />
+          <Glyph name="chevron-left" size={18} />
         </button>
 
         {/* Indicators are buttons, as the catalogue says. A row of dots that
@@ -202,7 +202,7 @@ export const Carousel = forwardRef<HTMLDivElement, CarouselProps>(function Carou
           disabled={atEnd}
           onClick={() => { goTo(index + 1); }}
         >
-          <Glyph name="chevron-right" />
+          <Glyph name="chevron-right" size={18} />
         </button>
       </>
       )}

@@ -27,9 +27,9 @@ describe('StatusBadge', () => {
   });
 
   /* d137sl: a static compact element is framed in Frost. */
-  it('is framed in Frost', () => {
+  it('is core\'s status badge, in Frost', () => {
     renderWithPrismata(<StatusBadge status="info" data-testid="badge">New</StatusBadge>);
-    expect(screen.getByTestId('badge')).toHaveClass('pr-frost-haze');
+    expect(screen.getByTestId('badge')).toHaveClass('pr-status');
   });
 
   it('carries the status as data, so the tested pair is selected in CSS', () => {

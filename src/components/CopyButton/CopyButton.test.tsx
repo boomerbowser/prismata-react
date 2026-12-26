@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { renderWithPrismata, screen, userEvent, waitFor } from '../../test/render.js';
+import { prismataHolds } from '../../theme/tokens.generated.js';
 import { CopyButton } from './CopyButton.js';
 
 describe('CopyButton', () => {
@@ -40,5 +41,20 @@ describe('CopyButton', () => {
     expect(failed.dataset['prismataSignal']).toBe('danger');
     expect(screen.queryByText('Copied')).toBeNull();
     expect(screen.getByRole('status').textContent).toContain('Couldn’t copy');
+  });
+
+  /* The hold is core's and is counted from the end of the movement, so what is typed here
+     is only what the page asked for. */
+  it('goes back to its own label once the hold is over', async () => {
+    Object.assign(navigator, { clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } });
+    renderWithPrismata(<CopyButton value="x" resetAfterMs={60} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Copy' }));
+    await screen.findByRole('button', { name: 'Copied' });
+    await screen.findByRole('button', { name: 'Copy' }, { timeout: 3000 });
+  });
+
+  it('reads how long to stay from core', () => {
+    expect(prismataHolds['copy-button'].copied).toBe(2000);
+    expect(prismataHolds['code-block'].copied).toBe(prismataHolds['copy-button'].copied);
   });
 });

@@ -80,8 +80,8 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(function E
             fault. A caller's illustration replaces it. */}
         <div aria-hidden="true" className={styles['illustration']}>
           {illustration ?? (status
-            ? <span className={styles['well']}><StatusGlyph status={status} size={27} /></span>
-            : <Glyph name={GLYPH[state] ?? 'folder'} size={36} />)}
+            ? <span className={styles['well']}><StatusGlyph status={status} size={20} /></span>
+            : <Glyph name={GLYPH[state] ?? 'folder'} size={24} />)}
         </div>
         <p className={styles['title']} id={`${id}-title`}>{title}</p>
         {children ? <div className={styles['body']}>{children}</div> : null}

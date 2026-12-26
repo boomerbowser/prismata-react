@@ -1,18 +1,8 @@
 @use '../../styles/tokens' as *;
 
-/* Badge: a Frost frame with a Haze fill (R-9, R-10; 6A, 16 December 2026: a
- * static compact element is framed in Frost).
- *
- * "Pill or circle; never smaller than legible." Both come from one rule: a
- * circle is a pill whose content is narrower than its own minimum size, so the
- * shape follows the content. One digit is a circle and three digits is a pill,
- * with no variant for either.
- *
- * That rule is Prismata's count size, `.pr-frost-haze.count` (the Haze on `::after`), which the
- * badge wears: the 20px minimum, the pill radius, no block padding, the Haze pad
- * filled to the badge's own edge, weight 700 in tabular figures. The tag sizing
- * does not fit a badge: its 8px inset leaves a pad a few pixels across, and its
- * block padding makes a badge 55px tall (D-27).
+/* Badge: a Frost frame holding a raised Haze fill 2 inside it (build.js badgePill; d18ay,
+ * d149jj). A circle is a pill whose content is narrower than its own least size, so one
+ * digit is a circle and three are a pill, with no variant for either.
  */
 
 /* Prismata 2.0.0 publishes action geometry as tokens and badge geometry only as
@@ -21,16 +11,24 @@ $badge-dot-size: 12px; /* prismata-allow-literal: a marker, not a container; wan
 $badge-ring-width: 2px;
 
 .badge:not(.dot) {
-  --pr-haze-inset: 2px; /* prismata-allow-literal: the board's fill inset */
   display: inline-grid;
-  place-items: center;
   box-sizing: border-box;
   min-inline-size: 32px; /* prismata-allow-literal: the board's badge (build.js badgePill) */
   min-block-size: 32px; /* prismata-allow-literal: the board's badge */
-  padding: 0 7px; /* prismata-allow-literal: the board's 8, less the rim */
+  padding: 1px; /* prismata-allow-literal: the fill 2 in, less the rim */
+  border-radius: $pr-action-radius;
+}
+
+.fill {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 0 6px; /* prismata-allow-literal: the board's 8 from the badge's edge */
+  border: 0;
   border-radius: $pr-action-radius;
   font-size: var(--pr-text-caption-size);
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 
 .dot {
@@ -42,10 +40,6 @@ $badge-ring-width: 2px;
   border-radius: 50%;
   background: var(--pr-primary);
 }
-
-/* A dot only signals presence, so it carries no Haze fill. There is no label
-   underneath it to protect. */
-.dot::after { display: none; }
 
 .host {
   position: relative;
