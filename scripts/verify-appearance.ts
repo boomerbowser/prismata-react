@@ -1529,6 +1529,9 @@ for (const [id, selector, what] of DISABLED) {
       '::after inset': 'the board ends the fill before the actions beside it (build.js toastBody)',
       '::after boxShadow': 'the board raises the reading fill of a message (build.js readingFill), where core\'s lies flat',
     },
+    'frost haze': {
+      '::after inset': 'the board\'s chip is 32 high with its face 3 inside the rim (build.js chipCell), where core\'s tag is the 48 floor',
+    },
     compact: {
       '::before inset': 'the board\'s chip is 32 high with its face 3 inside the rim (build.js chipCell), where core\'s tag is the 48 floor',
     },
