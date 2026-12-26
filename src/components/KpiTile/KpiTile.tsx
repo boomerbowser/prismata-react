@@ -31,6 +31,7 @@ import { useListItemMotion } from '../../motion/ListPresence.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { Glyph } from '../../icons/Glyph.js';
 import { Statistic, type StatisticTrend } from '../Statistic/Statistic.js';
+import { useFramePlace } from '../../surfaces/framePlace.js';
 import { cx } from '../../styles/cx.js';
 import styles from './KpiTile.module.scss';
 
@@ -67,6 +68,7 @@ export const KpiTile = forwardRef<HTMLElement, KpiTileProps>(function KpiTile(
   const fraction = Math.min(1, Math.max(0, attainment));
   const state = loading ? 'loading' : onTarget === undefined ? 'at-rest' : onTarget ? 'on-target' : 'off-target';
 
+  const { isFramed, fill } = useFramePlace('pr-haze');
   return (
     /* The board's tile is a Resin frame around a Haze fill, and the fill rises when
        the target is met (build.js statCell). The frame joins and leaves a list as a
@@ -75,9 +77,9 @@ export const KpiTile = forwardRef<HTMLElement, KpiTileProps>(function KpiTile(
       {...props}
       ref={merged as never}
       data-state={state}
-      className={cx('pr-resin panel', styles['tile'], className)}
+      className={cx(isFramed ? cx('pr-resin panel', styles['tile']) : styles['bare'], className)}
     >
-      <div className={cx(state === 'on-target' ? 'pr-haze raised' : 'pr-haze', styles['fill'])}>
+      <div className={cx(fill === undefined ? undefined : state === 'on-target' ? 'pr-haze raised' : fill, styles['fill'])}>
       <Statistic
         label={label}
         value={value}

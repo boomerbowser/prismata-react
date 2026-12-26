@@ -28,8 +28,9 @@
  * The reflow is by container, not viewport, for the same reason as the
  * dashboard grid: a band inside a pane is narrower than the window.
  */
-import { type HTMLAttributes, type ReactNode } from 'react';
+import { Children, Fragment, isValidElement, type HTMLAttributes, type ReactNode } from 'react';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
+import { FramePlace } from '../../surfaces/framePlace.js';
 import { cx } from '../../styles/cx.js';
 import styles from './MetricsRow.module.scss';
 
@@ -47,14 +48,24 @@ export interface MetricsRowProps extends Omit<HTMLAttributes<HTMLUListElement>, 
   empty?: ReactNode;
 }
 
+/* Each metric is a tile, whether the product hands them over as a list or in a fragment. */
+function tilesOf(children: ReactNode): ReactNode[] {
+  return Children.toArray(children).flatMap((child) =>
+    (isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment ? tilesOf(child.props.children) : [child]));
+}
+
 export function MetricsRow({
   label, children, loading = false, empty, className, ...props
 }: MetricsRowProps): React.JSX.Element {
-  const tiles = Array.isArray(children) ? children : children === undefined ? [] : [children];
+  const tiles = tilesOf(children);
   const nothing = tiles.length === 0;
 
   if (nothing && empty !== undefined) {
-    return <div aria-label={label} role="group" className={cx(className)}>{empty}</div>;
+    return (
+      <div aria-label={label} role="group" className={cx('pr-resin panel', styles['frame'], className)}>
+        <div className={cx('pr-haze', styles['cell'], styles['nothing'])}>{empty}</div>
+      </div>
+    );
   }
 
   return (
@@ -62,12 +73,17 @@ export function MetricsRow({
       {loading ? (
         <VisuallyHidden role="status">{`${label} loading`}</VisuallyHidden>
       ) : null}
-      <ul {...props} aria-label={label} aria-busy={loading || undefined} className={cx(styles['row'], className)}>
+      <div className={cx('pr-resin panel', styles['frame'], className)}>
+      <FramePlace.Provider value="fill">
+      <ul {...props} aria-label={label} aria-busy={loading || undefined} className={cx(styles['row'])}>
         {tiles.map((tile, index) => (
           // eslint-disable-next-line react/no-array-index-key
-          <li key={index} className={cx(styles['cell'])}>{tile}</li>
+          <li key={index} className={cx('pr-haze', styles['cell'])}>{tile}</li>
         ))}
       </ul>
+      </FramePlace.Provider>
+      </div>
+      {empty !== undefined ? <p className={styles['note']}>{empty}</p> : null}
     </>
   );
 }

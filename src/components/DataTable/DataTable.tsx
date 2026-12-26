@@ -35,6 +35,7 @@ import {
   Checkbox, ResizableTableContainer, ColumnResizer,
   type SortDescriptor, type Selection,
 } from 'react-aria-components';
+import { FramePlace } from '../../surfaces/framePlace.js';
 import { cx } from '../../styles/cx.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { Arrival } from '../../motion/Arrival.js';
@@ -187,7 +188,7 @@ export const DataTable = forwardRef<HTMLDivElement, DataTableProps>(function Dat
       <TableBody
         items={rows}
         className={cx(styles['body'])}
-        {...(empty === undefined ? {} : { renderEmptyState: () => <div className={styles['empty']}>{empty}</div> })}
+        {...(empty === undefined ? {} : { renderEmptyState: () => <FramePlace.Provider value="fill"><div className={styles['empty']}>{empty}</div></FramePlace.Provider> })}
       >
         {/* `textValue` is what React Aria appends to the selection checkbox's
             name, so a row whose first cell is an avatar still announces as

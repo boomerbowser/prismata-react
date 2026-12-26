@@ -13,6 +13,9 @@
   inline-size: 100%;
 }
 
+/* In a frame already: the options alone, as far apart. */
+.bare { display: grid; gap: var(--pr-floor-beside); inline-size: 100%; }
+
 .option {
   @include commerce.option;
 

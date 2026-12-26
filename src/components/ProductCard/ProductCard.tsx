@@ -22,12 +22,12 @@
  * nothing to press; the name stays a link, because the product page is still
  * where a reader goes to find out when it will be back.
  */
-import { useContext, forwardRef, useMemo, type HTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, useMemo, type HTMLAttributes, type ReactNode } from 'react';
 import { Amount } from '../../commerce/Amount.js';
 import { DiscountBadge } from '../DiscountBadge/DiscountBadge.js';
 import { RatingPlace } from '../Rating/place.js';
 import { StockIndicator } from '../StockIndicator/StockIndicator.js';
-import { CommercePlace } from '../../commerce/place.js';
+import { useFramePlace } from '../../surfaces/framePlace.js';
 import { cx } from '../../styles/cx.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { useListItemMotion } from '../../motion/ListPresence.js';
@@ -72,10 +72,10 @@ export const ProductCard = forwardRef<HTMLElement, ProductCardProps>(function Pr
   const merged = useMemo(() => mergeRefs(ref, scope as never), [ref, scope]);
   const Heading = `h${headingLevel}` as 'h3';
   const isGone = availability === 'out-of-stock';
-  const framed = useContext(CommercePlace) === 'page';
+  const { isFramed: framed, fill } = useFramePlace('pr-haze');
   return (
     <article {...props} ref={merged as never} data-unavailable={isGone ? '' : undefined} className={cx(framed ? cx(isGone ? 'pr-frost' : 'pr-resin panel', styles['frame']) : undefined, styles['card'], className)}>
-      <div className={cx('pr-haze', styles['fill'])}>
+      <div className={cx(fill, styles['fill'])}>
       {media ? (
         <div aria-hidden="true" className={styles['media']}>{media}</div>
       ) : null}

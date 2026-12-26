@@ -97,22 +97,25 @@ export function ProfileBlock({
   };
 
   return (
-    <section aria-labelledby={headingId} data-pr-state={state} className={cx(styles['profile'], 'pr-haze', className)}>
+    <section aria-labelledby={headingId} data-pr-state={state} className={cx(styles['profile'], 'pr-resin panel', className)}>
+      <div className={cx(styles['fill'], 'pr-haze')}>
       <div className={cx(styles['identity'])}>
         <Avatar size="xl" name={name} {...(avatarSrc ? { src: avatarSrc } : {})} />
         <div className={cx(styles['who'])}>
           <Heading id={headingId} className={cx(styles['name'])}>{name}</Heading>
           {subtitle ? <p className={cx(styles['subtitle'])}>{subtitle}</p> : null}
         </div>
-        {onEdit && !editing ? <Button variant="quiet" onPress={onEdit}>Edit profile</Button> : null}
+        {onEdit && state !== 'saving' ? (
+          <Button aria-pressed={editing} {...(editing ? { state: 'dipped' as const } : {})} onPress={() => { if (editing) onCancelEdit?.(); else onEdit(); }}>Edit profile</Button>
+        ) : null}
       </div>
 
       {editing ? (
         <Form onSubmit={submit} aria-busy={state === 'saving' || undefined} className={cx(styles['editor'])}>
           <fieldset disabled={state === 'saving'} className={cx(styles['fields'])}>{editor}</fieldset>
           <div className={cx(styles['row'])}>
-            <Button variant="quiet" isDisabled={state === 'saving'} onPress={() => { onCancelEdit?.(); }}>Cancel</Button>
-            <Button type="submit" variant="primary" isDisabled={state === 'saving'}>Save</Button>
+            <Button type="submit" variant="primary" isPending={state === 'saving'} className={cx(styles['save'])}>Save</Button>
+            <Button isDisabled={state === 'saving'} onPress={() => { onCancelEdit?.(); }}>Cancel</Button>
           </div>
         </Form>
       ) : details.length > 0 ? (
@@ -131,7 +134,7 @@ export function ProfileBlock({
           {actions.map((action) => (
             <Button
               key={action.id}
-              variant={action.removes ? 'danger' : 'quiet'}
+              variant={action.removes ? 'danger' : 'neutral'}
               isDisabled={editing}
               onPress={() => { if (action.removes) { setConfirming(action); setIsConfirming(true); } else action.onPress(); }}
             >
@@ -141,6 +144,7 @@ export function ProfileBlock({
         </div>
       ) : null}
 
+      </div>
       <VisuallyHidden role="status">{said}</VisuallyHidden>
 
       <Dialog

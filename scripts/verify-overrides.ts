@@ -85,6 +85,8 @@ const KNOWN = new Map<string, string>([
   ['stepper[data-shape="pill"] .step[data-state="current"] .control | color | pr-haze', 'the board: the current step is a chosen one'],
   ['stepper[data-shape="pill"] .step[data-state="complete"] .control | color | pr-haze', 'the board: a finished step is in the primary ink'],
   ['stepper[data-shape="pill"] .step[data-state="error"] .control | color | pr-haze', 'the board: a step with a problem is in the danger ink'],
+  ['open > .fill | border-top-left-radius | pr-haze.pr-scroll-area', 'the board: the editor\'s fill has a card\'s corners'],
+  ['step[data-state="current"] .disc | color | pr-haze', 'the board: the current step is a chosen one'],
   ['match | background-color | pr-haze', 'on purpose: a match lies on Haze, where core tints a `mark` in prose'],
 ]);
 

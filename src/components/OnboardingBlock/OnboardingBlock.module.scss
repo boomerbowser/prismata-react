@@ -1,13 +1,39 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/panel';
 
-/* The panel and the scrim are `Tour`'s: "Frost panel over an overlay". This
-   file styles the page area inside the panel. */
-.pages { display: grid; gap: $pr-spacing-sm; }
+/* OnboardingBlock: the panel and the scrim are `Tour`'s. This is the row of steps in it,
+ * Haze discs 40 across with a line between them and a name under each (build.js
+ * onboardingSteps), and the page being read. */
+$disc: 40px; /* prismata-allow-literal: the board's step */
 
-.progress { margin-block-end: $pr-spacing-2xs; }
+.pages { display: grid; gap: var(--pr-floor-text-line); }
+
+.steps { display: flex; margin: 0; padding: 0; list-style: none; }
+.step { position: relative; flex: 1 1 0; display: grid; justify-items: center; align-content: start; gap: var(--pr-floor-corner); min-inline-size: 0; }
+.disc { display: grid; place-items: center; box-sizing: border-box; inline-size: $disc; block-size: $disc; border: 0; border-radius: 50%; font-size: var(--pr-text-caption-size); font-weight: 700; }
+.name { padding-inline: 4px; font-size: var(--pr-text-caption-size); line-height: var(--pr-text-caption-leading); font-weight: 600; text-align: center; overflow-wrap: anywhere; } /* prismata-allow-literal: between two names */
+
+.step[data-state='complete'] .disc { color: var(--pr-primary); }
+.step[data-state='current'] .disc { color: var(--pr-on-primary-soft); }
+.step[data-state='current'] .disc::before { box-shadow: inset 0 0 0 99px var(--pr-selected-tint), var(--pr-shadow-dipped); } /* prismata-allow-literal: core's selected tint over the dip */
+
+.step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(#{$disc} / 2 - 0.75px); /* prismata-allow-literal: half the line */
+  inset-inline: calc(50% + #{$disc} / 2 + var(--pr-floor-corner)) calc(-50% + #{$disc} / 2 + var(--pr-floor-corner));
+  block-size: 1.5px; /* prismata-allow-literal: the board's connector */
+  background: var(--pr-edge);
+}
+.step[data-state='complete']:not(:last-child)::after { background: var(--pr-primary); }
 
 /* The leaving page and the arriving one share one cell, so the arrival does not
    push the departure down or the panel open and shut between them. */
 .stage { display: grid; }
-
 .page { grid-area: 1 / 1; min-inline-size: 0; }
+
+@media (forced-colors: active) {
+  .disc { border: 1px solid CanvasText; }
+  .step[data-state='current'] .disc { border: 2px solid Highlight; }
+  .step:not(:last-child)::after { background: CanvasText; }
+}

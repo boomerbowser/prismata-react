@@ -33,6 +33,7 @@ import { useId, type HTMLAttributes, type ReactNode } from 'react';
 import { ChartLegendPlace } from '../ChartLegend/ChartLegend.js';
 import { SkeletonBox } from '../Skeleton/Skeleton.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
+import { useFramePlace } from '../../surfaces/framePlace.js';
 import { cx } from '../../styles/cx.js';
 import { useChartFrame } from '../../charts/useChartFrame.js';
 import { useDatumState } from '../../charts/useDatumState.js';
@@ -77,7 +78,7 @@ export interface ChartSurfaceProps extends Omit<HTMLAttributes<HTMLElement>, 'ch
   /** What the empty state says, and what to do about it. */
   emptyLabel?: ReactNode;
   emptyHint?: ReactNode;
-  /** Draw the Resin frame. Off for a chart inside a surface that already is one. */
+  /** Draw the Resin frame. Left out, a chart draws one unless what holds it already has. */
   framed?: boolean;
   /** What the control says. */
   tableLabel?: string;
@@ -88,10 +89,12 @@ export interface ChartSurfaceProps extends Omit<HTMLAttributes<HTMLElement>, 'ch
 
 export function ChartSurface({
   label, description, table, height = 260, insets, legend, tooltip,
-  loading = false, empty = false, emptyLabel = 'No data for this range', emptyHint = 'Pick another period', framed = true,
+  loading = false, empty = false, emptyLabel = 'No data for this range', emptyHint = 'Pick another period', framed: asked,
   tableLabel = 'Show as table', hideTableLabel = 'Hide table',
   className, children, ...props
 }: ChartSurfaceProps): ReactNode {
+  const { isFramed, fill } = useFramePlace('pr-haze');
+  const framed = asked ?? isFramed;
   const id = useId();
   const gutters: ChartInsets = { ...INSETS, ...insets };
   const [ref, frame] = useChartFrame(height, gutters);
@@ -112,7 +115,7 @@ export function ChartSurface({
 
       {legend ? <ChartLegendPlace.Provider value="chart"><div className={styles['legend']}>{legend}</div></ChartLegendPlace.Provider> : null}
 
-      <div className={cx('pr-haze', styles['plot'])} ref={ref} {...datum.plotProps}>
+      <div className={cx(fill ?? 'pr-haze', styles['plot'])} ref={ref} {...datum.plotProps}>
         {/* `group`, not `img`. `img` is a leaf, so everything inside it,
             including the marks a keyboard moves between, stops being reachable.
             `group` takes the chart's name and lets its children keep theirs, so

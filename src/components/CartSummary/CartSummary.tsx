@@ -21,9 +21,9 @@
  * updating, and the announcement is polite because a total settling does not
  * need to interrupt the reader.
  */
-import { useContext, forwardRef, type HTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { Amount } from '../../commerce/Amount.js';
-import { CommercePlace } from '../../commerce/place.js';
+import { useFramePlace } from '../../surfaces/framePlace.js';
 import { cx } from '../../styles/cx.js';
 import type { Money } from '../../commerce/money.js';
 import styles from './CartSummary.module.scss';
@@ -58,7 +58,7 @@ export const CartSummary = forwardRef<HTMLElement, CartSummaryProps>(
     updatingLabel = 'Updating the total', empty, label = 'Order summary', action,
     className, ...props
   }, ref) {
-    const framed = useContext(CommercePlace) === 'page';
+    const { isFramed: framed, fill } = useFramePlace('pr-haze');
     const isEmpty = lines.length === 0 && empty !== undefined;
 
     return (
@@ -69,7 +69,7 @@ export const CartSummary = forwardRef<HTMLElement, CartSummaryProps>(
         {...(isUpdating ? { 'data-updating': '' } : {})}
         className={cx(framed ? cx('pr-resin panel', styles['frame']) : undefined, styles['summary'], className)}
       >
-        <div className={cx('pr-haze', styles['fill'])}>
+        <div className={cx(fill, styles['fill'])}>
         {isEmpty ? (
           <div className={styles['empty']}>{empty}</div>
         ) : (

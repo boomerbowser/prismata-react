@@ -24,6 +24,7 @@ import { RadioGroupStateContext } from 'react-aria-components';
 import { RadioGroup, type RadioGroupProps } from '../Checkbox/Checkbox.js';
 import { SelectedRadio } from '../Checkbox/SelectedRadio.js';
 import { ChoiceBox } from '../Checkbox/ChoiceBox.js';
+import { useFramePlace } from '../../surfaces/framePlace.js';
 import { cx } from '../../styles/cx.js';
 import styles from './PaymentMethod.module.scss';
 
@@ -77,19 +78,20 @@ export function PaymentMethod({
   newMethodValue = 'new', newMethodLabel = 'A different card',
   className, ...props
 }: PaymentMethodProps): React.JSX.Element {
+  const { isFramed, fill } = useFramePlace('pr-haze');
   return (
     <RadioGroup
       {...props}
       label={label}
       className={cx(styles['group'], className)}
-      optionsClassName={cx('pr-resin panel', styles['frame'])}
+      optionsClassName={cx(isFramed ? 'pr-resin panel' : undefined, isFramed ? styles['frame'] : styles['bare'])}
     >
       {methods.map((method) => (
         <SelectedRadio
           key={method.value}
           value={method.value}
           isDisabled={method.unavailable !== undefined}
-          className={cx('pr-haze', styles['option'])}
+          className={cx(fill ?? 'pr-haze', styles['option'])}
         >
           {({ isSelected, isInvalid }) => (<>
           <ChoiceBox kind="radio" isSelected={isSelected} isInvalid={isInvalid} className={styles['box']} />
@@ -106,7 +108,7 @@ export function PaymentMethod({
 
       {provider ? (
         <div className={styles['new']}>
-          <SelectedRadio value={newMethodValue} className={cx('pr-haze', styles['option'])}>
+          <SelectedRadio value={newMethodValue} className={cx(fill ?? 'pr-haze', styles['option'])}>
             {({ isSelected, isInvalid }) => (<>
             <ChoiceBox kind="radio" isSelected={isSelected} isInvalid={isInvalid} className={styles['box']} />
             <span className={styles['name']}>{newMethodLabel}</span>

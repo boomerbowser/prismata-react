@@ -28,6 +28,7 @@ import { useMotion } from '../../motion/useMotion.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { Glyph, type GlyphName } from '../../icons/Glyph.js';
 import { StatusGlyph } from '../../feedback/StatusGlyph.js';
+import { useFramePlace } from '../../surfaces/framePlace.js';
 import { cx } from '../../styles/cx.js';
 import styles from './EmptyState.module.scss';
 
@@ -64,6 +65,7 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(function E
     settled.current = true;
   }, [state, play]);
 
+  const { isFramed, fill } = useFramePlace('pr-haze raised');
   return (
     <div
       {...props}
@@ -72,9 +74,9 @@ export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(function E
       aria-labelledby={`${id}-title`}
       data-state={state}
       data-status={status}
-      className={cx('pr-frost', styles['empty'], className)}
+      className={cx(isFramed ? 'pr-frost' : styles['bare'], styles['empty'], className)}
     >
-      <div className={cx('pr-haze raised', styles['fill'])}>
+      <div className={cx(fill, styles['fill'])}>
         {/* The board draws a glyph above the title: a folder for nothing here, a
             magnifier for nothing found, and the danger symbol in its well for a
             fault. A caller's illustration replaces it. */}

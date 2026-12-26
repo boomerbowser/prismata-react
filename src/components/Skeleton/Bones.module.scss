@@ -1,0 +1,3 @@
+@use '../../styles/tokens' as *;
+
+.bones { display: grid; gap: var(--pr-floor-text-line); justify-items: start; inline-size: 100%; }

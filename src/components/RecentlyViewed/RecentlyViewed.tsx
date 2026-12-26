@@ -24,7 +24,7 @@
  */
 import { Children, forwardRef, isValidElement, type HTMLAttributes, type ReactNode } from 'react';
 import { ScrollArea } from '../ScrollArea/ScrollArea.js';
-import { CommercePlace } from '../../commerce/place.js';
+import { FramePlace } from '../../surfaces/framePlace.js';
 import { cx } from '../../styles/cx.js';
 import { ListPresence, PresenceItem } from '../../motion/ListPresence.js';
 import styles from './RecentlyViewed.module.scss';
@@ -61,7 +61,7 @@ export const RecentlyViewed = forwardRef<HTMLElement, RecentlyViewedProps>(
         {heading ? <h2 className={styles['heading']}>{heading}</h2> : null}
         {/* Resin, because Prismata's scroll contract gives Resin to compact and
             horizontal scrollers and Frost to panels and reading surfaces. */}
-        <CommercePlace.Provider value="frame">
+        <FramePlace.Provider value="resin">
         <div className={cx('pr-resin panel', styles['frame'])}>
         <ScrollArea axis="x" variant="resin" className={cx(styles['scroller'])}>
           <ul className={styles['row']}>
@@ -78,7 +78,7 @@ export const RecentlyViewed = forwardRef<HTMLElement, RecentlyViewedProps>(
           </ul>
         </ScrollArea>
         </div>
-        </CommercePlace.Provider>
+        </FramePlace.Provider>
       </section>
     );
   },

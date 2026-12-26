@@ -34,6 +34,7 @@ import { useEffect, useId, type ReactNode } from 'react';
 import { Button } from '../Button/Button.js';
 import { Dialog } from '../Dialog/Dialog.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
+import { StatusLine } from '../../feedback/StatusLine.js';
 import { cx } from '../../styles/cx.js';
 import styles from './SettingsBlock.module.scss';
 
@@ -44,7 +45,10 @@ export interface SettingsGroup {
   id: string;
   title: ReactNode;
   description?: ReactNode;
-  children: ReactNode;
+  /** One control that is the whole setting, such as a switch: it stands at the end of the
+   *  title's own row. */
+  control?: ReactNode;
+  children?: ReactNode;
 }
 
 export interface SettingsBlockProps {
@@ -94,10 +98,10 @@ export function SettingsBlock({
   }, [guardUnload, unsaved]);
 
   const said = state === 'dirty' ? unsavedLabel : state === 'saving' ? savingLabel : state === 'saved' ? savedLabel : '';
-  const showBar = saveMode === 'deferred' && state !== 'at-rest';
+  const showBar = saveMode === 'deferred' || said !== '';
 
   return (
-    <section aria-labelledby={headingId} data-pr-state={state} className={cx(styles['settings'], className)}>
+    <section aria-labelledby={headingId} data-pr-state={state} className={cx('pr-resin panel', styles['settings'], className)}>
       <Heading id={headingId} className={cx(styles['heading'])}>{title}</Heading>
 
       {groups.map((group) => (
@@ -106,12 +110,14 @@ export function SettingsBlock({
 
       {showBar ? (
         <div className={cx(styles['bar'])}>
-          <span className={cx(styles['barState'])}>{said}</span>
-          {state === 'dirty' || state === 'saving' ? (
-            <>
-              <Button variant="quiet" isDisabled={state === 'saving'} onPress={() => { onDiscard?.(); }}>Discard</Button>
-              <Button variant="primary" isDisabled={state === 'saving'} onPress={() => { onSave?.(); }}>Save</Button>
-            </>
+          {said === '' ? null : (
+            <StatusLine aria-hidden="true" isPending={state === 'saving' && saveMode === 'immediate'} status={state === 'saved' ? 'success' : state === 'dirty' ? 'attention' : undefined}>{said}</StatusLine>
+          )}
+          {saveMode === 'deferred' ? (
+            <div className={cx(styles['save'])}>
+              {state === 'dirty' && onDiscard ? <Button onPress={onDiscard}>Discard</Button> : null}
+              <Button variant="primary" isPending={state === 'saving'} onPress={() => { onSave?.(); }}>Save</Button>
+            </div>
           ) : null}
         </div>
       ) : null}
@@ -141,9 +147,12 @@ function SettingsRegion({ group, Heading }: { group: SettingsGroup; Heading: 'h3
   const id = useId();
   return (
     <section aria-labelledby={id} className={cx(styles['group'], 'pr-haze')}>
-      <Heading id={id} className={cx(styles['groupHeading'])}>{group.title}</Heading>
+      <div className={cx(styles['row'])}>
+        <Heading id={id} className={cx(styles['groupHeading'])}>{group.title}</Heading>
+        {group.control}
+      </div>
       {group.description ? <p className={cx(styles['description'])}>{group.description}</p> : null}
-      <div className={cx(styles['fields'])}>{group.children}</div>
+      {group.children ? <div className={cx(styles['fields'])}>{group.children}</div> : null}
     </section>
   );
 }

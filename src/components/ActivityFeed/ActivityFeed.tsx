@@ -21,10 +21,12 @@
  * arriving) because a feed that changes by itself should say that it does.
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { Loader } from '../Loader/Loader.js';
+import { Bones } from '../Skeleton/Bones.js';
 import { EmptyState } from '../EmptyState/EmptyState.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import { ListPresence, PresenceItem } from '../../motion/ListPresence.js';
+import { FramePlace } from '../../surfaces/framePlace.js';
+import { StatusLine } from '../../feedback/StatusLine.js';
 import { cx } from '../../styles/cx.js';
 import styles from './ActivityFeed.module.scss';
 
@@ -67,30 +69,35 @@ export function ActivityFeed({
 }: ActivityFeedProps): React.JSX.Element {
   const Heading = `h${headingLevel}` as 'h2';
   const headingId = useId();
-  const arrived = useArrivals(events);
+  const fresh = useArrivals(events);
   const shown = state === 'at-rest' && events.length > 0;
 
   return (
     <section
       aria-labelledby={headingId}
       aria-busy={state === 'loading' || undefined}
-      className={cx(styles['feed'], className)}
+      className={cx('pr-resin panel', styles['feed'], className)}
       data-pr-state={isLive ? 'live' : state}
     >
       <div className={cx(styles['top'])}>
         <Heading id={headingId} className={cx(styles['heading'])}>{title}</Heading>
-        {isLive ? <span className={cx(styles['live'])}>{liveLabel}</span> : null}
+        {isLive ? <StatusLine status="info">{liveLabel}</StatusLine> : null}
       </div>
 
-      {state === 'loading' ? <Loader label="Loading activity" /> : null}
+      {state === 'loading' ? (
+        <div className={cx('pr-haze', styles['waiting'])}>
+          <VisuallyHidden role="status">Loading activity</VisuallyHidden>
+          <Bones rows={[[16, 0.8], [16, 0.6], [16, 0.7], [16, 0.5]]} />
+        </div>
+      ) : null}
       {state === 'empty' || (state === 'at-rest' && events.length === 0) ? (
-        <EmptyState state="empty" title={emptyLabel} />
+        <FramePlace.Provider value="resin"><EmptyState state="empty" title={emptyLabel} /></FramePlace.Provider>
       ) : null}
       {shown ? (
         <ol className={cx(styles['events'])}>
           <ListPresence>
             {events.map((event) => (
-              <PresenceItem key={event.id} leaves={false} className={cx(styles['event'], 'pr-haze')}>
+              <PresenceItem key={event.id} leaves={false} {...(fresh.has(event.id) ? { 'data-fresh': '' } : {})} className={cx(styles['event'], 'pr-haze')}>
                 {event.avatar ? <span aria-hidden="true" className={cx(styles['avatar'])}>{event.avatar}</span> : null}
                 <p className={cx(styles['sentence'])}>
                   <span className={cx(styles['actor'])}>{event.actor}</span>{' '}{event.action}
@@ -104,21 +111,21 @@ export function ActivityFeed({
       {footer}
 
       {/* Polite and present from the first frame; nothing here is focused. */}
-      <VisuallyHidden role="status">{arrived > 0 ? announceNew(arrived) : ''}</VisuallyHidden>
+      <VisuallyHidden role="status">{fresh.size > 0 ? announceNew(fresh.size) : ''}</VisuallyHidden>
     </section>
   );
 }
 
 /* How many events arrived in the latest change: ids the feed had not shown
    before. Zero on the first render, and zero when the list only shrinks. */
-function useArrivals(events: readonly ActivityEvent[]): number {
+function useArrivals(events: readonly ActivityEvent[]): ReadonlySet<string> {
   const seen = useRef<Set<string> | null>(null);
-  const [arrived, setArrived] = useState(0);
+  const [arrived, setArrived] = useState<ReadonlySet<string>>(new Set());
   useEffect(() => {
     const ids = events.map((event) => event.id);
     if (seen.current !== null) {
-      const fresh = ids.filter((id) => !seen.current!.has(id)).length;
-      if (fresh > 0) setArrived(fresh);
+      const fresh = ids.filter((id) => !seen.current!.has(id));
+      if (fresh.length > 0) setArrived(new Set(fresh));
     }
     seen.current = new Set([...(seen.current ?? []), ...ids]);
   }, [events]);

@@ -113,10 +113,12 @@ export function PlayerShell({
       </div>
 
       {metadata ? (
-        <section aria-labelledby={metadataId} className={cx(styles['metadata'], 'pr-haze')}>
+        <section aria-labelledby={metadataId} className={cx(styles['metadata'], 'pr-resin panel')}>
+          <div className={cx(styles['fill'], 'pr-haze')}>
           <Heading id={metadataId} className={cx(styles['title'])}>{metadata.title}</Heading>
           {metadata.subtitle ? <p className={cx(styles['subtitle'])}>{metadata.subtitle}</p> : null}
           {metadata.description ? <p className={cx(styles['description'])}>{metadata.description}</p> : null}
+          </div>
         </section>
       ) : null}
 

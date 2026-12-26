@@ -71,7 +71,7 @@ describe('CrudFormBlock', () => {
     const onSubmit = vi.fn();
     renderWithPrismata(<CrudFormBlock {...props} onSubmit={onSubmit} state="submitting" />);
     expect(screen.getByRole('textbox', { name: 'Project name' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveAttribute('aria-busy', 'true');
     expect(screen.getByRole('button', { name: 'Save' }).closest('form')).toHaveAttribute('aria-busy', 'true');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(onSubmit).not.toHaveBeenCalled();

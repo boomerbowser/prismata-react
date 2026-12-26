@@ -27,7 +27,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { Tour, type TourStep } from '../Tour/Tour.js';
-import { Progress } from '../Progress/Progress.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import { usePresenceMotion } from '../../motion/ListPresence.js';
 import { cx } from '../../styles/cx.js';
@@ -79,10 +79,9 @@ export function OnboardingBlock({
   const pages = (
     <Pages
       step={step}
-      total={steps.length}
+      titles={steps.map((one) => one.title)}
       page={steps[step]?.children}
       pageKey={steps[step]?.id ?? String(step)}
-      formatPosition={formatPosition}
     />
   );
   const tourSteps: TourStep[] = steps.map((one) => ({
@@ -108,20 +107,25 @@ export function OnboardingBlock({
   );
 }
 
-function Pages({ step, total, page, pageKey, formatPosition }: {
+function Pages({ step, titles, page, pageKey }: {
   step: number;
-  total: number;
+  titles: readonly ReactNode[];
   page: ReactNode;
   pageKey: string;
-  formatPosition: (step: number, total: number) => string;
 }): React.JSX.Element {
   return (
     <div className={cx(styles['pages'])}>
       {/* Hidden from assistive technology, because the step's name has just
           said where the reader is. */}
-      <div aria-hidden="true" className={cx(styles['progress'])}>
-        <Progress label={formatPosition(step, total)} hideLabel value={step + 1} min={0} max={total} valueLabel={formatPosition(step, total)} />
-      </div>
+      {/* The position is said by the tour itself. */}
+      <ol aria-hidden="true" className={cx(styles['steps'])}>
+        {titles.map((title, at) => (
+          <li key={at} data-state={at < step ? 'complete' : at === step ? 'current' : undefined} className={cx(styles['step'])}>
+            <span className={cx(at === step ? 'pr-haze' : 'pr-haze raised', styles['disc'])}>{at < step ? <Glyph name="check" size={16} /> : at + 1}</span>
+            <span className={cx(styles['name'])}>{title}</span>
+          </li>
+        ))}
+      </ol>
       <div className={cx(styles['stage'])}>
         <AnimatePresence initial={false}>
           <Page key={pageKey}>{page}</Page>

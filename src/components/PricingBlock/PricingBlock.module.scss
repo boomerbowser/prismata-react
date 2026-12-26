@@ -1,87 +1,33 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/panel';
 
-/* "Haze content fill on the surrounding material": every plan is the same Haze
-   card, worn as `.pr-haze`. The recommended one differs by its words, its
-   weight and its primary action, which are Prismata's emphasis. Its material is
-   the same. */
-.plans {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));  /* prismata-allow-literal: a plan card's narrowest readable width */
-  gap: var(--pr-block-gap, $pr-spacing-md);
-  margin: 0;
-  padding: var(--pr-block-padding, 0);
-  list-style: none;
-}
-
+/* PricingBlock: the plans on Haze fills in one Resin frame, 16 apart (build.js pricingCell).
+ * The recommended one is raised, with an edge in the info ink, and says so in words. */
+.plans { @include panel.frame; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--pr-block-gap, var(--pr-floor-beside)); margin: 0; list-style: none; } /* prismata-allow-literal: the board's plan */
 .item { display: grid; min-inline-size: 0; }
 
-.plan {
-  display: grid;
-  grid-template-rows: auto auto auto 1fr auto;
-  align-content: start;
-  gap: $pr-spacing-sm;
-  padding: var(--pr-space);
-  border-radius: var(--pr-radius);
-}
+.plan { @include panel.fill; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--pr-floor-corner); border: 0; }
+.plan[data-recommended]::before { border: 1.5px solid var(--pr-info-ink); } /* prismata-allow-literal: the board's edge for a signal */
 
-.name {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: $pr-spacing-xs;
-  margin: 0;
-}
+.name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--pr-floor-corner); margin: 0; font-size: var(--pr-text-body-size); line-height: var(--pr-text-body-leading); letter-spacing: normal; font-weight: 700; }
+.recommended { color: var(--pr-info-ink); font-size: var(--pr-text-caption-size); }
+.price { margin: 0; font-size: var(--pr-text-title-size); line-height: var(--pr-text-title-leading); font-weight: 800; }
+.amount { font-size: inherit; font-weight: inherit; }
+.period { font-size: var(--pr-text-body-size); font-weight: 600; }
+.description { margin: 0; color: var(--pr-muted); font-size: var(--pr-text-caption-size); }
 
-.recommended {
-  font-size: var(--pr-text-caption-size);
-  font-weight: 800;
-}
-
-.price { margin: 0; }
-
-.amount {
-  font-size: var(--pr-text-heading-size);
-  font-weight: 800;
-}
-
-.period, .description { color: var(--pr-muted); }
-
-.description { margin: 0; }
-
-.features {
-  display: grid;
-  gap: $pr-spacing-xs;
-  align-content: start;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.feature {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: start;
-  gap: $pr-spacing-xs;
-}
-
+.features { display: grid; gap: var(--pr-floor-corner); align-content: start; flex: 1; margin: 0; padding: 0; list-style: none; font-size: var(--pr-text-caption-size); }
+.feature { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: var(--pr-floor-corner); }
 .feature:not([data-included]) { color: var(--pr-muted); }
-
-.mark {
-  inline-size: $pr-icon-size;
-  block-size: $pr-icon-size;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
+.mark { display: grid; place-items: center; block-size: 1lh; }
 .feature[data-included] .mark { color: var(--pr-primary); }
 
-.action { justify-self: stretch; }
+/* The words are at the text edge and the button at the edge floor, so it is a little wider. */
+.action { margin: var(--pr-floor-corner) calc(var(--pr-floor-edge) - var(--pr-floor-text-edge)) 0; }
+.current { display: grid; place-items: center; min-block-size: 44px; margin: var(--pr-floor-corner) 0 0; font-weight: 700; } /* prismata-allow-literal: the button's height, so the plans stay level */
 
-.current {
-  margin: 0;
-  justify-self: center;
-  font-weight: 800;
+@media (forced-colors: active) {
+  .plan { border: 1px solid CanvasText; }
+  .plan[data-recommended] { border: 2px solid Highlight; }
+  .recommended, .description { color: CanvasText; }
 }

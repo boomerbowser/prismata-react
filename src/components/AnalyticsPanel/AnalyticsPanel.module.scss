@@ -1,28 +1,11 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/panel';
 
-/* "Haze panel on the surrounding material." One fill, on the panel. The chart
-   surface inside it carries no material of its own, because a chart drawn on a
-   pad inside a pad is the two-materials-deep shape. */
-.panel {
-  /* The element wears Prismata's `.pr-haze.inset` (2.7.0): the Haze fill inset by `--pr-haze-inset`, with Prismata's fallbacks. */
-  display: grid;
-  gap: var(--pr-block-gap, $pr-spacing-md);
-  padding: calc(var(--pr-haze-inset) + var(--pr-block-padding, $pr-spacing-lg));
-  border-radius: $pr-shape-content-radius;
-  min-inline-size: 0;
-}
-
-.top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: $pr-spacing-md;
-  flex-wrap: wrap;
-}
-
-.heading { margin: 0; }
-.controls { display: flex; align-items: center; gap: $pr-spacing-xs; }
-
-@media (forced-colors: active) {
-  .panel { border: 1px solid CanvasText; }
-}
+/* AnalyticsPanel: a chart's title and controls over its plot, in one Resin frame (build.js
+ * analyticsCell). The chart inside draws only its plot. */
+.panel { @include panel.frame; display: grid; gap: var(--pr-block-gap, var(--pr-floor-text-line)); min-inline-size: 0; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: var(--pr-floor-corner) var(--pr-floor-gap); flex-wrap: wrap; }
+.heading { @include panel.frame-title; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pr-floor-beside); }
+.waiting { @include panel.fill; border: 0; }
+@media (forced-colors: active) { .panel { border: 1px solid CanvasText; } }

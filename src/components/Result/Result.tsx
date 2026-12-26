@@ -19,6 +19,7 @@
 import { forwardRef, useMemo, type HTMLAttributes, type ReactNode } from 'react';
 import { type FeedbackStatus } from '../../feedback/status.js';
 import { StatusGlyph } from '../../feedback/StatusGlyph.js';
+import { useFramePlace } from '../../surfaces/framePlace.js';
 import { cx } from '../../styles/cx.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { useMotion } from '../../motion/useMotion.js';
@@ -62,16 +63,17 @@ export const Result = forwardRef<HTMLDivElement, ResultProps>(function Result({
   const [scope, play] = useMotion();
   const merged = useMemo(() => mergeRefs(ref, scope as never), [ref, scope]);
 
+  const { isFramed, fill } = useFramePlace('pr-haze raised');
   return (
     <div
       {...props}
       ref={merged as never}
       data-outcome={outcome}
       data-status={status}
-      className={cx('pr-frost', styles['result'], className)}
+      className={cx(isFramed ? 'pr-frost' : styles['bare'], styles['result'], className)}
     >
       {outcome === 'success' ? <Arrival play={play} recipe="success" /> : null}
-      <div className={cx('pr-haze raised', styles['fill'])}>
+      <div className={cx(fill, styles['fill'])}>
         <span aria-hidden="true" className={styles['well']}><StatusGlyph status={status} size={20} /></span>
         <Heading className={styles['title']}>{title}</Heading>
         {children ? <div className={styles['body']}>{children}</div> : null}

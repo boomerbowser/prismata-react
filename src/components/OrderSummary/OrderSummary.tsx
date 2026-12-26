@@ -29,7 +29,7 @@
  */
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { StatusLine } from '../../feedback/StatusLine.js';
-import { CommercePlace } from '../../commerce/place.js';
+import { FramePlace } from '../../surfaces/framePlace.js';
 import { cx } from '../../styles/cx.js';
 import type { FeedbackStatus } from '../../feedback/status.js';
 import styles from './OrderSummary.module.scss';
@@ -91,7 +91,7 @@ export const OrderSummary = forwardRef<HTMLElement, OrderSummaryProps>(
           </StatusLine>
         </header>
 
-        {children ? <CommercePlace.Provider value="frame">{children}</CommercePlace.Provider> : null}
+        {children ? <FramePlace.Provider value="fill">{children}</FramePlace.Provider> : null}
 
         {actions ? <div className={styles['actions']}>{actions}</div> : null}
         </div>

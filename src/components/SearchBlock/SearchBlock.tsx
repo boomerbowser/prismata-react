@@ -39,6 +39,8 @@ import { ArrivingPopover } from '../../overlays/ArrivingPopover.js';
 import { FieldGroupShell } from '../FormField/FieldShell.js';
 import { ListPresence, PresenceItem } from '../../motion/ListPresence.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
+import { Glyph } from '../../icons/Glyph.js';
+import { optionClass } from '../FormField/OptionRow.js';
 import { cx } from '../../styles/cx.js';
 import styles from './SearchBlock.module.scss';
 
@@ -142,15 +144,13 @@ export function SearchBlock({
           className={cx(styles['field'])}
         >
           <Label className={cx(styles['label'])}>{label}</Label>
-          <FieldGroupShell isInvalid={false} className={cx(styles['shell'], 'pr-field-shell block')}>
-            <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true" className={cx(styles['glass'])}>
-              <circle cx="11" cy="11" r="6" /><path d="M20 20l-4.5-4.5" />
-            </svg>
+          <FieldGroupShell isInvalid={false} isBusy={state === 'loading'} className={cx(styles['shell'], 'pr-field-shell block')}>
+            <span className={cx(styles['glass'])}>{state === 'loading' ? <span aria-hidden="true" className="pr-loading-ring" /> : <Glyph name="search" size={16} />}</span>
             <Input className={cx(styles['control'])} {...(placeholder ? { placeholder } : {})} />
             {/* So a pointer can open the list without typing. React Aria keeps it
                 out of the tab order and names it; the field is the stop. */}
             <AriaButton className={cx(styles['trigger'], 'pr-bare')}>
-              <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+              <Glyph name="chevron" size={18} />
             </AriaButton>
           </FieldGroupShell>
           <ArrivingPopover recipe="menu-in" exit="menu-out" className={cx(styles['popover'], 'pr-frost', 'pr-scroll-frost', 'pr-scroll-contain')}>
@@ -165,7 +165,7 @@ export function SearchBlock({
               >
                 {typed ? (
                   suggestions.map((one) => (
-                    <ListBoxItem key={one.id} id={one.id} textValue={one.label} className={cx(styles['option'])}>
+                    <ListBoxItem key={one.id} id={one.id} textValue={one.label} className={(row) => optionClass(styles['option'], row)}>
                       <span>{one.label}</span>
                       {one.description ? <span className={cx(styles['optionDescription'])}>{one.description}</span> : null}
                     </ListBoxItem>
@@ -174,7 +174,7 @@ export function SearchBlock({
                   <ListBoxSection className={cx(styles['section'])}>
                     <Header className={cx(styles['header'])}>Recent searches</Header>
                     {recent.map((one) => (
-                      <ListBoxItem key={one} id={`${RECENT}${one}`} textValue={one} className={cx(styles['option'])}>
+                      <ListBoxItem key={one} id={`${RECENT}${one}`} textValue={one} className={(row) => optionClass(styles['option'], row)}>
                         {one}
                       </ListBoxItem>
                     ))}
@@ -192,7 +192,7 @@ export function SearchBlock({
       {/* Mounted from the first frame, so the first results arrive with `list-in`
           instead of being treated as the list's starting contents. */}
       <ul
-        className={cx(styles['results'])}
+        className={cx((results ?? []).length > 0 ? 'pr-resin panel' : undefined, styles['results'])}
         {...(results ? { 'aria-labelledby': resultsHeadingId } : { hidden: true })}
       >
         <ListPresence>

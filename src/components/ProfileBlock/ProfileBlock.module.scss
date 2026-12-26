@@ -1,60 +1,28 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/panel';
 
-/* "Haze content fill on the surrounding material": the profile is a Haze card,
-   worn as `.pr-haze`, on whatever the page gives it. */
-.profile {
-  display: grid;
-  gap: var(--pr-block-gap, $pr-spacing-md);
-  padding: var(--pr-block-padding, var(--pr-space));
-  border-radius: var(--pr-radius);
-  min-inline-size: 0;
-}
+/* ProfileBlock: who it is on a Haze fill in a Resin frame, with Edit at the end of the row
+ * and pressed in while the editor is open under it (build.js profileCell). */
+.profile { @include panel.frame; min-inline-size: 0; }
+.fill { @include panel.fill; display: grid; gap: var(--pr-block-gap, var(--pr-floor-beside)); border: 0; }
 
-.identity {
-  display: flex;
-  align-items: center;
-  gap: $pr-spacing-md;
-  flex-wrap: wrap;
-}
+.identity { display: flex; align-items: center; gap: var(--pr-floor-gap); flex-wrap: wrap; }
+.who { flex: 1 1 10rem; min-inline-size: 0; } /* prismata-allow-literal: the name's wrap point */
+.name { margin: 0; font-size: var(--pr-text-body-size); line-height: var(--pr-text-body-leading); letter-spacing: normal; font-weight: 700; overflow-wrap: anywhere; }
+.subtitle { margin: 0; color: var(--pr-muted); font-size: var(--pr-text-caption-size); }
 
-.who { flex: 1 1 12rem; min-inline-size: 0; }  /* prismata-allow-literal: the name's wrap point */
-
-.name { margin: 0; overflow-wrap: anywhere; }
-
-.subtitle { margin: 0; color: var(--pr-muted); }
-
-.details { display: grid; gap: $pr-spacing-sm; margin: 0; }
-
-.detail {
-  display: grid;
-  grid-template-columns: minmax(8rem, 1fr) 2fr;  /* prismata-allow-literal: a label column that holds a word */
-  gap: $pr-spacing-sm;
-}
-
-.term { font-weight: 700; }
-
+.details { display: grid; gap: var(--pr-floor-corner); margin: 0; }
+.detail { display: grid; grid-template-columns: minmax(6rem, 1fr) 2fr; gap: var(--pr-floor-gap); } /* prismata-allow-literal: a label column that holds a word */
+.term { color: var(--pr-muted); font-size: var(--pr-text-caption-size); }
 .value { margin: 0; overflow-wrap: anywhere; }
 
-.editor { display: grid; gap: $pr-spacing-md; }
+.editor { display: grid; gap: var(--pr-floor-beside); }
+.fields { display: grid; gap: var(--pr-floor-beside); margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+.row { display: flex; flex-wrap: wrap; gap: var(--pr-floor-beside); }
+.save { min-inline-size: 120px; } /* prismata-allow-literal: the board's Save */
 
-.fields {
-  display: grid;
-  gap: $pr-spacing-md;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-inline-size: 0;
-}
-
-.row {
-  display: flex;
-  justify-content: flex-end;
-  gap: $pr-spacing-xs;
-  flex-wrap: wrap;
-}
-
-.actions { justify-content: flex-start; }
-
-.removes { margin-block-end: $pr-spacing-md; }
+.removes { margin-block-end: var(--pr-floor-text-line); }
 .removes > :first-child { margin-block-start: 0; }
 .removes > :last-child { margin-block-end: 0; }
+
+@media (forced-colors: active) { .fill { border: 1px solid CanvasText; } .subtitle, .term { color: CanvasText; } }

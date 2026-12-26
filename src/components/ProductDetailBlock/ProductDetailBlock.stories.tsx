@@ -4,9 +4,8 @@ import { ProductDetailBlock } from './ProductDetailBlock.js';
 import { DeliveryEstimate } from '../DeliveryEstimate/DeliveryEstimate.js';
 
 const gbp = (amount: number) => ({ amount, currency: 'GBP' });
-const tile = (label: string, colour: string) => (
-  <div style={{ aspectRatio: '1', display: 'grid', placeItems: 'center', background: colour, borderRadius: 'inherit' }}>{label}</div>
-);
+/* A stand-in for a photograph. */
+const tile = (colour: string) => <div style={{ aspectRatio: '1', background: colour, borderRadius: 'inherit' }} />;
 
 const meta = {
   title: 'Blocks/ProductDetailBlock',
@@ -29,8 +28,8 @@ const meta = {
     nameText: 'Enamel mug',
     description: 'A steel mug with a glass enamel coat, fired twice. Holds 350ml.',
     media: [
-      { id: 'front', alt: 'The mug from the front', thumbnail: tile('Front', 'var(--pr-primary-soft)') },
-      { id: 'side', alt: 'The mug from the side', thumbnail: tile('Side', 'var(--pr-surface-alt)') },
+      { id: 'front', alt: 'The mug from the front', thumbnail: tile('var(--pr-primary-soft)') },
+      { id: 'side', alt: 'The mug from the side', thumbnail: tile('var(--pr-surface-alt)') },
     ],
     variantLabel: 'Colour',
     variants: [

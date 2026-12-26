@@ -1,56 +1,17 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/panel';
 
-/* "Haze card on the Plastic foundation." The ground is Prismata's Plastic, worn as
-   `.pr-plastic`; the card on it is Haze, worn as `.pr-haze`. */
-.ground {
-  display: grid;
-  place-items: center;
-  padding: var(--pr-block-padding, var(--pr-space));
-  min-block-size: 100%;
-}
-
-.card {
-  display: grid;
-  gap: $pr-spacing-md;
-  inline-size: 100%;
-  max-inline-size: 26rem;  /* prismata-allow-literal: a single-column form's measure */
-  padding: var(--pr-space);
-  border-radius: var(--pr-radius);
-}
-
+/* AuthBlock: a Haze card in a Resin frame 360 wide, on the page's own Plastic (build.js
+ * authCell). Locked, the card goes quiet and the reason stands under it. */
+.ground { display: grid; align-content: center; justify-items: center; gap: 12px; box-sizing: border-box; padding: var(--pr-block-padding, var(--pr-floor-text-edge)); min-block-size: 100%; } /* prismata-allow-literal: the board's, from the card to its note */
+.card { @include panel.frame; box-sizing: border-box; inline-size: 100%; max-inline-size: 360px; } /* prismata-allow-literal: the board's card */
+.fill { @include panel.fill; display: grid; gap: var(--pr-floor-beside); border: 0; }
 .brand { justify-self: start; }
-
-.heading { margin: 0; }
-
-.notice { margin: 0; }
-
-.failure {
-  margin: 0;
-  padding: $pr-spacing-sm $pr-spacing-md;
-  border: 1px solid var(--pr-danger-ink);
-  border-radius: var(--pr-radius);
-  background: var(--pr-danger-surface);
-  color: var(--pr-danger-ink);
-  font-weight: 700;
-}
-
-.form { display: grid; gap: $pr-spacing-md; }
-
+.heading { margin: 0; font-size: var(--pr-text-title-size); line-height: var(--pr-text-title-leading); letter-spacing: var(--pr-text-title-tracking); font-weight: 800; }
+.notice, .note { margin: 0; color: var(--pr-muted); font-size: var(--pr-text-caption-size); }
+.form { display: grid; gap: var(--pr-floor-beside); }
 /* A fieldset for `disabled`, which holds every field at once; its chrome goes. */
-.fields {
-  display: grid;
-  gap: $pr-spacing-md;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-inline-size: 0;
-}
-
+.fields { display: grid; gap: var(--pr-floor-beside); margin: 0; padding: 0; border: 0; min-inline-size: 0; }
 .submit { justify-self: stretch; }
-
-.alternatives {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: $pr-spacing-xs;
-}
+.alternatives { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--pr-floor-corner); }
+@media (forced-colors: active) { .fill { border: 1px solid CanvasText; } .notice, .note { color: CanvasText; } }

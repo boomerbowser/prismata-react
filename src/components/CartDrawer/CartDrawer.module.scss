@@ -1,26 +1,10 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/panel';
 
-/* "Frost drawer with Haze rows." The Frost is the drawer's own, and each line is
-   a `CartItem`, which carries its own Haze. The block adds only layout, so a line
-   is never two materials deep. */
+/* CartDrawer: a Frost sheet with each line and the summary on raised Haze fills, and the way
+ * on across its foot (build.js cartDrawerCell). */
 .drawer { min-inline-size: 0; }
-
-.body {
-  display: grid;
-  gap: $pr-spacing-md;
-  align-content: start;
-}
-
-.lines {
-  display: grid;
-  gap: $pr-spacing-xs;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
+.body { display: flex; flex-direction: column; gap: var(--pr-floor-beside); min-block-size: 100%; }
+.lines { display: grid; gap: var(--pr-floor-beside); margin: 0; padding: 0; list-style: none; }
 .line { min-inline-size: 0; }
-
-/* The drawer's main action, the full width of the drawer so it is easy to find.
-   A pill, as every action is. */
-.checkout { inline-size: 100%; }
+.checkout { inline-size: 100%; margin-block-start: auto; }

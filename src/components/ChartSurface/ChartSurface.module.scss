@@ -19,7 +19,8 @@
 .framed { box-sizing: border-box; padding: var(--pr-floor-nest); }
 
 .caption { display: flex; flex-direction: column; gap: 2px; }
-.framed > .caption { padding-inline: calc(var(--pr-floor-text-edge) - var(--pr-floor-nest)); }
+/* On another's panel its words keep the panel's own line. */
+.surface:not(.framed) > .caption, .framed > .caption { padding-inline: calc(var(--pr-floor-text-edge) - var(--pr-floor-nest)); }
 
 .title { font-weight: 700; }
 

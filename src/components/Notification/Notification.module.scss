@@ -14,6 +14,27 @@
   &[data-dismissible] { @include feedback.with-control; }
 }
 
+/* In a pane it is one row of a list (build.js feedRows): 64 at least, the time and what can
+   be done at its end, and the mark of an unread one in the end's margin. */
+.notification:not(:global(.pr-frost)) {
+  align-items: center;
+  box-sizing: border-box;
+  min-block-size: 64px; /* prismata-allow-literal: the board's row */
+  padding: 10px var(--pr-floor-text-edge); /* prismata-allow-literal: a 44 control in the middle of the row */
+  border: 0;
+  border-radius: $pr-overlay-tooltip-radius;
+
+  .content { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pr-floor-corner) var(--pr-floor-gap); }
+  .title { flex: 1 1 14ch; }
+  &[data-unread] .title { padding-inline-start: 0; }
+  .body { flex: 1 0 100%; margin: 0; }
+  .time { margin: 0; }
+  .actions { gap: var(--pr-floor-beside); margin: 0; }
+  .actions:empty { display: none; }
+  .mark { inset-inline: auto var(--pr-floor-corner); inset-block-start: calc(50% - 4px); inline-size: 8px; block-size: 8px; } /* prismata-allow-literal: the board's mark in a row */
+  .dismiss { position: static; flex: none; translate: none; }
+}
+
 @include status.status-pairs('.notification');
 
 .content { flex: 1; min-inline-size: 0; }
