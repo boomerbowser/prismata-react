@@ -26,7 +26,7 @@
  * at `storybook-static` served over HTTP.
  */
 import { createRequire } from 'node:module';
-import { chromium, webkit, type Locator } from 'playwright';
+import { chromium, webkit, type Locator, type Page } from 'playwright';
 
 /* Storybook's preview, which the gates drive through its channel to change a story's args. */
 declare global {
@@ -54,10 +54,11 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 /* A page is loaded when its story has drawn, not when the network goes quiet: on a busy
    machine the two are seconds apart, and every short wait below is counted from here. A story
    that never draws is read as it is, and fails the check that opened it. */
+const drawn = (on: Page): Promise<unknown> => on.waitForSelector('#storybook-root > *', { state: 'attached', timeout: 45_000 }).catch(() => {});
 const goto = page.goto.bind(page);
 page.goto = async (url, options) => {
   const response = await goto(url, options);
-  await page.waitForSelector('#storybook-root > *', { state: 'attached', timeout: 45_000 }).catch(() => {});
+  await drawn(page);
   return response;
 };
 
@@ -1280,6 +1281,7 @@ for (const { edge, flush, square } of EDGES) {
     for (const [what, id, selector] of loaders) {
       const sel = selector;
       await own.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });
+      await drawn(own);
       await own.waitForTimeout(150);
       const seen = await own.evaluate((sel) => {
         const element = document.querySelector<HTMLElement>(`#storybook-root ${sel}`)!;
@@ -1348,7 +1350,8 @@ for (const { edge, flush, square } of EDGES) {
       const edges = marks.map(() => ({ top: [] as number[], bottom: [] as number[] }));
       let tallest = 0;
       const start = performance.now();
-      while (performance.now() - start < 7000) {
+      /* Seven seconds, and longer on a machine that has not drawn every mark whole by then. */
+      while (performance.now() - start < 7000 || (performance.now() - start < 40_000 && marks.some((m) => scaleOf(m) < 0.999))) {
         marks.forEach((m, i) => {
           tallest = Math.max(tallest, scaleOf(m));
           const box = m.getBoundingClientRect();
@@ -1516,7 +1519,8 @@ for (const id of ['navigation-rails-and-bars--rail']) {
     const tick = () => {
       const r = pill.getBoundingClientRect();
       samples.push(r.left - strip.getBoundingClientRect().left);
-      if (performance.now() - start < 900) requestAnimationFrame(tick);
+      const past = performance.now() - start;
+      if (past < 900 || (past < 10_000 && pill.dataset.prMotionState === 'running')) requestAnimationFrame(tick);
       else resolve(samples);
     };
     requestAnimationFrame(tick);
@@ -2600,7 +2604,11 @@ const skipped = [];
     const wk = await engine.newPage({ viewport: { width: 1280, height: 900 } });
     await wk.goto(`${ORIGIN}/iframe.html?id=media-video-player--with-settings&viewMode=story`, { waitUntil: 'networkidle' });
     await wk.waitForSelector('#storybook-root video');
-    await wk.waitForFunction(() => (document.querySelector<HTMLVideoElement>('#storybook-root video')?.readyState ?? 0) >= 1, undefined, { timeout: 15000 }).catch(() => {});
+    await wk.waitForFunction(() => {
+      const video = document.querySelector<HTMLVideoElement & { audioTracks?: { length: number } }>('#storybook-root video');
+      /* WebKit lists the tracks a little after it says it has read the clip. */
+      return (video?.readyState ?? 0) >= 1 && (!('audioTracks' in HTMLMediaElement.prototype) || (video?.audioTracks?.length ?? 0) > 0);
+    }, undefined, { timeout: 15000 }).catch(() => {});
     const tracks = () => wk.evaluate(() => {
       /* WebKit's audio tracks, which TypeScript's DOM library does not declare. */
       const video = document.querySelector<HTMLVideoElement & { audioTracks?: Iterable<{ language: string; enabled: boolean }> }>('#storybook-root video')!;
