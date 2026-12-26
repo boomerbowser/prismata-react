@@ -16,8 +16,6 @@ import catalogue from '@prismata/core/catalogue' with { type: 'json' };
 import surfaceRecipes from '@prismata/core/surface-recipes' with { type: 'json' };
 import libraryRegistry from '@prismata/core/libraries' with { type: 'json' };
 import families from './families.json' with { type: 'json' };
-import exportsList from './exports.generated.json' with { type: 'json' };
-import propsGenerated from './props.generated.json' with { type: 'json' };
 
 export interface Entry {
   id: string;
@@ -171,17 +169,6 @@ export const surfaceName = new Map(surfaces.map((s) => [s.id, s.name]));
 export const componentPages = pages.filter((p) => p.section === 'components');
 export const pageFor = (id: string): Page | undefined =>
   pageById.get(id) ?? pageById.get(memberOf.get(id) ?? '');
-
-/* The export a catalogue name refers to, matched against what the library
-   really exports (lib/exports.generated.json, from scripts/extract-props.ts).
-   No match, no import line: a guessed name is worse than none. */
-const norm = (s: string) => s.toLowerCase().replace(/colour/g, 'color').replace(/centre/g, 'center').replace(/[\s-]/g, '');
-const exportByName = new Map((exportsList as string[]).map((e) => [norm(e), e]));
-export const exportFor = (name: string): string | undefined => exportByName.get(norm(name));
-
-export interface PropsMember { name: string; type: string; required: boolean; doc: string; default: string | null }
-export interface PropsEntry { name: string; extends: string | null; file?: string; members?: PropsMember[] }
-export const propsFor = (key: string): PropsEntry[] => (propsGenerated as unknown as Record<string, PropsEntry[]>)[key] ?? [];
 
 /* Components and blocks made of a surface, members included. */
 export const wornBy = (surfaceId: string) =>

@@ -1,7 +1,8 @@
 /* Parts shared by the generated pages: breadcrumbs, surface chips, and inline
  * code in prose read from source comments. Server components. */
 import NextLink from 'next/link';
-import { surfaceName, type PropsEntry } from './site';
+import type { PropsEntry } from './props';
+import { surfaceName } from './site';
 
 /* Source JSDoc uses backticks for code; render them as code. A doc that opens
    with a one-word heading sentence ("Shape.") drops it. */

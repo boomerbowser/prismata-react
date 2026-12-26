@@ -7,7 +7,7 @@
  * the browser caches it; as layout props they were written into every exported
  * page. lib/site.ts has already dropped the catalogue's internal fields.
  *
- *   node scripts/site-index.ts   (after extract-props.ts, whose output site.ts reads) */
+ *   node scripts/site-index.ts */
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
