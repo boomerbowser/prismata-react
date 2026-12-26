@@ -31,6 +31,9 @@ import { MARK_TARGET } from '../../charts/target.js';
 import { cx } from '../../styles/cx.js';
 import styles from './ScatterChart.module.scss';
 
+/** The board's point (build.js scatterCell). */
+const POINT = 10;
+
 export interface ScatterPoint {
   x: number;
   y: number;
@@ -132,7 +135,7 @@ export function ScatterChart({
                     index += 1;
                     const at = index;
                     const size = point.size === undefined
-                      ? chartGeometry.pointMin * 1.5
+                      ? POINT
                       : Math.sqrt(area(point.size));
                     built[at] = {
                       x: inner.x + across(point.x),
@@ -153,7 +156,6 @@ export function ScatterChart({
                         role="graphics-symbol"
                         aria-label={label(point, one.name, xLabel, yLabel, formatX, formatY, formatSize)}
                         className={styles['point']}
-                        data-active={marks.active === at ? '' : undefined}
                         style={{ '--series-colour': seriesColour(s) } as CSSProperties}
                         transform={`translate(${inner.x + across(point.x)},${inner.y + up(point.y)})`}
                       >
@@ -164,7 +166,7 @@ export function ScatterChart({
                           width={MARK_TARGET}
                           height={MARK_TARGET}
                         />
-                        <path className={styles['shape']} d={markerPath(seriesMarker(s), size)} />
+                        <path data-datum="round" className={styles['shape']} d={markerPath(seriesMarker(s), size)} />
                       </g>
                     );
                   })}

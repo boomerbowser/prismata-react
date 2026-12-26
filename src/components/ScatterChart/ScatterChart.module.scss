@@ -11,16 +11,10 @@
 
 .point .shape {
   fill: var(--series-colour);
-  fill-opacity: 0.75;
-  transition: fill-opacity var(--pr-state) var(--pr-ease-settle);
+  fill-opacity: 0.85; /* prismata-allow-literal: the board's (build.js scatterCell) */
 }
 
 .target { fill: transparent; }
-
-.point:focus-visible { outline: none; }
-
-.point[data-active] .shape,
-.point:hover .shape { fill-opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   .point .shape { transition: none; }
@@ -28,5 +22,4 @@
 
 @media (forced-colors: active) {
   .point .shape { fill: CanvasText; fill-opacity: 1; }
-  .point[data-active] .shape { fill: Highlight; }
 }

@@ -69,7 +69,7 @@ export function WaterfallChart({
       {(frame) => {
         const { inner } = frame;
         const band = scaleBand().domain(steps.map((step) => step.name))
-          .range([0, inner.width]).padding(0.25);
+          .range([0, inner.width]).padding(0.38);
         const reach = laid.flatMap((step) => [step.from, step.to]).concat([0]);
         const value = scaleLinear()
           .domain([Math.min(...reach), Math.max(...reach)])
@@ -89,8 +89,8 @@ export function WaterfallChart({
             <g className={styles['connectors']} aria-hidden="true">
               {laid.slice(0, -1).map((step, index) => {
                 const next = laid[index + 1]!;
-                const x1 = inner.x + (band(step.name) ?? 0);
-                const x2 = inner.x + (band(next.name) ?? 0) + band.bandwidth();
+                const x1 = inner.x + (band(step.name) ?? 0) + band.bandwidth();
+                const x2 = inner.x + (band(next.name) ?? 0);
                 const y = inner.y + value(step.to);
                 return (
                   <line
@@ -122,9 +122,9 @@ export function WaterfallChart({
                       : `${step.name}, ${formatDelta(step.delta)}, running total ${format(step.to)}`}
                     className={styles['step']}
                     data-kind={kind}
-                    data-active={marks.active === index ? '' : undefined}
                   >
                     <path
+                      data-datum="4 6"
                       className={styles['fill']}
                       d={height <= 0 ? '' : `M${x},${top + height}V${top + radius}`
                         + `a${radius},${radius} 0 0 1 ${radius},${-radius}h${width - radius * 2}`

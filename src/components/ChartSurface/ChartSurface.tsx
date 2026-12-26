@@ -16,6 +16,10 @@
  * acceptable because the control is in the tab order, immediately after the
  * plot, and named for what it opens.
  *
+ * It is a Resin frame, because a chart answers hover and focus, holding the title and a
+ * Haze plot one nest floor inside it (build.js chartFrame). `framed={false}` leaves the
+ * frame to whatever the chart already sits in.
+ *
  * The surface owns the figure and its caption, the Haze plot fill, the measured
  * box, the axis gutters, the legend and tooltip slots, and the empty and loading
  * states. It does not own scales, axis ticks or marks. Those differ per chart
@@ -26,16 +30,20 @@
  * hundred stops.
  */
 import { useId, type HTMLAttributes, type ReactNode } from 'react';
+import { ChartLegendPlace } from '../ChartLegend/ChartLegend.js';
+import { SkeletonBox } from '../Skeleton/Skeleton.js';
+import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import { cx } from '../../styles/cx.js';
 import { useChartFrame } from '../../charts/useChartFrame.js';
+import { useDatumState } from '../../charts/useDatumState.js';
 import type { ChartFrame, ChartInsets, ChartTableData } from '../../charts/types.js';
 import styles from './ChartSurface.module.scss';
 
-/* Gutters for the axis labels. This is a default and not a token because it
-   depends on the caller's own tick text. A chart of four-digit currency needs a
-   wider left gutter than one of percentages, and only the caller knows which it
-   has. */
-const INSETS: ChartInsets = { top: 8, right: 8, bottom: 28, left: 44 };
+/* The board's insets, from the plot's own edges (build.js chartFrame, chartGrid): 16 above
+   and below and 24 at the sides, with 40 more for the value labels at the start and 26 for
+   the category labels under the marks. A default and not a token, because it depends on the
+   caller's own tick text: four-digit currency needs a wider start than percentages. */
+const INSETS: ChartInsets = { top: 22, right: 24, bottom: 42, left: 64 };
 
 export interface ChartSurfaceProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   /** What the chart is of. Becomes the figure's caption and its accessible name. */
@@ -66,8 +74,11 @@ export interface ChartSurfaceProps extends Omit<HTMLAttributes<HTMLElement>, 'ch
   loading?: boolean;
   /** Nothing to draw, and nothing coming. */
   empty?: boolean;
-  /** What the empty state says. */
+  /** What the empty state says, and what to do about it. */
   emptyLabel?: ReactNode;
+  emptyHint?: ReactNode;
+  /** Draw the Resin frame. Off for a chart inside a surface that already is one. */
+  framed?: boolean;
   /** What the control says. */
   tableLabel?: string;
   hideTableLabel?: string;
@@ -77,13 +88,14 @@ export interface ChartSurfaceProps extends Omit<HTMLAttributes<HTMLElement>, 'ch
 
 export function ChartSurface({
   label, description, table, height = 260, insets, legend, tooltip,
-  loading = false, empty = false, emptyLabel = 'No data to show',
+  loading = false, empty = false, emptyLabel = 'No data for this range', emptyHint = 'Pick another period', framed = true,
   tableLabel = 'Show as table', hideTableLabel = 'Hide table',
   className, children, ...props
 }: ChartSurfaceProps): ReactNode {
   const id = useId();
   const gutters: ChartInsets = { ...INSETS, ...insets };
   const [ref, frame] = useChartFrame(height, gutters);
+  const datum = useDatumState();
   const state = loading ? 'loading' : empty ? 'empty' : 'at-rest';
 
   return (
@@ -91,16 +103,16 @@ export function ChartSurface({
       {...props}
       aria-labelledby={`${id}-caption`}
       data-state={state}
-      className={cx(styles['surface'], className)}
+      className={cx(framed ? 'pr-resin panel' : undefined, styles['surface'], framed ? styles['framed'] : undefined, className)}
     >
       <figcaption className={styles['caption']} id={`${id}-caption`}>
         <span className={styles['title']}>{label}</span>
         {description ? <span className={styles['description']}>{description}</span> : null}
       </figcaption>
 
-      {legend ? <div className={styles['legend']}>{legend}</div> : null}
+      {legend ? <ChartLegendPlace.Provider value="chart"><div className={styles['legend']}>{legend}</div></ChartLegendPlace.Provider> : null}
 
-      <div className={cx('pr-haze inset', styles['plot'])} ref={ref}>
+      <div className={cx('pr-haze', styles['plot'])} ref={ref} {...datum.plotProps}>
         {/* `group`, not `img`. `img` is a leaf, so everything inside it,
             including the marks a keyboard moves between, stops being reachable.
             `group` takes the chart's name and lets its children keep theirs, so
@@ -117,11 +129,25 @@ export function ChartSurface({
         >
           {empty || loading ? null : children?.(frame)}
         </svg>
-        {empty ? <p className={styles['empty']}>{emptyLabel}</p> : null}
-        {/* Static text, with no animation. Prismata's rule is that nothing moves
-            at rest, and a chart waiting for data is at rest. The plot is held at
-            its size so the page does not jump when the numbers arrive. */}
-        {loading ? <p className={styles['empty']}>{'Loading'}</p> : null}
+        <span ref={datum.layer} aria-hidden="true" className={styles['datum']} />
+        {empty ? (
+          <div className={styles['empty']}>
+            <p className={styles['emptyTitle']}>{emptyLabel}</p>
+            {emptyHint ? <p className={styles['emptyHint']}>{emptyHint}</p> : null}
+          </div>
+        ) : null}
+        {/* Three bones where the marks will stand (build.js chartSurfaceCell). The plot is
+            held at its size, so the page does not jump when the numbers arrive. */}
+        {loading ? (
+          <>
+            <VisuallyHidden role="status">Loading</VisuallyHidden>
+            <div aria-hidden="true" className={cx('pr-skeleton', styles['bones'])}>
+              {[0.5, 0.8, 0.35].map((share, at) => (
+                <SkeletonBox key={share} className={cx('pr-skeleton-item', styles['bone'])} style={{ blockSize: `${share * 100}%`, '--pr-shape-left': `${at * 72}px` } as React.CSSProperties} />
+              ))}
+            </div>
+          </>
+        ) : null}
         {empty || loading ? null : typeof tooltip === 'function' ? tooltip(frame) : tooltip}
       </div>
 

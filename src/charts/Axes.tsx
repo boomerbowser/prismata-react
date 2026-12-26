@@ -18,11 +18,10 @@ import type { ReactNode } from 'react';
 import type { ChartFrame } from './types.js';
 import styles from './Axes.module.scss';
 
-/* How far a tick's label sits from the plot. Not tokens: they are a consequence
-   of the caption type size, which is why they are here beside the text that uses
-   them rather than in Prismata, and they move together or not at all. */
-const VALUE_LABEL_GAP = 8;
-const CATEGORY_LABEL_BASELINE = 18;
+/* The value labels start at the plot's own inset and the category labels stand 8 under the
+   lowest rule (build.js chartGrid, xLabels). */
+const VALUE_LABEL_START = 24;
+const CATEGORY_LABEL_BASELINE = 22;
 
 export interface AxisTick {
   /** Where it sits, in pixels within the plot. */
@@ -38,14 +37,27 @@ export interface AxesProps {
   category?: readonly AxisTick[];
   /** Draw the horizontal rules behind the marks. */
   grid?: boolean;
-  /** Every nth category label, when they would otherwise collide. */
+  /** Every nth category label. Left out, as many are drawn as fit without touching. */
   categoryEvery?: number;
 }
 
+/* A caption's letters are about this wide. Measuring each would take a layout pass for a
+   question whose answer is a whole number. */
+const LETTER = 7;
+
+/** How many labels to step over so that the widest never reaches the next one. */
+function fitting(ticks: readonly AxisTick[]): number {
+  if (ticks.length < 2) return 1;
+  const step = Math.abs(ticks[1]!.offset - ticks[0]!.offset);
+  const widest = Math.max(...ticks.map((tick) => tick.label.length)) * LETTER + 8;
+  return step > 0 ? Math.max(1, Math.ceil(widest / step)) : 1;
+}
+
 export function Axes({
-  frame, value = [], category = [], grid = true, categoryEvery = 1,
+  frame, value = [], category = [], grid = true, categoryEvery,
 }: AxesProps): ReactNode {
   const { inner } = frame;
+  const every = Math.max(categoryEvery ?? 1, fitting(category));
   return (
     <g aria-hidden="true" className={styles['axes']}>
       {grid ? value.map((tick) => (
@@ -75,16 +87,16 @@ export function Axes({
         <text
           key={`value-${tick.offset}`}
           className={styles['tick']}
-          x={inner.x - VALUE_LABEL_GAP}
+          x={VALUE_LABEL_START}
           y={inner.y + tick.offset}
-          textAnchor="end"
+          textAnchor="start"
           dominantBaseline="middle"
         >
           {tick.label}
         </text>
       ))}
 
-      {category.map((tick, index) => (index % categoryEvery === 0 ? (
+      {category.map((tick, index) => (index % every === 0 ? (
         <text
           key={`category-${tick.label}-${tick.offset}`}
           className={styles['tick']}

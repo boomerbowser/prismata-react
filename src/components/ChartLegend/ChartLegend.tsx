@@ -17,12 +17,15 @@
  * same two things in both places, and not a colour in one and a pattern in the
  * other.
  */
-import { useId, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
+import { createContext, useContext, useId, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import { markerPath, seriesColour, seriesDash, seriesMarker } from '../../charts/channel.js';
 import { chartGeometry } from '../../theme/chartGeometry.js';
 import { cx } from '../../styles/cx.js';
 import { useChangeMotion, entered } from '../../motion/useChangeMotion.js';
 import styles from './ChartLegend.module.scss';
+
+/** Whether the legend sits in a chart, whose own frame holds it, or stands alone. */
+export const ChartLegendPlace = createContext<'alone' | 'chart'>('alone');
 
 export type LegendMark = 'swatch' | 'line' | 'point';
 
@@ -49,6 +52,7 @@ export function ChartLegend({
   entries, mark = 'swatch', onToggle, announce, className, ...props
 }: ChartLegendProps): ReactNode {
   const id = useId();
+  const alone = useContext(ChartLegendPlace) === 'alone';
   const said = announce ?? ((name, shown) => `${name} ${shown ? 'shown' : 'hidden'}`);
   /* Holds what the reader last did, not the current data. A state derived from
      the entries would be announced on every render the chart made for any
@@ -56,7 +60,7 @@ export function ChartLegend({
   const [spoken, setSpoken] = useState<string | null>(null);
 
   return (
-    <div {...props} className={cx(styles['legend'], className)}>
+    <div {...props} className={cx(alone ? 'pr-resin panel' : undefined, styles['legend'], alone ? styles['alone'] : undefined, className)}>
       <ul className={styles['list']}>
         {entries.map((entry) => {
           const shown = entry.shown ?? true;
@@ -79,10 +83,10 @@ export function ChartLegend({
                     setSpoken(said(entry.name, !shown));
                   }}
                 >
-                  {content}
+                  <span className={cx('pr-haze', styles['entry'])}>{content}</span>
                 </Toggle>
               ) : (
-                <span className={cx('pr-haze inset', styles['entry'])}>{content}</span>
+                <span className={cx('pr-haze', styles['entry'])}>{content}</span>
               )}
             </li>
           );
@@ -124,7 +128,7 @@ function Swatch({ mark, index }: { mark: LegendMark; index: number }): ReactNode
   }
   return (
     <svg aria-hidden="true" className={styles['swatch']} viewBox="0 0 16 16" style={style}>
-      <rect className={styles['swatchFill']} x={2} y={2} width={12} height={12} rx={3} />
+      <circle className={styles['swatchFill']} cx={8} cy={8} r={4} />
     </svg>
   );
 }

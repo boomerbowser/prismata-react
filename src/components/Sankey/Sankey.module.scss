@@ -15,16 +15,18 @@
 .flow {
   fill: none;
   stroke: var(--series-colour);
-  stroke-opacity: var(--pr-chart-link-opacity);
-  transition: stroke-opacity var(--pr-state) var(--pr-ease-settle);
+  stroke-opacity: 0.35; /* prismata-allow-literal: the board's (build.js sankeyCell); core's chart.linkOpacity is 0.45 */
 }
 
-.link:focus-visible { outline: none; }
+.node { fill: var(--series-colour); }
+.node[data-end] { fill: var(--pr-chart-axis); }
 
-.link:hover .flow,
-.link[data-active] .flow { stroke-opacity: 1; }
-
-.node { fill: var(--pr-text); }
+.endLabel {
+  fill: var(--pr-text);
+  font-size: var(--pr-text-caption-size);
+  font-family: var(--pr-font);
+  font-weight: 600;
+}
 
 .nodeLabel {
   @include chart.chart-label;
@@ -40,7 +42,8 @@
    crossing is two edges over one another rather than a solid mass. */
 @media (forced-colors: active) {
   .flow { stroke: CanvasText; stroke-opacity: 0.4; }
-  .link[data-active] .flow { stroke: Highlight; stroke-opacity: 1; }
-  .node { fill: CanvasText; }
+  .node,
+  .node[data-end],
+  .endLabel { fill: CanvasText; }
   .nodeLabel { fill: CanvasText; stroke: Canvas; }
 }

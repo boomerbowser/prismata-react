@@ -550,7 +550,7 @@ for (const [id, selector, what] of DISABLED) {
  * halo is drawn on top of the glyphs instead, which looks like a bolder label
  * and cannot be read. */
 {
-  await open('charts-pie-chart--default', '#storybook-root text');
+  await open('charts-treemap--default', '#storybook-root text');
   const label = await page.evaluate(() => {
     const text = document.querySelector(
       '#storybook-root svg[role="group"] [role="graphics-symbol"] text',

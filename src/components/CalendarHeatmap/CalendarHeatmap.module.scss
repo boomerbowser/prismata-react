@@ -25,14 +25,6 @@
   font-family: var(--pr-font);
 }
 
-.day:focus-visible { outline: none; }
-
-.day:hover .fill,
-.day[data-active] .fill {
-  stroke: var(--pr-text);
-  stroke-width: var(--pr-chart-stroke);
-}
-
 /* As the heatmap: with one colour left, the intensity becomes the size of the
    mark rather than its paint. */
 @media (forced-colors: active) {
@@ -46,6 +38,5 @@
   }
   .day[data-empty] .fill { fill: none; scale: 1; }
   .day[data-missing] .fill { stroke-dasharray: 2 2; }
-  .day[data-active] .fill { fill: Highlight; }
   .axisLabel { fill: CanvasText; }
 }

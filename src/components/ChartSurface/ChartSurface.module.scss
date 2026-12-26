@@ -1,36 +1,27 @@
 @use '../../styles/tokens' as *;
 @use '../../charts/svg' as chart;
 
-/* ChartSurface. "Haze plot fill on the surrounding material", and the plot area
- * keeps the content radius.
+/* ChartSurface: a Resin frame around a title and a Haze plot (build.js chartFrame).
  *
- * The fill goes on the plot box and not on the figure. The figure also holds a
- * caption, a legend and a disclosure, which are text on whatever the chart sits
- * on. Haze is the reading ground for the marks. On the whole figure it would put
- * a second pad behind a caption that usually already has one from its card.
- *
- * Nothing here feathers a mark. The Haze layer is a pseudo-element behind the
- * plot and the SVG above it is crisp, the same split between fill and content
- * that every other surface in this library makes.
+ * The title starts at the text floor, the plot lies one nest floor inside the frame, and
+ * every measure inside the plot is the chart's own. Nothing here feathers a mark: the Haze
+ * is a pseudo-element behind the plot and the SVG above it is crisp.
  */
 
 .surface {
   display: flex;
   flex-direction: column;
-  gap: $pr-spacing-xs;
+  gap: var(--pr-floor-text-line);
   margin: 0;
+  min-inline-size: 0;
   color: var(--pr-text);
 }
+.framed { box-sizing: border-box; padding: var(--pr-floor-nest); }
 
-.caption {
-  display: flex;
-  flex-direction: column;
-  gap: $pr-spacing-2xs;
-}
+.caption { display: flex; flex-direction: column; gap: 2px; }
+.framed > .caption { padding-inline: calc(var(--pr-floor-text-edge) - var(--pr-floor-nest)); }
 
-.title {
-  font-weight: 650;
-}
+.title { font-weight: 700; }
 
 .description {
   font-size: var(--pr-text-caption-size);
@@ -38,15 +29,34 @@
   color: var(--pr-muted);
 }
 
-.legend {
-  display: flex;
-}
+.legend { display: flex; }
 
 .plot {
   position: relative;
   inline-size: 100%;
-  border-radius: var(--pr-radius);
-  /* The element wears Prismata's `.pr-haze.inset` (2.7.0): the Haze fill inset by `--pr-haze-inset`, with Prismata's fallbacks. */
+  border: 0;
+  border-radius: $pr-overlay-tooltip-radius; /* the frame's radius less the nest floor */
+}
+
+/* The hovered or focused datum (useDatumState). It bends like any control: the hover
+   face arrives with the pointer, and the ring is the one every control takes. */
+.datum {
+  position: absolute;
+  inset: 0 auto auto 0;
+  inline-size: var(--datum-width);
+  block-size: var(--datum-height);
+  translate: var(--datum-x) var(--datum-y);
+  border-radius: var(--datum-corner);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity calc(var(--pr-motion-enabled) * #{$pr-motion-duration-state} / var(--pr-motion-speed)) #{$pr-motion-easing-settle};
+}
+.datum[data-state] { opacity: 1; }
+.datum[data-state='hover'] { background-image: var(--pr-button-hover-face); box-shadow: var(--pr-button-hover-face-shadow); }
+.datum[data-state='focus'] {
+  outline: $pr-focus-core-width solid var(--pr-focus-core);
+  outline-offset: 0;
+  box-shadow: var(--pr-focus-ring);
 }
 
 .canvas {
@@ -59,33 +69,38 @@
   overflow: visible;
 }
 
-/* A mark takes the focus ring the rest of the system uses. Every engine this
-   library gates against honours `outline` on an SVG element. The feathered halo
-   is a shadow, and SVG shadows are filters, so this is the crisp core alone at
-   Prismata's offset and width, which is the part of the recipe that carries the
-   meaning.
-
-   `prismata.css` also carries `[tabindex]:focus-visible`, so a document that
-   loads it gives a mark a ring without this rule. Keep the rule anyway. A
-   consumer who loads only this library's stylesheet is the case D-1 is about,
-   and `verify:behaviour` cannot see that consumer: removing this rule leaves its
-   focus-ring check green, as measured. */
-.canvas :focus-visible {
-  outline: $pr-focus-core-width solid var(--pr-primary);
+/* The layer draws the ring. Where it has not landed on a mark (no script yet, no layout),
+   the mark draws its own: a focused mark is never left with nothing. */
+.canvas :focus-visible { outline: none; }
+.plot:not(:has(> .datum[data-state='focus'])) .canvas :focus-visible {
+  outline: $pr-focus-core-width solid var(--pr-focus-core);
   outline-offset: $pr-focus-core-offset;
-  border-radius: $pr-focus-core-offset;
 }
 
 .empty {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0;
-  color: var(--pr-muted);
-  font-size: var(--pr-text-caption-size);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  padding-inline: var(--pr-floor-text-edge);
+  text-align: center;
 }
+.emptyTitle { margin: 0; font-weight: 700; }
+.emptyHint { margin: 0; color: var(--pr-muted); font-size: var(--pr-text-caption-size); }
+
+.bones {
+  position: absolute;
+  inset: 22px 24px 42px 72px; /* prismata-allow-literal: where the board stands its bones, inside the plot's insets */
+  display: flex;
+  align-items: flex-end;
+  gap: 32px; /* prismata-allow-literal: the board's step of 72, less a bone's 40 */
+  overflow: hidden;
+}
+.bone { flex: 0 1 40px; border-radius: 8px; } /* prismata-allow-literal: the board's bone */
+
+.framed > .disclosure { padding-inline: calc(var(--pr-floor-text-edge) - var(--pr-floor-nest) - #{$pr-spacing-xs}); }
 
 .disclosure {
   font-size: var(--pr-text-caption-size);
@@ -154,5 +169,6 @@
     border: 1px solid CanvasText;
     &::before { display: none; }
   }
-  .canvas :focus-visible { outline-color: Highlight; }
+  .datum { background: none; }
+  .datum[data-state] { outline: 2px solid Highlight; box-shadow: none; }
 }

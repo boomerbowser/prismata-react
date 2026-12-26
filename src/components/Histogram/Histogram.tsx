@@ -98,14 +98,12 @@ export function Histogram({
                     role="graphics-symbol"
                     aria-label={`${formatBin(bin.from, bin.to)}, ${format(bin.count)}`}
                     className={styles['bin']}
-                    data-active={marks.active === index ? '' : undefined}
                     style={{ '--series-colour': seriesColour(0) } as CSSProperties}
                   >
                     <path
+                      data-datum="3 6"
                       className={styles['fill']}
-                      d={height <= 0 ? '' : `M${x},${inner.y + inner.height}V${inner.y + top + radius}`
-                        + `a${radius},${radius} 0 0 1 ${radius},${-radius}h${width - radius * 2}`
-                        + `a${radius},${radius} 0 0 1 ${radius},${radius}V${inner.y + inner.height}Z`}
+                      d={height <= 0 ? '' : binPath(x, inner.y + top, width, height, index === 0 ? radius : 0, index === binned.length - 1 ? radius : 0)}
                     />
                   </g>
                 );
@@ -116,6 +114,13 @@ export function Histogram({
       }}
     </ChartSurface>
   );
+}
+
+/* Only the outer corners of the whole shape are rounded: bins meet, and a rounded corner
+   between two of them would be a notch in one distribution. */
+function binPath(x: number, y: number, width: number, height: number, start: number, end: number): string {
+  return `M${x},${y + height}V${y + start}a${start},${start} 0 0 1 ${start},${-start}`
+    + `H${x + width - end}a${end},${end} 0 0 1 ${end},${end}V${y + height}Z`;
 }
 
 /** Equal-width bins over the range, with the last one closed at the top so the

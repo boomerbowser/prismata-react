@@ -10,16 +10,15 @@
 
 .candle .wick {
   stroke: var(--pr-text);
-  stroke-width: 1px;
+  stroke-width: 1.5px; /* prismata-allow-literal: the board's wick */
 }
 
 .candle .body {
-  stroke-width: var(--pr-chart-hairline);
-  transition: opacity var(--pr-state) var(--pr-ease-settle);
+  stroke-width: 1.5px; /* prismata-allow-literal: as the wick */
 }
 
 .candle[data-direction='rose'] .body {
-  fill: var(--pr-canvas);
+  fill: var(--pr-surface);
   stroke: var(--pr-success-ink);
 }
 
@@ -31,11 +30,6 @@
 }
 
 .candle[data-direction='fell'] .wick { stroke: var(--pr-danger-ink); }
-
-.candle:focus-visible { outline: none; }
-
-.chart :global(svg) > g:hover .candle:not(:hover) .body,
-.chart :global(svg) > g:focus-within .candle:not([data-active]) .body { opacity: 0.55; }
 
 @media (prefers-reduced-motion: reduce) {
   .candle .body { transition: none; }
@@ -49,7 +43,4 @@
   .candle[data-direction='fell'] .wick { stroke: CanvasText; }
   .candle[data-direction='rose'] .body { fill: Canvas; stroke: CanvasText; }
   .candle[data-direction='fell'] .body { fill: CanvasText; stroke: CanvasText; }
-  .candle[data-active] .body { fill: Highlight; stroke: Highlight; }
-  .chart :global(svg) > g:hover .candle:not(:hover) .body,
-  .chart :global(svg) > g:focus-within .candle:not([data-active]) .body { opacity: 1; }
 }

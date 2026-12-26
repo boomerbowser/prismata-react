@@ -19,7 +19,7 @@
  * irregular grid.
  */
 import { useMemo, type CSSProperties, type ReactNode } from 'react';
-import { geoMercator, geoNaturalEarth1, geoPath, type GeoProjection } from 'd3-geo';
+import { geoMercator, geoNaturalEarth1, geoArea, geoPath, type GeoProjection } from 'd3-geo';
 import { ChartSurface, type ChartSurfaceProps } from '../ChartSurface/ChartSurface.js';
 import { useMarkNavigation } from '../../charts/useMarkNavigation.js';
 import { intensityFill, intensityStep, INTENSITY_STEPS } from '../../charts/intensity.js';
@@ -47,6 +47,8 @@ export interface GeoMapProps extends Omit<ChartSurfaceProps, 'children' | 'table
   nameOf?: (feature: GeoFeature) => string;
   projection?: GeoProjectionName;
   domain?: [number, number];
+  /** What the pale end of the scale is called. */
+  lowLabel?: string;
   format?: (value: number) => string;
   table?: ChartSurfaceProps['table'];
 }
@@ -56,11 +58,23 @@ const PROJECTIONS: Record<GeoProjectionName, () => GeoProjection> = {
   naturalEarth: geoNaturalEarth1,
 };
 
+/* GeoJSON winds a shape's outer ring one way (RFC 7946) and D3 reads it the other, so an
+   ordinary file draws every region as the whole world less that region. A region is never
+   more than half the globe: one that claims to be is turned round. */
+function wound(feature: GeoFeature): GeoFeature {
+  if (geoArea(feature as never) <= 2 * Math.PI) return feature;
+  const turn = (rings: number[][][]): number[][][] => rings.map((ring) => [...ring].reverse());
+  const shape = feature.geometry as { type: string; coordinates: unknown };
+  const coordinates = shape.type === 'Polygon' ? turn(shape.coordinates as number[][][])
+    : shape.type === 'MultiPolygon' ? (shape.coordinates as number[][][][]).map(turn) : shape.coordinates;
+  return { ...feature, geometry: { ...shape, coordinates } };
+}
+
 export function GeoMap({
   features, values,
   keyOf = (feature) => String(feature.id ?? ''),
   nameOf = (feature) => String(feature.properties?.['name'] ?? feature.id ?? ''),
-  projection = 'naturalEarth', domain, format = (value) => String(value),
+  projection = 'naturalEarth', lowLabel = 'Low', domain, format = (value) => String(value),
   table, className, height = 320, ...surface
 }: GeoMapProps): ReactNode {
   const marks = useMarkNavigation(features.length);
@@ -78,7 +92,7 @@ export function GeoMap({
     <ChartSurface
       {...surface}
       height={height}
-      insets={{ top: 8, right: 8, bottom: 8, left: 8 }}
+      insets={{ top: 16, right: 24, bottom: 44, left: 24 }}
       table={table ?? {
         columns: ['Region', 'Value'],
         rows: ordered.map((feature) => {
@@ -91,15 +105,16 @@ export function GeoMap({
     >
       {(frame) => {
         const { inner } = frame;
+        const drawn = ordered.map(wound);
         const project = PROJECTIONS[projection]().fitSize(
           [Math.max(1, inner.width), Math.max(1, inner.height)],
-          { type: 'FeatureCollection', features: features as never[] } as never,
+          { type: 'FeatureCollection', features: drawn as never[] } as never,
         );
         const path = geoPath(project);
 
         return (
           <g transform={`translate(${inner.x},${inner.y})`} {...marks.containerProps}>
-            {ordered.map((feature, index) => {
+            {drawn.map((feature, index) => {
               const value = values[keyOf(feature)];
               const missing = value === undefined;
               const step = missing ? 0 : intensityStep(value, low, high);
@@ -110,7 +125,6 @@ export function GeoMap({
                   role="graphics-symbol"
                   aria-label={`${nameOf(feature)}, ${value === undefined ? 'no value' : format(value)}`}
                   className={styles['region']}
-                  data-active={marks.active === index ? '' : undefined}
                   data-empty={step === 0 ? '' : undefined}
                   data-missing={missing ? '' : undefined}
                   style={{
@@ -122,6 +136,13 @@ export function GeoMap({
                 </g>
               );
             })}
+            {/* The scale the regions are read against, low to high (build.js geoCell). */}
+            <g aria-hidden="true" transform={`translate(${inner.width - 48},${inner.height + 16})`}>
+              <text className={styles['scale']} x={-8} y={4} textAnchor="end" dominantBaseline="middle">{lowLabel}</text>
+              {Array.from({ length: INTENSITY_STEPS }, (_, step) => (
+                <rect key={step} className={styles['step']} style={{ '--cell-fill': intensityFill(step + 1) } as CSSProperties} x={step * (48 / INTENSITY_STEPS)} y={0} width={48 / INTENSITY_STEPS} height={8} />
+              ))}
+            </g>
           </g>
         );
       }}

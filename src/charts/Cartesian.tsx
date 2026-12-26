@@ -10,10 +10,12 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { line as d3line, area as d3area, curveLinear, curveMonotoneX } from 'd3-shape';
 import { markerPath, seriesColour, seriesDash, seriesMarker } from './channel.js';
-import { chartGeometry } from '../theme/chartGeometry.js';
 import type { MarkProps } from './useMarkNavigation.js';
 import { MARK_TARGET } from '../charts/target.js';
 import styles from './Cartesian.module.scss';
+
+/** The board's point, with a 2px collar of the surface round it (build.js lineCell). */
+const POINT = 8;
 
 export type ChartCurve = 'linear' | 'smooth';
 
@@ -85,7 +87,6 @@ export interface PointMarksProps {
   categories: readonly string[];
   /** Index of the first mark, so the whole chart numbers its marks once. */
   offset: number;
-  active: number;
   markProps: (index: number) => MarkProps;
   /** Drawn point diameter. Defaults to the smallest on Prismata's point scale. */
   size?: number;
@@ -95,8 +96,8 @@ export interface PointMarksProps {
 }
 
 export function PointMarks({
-  points, seriesIndex, seriesName, categories, offset, active, markProps,
-  size = chartGeometry.pointMin * 1.5, visible = true,
+  points, seriesIndex, seriesName, categories, offset, markProps,
+  size = POINT, visible = true,
 }: PointMarksProps): ReactNode {
   const marker = seriesMarker(seriesIndex);
   return (
@@ -111,7 +112,6 @@ export function PointMarks({
             role="graphics-symbol"
             aria-label={`${categories[index] ?? index}, ${seriesName}, ${point.label}`}
             className={styles['point']}
-            data-active={active === at ? '' : undefined}
             style={{ '--series-colour': seriesColour(seriesIndex) } as CSSProperties}
             transform={`translate(${point.x},${point.y})`}
           >
@@ -126,7 +126,7 @@ export function PointMarks({
               width={MARK_TARGET}
               height={MARK_TARGET}
             />
-            {visible ? <path className={styles['shape']} d={markerPath(marker, size)} /> : null}
+            <path data-datum="round" className={visible ? styles['shape'] : styles['unseen']} d={markerPath(marker, size)} />
           </g>
         );
       })}
