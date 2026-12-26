@@ -127,7 +127,8 @@ export function FilterGroup({ label, isLoading = false, children, className, ...
     <div {...props} role="group" aria-labelledby={id} {...(isLoading ? { 'aria-busy': true } : {})} className={cx('pr-haze raised', styles['group'], className)}>
       <p className={styles['groupTitle']}>
         <span id={id}>{label}</span>
-        {isLoading ? <span className="pr-loading-ring" aria-hidden="true" /> : null}
+        {/* Core turns a ring whose own parent is busy. */}
+        {isLoading ? <span className={styles['ring']} aria-busy="true" aria-hidden="true"><span className="pr-loading-ring" /></span> : null}
       </p>
       <div className={styles['options']}>{children}</div>
     </div>
