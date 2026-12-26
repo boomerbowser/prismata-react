@@ -30,3 +30,13 @@
   border-radius: $pr-overlay-tooltip-radius;
   color: var(--pr-text);
 }
+
+/* A title standing on the frame itself, its words in line with the words in the fills. */
+@mixin frame-title {
+  margin: 0;
+  padding-inline: calc(var(--pr-floor-text-edge) - var(--pr-floor-nest));
+  font-size: var(--pr-text-body-size);
+  line-height: var(--pr-text-body-leading);
+  letter-spacing: normal;
+  font-weight: 700;
+}
