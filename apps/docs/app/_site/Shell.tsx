@@ -6,7 +6,7 @@
  * that carries the section tabs, a section nav at core's sidebar width,
  * content at core's reading width, and a rail that holds "On this page" and
  * swaps to the environment sidebar when that opens. */
-import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import NextLink from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -15,7 +15,10 @@ import {
 import { Icon } from './Icon';
 import { EnvSidebar, useEnvPanel } from './EnvPanel';
 import { changedAxes, useSiteEnv } from './env';
+import navigation from '../../lib/nav.generated.json';
 import type { NavGroup, NavModel, SearchEntry, SectionId } from '../../lib/site';
+
+const NAV: NavModel = navigation;
 
 export const SECTIONS: { id: SectionId; label: string; to: string; match: string[] }[] = [
   { id: 'start', label: 'Get started', to: '/getting-started', match: ['/getting-started'] },
@@ -175,17 +178,27 @@ function useIsDark(mode: string) {
   return mode === 'dark' || (mode === 'system' && systemDark);
 }
 
-export function Shell({ children, nav, search, version, componentPages }: {
-  children: ReactNode; nav: NavModel; search: SearchEntry[]; version: string; componentPages: number;
-}) {
+/* The search index is its own chunk, fetched when the reader reaches for
+   search rather than with every page. */
+function useSearchIndex() {
+  const [entries, setEntries] = useState<SearchEntry[] | null>(null);
+  const load = useCallback(() => {
+    import('../../lib/search.generated.json').then((m) => setEntries(m.default), () => { /* offline: the next try loads it */ });
+  }, []);
+  return { entries, load };
+}
+
+export function Shell({ children, version, componentPages }: { children: ReactNode; version: string; componentPages: number }) {
   const path = usePath();
   const router = useRouter();
   const section = sectionOf(path);
-  const groups = section ? nav[section] ?? [] : [];
+  const groups = section ? NAV[section] ?? [] : [];
   const hasNav = groups.length > 0;
   const wide = WIDE(path);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const { entries: searchEntries, load: loadSearch } = useSearchIndex();
+  const openSearch = useCallback(() => { loadSearch(); setSearchOpen(true); }, [loadSearch]);
   const { open: envOpen, setOpen: setEnvOpen, target, openFor } = useEnvPanel();
   const { env, set } = useSiteEnv();
   const mainRef = useRef<HTMLElement>(null);
@@ -194,11 +207,11 @@ export function Shell({ children, nav, search, version, componentPages }: {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSearchOpen(true); }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
-  }, []);
+  }, [openSearch]);
 
   /* A new page has none of the old page's demos, so a sidebar aimed at one
      goes back to the site; on narrow screens, where it covers the page, it
@@ -232,7 +245,7 @@ export function Shell({ children, nav, search, version, componentPages }: {
           ))}
         </nav>
         <div className="header-end">
-          <button type="button" className="search-button pr-bare" onClick={() => setSearchOpen(true)} aria-label="Search the documentation" aria-keyshortcuts="Meta+K Control+K">
+          <button type="button" className="search-button pr-bare" onClick={openSearch} onPointerEnter={loadSearch} onFocus={loadSearch} aria-label="Search the documentation" aria-keyshortcuts="Meta+K Control+K">
             <Icon name="search" size={16} />
             <span className="search-text">Search</span>
             <span className="search-keys"><Kbd>⌘</Kbd><Kbd>K</Kbd></span>
@@ -305,13 +318,13 @@ export function Shell({ children, nav, search, version, componentPages }: {
       <EnvSidebar />
 
       <CommandPalette
-        isOpen={searchOpen}
+        isOpen={searchOpen && searchEntries !== null}
         onOpenChange={setSearchOpen}
         label="Search the documentation"
         placeholder="Components, blocks, surfaces, guides"
-        commands={search.map((e) => ({ id: e.id, label: e.label, section: e.section, ...(e.description ? { description: e.description } : {}) }))}
+        commands={(searchEntries ?? []).map((e) => ({ id: e.id, label: e.label, section: e.section, ...(e.description ? { description: e.description } : {}) }))}
         onAction={(id) => {
-          const hit = search.find((e) => e.id === id);
+          const hit = searchEntries?.find((e) => e.id === id);
           if (hit) router.push(hit.to);
           setSearchOpen(false);
         }}
