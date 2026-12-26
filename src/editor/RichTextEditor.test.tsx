@@ -10,7 +10,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createRef } from 'react';
-import { act, waitFor } from '@testing-library/react';
+import { act, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithPrismata, screen } from '../test/render.js';
 import { expectNoAxeViolations } from '../test/axe.js';
@@ -47,11 +47,13 @@ describe('RichTextEditor', () => {
     const user = userEvent.setup();
     const { editor } = await mount();
     act(() => { editor().commands.selectAll(); });
-    const underline = screen.getByRole('button', { name: 'Underline' });
+    /* The selection has a toolbar of its own, which may have come up by now. */
+    const bar = within(screen.getByRole('toolbar', { name: 'Formatting for Notes' }));
+    const underline = bar.getByRole('button', { name: 'Underline' });
     expect(underline).toHaveAttribute('aria-pressed', 'false');
     await user.click(underline);
     expect(editor().getHTML()).toBe('<p><u>Harbour notes</u></p>');
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Underline' })).toHaveAttribute('aria-pressed', 'true'));
+    await waitFor(() => expect(bar.getByRole('button', { name: 'Underline' })).toHaveAttribute('aria-pressed', 'true'));
   });
 
   /* R-T8: a shortcut typed in the text is announced, because the toolbar that

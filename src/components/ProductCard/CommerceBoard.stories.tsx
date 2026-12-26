@@ -107,7 +107,7 @@ export const EveryState: Story = {
       <Row title="Wishlist"><Wish /><Wish saved /><Wish disabled /></Row>
       <Row title="Reviews">
         <Cell width={360}><Review rating={<Rating label="Rating" value={4} isReadOnly />} author="Ana" date="12 March" badge="Verified buyer">Light, well cut, and it washes without losing its shape.</Review></Cell>
-        <Cell width={360}><RatingSummary average={4.3} count={128} distribution={[70, 32, 14, 8, 4]} /></Cell><Cell width={360}><RatingSummary count={0} /></Cell>
+        <Cell width={360}><RatingSummary average={4.3} count={128} distribution={[70, 32, 14, 8, 4]} /></Cell><Cell width={360}><RatingSummary label="Ratings, none yet" count={0} /></Cell>
       </Row>
       <Row title="Filters and sorting">
         <Cell><FilterPanel label="Filters"><FilterGroup label="Size"><Button>S</Button><Button>M</Button><Button>L</Button></FilterGroup><FilterGroup label="Colour" isLoading><Button>Navy</Button><Button>Sand</Button></FilterGroup></FilterPanel></Cell>

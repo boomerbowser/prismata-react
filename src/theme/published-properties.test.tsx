@@ -41,7 +41,7 @@ const LOCAL = new Set([
   '--pr-strength-colour', '--pr-clamp-lines', '--pr-fill-start', '--pr-fill-size',
   '--pr-cell-min', '--pr-cell-span', '--pr-cell-span-sm', '--pr-cell-span-md',
   '--pr-grid-columns', '--pr-grid-gap', '--pr-masonry-columns',
-  '--pr-masonry-columns-md', '--pr-masonry-gap', '--pr-container-max',
+  '--pr-masonry-columns-md', '--pr-masonry-gap', '--pr-recent-card', '--pr-container-max',
   '--pr-shell-sidebar', '--pr-app-bar-size', '--pr-stack-gap', '--pr-toolbar-gap', '--pr-overflow-gap',
   '--pr-text-size', '--pr-text-leading', '--pr-text-tracking',
   '--pr-title-size', '--pr-title-leading', '--pr-title-tracking',
