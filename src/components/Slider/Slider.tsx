@@ -64,6 +64,9 @@ export interface SliderProps extends Omit<AriaSliderProps<number>, 'className' |
    * scrubber and volume do.
    */
   hideLabel?: boolean;
+  /** How far past the value is ready to use, as a player's loaded media is. Drawn
+   *  behind the value in a lighter primary, and not announced. */
+  bufferedValue?: number;
   className?: string;
 }
 
@@ -85,7 +88,7 @@ function ValueText({ input, text }: {
 }
 
 export function Slider({
-  label, formatOptions, valueText, ticks, hideOutput = false, hideLabel = false, className, ...props
+  label, formatOptions, valueText, ticks, hideOutput = false, hideLabel = false, bufferedValue, className, ...props
 }: SliderProps): React.JSX.Element {
   const input = useRef<HTMLInputElement>(null);
   return (
@@ -110,6 +113,12 @@ export function Slider({
       <SliderTrack className={cx(styles['track'])}>
         {({ state }) => (
           <>
+            {bufferedValue !== undefined && bufferedValue > state.getThumbValue(0) ? (
+              <span
+                className={cx(styles['fill'], styles['buffered'])}
+                style={{ '--pr-fill-size': `${Math.min(1, state.getValuePercent(bufferedValue)) * 100}%` } as React.CSSProperties}
+              />
+            ) : null}
             <span
               className={cx(styles['fill'])}
               style={{ '--pr-fill-size': `${state.getThumbPercent(0) * 100}%` } as React.CSSProperties}

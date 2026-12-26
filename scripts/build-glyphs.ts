@@ -17,9 +17,10 @@ const require = createRequire(import.meta.url);
 
 /* Every glyph a component draws. Add a name here before using it. */
 const NAMES = [
-  'alert', 'attention', 'calendar', 'check', 'chevron', 'chevron-left', 'chevron-right', 'clock',
-  'close', 'copy', 'external', 'eye', 'eye-off', 'folder', 'info', 'minus', 'pause', 'play', 'plus', 'search',
-  'star', 'star-filled', 'upload',
+  'alert', 'attention', 'calendar', 'check', 'chevron', 'chevron-left', 'chevron-right', 'chevrons-left', 'chevrons-right', 'clock',
+  'close', 'copy', 'external', 'eye', 'eye-off', 'folder', 'fullscreen', 'fullscreen-exit', 'grip', 'info', 'minus',
+  'pause', 'picture-in-picture', 'play', 'plus', 'refresh', 'search', 'settings',
+  'star', 'star-filled', 'upload', 'volume', 'volume-off',
 ];
 
 const missing: string[] = [];

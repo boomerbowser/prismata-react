@@ -26,7 +26,7 @@
  * at `storybook-static` served over HTTP.
  */
 import { createRequire } from 'node:module';
-import { chromium, webkit, type Locator } from 'playwright';
+import { chromium, webkit, type Locator, type Page } from 'playwright';
 
 /* Storybook's preview, which the gates drive through its channel to change a story's args. */
 declare global {
@@ -50,6 +50,18 @@ const checks: string[] = [];
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+
+/* A page is loaded when its story has drawn, not when the network goes quiet: on a busy
+   machine the two are seconds apart, and every short wait below is counted from here. A story
+   that never draws is read as it is, and fails the check that opened it. */
+const drawn = (on: Page): Promise<unknown> => on.waitForSelector('#storybook-root > *', { state: 'attached', timeout: 45_000 }).catch(() => {});
+page.setDefaultNavigationTimeout(90_000);
+const goto = page.goto.bind(page);
+page.goto = async (url, options) => {
+  const response = await goto(url, options);
+  await drawn(page);
+  return response;
+};
 
 const record = (name: string, ok: boolean, detail: string): void => {
   checks.push(name);
@@ -794,14 +806,16 @@ for (const { edge, flush, square } of EDGES) {
     const first = bar.querySelector<HTMLElement>('button')!.getBoundingClientRect();
     const time = bar.querySelector<HTMLElement>('[class*="time"]')!;
     const thumb = bar.querySelector<HTMLElement>('[class*="thumb"]')?.getBoundingClientRect();
+    const boxes = [...bar.querySelectorAll<HTMLElement>('button')].map((button) => button.getBoundingClientRect());
     return {
       ratio: stage.width / stage.height,
       insetStart: pill.left - stage.left,
       insetEnd: stage.bottom - pill.bottom,
       firstPad: first.left - pill.left,
       timeFill: getComputedStyle(time).backgroundColor,
-      timeEnd: time.getBoundingClientRect().right,
-      thumbStart: thumb?.left ?? null,
+      timeStart: time.getBoundingClientRect().left,
+      thumbEnd: thumb?.right ?? null,
+      spills: boxes.filter((box) => box.left < pill.left || box.right > pill.right || box.top < pill.top || box.bottom > pill.bottom).length,
       hasAudioTracks: 'audioTracks' in HTMLMediaElement.prototype,
     };
   });
@@ -818,8 +832,13 @@ for (const { edge, flush, square } of EDGES) {
   );
   record(
     'the time readouts sit on Haze, and the scrubber\'s thumb does not cover them',
-    geometry.timeFill !== 'rgba(0, 0, 0, 0)' && geometry.thumbStart !== null && geometry.thumbStart >= geometry.timeEnd,
-    `the readout is filled ${geometry.timeFill}; it ends at ${geometry.timeEnd} and the thumb starts at ${geometry.thumbStart}`,
+    geometry.timeFill !== 'rgba(0, 0, 0, 0)' && geometry.thumbEnd !== null && geometry.thumbEnd <= geometry.timeStart,
+    `the readout is filled ${geometry.timeFill}; the thumb ends at ${geometry.thumbEnd} and the readout starts at ${geometry.timeStart}`,
+  );
+  record(
+    'every control is inside the transport',
+    geometry.spills === 0,
+    `${geometry.spills} controls lie outside the bar. One that does not fit belongs on a second row`,
   );
 
   await page.getByRole('button', { name: 'Settings' }).click();
@@ -852,12 +871,12 @@ for (const { edge, flush, square } of EDGES) {
     const player = document.querySelector<HTMLAudioElement>('#storybook-root audio')!.parentElement!;
     const box = player.getBoundingClientRect();
     const pill = player.querySelector<HTMLElement>('.pr-resin')!.getBoundingClientRect();
-    return { haze: player.classList.contains('pr-haze'), inset: pill.left - box.left };
+    return { haze: player.classList.contains('pr-haze') && player.parentElement!.matches('.pr-resin.panel'), inset: pill.left - box.left };
   });
   record(
-    'the audio player is a Haze card with the transport inset by the card padding',
-    card.haze && card.inset >= 19.5,
-    `pr-haze ${card.haze ? 'worn' : 'missing'}; the transport is ${card.inset.toFixed(1)}px from the card's edge`,
+    'the audio player is a Haze card in a Resin frame, with the transport inset by the nest floor',
+    card.haze && card.inset >= 15.5,
+    `the card and its frame are ${card.haze ? 'worn' : 'missing'}; the transport is ${card.inset.toFixed(1)}px from the card's edge`,
   );
 }
 
@@ -1110,6 +1129,32 @@ for (const { edge, flush, square } of EDGES) {
       + 'per command between the reader and the next field',
     );
   }
+
+  /* The bar takes the room it is given. One sized to its commands measures itself, and on a
+     slow first load it settles with some of them hidden and nothing to bring them back. */
+  const room = await page.evaluate(() => {
+    const bar = document.querySelector<HTMLElement>('#storybook-root [role="toolbar"]')!;
+    const css = getComputedStyle(bar.parentElement!);
+    return { bar: Math.round(bar.getBoundingClientRect().width), given: Math.round(bar.parentElement!.clientWidth - Number.parseFloat(css.paddingLeft) - Number.parseFloat(css.paddingRight)) };
+  });
+  record('a command bar is as wide as the room it has', Math.abs(room.bar - room.given) <= 1, `the bar is ${room.bar}px in ${room.given}px`);
+
+  /* Commands that went into the menu come back when the room does. A bar sized to its own
+     commands passes every other check here and loses them for good. */
+  const size = page.viewportSize()!;
+  const shown = (): Promise<string[]> => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#storybook-root [role="toolbar"] button')].filter((button) => button.offsetWidth > 0).map((button) => button.textContent ?? ''));
+  const wide = await shown();
+  await page.setViewportSize({ width: 260, height: size.height });
+  await page.waitForTimeout(400);
+  const narrow = await shown();
+  await page.setViewportSize(size);
+  await page.waitForTimeout(400);
+  const again = await shown();
+  record(
+    'a command bar gives its commands back when it has room again',
+    wide.length > 1 && narrow.length < wide.length && again.join() === wide.join(),
+    `wide it showed ${wide.join(', ')}; narrow, ${narrow.join(', ')}; wide again, ${again.join(', ')}`,
+  );
 }
 
 /* -------------------------------------------- a stack that knows which way
@@ -1237,6 +1282,7 @@ for (const { edge, flush, square } of EDGES) {
     for (const [what, id, selector] of loaders) {
       const sel = selector;
       await own.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });
+      await drawn(own);
       await own.waitForTimeout(150);
       const seen = await own.evaluate((sel) => {
         const element = document.querySelector<HTMLElement>(`#storybook-root ${sel}`)!;
@@ -1305,7 +1351,8 @@ for (const { edge, flush, square } of EDGES) {
       const edges = marks.map(() => ({ top: [] as number[], bottom: [] as number[] }));
       let tallest = 0;
       const start = performance.now();
-      while (performance.now() - start < 7000) {
+      /* Seven seconds, and longer on a machine that has not drawn every mark whole by then. */
+      while (performance.now() - start < 7000 || (performance.now() - start < 40_000 && marks.some((m) => scaleOf(m) < 0.999))) {
         marks.forEach((m, i) => {
           tallest = Math.max(tallest, scaleOf(m));
           const box = m.getBoundingClientRect();
@@ -1473,16 +1520,22 @@ for (const id of ['navigation-rails-and-bars--rail']) {
     const tick = () => {
       const r = pill.getBoundingClientRect();
       samples.push(r.left - strip.getBoundingClientRect().left);
-      if (performance.now() - start < 900) requestAnimationFrame(tick);
+      const past = performance.now() - start;
+      if (past < 900 || (past < 10_000 && pill.dataset.prMotionState === 'running')) requestAnimationFrame(tick);
       else resolve(samples);
     };
     requestAnimationFrame(tick);
   }), plane);
   const at = (one: PillReading): string => (one.missing ? `no ${one.missing}` : `${one.label}: ${one.off.toFixed(2)}px off, placed ${one.placed}, ${one.state}, pill ${one.fill}, segment ${one.segmentFill}`);
 
+  /* The strip itself, and not a fixed wait: a busy machine takes longer than any number
+     here. One that never places a pill is read as it is, and fails its check. */
+  const placed = (plane: string) => page.waitForSelector(`#storybook-root ${plane} > .pr-indicator.pill[data-placed]`, { state: 'attached', timeout: 45000 }).catch(() => {});
+
   for (const dir of ['ltr', 'rtl']) {
     for (const [name, id, plane, segments, selected, arrows] of STRIPS) {
       await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story&globals=direction:${dir}`, { waitUntil: 'networkidle' });
+      await placed(plane);
       await page.waitForTimeout(400);
       const load = await measure(plane, selected);
       record(
@@ -1524,6 +1577,7 @@ for (const id of ['navigation-rails-and-bars--rail']) {
   /* No person behind the change: the story's args move the current
      destination, as a product's router would. */
   await page.goto(`${ORIGIN}/iframe.html?id=navigation-rails-and-bars--the-selection-travels&viewMode=story`, { waitUntil: 'networkidle' });
+  await placed('nav[aria-label=Dock] ul.pr-dock-inner');
   await page.waitForTimeout(400);
   const quiet = watch('nav[aria-label=Dock] ul.pr-dock-inner');
   await page.evaluate(() => {
@@ -1545,6 +1599,7 @@ for (const id of ['navigation-rails-and-bars--rail']) {
      changes size, so only a hook that watches the direction re-places the pill.
      A load in each direction (above) never sees this. */
   await page.goto(`${ORIGIN}/iframe.html?id=navigation-tabs-and-breadcrumbs--tab-strip&viewMode=story&globals=direction:ltr`, { waitUntil: 'networkidle' });
+  await placed('[role=tablist]');
   await page.waitForTimeout(400);
   const turned = await page.evaluate(() => {
     const scope = document.querySelector<HTMLElement>('#storybook-root [role=tablist]')?.closest<HTMLElement>('[dir]');
@@ -1562,6 +1617,7 @@ for (const id of ['navigation-rails-and-bars--rail']) {
   /* Reduced motion removes the travel and keeps the change. */
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(`${ORIGIN}/iframe.html?id=navigation-tabs-and-breadcrumbs--tab-strip&viewMode=story`, { waitUntil: 'networkidle' });
+  await placed('[role=tablist]');
   await page.waitForTimeout(400);
   const still = watch('[role=tablist]');
   await page.locator('#storybook-root [role=tablist] [role=tab]').last().click();
@@ -2549,7 +2605,11 @@ const skipped = [];
     const wk = await engine.newPage({ viewport: { width: 1280, height: 900 } });
     await wk.goto(`${ORIGIN}/iframe.html?id=media-video-player--with-settings&viewMode=story`, { waitUntil: 'networkidle' });
     await wk.waitForSelector('#storybook-root video');
-    await wk.waitForFunction(() => (document.querySelector<HTMLVideoElement>('#storybook-root video')?.readyState ?? 0) >= 1, undefined, { timeout: 15000 }).catch(() => {});
+    await wk.waitForFunction(() => {
+      const video = document.querySelector<HTMLVideoElement & { audioTracks?: { length: number } }>('#storybook-root video');
+      /* WebKit lists the tracks a little after it says it has read the clip. */
+      return (video?.readyState ?? 0) >= 1 && (!('audioTracks' in HTMLMediaElement.prototype) || (video?.audioTracks?.length ?? 0) > 0);
+    }, undefined, { timeout: 15000 }).catch(() => {});
     const tracks = () => wk.evaluate(() => {
       /* WebKit's audio tracks, which TypeScript's DOM library does not declare. */
       const video = document.querySelector<HTMLVideoElement & { audioTracks?: Iterable<{ language: string; enabled: boolean }> }>('#storybook-root video')!;

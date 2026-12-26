@@ -13,6 +13,10 @@
  * than announcing that something was grabbed. A `div` with a pointer handler
  * would be reachable only by a mouse.
  *
+ * The region is a Resin frame, each pane a Haze fill in it, and the handle a small Resin
+ * control on the frame between them (build.js resizableCell). `framed={false}` draws the
+ * panes and a plain divider, for panes that bring materials of their own, as `SplitView`'s do.
+ *
  * The product sets the bounds. Prismata makes reaching one a state the handle
  * shows.
  */
@@ -21,6 +25,7 @@ import {
   type HTMLAttributes, type ReactNode,
 } from 'react';
 import { useMove } from 'react-aria';
+import { Glyph } from '../../icons/Glyph.js';
 import { cx } from '../../styles/cx.js';
 import { useMotion } from '../../motion/useMotion.js';
 import styles from './Resizable.module.scss';
@@ -37,6 +42,8 @@ export interface ResizableProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
   maxSize?: number;
   orientation?: 'horizontal' | 'vertical';
   isDisabled?: boolean;
+  /** Draw the Resin frame and the Haze panes. On by default. */
+  framed?: boolean;
   /** Called as the size changes. The product owns persistence. */
   onSizeChange?: (size: number) => void;
   /** Accessible name for the handle: what it resizes. */
@@ -46,7 +53,7 @@ export interface ResizableProps extends Omit<HTMLAttributes<HTMLDivElement>, 'on
 export const Resizable = forwardRef<HTMLDivElement, ResizableProps>(function Resizable(
   {
     children, secondary, size, defaultSize = 280, minSize = 120, maxSize = 720,
-    orientation = 'horizontal', isDisabled = false, onSizeChange,
+    orientation = 'horizontal', isDisabled = false, framed = true, onSizeChange,
     'aria-label': label = 'Resize', className, ...props
   },
   ref,
@@ -71,11 +78,12 @@ export const Resizable = forwardRef<HTMLDivElement, ResizableProps>(function Res
      layout size changes". Never on the handle, which the recipe says not to
      animate. */
   const [settle, playSettle] = useMotion();
+  const [isDragging, setDragging] = useState(false);
   const sizeAtStart = useRef(current);
 
   const { moveProps } = useMove({
-    onMoveStart: () => { startedAt.current = current; sizeAtStart.current = current; },
-    onMoveEnd: () => { if (clamp(startedAt.current) !== sizeAtStart.current) void playSettle('resize-settle'); },
+    onMoveStart: () => { setDragging(true); startedAt.current = current; sizeAtStart.current = current; },
+    onMoveEnd: () => { setDragging(false); if (clamp(startedAt.current) !== sizeAtStart.current) void playSettle('resize-settle'); },
     onMove: (event) => {
       /* `deltaX`/`deltaY` are the same numbers for a pointer and for an arrow
          key, so a separate pointer handler and keydown handler cannot
@@ -93,14 +101,12 @@ export const Resizable = forwardRef<HTMLDivElement, ResizableProps>(function Res
     <div
       {...props}
       ref={ref}
-      className={cx(styles['resizable'], styles[orientation], className)}
+      className={cx(styles['resizable'], styles[orientation], framed ? 'pr-resin panel' : undefined, framed ? styles['framed'] : undefined, className)}
     >
       <div
         ref={settle as never}
-        className={cx(styles['region'])}
-        style={orientation === 'horizontal'
-          ? { flex: `0 0 ${current}px` }
-          : { flex: `0 0 ${current}px` }}
+        className={cx(framed ? 'pr-haze' : undefined, styles['region'])}
+        style={{ flex: `0 1 ${current}px` }}
       >
         {children}
       </div>
@@ -114,10 +120,12 @@ export const Resizable = forwardRef<HTMLDivElement, ResizableProps>(function Res
         aria-valuemin={minSize}
         aria-valuemax={maxSize}
         aria-disabled={isDisabled || undefined}
-        data-pr-state={atMin ? 'at-min' : atMax ? 'at-max' : 'idle'}
-        className={cx('pr-resin divider', styles['handle'])}
-      />
-      <div className={cx(styles['region'])} style={{ flex: '1 1 0' }}>{secondary}</div>
+        data-pr-state={isDisabled ? 'disabled' : isDragging ? 'dragging' : atMin ? 'at-min' : atMax ? 'at-max' : 'idle'}
+        className={cx(framed ? 'pr-resin flat' : 'pr-resin divider', styles['handle'])}
+      >
+        {framed ? <Glyph name="grip" size={16} /> : null}
+      </div>
+      <div className={cx(framed ? 'pr-haze' : undefined, styles['region'])} style={{ flex: '1 1 0' }}>{secondary}</div>
     </div>
   );
 });

@@ -14,8 +14,17 @@
   min-width: 0;
 }
 
-/* The dock spaces its own controls. */
 .toolbar:not(.resin) { gap: var(--pr-toolbar-gap, #{$pr-action-gap}); }
+
+/* A floating plane holds its tools 16 in and 16 apart, each 44 high (build.js
+   toolbarCell), and is as wide as they are. */
+.resin {
+  gap: var(--pr-floor-beside);
+  inline-size: fit-content;
+  padding: var(--pr-floor-nest);
+}
+
+.resin :global(.pr-button) { min-block-size: 44px; } /* prismata-allow-literal: the board's tool, the component model's control.minTarget */
 
 .vertical { flex-direction: column; align-items: stretch; }
 

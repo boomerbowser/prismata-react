@@ -50,6 +50,39 @@
 
 .handle:hover, .handle[data-pr-state='dragging'] { background: var(--pr-primary); }
 .handle[data-pr-state='at-min'], .handle[data-pr-state='at-max'] { background: var(--pr-edge); }
-.handle:disabled { opacity: $pr-action-disabled-opacity; cursor: default; }
 
+/* The framed region (build.js resizableCell): panes 16 inside the frame, and a handle 20
+   by 44 on the frame between them, 16 from each. */
+.framed { gap: var(--pr-floor-beside); padding: var(--pr-floor-nest); }
+.framed > .region {
+  box-sizing: border-box;
+  padding: var(--pr-floor-text-line) var(--pr-floor-text-edge);
+  border-radius: $pr-overlay-tooltip-radius; /* the frame's radius less the nest floor */
+}
 
+.framed > .handle {
+  $across: 20px; /* prismata-allow-literal: the board's handle, which holds the grip clear of its sides */
+  $along: 44px; /* prismata-allow-literal: as above */
+
+  display: grid;
+  place-content: center;
+  align-self: center;
+  inline-size: $across;
+  block-size: $along;
+  border-radius: 8px; /* prismata-allow-literal: as above */
+  color: var(--pr-muted);
+  transition: box-shadow calc(var(--pr-motion-enabled) * #{$pr-motion-duration-state} / var(--pr-motion-speed)) #{$pr-motion-easing-settle};
+}
+.framed.vertical > .handle { inline-size: 44px; block-size: 20px; } /* prismata-allow-literal: the same handle, turned */
+.framed.vertical > .handle svg { rotate: 90deg; }
+
+/* It bends like any control: raised under the pointer, dipped while it is held. */
+.framed > .handle:is(:hover, [data-pr-state='at-min'], [data-pr-state='at-max']) { background: var(--pr-resin-fill); }
+.framed > .handle:hover { background-image: var(--pr-button-hover-convex); }
+.framed > .handle[data-pr-state='dragging'] { background: var(--pr-resin-fill); box-shadow: var(--pr-shadow-dipped); }
+.framed > .handle[data-pr-state='disabled'] { opacity: $pr-action-disabled-opacity; cursor: default; }
+.framed > .handle:focus-visible {
+  outline: $pr-focus-core-width solid var(--pr-focus-core);
+  outline-offset: $pr-focus-core-offset;
+  box-shadow: var(--pr-focus-ring);
+}

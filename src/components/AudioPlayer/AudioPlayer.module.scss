@@ -1,22 +1,45 @@
 @use '../../styles/tokens' as *;
 
-/* The audio player is Prismata's `.pr-haze.pr-media.audio`, worn in the markup:
-   a Haze card holding the title and a Resin transport, with the card padding
-   and the gap the recipe sets. */
+/* The audio player is Prismata's `.pr-haze.pr-media.audio` in a Resin frame. The
+   measures are the board's (build.js audioCell): the card 16 inside its frame, the
+   words at the text floor, and the transport 16 from the card's sides and foot. */
+
+.frame { inline-size: 100%; min-inline-size: 0; box-sizing: border-box; padding: var(--pr-floor-nest); }
 
 /* It fills its column and may shrink inside a flex or grid parent. */
 .player { inline-size: 100%; min-inline-size: 0; }
+
+.frame > .player {
+  box-sizing: border-box;
+  gap: var(--pr-floor-gap);
+  padding: var(--pr-floor-text-line) var(--pr-floor-nest) var(--pr-floor-nest);
+  border-radius: $pr-overlay-tooltip-radius; /* the frame's radius less the nest floor */
+}
 
 /* Without the card (`surface={false}`) the player sits on a reading surface
    that already pads its content, so it keeps the recipe's column and drops
    the padding. */
 .bare { padding: 0; }
 
-.heading { display: grid; gap: 2px; min-inline-size: 0; }
+.heading { display: flex; align-items: center; gap: var(--pr-floor-gap); min-inline-size: 0; }
+.frame .heading { padding-inline: calc(var(--pr-floor-text-edge) - var(--pr-floor-nest)); }
 
-.title { margin: 0; font-weight: 750; }
+.cover {
+  flex: none;
+  overflow: hidden;
+  inline-size: 64px; /* prismata-allow-literal: the board's cover */
+  block-size: 64px; /* prismata-allow-literal: the board's cover */
+  border-radius: 14px; /* prismata-allow-literal: the board's cover */
+  transition: opacity calc(var(--pr-motion-enabled) * #{$pr-motion-duration-state} / var(--pr-motion-speed)) #{$pr-motion-easing-settle};
+}
+.cover[data-quiet] { opacity: $pr-action-disabled-opacity; }
+.cover :global(img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
 
-.subtitle { margin: 0; font-size: var(--pr-text-caption-size); font-weight: 650; color: var(--pr-muted); }
+.words { display: grid; gap: 2px; min-inline-size: 0; }
+
+.title { margin: 0; font-weight: 700; }
+
+.subtitle { margin: 0; font-size: var(--pr-text-caption-size); font-weight: 600; color: var(--pr-muted); }
 
 /* The element is not drawn, because the transport is the control surface. It is
    not `display: none` either. Some engines decline to load a hidden media

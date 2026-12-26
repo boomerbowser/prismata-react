@@ -53,6 +53,7 @@ const LOCAL = new Set([
   /* Depth, written per row as a number so one CSS rule indents every level and
      one gradient draws every guide. It cannot be a Prismata token, because it
      records which row this is. */
+  '--pr-gallery-count', '--pr-gallery-thumb', '--pr-lightbox-corner', '--pr-player-bar', '--pr-slider-track',
   '--pr-tree-level', '--pr-toc-level',
   /* The on-screen keyboard's height, measured from the visual viewport and set
      inline by the rich text surface while it has focus. */

@@ -40,6 +40,9 @@ export function ProductGallery({ media, label, ...props }: ProductGalleryProps):
   return (
     <Gallery
       {...props}
+      /* A product's pictures keep the size they had, larger than a gallery's thumbnails,
+         until this is drawn to its own board with the rest of commerce. */
+      style={{ '--pr-gallery-thumb': '168px', ...props.style } as React.CSSProperties} // prismata-allow-literal: as above
       label={label}
       items={media.map((one) => ({
         id: one.id,

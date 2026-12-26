@@ -15,8 +15,11 @@
  * the thumb takes `speakPosition`, and `src/media/time.ts` owns both so the two
  * players cannot format a second differently.
  *
- * "Pill; 44px targets throughout." The bar is a Resin pill and every control in
- * it is an `IconButton`, which already has the target floor.
+ * The bar is a Resin pill, and every control in it is a round Resin button of its
+ * own, 44 across and 16 from the next (build.js transport). Play dips while the media
+ * plays, without the selected tint, because playing is not a choice. The time is one
+ * Haze readout after the track. When the bar is too narrow for one row, the controls
+ * after the readout take a second row together.
  *
  * Buffering is announced as well as drawn. A spinner on a control bar reaches
  * only sighted readers.
@@ -24,6 +27,7 @@
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { IconButton } from '../IconButton/IconButton.js';
 import { Slider } from '../Slider/Slider.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { formatTime, speakPosition, speakTime } from '../../media/time.js';
 import { cx } from '../../styles/cx.js';
 import styles from './MediaControls.module.scss';
@@ -42,6 +46,10 @@ export interface MediaControlsProps
   onSeek: (to: number) => void;
   /** Waiting for data. This differs from paused, and is announced. */
   isBuffering?: boolean;
+  /** Seconds loaded so far, drawn on the track ahead of the playhead while buffering. */
+  bufferedTo?: number;
+  /** It has played to the end, so the play control shows that it starts over. */
+  isEnded?: boolean;
   isMuted?: boolean;
   onMuteToggle?: () => void;
   /** 0 to 1. Omit the handler and the volume slider does not appear. */
@@ -56,45 +64,12 @@ export interface MediaControlsProps
   mediaLabel?: string;
 }
 
-const PlayIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M8 5v14l11-7z" fill="currentColor" stroke="none" />
-  </svg>
-);
-
-const PauseIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor" stroke="none" />
-  </svg>
-);
-
-const BackIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M11 6L5 12l6 6M19 6l-6 6 6 6" />
-  </svg>
-);
-
-const ForwardIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M13 6l6 6-6 6M5 6l6 6-6 6" />
-  </svg>
-);
-
-const SoundIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M4 9v6h4l5 4V5L8 9H4zM17 9a4 4 0 0 1 0 6" />
-  </svg>
-);
-
-const MutedIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M4 9v6h4l5 4V5L8 9H4zM17 10l4 4M21 10l-4 4" />
-  </svg>
-);
+/** The board's glyph in a transport control. Core's drawings already carry the 1.5 of R-65. */
+const GLYPH = 16;
 
 export const MediaControls = forwardRef<HTMLDivElement, MediaControlsProps>(
   function MediaControls({
-    isPlaying, onPlayPause, currentTime, duration, onSeek, isBuffering = false,
+    isPlaying, onPlayPause, currentTime, duration, onSeek, isBuffering = false, bufferedTo, isEnded = false,
     isMuted = false, onMuteToggle, volume, onVolumeChange, skipBy = 10, onSkip,
     children, mediaLabel, className, ...props
   }, ref): ReactNode {
@@ -105,34 +80,41 @@ export const MediaControls = forwardRef<HTMLDivElement, MediaControlsProps>(
     const known = Number.isFinite(duration) && duration > 0;
 
     return (
-      <div {...props} ref={ref} className={cx('pr-resin', 'transport', className)} data-buffering={isBuffering ? '' : undefined}>
-        {onSkip ? (
-          <IconButton variant="bare"
-            label={`Back ${skipBy} seconds`}
-            icon={BackIcon}
-            onPress={() => onSkip(-skipBy)}
+      <div {...props} ref={ref} className={cx('pr-resin', 'transport', styles['bar'], className)} data-buffering={isBuffering ? '' : undefined}>
+        <div className={styles['lead']}>
+          {onSkip ? (
+            <IconButton
+              className={styles['control'] ?? ''}
+              data-pr-part="skip"
+              label={`Back ${skipBy} seconds`}
+              icon={<Glyph name="chevrons-left" size={GLYPH} />}
+              onPress={() => onSkip(-skipBy)}
+            />
+          ) : null}
+
+          {/* One toggle. Its name stays "Play" and its pressed state changes. If
+              both the name and the icon changed, the reader who pressed it would
+              have to work out which control they now have. While it waits for data
+              the ring takes the glyph's place, and it can still be pressed. */}
+          <IconButton
+            className={cx(styles['control'], styles['play'])}
+            label={`Play${of}`}
+            icon={<Glyph name={isPlaying ? 'pause' : isEnded ? 'refresh' : 'play'} size={GLYPH} />}
+            isSelected={isPlaying}
+            isPending={isBuffering}
+            onPress={onPlayPause}
           />
-        ) : null}
 
-        {/* One toggle. Its name stays "Play" and its pressed state changes. If
-            both the name and the icon changed, the reader who pressed it would
-            have to work out which control they now have. */}
-        <IconButton variant="bare"
-          label={`Play${of}`}
-          icon={isPlaying ? PauseIcon : PlayIcon}
-          isSelected={isPlaying}
-          onPress={onPlayPause}
-        />
-
-        {onSkip ? (
-          <IconButton variant="bare"
-            label={`Forward ${skipBy} seconds`}
-            icon={ForwardIcon}
-            onPress={() => onSkip(skipBy)}
-          />
-        ) : null}
-
-        <span className="time">{formatTime(currentTime)}</span>
+          {onSkip ? (
+            <IconButton
+              className={styles['control'] ?? ''}
+              data-pr-part="skip"
+              label={`Forward ${skipBy} seconds`}
+              icon={<Glyph name="chevrons-right" size={GLYPH} />}
+              onPress={() => onSkip(skipBy)}
+            />
+          ) : null}
+        </div>
 
         <Slider
           className={styles['scrubber'] ?? ''}
@@ -143,39 +125,49 @@ export const MediaControls = forwardRef<HTMLDivElement, MediaControlsProps>(
           maxValue={known ? duration : 1}
           step={1}
           value={Math.min(currentTime, known ? duration : 1)}
+          {...(isBuffering && known && bufferedTo !== undefined ? { bufferedValue: bufferedTo } : {})}
           isDisabled={!known}
           onChange={(next) => onSeek(next)}
           /* What the thumb says. `1:23` is not a time to a screen reader. */
           valueText={(at) => speakPosition(at, known ? duration : 0)}
         />
 
-        <span className="time">{known ? formatTime(duration) : '--:--'}</span>
+        <span className={cx('time', styles['time'])} data-pr-part="time">
+          <span>{formatTime(currentTime)}</span>
+          {' / '}
+          <span>{known ? formatTime(duration) : '--:--'}</span>
+        </span>
 
-        {onMuteToggle ? (
-          <IconButton variant="bare"
-            label={`Mute${of}`}
-            icon={isMuted ? MutedIcon : SoundIcon}
-            isSelected={isMuted}
-            onPress={onMuteToggle}
-          />
+        {onMuteToggle || (onVolumeChange && volume !== undefined) || children ? (
+          <div className={styles['trail']} data-pr-part="trail">
+            {onMuteToggle ? (
+              <IconButton
+                className={styles['control'] ?? ''}
+                label={`Mute${of}`}
+                icon={<Glyph name={isMuted ? 'volume-off' : 'volume'} size={GLYPH} />}
+                isSelected={isMuted}
+                onPress={onMuteToggle}
+              />
+            ) : null}
+
+            {onVolumeChange && volume !== undefined ? (
+              <Slider
+                className={styles['volume'] ?? ''}
+                label="Volume"
+                hideOutput
+                hideLabel
+                minValue={0}
+                maxValue={1}
+                step={0.05}
+                value={volume}
+                onChange={(next) => onVolumeChange(next)}
+                formatOptions={{ style: 'percent' }}
+              />
+            ) : null}
+
+            {children}
+          </div>
         ) : null}
-
-        {onVolumeChange && volume !== undefined ? (
-          <Slider
-            className={styles['volume'] ?? ''}
-            label="Volume"
-            hideOutput
-            hideLabel
-            minValue={0}
-            maxValue={1}
-            step={0.05}
-            value={volume}
-            onChange={(next) => onVolumeChange(next)}
-            formatOptions={{ style: 'percent' }}
-          />
-        ) : null}
-
-        {children}
 
         {/* Announced as well as drawn, because a spinner on the bar reaches only
             sighted readers. Polite, because the reader is waiting and should not

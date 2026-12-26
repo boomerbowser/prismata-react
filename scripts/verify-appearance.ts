@@ -917,6 +917,14 @@ for (const [id, selector, what] of DISABLED) {
     + 'container the picture itself sizes is a cyclic percentage, and resolves to zero',
   );
 
+  /* A tall picture must be fitted to the window, not the window's row to the picture:
+     until 24 December 2026 it pushed the caption off the foot of the screen. */
+  const foot = await page.evaluate(() => {
+    const caption = [...document.querySelectorAll<HTMLElement>('[role="dialog"] p')].at(-1);
+    return caption ? Math.round(innerHeight - caption.getBoundingClientRect().bottom) : null;
+  });
+  record('a lightbox keeps its caption in the window', foot !== null && foot >= 0, `the caption ends ${foot}px from the foot of the window`);
+
   const zoomIn = page.getByRole('button', { name: 'Zoom in' });
   await zoomIn.click();
   await zoomIn.click();
@@ -932,6 +940,25 @@ for (const [id, selector, what] of DISABLED) {
     `at zoom there is ${zoomed?.pannable?.join('x')} to scroll and the picture starts `
     + `${zoomed?.fromOrigin?.join(',')} from the frame's origin. A negative offset is a `
     + 'region no scrollbar, no arrow key and no screen reader can reach',
+  );
+}
+
+/* ------------------------------------------------------ a code that can be scanned
+ *
+ * Core draws every `svg` in a page as a 20px line icon in the text colour. A QR code left
+ * to that is a small dark square, in the palette's ink, and no camera reads it. It has to
+ * be the size it was asked for, with black filled modules, no stroke, on white. */
+{
+  await open('utility-marks-and-lists--code', '[role="img"] svg');
+  const code = await page.evaluate(() => {
+    const svg = document.querySelector<SVGSVGElement>('[role="img"] svg')!;
+    const [ground, modules] = [...svg.querySelectorAll('path')].map((path) => getComputedStyle(path));
+    return { asked: Number(svg.getAttribute('width')), drawn: Math.round(svg.getBoundingClientRect().width), ground: ground?.fill, modules: modules?.fill, stroke: modules?.stroke };
+  });
+  record(
+    'a QR code is drawn so that a camera can read it',
+    code.drawn === code.asked && code.ground === 'rgb(255, 255, 255)' && code.modules === 'rgb(0, 0, 0)' && code.stroke === 'none',
+    `drawn at ${code.drawn} of ${code.asked}px, modules ${code.modules} with stroke ${code.stroke} on ${code.ground}`,
   );
 }
 
@@ -1480,7 +1507,7 @@ for (const [id, selector, what] of DISABLED) {
     ['frost reading', 'feedback-toast--success', '[class*="_toast_"]', 'pr-frost reading'],
     ['resin flat', 'inputs-choice-and-range--ranges', '[class*="_body_"]', 'pr-resin flat'],
     ['resin dial', 'inputs-choice-and-range--ranges', '[class*="_dial_"]', 'pr-resin'],
-    ['resin divider', 'application-shell--resizing', '[class*="_handle_"]', 'pr-resin divider'],
+    ['resin divider', 'screens-splitview--default', '[class*="_handle_"]', 'pr-resin divider'],
     /* Prismata 2.0's box, not the outlined platform box (R-36, 22 November 2026). */
     ['choice', 'inputs-choice-and-range--choices', '[class*="_choice_"]:not([data-selected]) [class*="_box_"]', 'pr-choice'],
     ['field block', 'inputs-text-and-choice--text-family', '[class*="_shell_"].block', 'pr-field-shell block'],
@@ -1491,6 +1518,9 @@ for (const [id, selector, what] of DISABLED) {
     bare: {
       borderTopColor: 'a bare control that had `border: 0` keeps it (R-24 §3.2)',
       borderTopWidth: 'as above',
+    },
+    'drag-handle': {
+      backgroundImage: 'the grip is core\'s icon (IC-1), which took the place of the recipe\'s dot grid',
     },
     'resin divider': {
       '::after': 'the handle\'s transparent 44px hit target, not a paint layer (R-28)',

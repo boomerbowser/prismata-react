@@ -1,26 +1,76 @@
 @use '../../styles/tokens' as *;
 
-/* The transport is Prismata's `.pr-resin.transport`, worn in the markup: the
-   Resin pill, its 4px and 12px padding around the 48px targets, the readouts'
-   Haze pills (`.time`), the narrow-player wrap and the forced-colours branch
-   are all the recipe's. This file holds only what the recipe leaves to the
-   controls inside it. */
+/* The transport is Prismata's `.pr-resin.transport`, worn in the markup: the Resin pill
+   and the forced-colours branch are the recipe's. Its measures are the board's (build.js
+   transport): 80 high around 44 controls, everything 16 apart, one Haze readout. */
 
-/* The scrubber takes the free space. Its own label and output are hidden, so
-   only the track shows. Both sliders are inset by half a thumb (26px / 2), so
-   at nought and at the end the thumb sits on its track instead of over the
-   readout beside it. */
-.scrubber { flex: 1; min-inline-size: 0; padding-inline: calc(#{$pr-slider-thumb-size} / 2); }
+$control: 44px; /* prismata-allow-literal: the component model's control.minTarget, which core does not publish as a token */
+/* A pressed control drops 2, so the bar holds 2 more than the nest floor. */
+$rim: calc(var(--pr-floor-nest) + 2px); /* prismata-allow-literal: as above */
+
+/* The corner is half of one row, so a bar of two rows keeps the pill's own curve, and
+   the end controls stay concentric with it. */
+.bar {
+  flex-wrap: wrap;
+  gap: var(--pr-floor-beside);
+  min-block-size: calc(#{$control} + 2 * #{$rim});
+  padding: $rim;
+  border: 0;
+  border-radius: calc(#{$control} / 2 + #{$rim});
+}
+
+.lead, .trail { display: flex; align-items: center; gap: var(--pr-floor-beside); }
+.lead { flex: none; }
+/* A second row starts from the end, under the readout it follows. */
+.trail { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; margin-inline-start: auto; }
+
+.control { min-block-size: $control; }
+
+/* Playing dips the control and leaves it untinted. */
+.play { --pr-selected-tint: transparent; }
+.play[aria-pressed='true'] { color: var(--pr-text); }
+
+/* The scrubber takes the free space. Its own label and output are hidden, so only the
+   track shows. Both sliders are inset by half a thumb, so at nought and at the end the
+   thumb sits on its track instead of over what is beside it. */
+.scrubber,
+.volume {
+  --pr-slider-track: 6px; /* prismata-allow-literal: the board's track, slimmer than a slider's own 8 */
+
+  box-sizing: border-box;
+  padding-inline: calc(#{$pr-slider-thumb-size} / 2);
+}
+.scrubber { flex: 1 1 80px; min-inline-size: 0; } /* prismata-allow-literal: below this the controls after the readout take a row of their own */
 
 /* Wide enough to operate with a pointer and narrow enough not to compete with
-   the scrubber. It is two of Prismata's largest spacing steps, so it moves with
-   the scale. */
-.volume { flex: none; inline-size: calc(#{$pr-spacing-2xl} * 2); padding-inline: calc(#{$pr-slider-thumb-size} / 2); box-sizing: content-box; }
+   the scrubber: two of Prismata's largest spacing steps. */
+.volume { flex: none; inline-size: calc(#{$pr-spacing-2xl} * 2 + #{$pr-slider-thumb-size}); }
 
-/* When the recipe wraps a narrow player's bar, the scrubber takes the second
-   row to itself rather than sharing it with the trailing controls. */
-@container (max-width: 420px) { // prismata-allow-literal: the breakpoint of Prismata's `.pr-resin.transport` recipe
-  .scrubber { order: 1; flex-basis: 100%; }
+.bar .time {
+  display: inline-grid;
+  grid-auto-flow: column;
+  place-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  min-inline-size: 88px; /* prismata-allow-literal: the board's readout */
+  block-size: 40px; /* prismata-allow-literal: the board's readout */
+  padding-block: 0;
+  font-weight: 600;
+  white-space: pre;
+}
+
+/* A player in little room takes the small floors, so its controls keep to two rows. The
+   volume goes, and mute and the device's own volume stay. */
+@container (max-width: 480px) { /* prismata-allow-literal: the width where the full set would need a third row */
+  .bar,
+  .lead,
+  .trail { gap: var(--pr-floor-small-beside); }
+  .bar {
+    min-block-size: 0;
+    padding: calc(var(--pr-floor-small-nest) + 2px); /* prismata-allow-literal: a pressed control drops 2 */
+    border-radius: calc(#{$control} / 2 + var(--pr-floor-small-nest) + 2px); /* prismata-allow-literal: as above */
+  }
+  .volume { display: none; }
 }
 
 .announcement {

@@ -28,6 +28,7 @@ import {
 } from 'react';
 import { IconButton } from '../IconButton/IconButton.js';
 import { Lightbox } from '../Lightbox/Lightbox.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { cx } from '../../styles/cx.js';
 import { useChangeMotion, entered } from '../../motion/useChangeMotion.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
@@ -54,18 +55,6 @@ export interface GalleryProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chil
   previousLabel?: string;
   nextLabel?: string;
 }
-
-const BackIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M15 6l-6 6 6 6" />
-  </svg>
-);
-
-const ForwardIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M9 6l6 6-6 6" />
-  </svg>
-);
 
 export const Gallery = forwardRef<HTMLDivElement, GalleryProps>(function Gallery({
   items, label, formatPosition = (at, total) => `${at + 1} of ${total}`,
@@ -145,8 +134,9 @@ export const Gallery = forwardRef<HTMLDivElement, GalleryProps>(function Gallery
         role="listbox"
         aria-label={label}
         aria-orientation="horizontal"
-        className={styles['strip']}
+        className={cx('pr-resin panel', styles['strip'])}
         onKeyDown={onStripKeyDown}
+        style={{ '--pr-gallery-count': items.length } as React.CSSProperties}
       >
         {items.map((item, index) => (
           <Thumb
@@ -174,6 +164,7 @@ export const Gallery = forwardRef<HTMLDivElement, GalleryProps>(function Gallery
           isOpen={open}
           onOpenChange={setOpen}
           isDismissable
+          className={styles['viewer'] ?? ''}
           label={current.label}
           {...(position === undefined ? {} : { position })}
           {...(current.caption === undefined ? {} : { caption: current.caption })}
@@ -182,14 +173,14 @@ export const Gallery = forwardRef<HTMLDivElement, GalleryProps>(function Gallery
             <>
               <IconButton
                 label={previousLabel}
-                icon={BackIcon}
+                icon={<Glyph name="chevron-left" />}
                 variant="neutral"
                 isDisabled={active === 0}
                 onPress={() => move(active - 1)}
               />
               <IconButton
                 label={nextLabel}
-                icon={ForwardIcon}
+                icon={<Glyph name="chevron-right" />}
                 variant="neutral"
                 isDisabled={active === items.length - 1}
                 onPress={() => move(active + 1)}

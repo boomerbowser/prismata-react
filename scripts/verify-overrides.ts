@@ -30,6 +30,11 @@ const PAGES = Math.max(2, Math.min(6, cpus().length - 2));
 
 /* `module class | property | core class`, and why it stays. */
 const KNOWN = new Map<string, string>([
+  ['bar | gap | pr-resin', 'the board: the transport\'s controls are 16 apart (build.js transport)'],
+  ['bar, .lead, .trail | gap | pr-resin', 'a player in little room takes the small floors'],
+  ['frame > .player | gap | pr-haze.pr-media', 'the board: the transport is 16 under the cover (build.js audioCell)'],
+  ['framed > .handle | border-top-left-radius | pr-resin', 'the board: the handle is 20 by 44 with a corner of 8 (build.js resizableCell)'],
+  ['resin | gap | pr-dock', 'the board: a floating plane\'s tools are 16 apart (build.js toolbarCell)'],
   ['control[data-selected] .fill | color | pr-haze', 'the board: a chosen card takes the ink core gives a selected label (build.js cardCell)'],
   ['badge:not(.dot) | font-weight | pr-frost-haze', 'the board: a badge 32 high, its figure at 800 (build.js badgePill)'],
   ['badge:not(.dot) | padding-left | pr-frost-haze', 'the board: a badge 32 high, its figure at 800 (build.js badgePill)'],

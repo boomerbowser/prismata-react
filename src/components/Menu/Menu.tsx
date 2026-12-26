@@ -22,6 +22,7 @@ import {
   SubmenuTrigger as AriaSubmenuTrigger, MenuSection, Header, Separator,
   Popover, Keyboard,
   type MenuProps as AriaMenuProps, type MenuTriggerProps as AriaMenuTriggerProps,
+  type PopoverProps as AriaPopoverProps,
 } from 'react-aria-components';
 import { cx } from '../../styles/cx.js';
 import { Glyph } from '../../icons/Glyph.js';
@@ -47,12 +48,16 @@ export interface MenuProps<T extends object> extends Omit<AriaMenuProps<T>, 'cla
    * there.
    */
   triggerRef?: RefObject<HTMLElement | null>;
+  /** Which side of the trigger it opens on. It flips when there is no room. */
+  placement?: AriaPopoverProps['placement'];
+  /** How far from the trigger, in px. */
+  offset?: number;
   className?: string;
 }
 
 /** The surface and the list. Put it inside a `MenuTrigger` with its trigger. */
 export function Menu<T extends object>({
-  label, triggerRef, className, ...props
+  label, triggerRef, placement, offset, className, ...props
 }: MenuProps<T>): React.JSX.Element {
   const material = useOverlayMaterial();
   /* The catalogue's `menu-in` plays on the surface when it mounts to open, and
@@ -64,6 +69,8 @@ export function Menu<T extends object>({
   return (
     <Popover
       {...(triggerRef ? { triggerRef } : {})}
+      {...(placement ? { placement } : {})}
+      {...(offset === undefined ? {} : { offset })}
       ref={scope as never}
       /* A menu is Frost at the content radius (`pane`); recessed into a pane it
          is the Haze overlay. Its rows lie on it directly, and the highlighted

@@ -49,6 +49,7 @@ import {
 import { useMediaElement } from '../../media/useMediaElement.js';
 import { useMediaTracks } from '../../media/useMediaTracks.js';
 import { useCaptionStyle } from '../../media/useCaptionStyle.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { cx } from '../../styles/cx.js';
 import { useMediaArrival } from '../../media/useMediaArrival.js';
@@ -123,26 +124,6 @@ const PLAYER_WORDS: VideoPlayerWords = {
   rate: (rate) => `${rate}×`,
   spokenRate: (rate) => `${rate} times`,
 };
-
-const CaptionsIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <rect x="3" y="5" width="18" height="14" rx="3" />
-    <path d="M9 11a2 2 0 1 0 0 2M16 11a2 2 0 1 0 0 2" />
-  </svg>
-);
-
-const PictureInPictureIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <rect x="3" y="5" width="18" height="14" rx="3" />
-    <rect x="12" y="11" width="6" height="5" rx="1" />
-  </svg>
-);
-
-const FullScreenIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
-  </svg>
-);
 
 /** Draws the cues Prismata renders. `getCueAsHTML` keeps the cue's own italics,
  *  bold and voice spans, and builds them as nodes, never as markup. */
@@ -326,6 +307,22 @@ export const VideoPlayer = forwardRef<HTMLVideoElement, VideoPlayerProps>(functi
   const activeRendition = qualities ? quality : tracks.activeVideoTrack;
   const changeRendition = qualities ? onQualityChange : tracks.selectVideoTrack;
 
+  /* Playing for the first time ends the idle state for good: seeking back to the start
+     is a pause, not a player nobody has started. */
+  const [started, setStarted] = useState(false);
+  if (!started && (media.isPlaying || media.currentTime > 0)) setStarted(true);
+  const isQuiet = started && !media.isPlaying && !media.isBuffering;
+
+  /* The cue stands clear of the transport, which is one row or two by the room it has. */
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const element = bar.current;
+    if (!element || typeof ResizeObserver !== 'function') return undefined;
+    const watch = new ResizeObserver(() => { root.current?.style.setProperty('--pr-player-bar', `${element.offsetHeight}px`); });
+    watch.observe(element);
+    return () => { watch.disconnect(); };
+  }, []);
+
   const stage = {
     ...style,
     '--pr-media-aspect': aspectRatio,
@@ -344,6 +341,7 @@ export const VideoPlayer = forwardRef<HTMLVideoElement, VideoPlayerProps>(functi
       onKeyDown={onKeyDown}
       data-full-screen={isFullScreen ? '' : undefined}
       data-paused={media.isPlaying ? undefined : ''}
+      data-quiet={isQuiet ? '' : undefined}
     >
       <PortalProvider getContainer={portalContainer}>
       <div className={cx('pr-media', styles['surface'])} style={stage}>
@@ -356,8 +354,15 @@ export const VideoPlayer = forwardRef<HTMLVideoElement, VideoPlayerProps>(functi
         >
           {children}
         </video>
+        {/* The play control again, at the size a stage nobody has started can hold. The
+            transport's is the one with a name and a place in the tab order. */}
+        {started ? null : (
+          <button type="button" tabIndex={-1} aria-hidden="true" className={cx('pr-button', 'icon-only', styles['start'])} onClick={media.toggle}>
+            <span className="pr-button-face"><Glyph name="play" size={24} /></span>
+          </button>
+        )}
         {nativeCaptions ? null : <CaptionCues cues={tracks.activeCues} captionStyle={captionStyle} />}
-        <div className={cx('pr-media-bar', styles['bar'])}>
+        <div ref={bar} className={cx('pr-media-bar', styles['bar'])}>
           <MediaControls
             mediaLabel={label}
             isPlaying={media.isPlaying}
@@ -366,6 +371,8 @@ export const VideoPlayer = forwardRef<HTMLVideoElement, VideoPlayerProps>(functi
             duration={media.duration}
             onSeek={media.seek}
             isBuffering={media.isBuffering}
+            bufferedTo={media.bufferedTo}
+            isEnded={media.isEnded}
             isMuted={media.isMuted}
             onMuteToggle={() => media.setMuted(!media.isMuted)}
             volume={media.volume}
@@ -374,9 +381,10 @@ export const VideoPlayer = forwardRef<HTMLVideoElement, VideoPlayerProps>(functi
             onSkip={(by) => media.seek(media.currentTime + by)}
           >
             {hasCaptions ? (
-              <IconButton variant="bare"
+              <IconButton
                 label={captionsLabel}
-                icon={CaptionsIcon}
+                className={styles['control'] ?? ''}
+                icon={<span className={styles['cc']}>CC</span>}
                 isSelected={captionsOn}
                 onPress={toggleCaptions}
               />
@@ -396,21 +404,25 @@ export const VideoPlayer = forwardRef<HTMLVideoElement, VideoPlayerProps>(functi
               quality={activeRendition}
               {...(changeRendition ? { onQualityChange: changeRendition } : {})}
               {...(nativeCaptions ? {} : { captionStyle, onCaptionStyleChange: changeCaptionStyle })}
+              placement="above"
               onAnnounce={setSaid}
               words={{ ...words, off: given?.off ?? 'Off' }}
             />
             {allowPictureInPicture && media.canPictureInPicture ? (
-              <IconButton variant="bare"
+              <IconButton
                 label={words.pictureInPicture}
-                icon={PictureInPictureIcon}
+                className={styles['control'] ?? ''}
+                icon={<Glyph name="picture-in-picture" size={16} />}
                 isSelected={media.isPictureInPicture}
                 onPress={media.togglePictureInPicture}
               />
             ) : null}
             {canFullScreen ? (
-              <IconButton variant="bare"
+              <IconButton
+                data-pr-part="full-screen"
                 label={words.fullScreen}
-                icon={FullScreenIcon}
+                className={styles['control'] ?? ''}
+                icon={<Glyph name={isFullScreen ? 'fullscreen-exit' : 'fullscreen'} size={16} />}
                 isSelected={isFullScreen}
                 onPress={toggleFullScreen}
               />

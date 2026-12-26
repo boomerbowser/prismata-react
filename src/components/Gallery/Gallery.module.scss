@@ -3,22 +3,37 @@
 .gallery { inline-size: 100%; }
 
 .strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $pr-spacing-sm;
-  padding: 0;
+  --_thumb: var(--pr-gallery-thumb, 96px); /* prismata-allow-literal: the board's thumbnail */
+
+  /* As wide as the whole set in one row, or as the room there is. A set that needs more
+     rows keeps its columns, with what is left over split between the sides. */
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(0, var(--_thumb)));
+  justify-content: center;
+  gap: var(--pr-floor-beside);
+  box-sizing: content-box;
+  inline-size: calc(var(--pr-gallery-count) * (var(--_thumb) + var(--pr-floor-beside)) - var(--pr-floor-beside));
+  max-inline-size: calc(100% - 2 * var(--pr-floor-nest) - 2px); /* prismata-allow-literal: the frame's own 1px rims */
+  padding: var(--pr-floor-nest);
   margin: 0;
 }
 
-/* "Thumbnails are Haze; thumbnails keep the content radius."
+/* The viewer shows the picture whole, square corners included (build.js galleryCell). */
+.viewer { --pr-lightbox-corner: 0px; }
+
+/* Thumbnails are Haze tiles in one Resin frame, 96 square and 16 apart (build.js
+ * galleryCell), or the size `--pr-gallery-thumb` says.
  *
  * The thumbnail wears Prismata's `.pr-haze.flush` (2.7.0): the pad has no inset
  * and the picture is inset by the padding instead, so the Haze is a frame
  * around the picture. At the card's 8px inset the fill sits entirely behind a
  * picture that fills its box, where nobody can see it. */
 .thumb {
+  box-sizing: border-box;
+  inline-size: 100%;
+  aspect-ratio: 1;
   overflow: hidden;
-  border-radius: $pr-shape-content-radius;
+  border-radius: $pr-overlay-tooltip-radius; /* the frame's radius less the nest floor */
   cursor: pointer;
   line-height: 0;
   padding: $pr-spacing-2xs;
@@ -27,8 +42,9 @@
 .thumb :global(img) {
   display: block;
   inline-size: 100%;
-  block-size: auto;
-  border-radius: calc(#{$pr-shape-content-radius} - #{$pr-spacing-2xs});
+  block-size: 100%;
+  object-fit: cover;
+  border-radius: calc(#{$pr-overlay-tooltip-radius} - #{$pr-spacing-2xs});
 }
 
 /* Selection, in Prismata's own vocabulary for it.

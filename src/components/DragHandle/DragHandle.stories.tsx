@@ -10,9 +10,8 @@ const meta = {
     docs: {
       description: {
         component:
-          'The grip is Prismata\'s `.pr-drag-handle` (2.2.0): a bare control with a grip in its own ink, '
-          + 'the grab cursor and a lift while held. This component styles what is carried: the item '
-          + 'rises, not the handle.\n\n'
+          'A Haze row with a grip at its start, for a list in a frame. The grip is a bare control with '
+          + 'the grab cursor. The item is what rises while it is carried, not the grip.\n\n'
           + 'A button, not a decorated div: React Aria\'s drag button carries the keyboard state machine, '
           + 'and a screen reader needs something it can activate to start one.',
       },
@@ -21,9 +20,10 @@ const meta = {
   args: {
     getItems: item('Quarterly report'),
     handleLabel: 'Drag Quarterly report',
-    children: <span style={{ paddingInline: 12 }}>Quarterly report</span>,
-    style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', inlineSize: 320 },
+    children: 'Quarterly report',
   },
+  /* The row is a Haze fill, so it sits in a frame. */
+  decorators: [(Row) => <div className="pr-resin panel" style={{ inlineSize: 320, padding: 'var(--pr-floor-nest)' }}><Row /></div>],
 } satisfies Meta<typeof DragHandle>;
 
 export default meta;
