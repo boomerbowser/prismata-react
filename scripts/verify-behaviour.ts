@@ -2663,6 +2663,88 @@ const skipped = [];
   }
 }
 
+/* ------------------- the app bar follows the scroll, and tiles slide (d154x6) */
+{
+  await page.goto(`${ORIGIN}/iframe.html?id=application-shell--shell&viewMode=story`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(400);
+  /* Scrolls the shell's own region to each place and reads the bar two frames later. */
+  const bars = await page.evaluate(async (stops) => {
+    const bar = document.querySelector<HTMLElement>('#storybook-root header')!;
+    const region = [...document.querySelectorAll<HTMLElement>('#storybook-root *')].find((one) =>
+      one.scrollHeight > one.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(one).overflowY));
+    if (!region) return [];
+    const frame = () => new Promise((resolve) => { requestAnimationFrame(resolve); });
+    const read: { top: number; height: number; size: number; state: string | null }[] = [];
+    for (const stop of stops) {
+      region.scrollTop = stop;
+      await frame(); await frame(); await frame();
+      read.push({ top: region.scrollTop, height: bar.getBoundingClientRect().height, size: parseFloat(getComputedStyle(bar.querySelector('h1')!).fontSize), state: bar.dataset['prState'] ?? null });
+    }
+    return read;
+  }, [0, 2, 4, 6, 40, 4, 0]);
+  const rest = bars[0];
+  record(
+    'the app bar gives up a point of height for each point scrolled, down to 56, and takes it back',
+    rest !== undefined && bars.every((one) => Math.abs(one.height - Math.max(56, rest.height - one.top)) < 1)
+      && bars.map((one) => one.state).join() === 'at-rest,scrolled,scrolled,scrolled,condensed,scrolled,at-rest',
+    JSON.stringify(bars),
+  );
+  record(
+    'the app bar\'s title steps down in step with the bar',
+    rest !== undefined && bars[1]!.size < rest.size && bars[2]!.size < bars[1]!.size && bars[4]!.size < bars[3]!.size && bars[6]!.size === rest.size,
+    bars.map((one) => one.size.toFixed(2)).join(' '),
+  );
+
+  /* A tile slides from where it was seen, so its first frame is near the old place and its
+     last is the new one, and one interrupted half way never jumps. */
+  await page.goto(`${ORIGIN}/iframe.html?id=utility-marks-and-lists--coming-and-going&viewMode=story`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(400);
+  const slide = (again: boolean) => page.evaluate(async (again) => {
+    const press = (name: string): void => { [...document.querySelectorAll<HTMLElement>('#storybook-root button')].find((one) => one.textContent === name)!.click(); };
+    const tile = document.querySelector<HTMLElement>('#storybook-root [aria-label="Tile 200"]')!;
+    const middle = (): { x: number; y: number } => { const r = tile.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+    const seen = [middle()];
+    const start = performance.now();
+    let pressed = false;
+    press('Add a tile');
+    await new Promise<void>((resolve) => {
+      const tick = (): void => {
+        const now = performance.now() - start;
+        seen.push(middle());
+        /* Interrupted once it is seen on its way, whenever that is. */
+        if (again && !pressed && Math.hypot(seen.at(-1)!.x - seen[0]!.x, seen.at(-1)!.y - seen[0]!.y) > 20) { pressed = true; press('Remove the first'); seen.push(middle()); }
+        if (now < 1800 || (now < 10_000 && tile.dataset['prMotionState'] === 'running')) requestAnimationFrame(tick); else resolve();
+      };
+      requestAnimationFrame(tick);
+    });
+    const steps = seen.slice(1).map((one, at) => Math.hypot(one.x - seen[at]!.x, one.y - seen[at]!.y));
+    const far = Math.max(...seen.map((one) => Math.hypot(one.x - seen[0]!.x, one.y - seen[0]!.y)));
+    const last = seen.at(-1)!;
+    const between = seen.filter((one) => Math.hypot(one.x - seen[0]!.x, one.y - seen[0]!.y) > 5 && Math.hypot(one.x - last.x, one.y - last.y) > 5).length;
+    return { far, between, largest: Math.max(...steps), first: steps[0]!, places: new Set(seen.map((one) => `${one.x.toFixed(0)},${one.y.toFixed(0)}`)).size, left: tile.style.translate, name: tile.dataset['prMotionName'], state: tile.dataset['prMotionState'], home: Math.hypot(seen.at(-1)!.x - seen[0]!.x, seen.at(-1)!.y - seen[0]!.y) };
+  }, again);
+  const slid = await slide(false);
+  record(
+    'a tile added to a masonry wall slides the others to their places, and leaves nothing behind',
+    slid.far > 40 && slid.between > 0 && slid.first < slid.far / 2 && slid.name === 'reorder' && slid.state === 'finished' && slid.left === '',
+    JSON.stringify(slid),
+  );
+  await page.goto(`${ORIGIN}/iframe.html?id=utility-marks-and-lists--coming-and-going&viewMode=story`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(400);
+  const turned = await slide(true);
+  record(
+    'a tile interrupted on its way turns back from where it is seen',
+    turned.places > 2 && turned.far > 20 && turned.home < 1 && turned.state === 'finished' && turned.left === '',
+    JSON.stringify(turned),
+  );
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`${ORIGIN}/iframe.html?id=utility-marks-and-lists--coming-and-going&viewMode=story`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(400);
+  const still = await slide(false);
+  record('under reduced motion a tile is at its new place at once', still.places === 2 && still.state === 'instant', JSON.stringify(still));
+  await page.emulateMedia({ reducedMotion: null });
+}
+
 await browser.close();
 
 console.log(JSON.stringify({ suite: 'browser behaviour', checks: checks.length, ...(skipped.length ? { skipped } : {}), failures }, null, 2));
