@@ -99,7 +99,8 @@
   font-weight: 700;
 }
 
-.popover { @include options.popover; min-inline-size: calc(#{$pr-action-min-target} * 4); }
+.mentions { position: relative; }
+.popover { @include options.popover; z-index: 10; margin-block-start: var(--pr-floor-corner); /* prismata-allow-literal: stacking order, not a design value */ min-inline-size: calc(#{$pr-action-min-target} * 4); }
 .list { @include options.list; margin: 0; padding: 0; list-style: none; }
 .option { @include options.option; }
 .state { @include options.empty; }

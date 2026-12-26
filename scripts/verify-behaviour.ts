@@ -2702,6 +2702,33 @@ for (const [what, style, scroll] of [
   }
 }
 
+/* --------------------------------- mentions open where the name is typed (d133l1) */
+for (const name of ['Comment', 'Message']) {
+  await page.goto(`${ORIGIN}/iframe.html?id=inputs-richtextsurface--at-the-caret&viewMode=story`, { waitUntil: 'networkidle' });
+  await page.getByRole('textbox', { name }).click();
+  await page.keyboard.type('Ask @');
+  await page.waitForSelector('[role=listbox]');
+  await page.waitForTimeout(settled('menu-in'));
+  const read = () => page.evaluate(() => {
+    const list = document.querySelector<HTMLElement>('[role=listbox]')!.closest<HTMLElement>('.pr-frost')!.getBoundingClientRect();
+    const field = document.activeElement!.getBoundingClientRect();
+    return { x: list.left - field.left, y: list.top - field.top, height: field.height };
+  });
+  const one = await read();
+  await page.keyboard.press('Backspace');
+  await page.waitForSelector('[role=listbox]', { state: 'detached' });
+  await page.keyboard.press('Shift+Enter');
+  await page.keyboard.type('and then somebody else, @');
+  await page.waitForSelector('[role=listbox]');
+  await page.waitForTimeout(settled('menu-in'));
+  const two = await read();
+  record(
+    `mentions in ${name === 'Comment' ? 'a text area' : 'an editable region'}: the list opens under the caret, on the line it is on`,
+    one.x > 16 && one.x < 120 && one.y > 16 && one.y < one.height && two.x > one.x + 60 && two.y - one.y > 12 && two.y - one.y < 40,
+    `after "Ask @" ${one.x.toFixed(0)}px along and ${one.y.toFixed(0)}px down; on the next line ${two.x.toFixed(0)}px along and ${two.y.toFixed(0)}px down`,
+  );
+}
+
 await browser.close();
 
 console.log(JSON.stringify({ suite: 'browser behaviour', checks: checks.length, ...(skipped.length ? { skipped } : {}), failures }, null, 2));
