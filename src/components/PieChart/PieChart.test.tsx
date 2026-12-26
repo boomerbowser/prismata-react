@@ -35,13 +35,15 @@ describe('PieChart', () => {
     expect(names).toEqual(['Small', 'Large']);
   });
 
-  /* A sliver of 2% gets no label rather than one that spills out of it. The
-     same words are on the mark and in the table either way. */
-  it('draws a label only where the wedge can hold one', () => {
+  /* The names stand in the key beside the pie, so a sliver of 2% is named as
+     plainly as the rest and nothing is written on a wedge. */
+  it('names every segment beside the pie and writes nothing on it', () => {
     const { container } = renderWithPrismata(
       <PieChart label="Sessions" slices={[{ name: 'Sliver', value: 2 }, { name: 'Rest', value: 98 }]} />,
     );
-    expect(container.querySelectorAll('text').length).toBe(1);
+    expect(container.querySelectorAll('svg text').length).toBe(0);
+    expect([...container.querySelectorAll('ul li')].map((item) => item.textContent))
+      .toEqual([expect.stringContaining('Sliver'), expect.stringContaining('Rest')]);
   });
 
   it('has no accessibility violations', async () => {
