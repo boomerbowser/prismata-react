@@ -51,6 +51,16 @@ const checks: string[] = [];
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 
+/* A page is loaded when its story has drawn, not when the network goes quiet: on a busy
+   machine the two are seconds apart, and every short wait below is counted from here. A story
+   that never draws is read as it is, and fails the check that opened it. */
+const goto = page.goto.bind(page);
+page.goto = async (url, options) => {
+  const response = await goto(url, options);
+  await page.waitForSelector('#storybook-root > *', { state: 'attached', timeout: 45_000 }).catch(() => {});
+  return response;
+};
+
 const record = (name: string, ok: boolean, detail: string): void => {
   checks.push(name);
   if (!ok) failures.push(`${name}: ${detail}`);
@@ -1513,12 +1523,14 @@ for (const id of ['navigation-rails-and-bars--rail']) {
   }), plane);
   const at = (one: PillReading): string => (one.missing ? `no ${one.missing}` : `${one.label}: ${one.off.toFixed(2)}px off, placed ${one.placed}, ${one.state}, pill ${one.fill}, segment ${one.segmentFill}`);
 
+  /* The strip itself, and not a fixed wait: a busy machine takes longer than any number
+     here. One that never places a pill is read as it is, and fails its check. */
+  const placed = (plane: string) => page.waitForSelector(`#storybook-root ${plane} > .pr-indicator.pill[data-placed]`, { state: 'attached', timeout: 45000 }).catch(() => {});
+
   for (const dir of ['ltr', 'rtl']) {
     for (const [name, id, plane, segments, selected, arrows] of STRIPS) {
       await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story&globals=direction:${dir}`, { waitUntil: 'networkidle' });
-      /* The strip itself, and not a fixed wait: a busy machine takes longer than any number
-         here. One that never places a pill is read as it is, and fails below. */
-      await page.waitForSelector(`#storybook-root ${plane} > .pr-indicator.pill[data-placed]`, { state: 'attached', timeout: 45000 }).catch(() => {});
+      await placed(plane);
       await page.waitForTimeout(400);
       const load = await measure(plane, selected);
       record(
@@ -1560,6 +1572,7 @@ for (const id of ['navigation-rails-and-bars--rail']) {
   /* No person behind the change: the story's args move the current
      destination, as a product's router would. */
   await page.goto(`${ORIGIN}/iframe.html?id=navigation-rails-and-bars--the-selection-travels&viewMode=story`, { waitUntil: 'networkidle' });
+  await placed('nav[aria-label=Dock] ul.pr-dock-inner');
   await page.waitForTimeout(400);
   const quiet = watch('nav[aria-label=Dock] ul.pr-dock-inner');
   await page.evaluate(() => {
@@ -1581,6 +1594,7 @@ for (const id of ['navigation-rails-and-bars--rail']) {
      changes size, so only a hook that watches the direction re-places the pill.
      A load in each direction (above) never sees this. */
   await page.goto(`${ORIGIN}/iframe.html?id=navigation-tabs-and-breadcrumbs--tab-strip&viewMode=story&globals=direction:ltr`, { waitUntil: 'networkidle' });
+  await placed('[role=tablist]');
   await page.waitForTimeout(400);
   const turned = await page.evaluate(() => {
     const scope = document.querySelector<HTMLElement>('#storybook-root [role=tablist]')?.closest<HTMLElement>('[dir]');
@@ -1598,6 +1612,7 @@ for (const id of ['navigation-rails-and-bars--rail']) {
   /* Reduced motion removes the travel and keeps the change. */
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(`${ORIGIN}/iframe.html?id=navigation-tabs-and-breadcrumbs--tab-strip&viewMode=story`, { waitUntil: 'networkidle' });
+  await placed('[role=tablist]');
   await page.waitForTimeout(400);
   const still = watch('[role=tablist]');
   await page.locator('#storybook-root [role=tablist] [role=tab]').last().click();
