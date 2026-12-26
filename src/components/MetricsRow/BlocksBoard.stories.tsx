@@ -25,6 +25,8 @@ const meta = {
   title: 'Blocks/The board',
   component: MetricsRow,
   parameters: {
+    /* One block in several states is one name several times, which no product's page has. */
+    a11y: { config: { rules: [{ id: 'landmark-unique', enabled: false }] } },
     docs: { description: { component: 'The category as the baseline draws it, in the board\'s order (10 Blocks and screens). `DashboardShell`, `CartDrawer`, `OnboardingBlock` and `SearchBlock` take the whole window, so they are on their own pages.' } },
   },
 } satisfies Meta<typeof MetricsRow>;
