@@ -76,7 +76,7 @@ describe('CouponInput', () => {
       <CouponInput value="HARBOUR10" onValueChange={() => {}} onApply={onApply} isApplying />,
     );
     const button = screen.getByRole('button', { name: /Apply/ });
-    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).toHaveAttribute('aria-busy', 'true');
     await user.click(button);
     expect(onApply).not.toHaveBeenCalled();
   });
