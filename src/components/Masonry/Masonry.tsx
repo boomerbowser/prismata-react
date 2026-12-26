@@ -12,13 +12,15 @@
  * set explicit, so a screen reader says "list, 12 items" and the positions can
  * be followed although the visual order is columnar.
  *
- * Reduced motion: nothing animates here. The catalogue asks for "reduced-motion
- * reflow". CSS columns reflow instantly without animating, so there is nothing
- * to remove.
+ * When a tile is added, removed or moved among the others, the rest slide to their new
+ * places with core's `reorder` (d154x6). A change of width reflows the columns at once,
+ * as everything else on the page does, and so does any change under reduced motion.
  */
-import { forwardRef, type CSSProperties, type ElementType, type HTMLAttributes, type ReactNode } from 'react';
+import { Component, forwardRef, useCallback, useRef, type CSSProperties, type ElementType, type HTMLAttributes, type ReactNode } from 'react';
 import { cx } from '../../styles/cx.js';
 import { spacingValue, type PrismataSpacing } from '../../styles/spacing.js';
+import { mergeRefs } from '../../utils/mergeRefs.js';
+import { useSlide } from '../../motion/useSlide.js';
 import styles from './Masonry.module.scss';
 
 export interface MasonryProps extends HTMLAttributes<HTMLElement> {
@@ -44,9 +46,42 @@ export const Masonry = forwardRef<HTMLElement, MasonryProps>(function Masonry(
     ...style,
   };
 
+  const wall = useRef<HTMLElement | null>(null);
+  const slide = useSlide();
+  const moved = useCallback((before: Places) => {
+    const now = places(wall.current);
+    for (const [tile, from] of before) {
+      const to = now.get(tile);
+      if (to) slide(tile, from.x - to.x, from.y - to.y);
+    }
+  }, [slide]);
+
   return (
-    <Element {...props} ref={ref} className={cx(styles['masonry'], className)} style={layout}>
-      {children}
+    <Element {...props} ref={mergeRefs(wall, ref)} className={cx(styles['masonry'], className)} style={layout}>
+      <Watch read={() => places(wall.current)} onMoved={moved}>{children}</Watch>
     </Element>
   );
 });
+
+/* Where each tile's middle is seen, from the wall's own corner, so a wall that has
+   itself moved has not moved its tiles. The middle, because a settling tile is turned a
+   little and only its middle stays put. */
+type Places = Map<HTMLElement, { x: number; y: number }>;
+function places(wall: HTMLElement | null): Places {
+  const found: Places = new Map();
+  if (!wall) return found;
+  const corner = wall.getBoundingClientRect();
+  for (const tile of wall.children) {
+    const box = tile.getBoundingClientRect();
+    found.set(tile as HTMLElement, { x: box.left + box.width / 2 - corner.left, y: box.top + box.height / 2 - corner.top });
+  }
+  return found;
+}
+
+/* Reads the wall in the moment before React changes it, which only a class can do. A
+   tile already on its way is read where it is seen, so it turns instead of jumping. */
+class Watch extends Component<{ read: () => Places; onMoved: (before: Places) => void; children?: ReactNode }> {
+  override getSnapshotBeforeUpdate(): Places { return this.props.read(); }
+  override componentDidUpdate(_props: unknown, _state: unknown, before: Places): void { this.props.onMoved(before); }
+  override render(): ReactNode { return this.props.children; }
+}

@@ -25,12 +25,23 @@
  * heading. Otherwise it is text, and the product's own heading lives below.
  */
 import {
-  forwardRef,
+  forwardRef, useRef,
   type ElementType, type HTMLAttributes, type ReactNode,
 } from 'react';
 import { cx } from '../../styles/cx.js';
-import { useScrolledPast } from '../AppShell/useScrolledPast.js';
+import { useShellScroll } from '../AppShell/scrollContext.js';
+import { useFollowScroll } from '../AppShell/useFollowScroll.js';
+import { prismataFollows } from '../../theme/tokens.generated.js';
+import { mergeRefs } from '../../utils/mergeRefs.js';
 import styles from './AppBar.module.scss';
+
+/* The board's bar is 72 high, and 64 in a shell. Condensed it is 56 in both, so in a
+   shell it has less far to go and gets there sooner, still a point for each point. */
+const REST = 72; // prismata-allow-literal: the board's bar
+const travel = (bar: HTMLElement): number => {
+  const rest = Number.parseFloat(getComputedStyle(bar).getPropertyValue('--pr-app-bar-size')) || REST;
+  return Math.max(0, rest - (REST - prismataFollows['app-bar']));
+};
 
 /* `title` on an HTML element is the tooltip attribute, and it is a string. The
    bar's title is content, so the DOM attribute is omitted from the props. If
@@ -42,7 +53,8 @@ export interface AppBarProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> 
   titleAs?: ElementType;
   /** Rendered at the end of the bar. Actions are pills, like every other action. */
   actions?: ReactNode;
-  /** A shorter bar. For a secondary bar, or a primary one once scrolled. */
+  /** Always short, for a secondary bar. Otherwise the bar condenses as the view is
+   *  scrolled and grows back as it returns. */
   isCondensed?: boolean;
   /**
    * Whether this is the page's banner. One per view. A bar inside a panel or a
@@ -56,28 +68,23 @@ export const AppBar = forwardRef<HTMLElement, AppBarProps>(function AppBar(
   { title, titleAs: Title = 'p', actions, isCondensed = false, isBanner = true, className, children, ...props },
   ref,
 ) {
-  const scrolled = useScrolledPast();
+  const bar = useRef<HTMLElement | null>(null);
+  const state = useFollowScroll(bar, travel, isCondensed);
+  const inShell = useShellScroll() !== null;
   /* A `header` outside sectioning content is a banner implicitly, so declining
      the role means declining the element. */
   const Band = (isBanner ? 'header' : 'div') as ElementType;
 
   return (
-    <>
-      <Band
-        {...props}
-        ref={ref}
-        data-pr-state={scrolled ? 'scrolled' : 'at-rest'}
-        className={cx(
-          'pr-frost',
-          styles['appBar'],
-          isCondensed ? styles['condensed'] : undefined,
-          className,
-        )}
-      >
-        {title !== undefined ? <Title className={cx(styles['title'])}>{title}</Title> : null}
-        {children}
-        {actions ? <div className={cx(styles['actions'])}>{actions}</div> : null}
-      </Band>
-    </>
+    <Band
+      {...props}
+      ref={mergeRefs(bar, ref)}
+      data-pr-state={state}
+      className={cx('pr-frost', styles['appBar'], inShell ? styles['inShell'] : undefined, className)}
+    >
+      {title !== undefined ? <Title className={cx(styles['title'])}>{title}</Title> : null}
+      {children}
+      {actions ? <div className={cx(styles['actions'])}>{actions}</div> : null}
+    </Band>
   );
 });

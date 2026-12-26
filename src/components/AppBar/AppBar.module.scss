@@ -1,10 +1,13 @@
 @use '../../styles/tokens' as *;
 
 /* AppBar: a Frost panel across the top of a view, with core's own corner and
- * shadow (07 Layout, App bar). Content passes under the Frost, and the bar is the
- * same before and after: `data-pr-state` still says which, for a product that
- * wants to act on it.
+ * shadow (07 Layout, App bar). Content passes under the Frost. The bar condenses with
+ * the scroll, by `--pr-app-bar-condensed` (0 to 1), and `data-pr-state` says where it is.
  */
+
+$rest: var(--pr-app-bar-size, 72px); /* prismata-allow-literal: the board's bar */
+$short: 56px; /* prismata-allow-literal: the board's condensed bar */
+$by: var(--pr-app-bar-condensed, 0);
 
 .appBar {
   position: sticky;
@@ -14,7 +17,10 @@
   align-items: center;
   gap: $pr-spacing-md;
   box-sizing: border-box;
-  min-block-size: var(--pr-app-bar-size, 72px); /* prismata-allow-literal: the board's bar */
+  min-block-size: calc(#{$rest} - (#{$rest} - #{$short}) * #{$by});
+  /* The room it had in the page is kept, so what is under it moves only as far as it
+     was scrolled. */
+  margin-block-end: calc((#{$rest} - #{$short}) * #{$by});
   /* A bar pinned to the top of a phone viewport sits under the notch without
      the safe-area inset. */
   padding-block: $pr-spacing-2xs;
@@ -23,21 +29,20 @@
   color: var(--pr-text);
 }
 
-.condensed { min-block-size: 56px; } /* prismata-allow-literal: the board's condensed bar */
+/* A shell gives the room to the content instead, which starts under the bar. */
+.inShell { margin-block-end: 0; }
 
 .title {
   margin: 0;
-  font-size: var(--pr-text-heading-size);
+  /* The title steps down to the body size in step with the bar. */
+  font-size: calc(var(--pr-text-heading-size) - (var(--pr-text-heading-size) - var(--pr-text-body-size)) * #{$by});
   line-height: var(--pr-text-heading-leading);
-  letter-spacing: var(--pr-text-heading-tracking);
+  letter-spacing: calc(var(--pr-text-heading-tracking) * (1 - #{$by}));
   font-weight: 700;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
-/* The title steps down to the label size. */
-.condensed .title { font-size: var(--pr-text-body-size); letter-spacing: normal; }
 
 .actions { margin-inline-start: auto; display: flex; align-items: center; gap: $pr-spacing-md; }
