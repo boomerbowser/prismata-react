@@ -35,14 +35,13 @@
  * document body and a keyboard reader starts again from the top of the page.
  * `Banner` takes `returnFocusTo` for the same reason.
  */
-import { useContext,
-  forwardRef, useMemo, useEffect, useRef, useState, type HTMLAttributes, type ReactNode, type RefObject,
+import { forwardRef, useMemo, useEffect, useRef, useState, type HTMLAttributes, type ReactNode, type RefObject,
 } from 'react';
 import { useNumberFormatter } from 'react-aria';
 import { Button } from '../Button/Button.js';
 import { QuantityStepper } from '../QuantityStepper/QuantityStepper.js';
 import { Price } from '../Price/Price.js';
-import { CommercePlace } from '../../commerce/place.js';
+import { useFramePlace } from '../../surfaces/framePlace.js';
 import { Link } from 'react-aria-components';
 import { cx } from '../../styles/cx.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
@@ -112,7 +111,7 @@ export const CartItem = forwardRef<HTMLElement, CartItemProps>(function CartItem
   /* In a product's `ListPresence`, this arrives with `list-in` when it is
      added and leaves with `list-out` when it is removed. Anywhere else it
      does not move. */
-  const framed = useContext(CommercePlace) === 'page';
+  const { isFramed: framed, fill } = useFramePlace('pr-haze');
   const scope = useListItemMotion();
   const merged = useMemo(() => mergeRefs(ref, scope as never), [ref, scope]);
   return (
@@ -124,7 +123,7 @@ export const CartItem = forwardRef<HTMLElement, CartItemProps>(function CartItem
       {...(isRemoved ? { 'data-removed': '' } : {})}
       className={cx(framed ? cx('pr-resin panel', styles['frame']) : undefined, styles['item'], className)}
     >
-      <div className={cx('pr-haze', styles['fill'])}>
+      <div className={cx(fill, styles['fill'])}>
       {media ? <div aria-hidden="true" className={styles['media']}>{media}</div> : null}
 
       <div className={styles['text']}>

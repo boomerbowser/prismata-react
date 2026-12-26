@@ -72,6 +72,11 @@ export interface FormatAction {
 }
 
 export interface RichTextSurfaceProps {
+  /** Draw the field's Resin shell. Off on a panel that is already a frame: the tools stand
+   *  on the panel and the text on a raised Haze fill under them. */
+  framed?: boolean;
+  /** Rendered at the end of the tools' row, outside the toolbar: a save state. */
+  toolbarEnd?: ReactNode;
   label: ReactNode;
   /** The formatting controls. Each reports whether the selection already has it. */
   actions?: readonly FormatAction[];
@@ -106,7 +111,7 @@ export interface RichTextSurfaceProps {
 
 export function RichTextSurface({
   label, actions = [], description, errorMessage, isReadOnly = false,
-  isInvalid, name, className, toolbar, toolbarPlacement = 'auto', surfaceClassName, children,
+  isInvalid, name, className, toolbar, toolbarPlacement = 'auto', surfaceClassName, framed = true, toolbarEnd, children,
 }: RichTextSurfaceProps): React.JSX.Element {
   const labelId = useId();
   const validation = useDistributedErrors(name, errorMessage, isInvalid);
@@ -126,7 +131,7 @@ export function RichTextSurface({
       <span id={labelId} className={cx(styles['label'])}>{label}</span>
       <div
         ref={scope as never}
-        className={cx(styles['frame'], 'pr-field-shell')}
+        className={cx(styles['frame'], framed ? 'pr-field-shell' : styles['open'])}
         data-toolbar={toolbarPlacement}
         style={{ '--pr-keyboard-inset': `${keyboard}px` } as CSSProperties}
         onFocus={(event) => {
@@ -139,7 +144,7 @@ export function RichTextSurface({
         {...(invalid ? { 'data-invalid': true, 'data-prismata-signal': 'danger' } : {})}
       >
         {hasToolbar ? (
-          <Toolbar aria-label={`Formatting for ${typeof label === 'string' ? label : 'the editor'}`} className={cx('pr-editor-toolbar', { bottom: 'below', top: 'above', auto: undefined }[toolbarPlacement], styles['toolbar'])}>
+          <Toolbar aria-label={`Formatting for ${typeof label === 'string' ? label : 'the editor'}`} className={cx(framed ? 'pr-editor-toolbar' : undefined, { bottom: 'below', top: 'above', auto: undefined }[toolbarPlacement], styles['toolbar'])}>
             {actions.map((action) => (
               /* aria-pressed, not a class. A bold button that looks pressed but
                  announces as an ordinary button leaves a reader unable to tell
@@ -160,8 +165,9 @@ export function RichTextSurface({
             {toolbar}
           </Toolbar>
         ) : null}
+        {toolbarEnd ? <div className={cx(styles['end'])}>{toolbarEnd}</div> : null}
         {/* The document scrolls in core's drawn scroll area. */}
-        <DrawnScroll maxBlockSize="50vh" className={cx(styles['scroll'])}>
+        <DrawnScroll maxBlockSize="50vh" className={cx(styles['scroll'], framed ? undefined : cx('pr-haze raised', styles['fill']))}>
           {(viewport) => (
             <div
               className={cx(viewport.className, 'pr-editor', styles['surface'], surfaceClassName)}

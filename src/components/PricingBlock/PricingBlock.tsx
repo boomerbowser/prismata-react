@@ -29,6 +29,7 @@ import { Button } from '../Button/Button.js';
 import { Price } from '../Price/Price.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import type { Money } from '../../commerce/money.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { cx } from '../../styles/cx.js';
 import styles from './PricingBlock.module.scss';
 
@@ -68,7 +69,7 @@ export function PricingBlock({
   notIncludedLabel = 'Not included', className,
 }: PricingBlockProps): React.JSX.Element {
   return (
-    <ul className={cx(styles['plans'], className)}>
+    <ul className={cx('pr-resin panel', styles['plans'], className)}>
       {plans.map((plan) => (
         <Plan
           key={plan.id}
@@ -101,7 +102,7 @@ function Plan({ plan, isCurrent, onChoose, headingLevel, recommendedLabel, curre
       <article
         aria-labelledby={headingId}
         data-recommended={plan.recommended || undefined}
-        className={cx(styles['plan'], 'pr-haze')}
+        className={cx(styles['plan'], plan.recommended ? 'pr-haze raised' : 'pr-haze')}
       >
         <Heading id={headingId} className={cx(styles['name'])}>
           <span>{plan.name}</span>
@@ -117,7 +118,7 @@ function Plan({ plan, isCurrent, onChoose, headingLevel, recommendedLabel, curre
         </Heading>
         <p className={cx(styles['price'])}>
           <Price value={plan.price} className={cx(styles['amount'])} />
-          {plan.period ? <span className={cx(styles['period'])}> {plan.period}</span> : null}
+          {plan.period ? <span className={cx(styles['period'])}> / {plan.period}</span> : null}
         </p>
         {plan.description ? <p className={cx(styles['description'])}>{plan.description}</p> : null}
         <ul className={cx(styles['features'])}>
@@ -125,9 +126,7 @@ function Plan({ plan, isCurrent, onChoose, headingLevel, recommendedLabel, curre
             const included = feature.included ?? true;
             return (
               <li key={index} className={cx(styles['feature'])} data-included={included || undefined}>
-                <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true" className={cx(styles['mark'])}>
-                  <path d={included ? 'M5 13l4 4L19 7' : 'M6 12h12'} />
-                </svg>
+                <span className={cx(styles['mark'])}><Glyph name={included ? 'check' : 'minus'} size={16} /></span>
                 {included ? null : <><VisuallyHidden>{notIncludedLabel}:</VisuallyHidden>{' '}</>}
                 <span>{feature.label}</span>
               </li>
@@ -138,7 +137,7 @@ function Plan({ plan, isCurrent, onChoose, headingLevel, recommendedLabel, curre
           <p className={cx(styles['current'])}>{currentLabel}</p>
         ) : (
           <Button
-            variant={plan.recommended ? 'primary' : 'quiet'}
+            variant={plan.recommended ? 'primary' : 'neutral'}
             className={cx(styles['action'])}
             onPress={() => { onChoose(plan.id); }}
           >

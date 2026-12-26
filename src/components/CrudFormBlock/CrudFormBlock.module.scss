@@ -1,35 +1,16 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/panel';
 
-/* "Haze sections in a Frost panel." The form is the Frost panel, worn as
-   `.pr-frost`; each section is Prismata's panelled `Fieldset` on a Haze fill,
-   worn as `.pr-haze`. */
-.form {
-  display: grid;
-  gap: var(--pr-block-gap, $pr-spacing-md);
-  padding: var(--pr-block-padding, var(--pr-space));
-  min-inline-size: 0;
-}
+/* CrudFormBlock: a Frost panel with its title on it and each section on a raised Haze fill
+ * (build.js crudFormCell). The way out is at the start of the last row and Save at its end,
+ * with the word for what came of it between them.
+ */
+.form { @include panel.frame; display: grid; gap: var(--pr-block-gap, var(--pr-floor-text-line)); min-inline-size: 0; }
+.heading { @include panel.frame-title; }
+.failure { padding-inline: calc(var(--pr-floor-text-edge) - var(--pr-floor-nest)); }
+.section { @include panel.fill; box-sizing: border-box; gap: var(--pr-floor-beside); min-inline-size: 0; border: 0; }
 
-.heading { margin: 0; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pr-floor-beside); }
+.save { min-inline-size: 120px; margin-inline-start: auto; } /* prismata-allow-literal: the board's Save */
 
-.failure {
-  padding: $pr-spacing-sm $pr-spacing-md;
-  border: 1px solid var(--pr-danger-ink);
-  border-radius: var(--pr-radius);
-  background: var(--pr-danger-surface);
-  color: var(--pr-danger-ink);
-  font-weight: 700;
-}
-
-.section { min-inline-size: 0; }
-
-.actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: $pr-spacing-xs;
-  flex-wrap: wrap;
-}
-
-/* Saved is said in a word, beside the control that saved it. */
-.saved { margin-inline-end: auto; font-weight: 800; }
+@media (forced-colors: active) { .section { border: 1px solid CanvasText; } }

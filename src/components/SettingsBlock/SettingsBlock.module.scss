@@ -1,52 +1,23 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/panel';
 
-/* "Haze groups." The block sits on whatever surface the page gives it; each
-   group is a Haze fill, worn as `.pr-haze`. */
-.settings {
-  display: grid;
-  gap: var(--pr-block-gap, $pr-spacing-md);
-  min-inline-size: 0;
-}
+/* SettingsBlock: one Resin frame with its title, a Haze fill for each group, and a last row
+ * that says where the changes stand and saves them (build.js settingsBlockCell). */
+.settings { @include panel.frame; display: grid; gap: var(--pr-block-gap, var(--pr-floor-text-line)); min-inline-size: 0; }
+.heading { @include panel.frame-title; }
 
-.heading { margin: 0; }
+.group { @include panel.fill; box-sizing: border-box; display: grid; align-content: center; gap: var(--pr-floor-corner); min-block-size: 64px; min-inline-size: 0; padding-block: 10px; border: 0; } /* prismata-allow-literal: the board's row, a 44 control in the middle of it */
+.group:has(> .fields) { padding-block: var(--pr-floor-edge); }
+.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--pr-floor-corner) var(--pr-floor-gap); }
+.groupHeading { margin: 0; font-size: var(--pr-text-body-size); line-height: var(--pr-text-body-leading); letter-spacing: normal; font-weight: 600; }
+.description { margin: 0; color: var(--pr-muted); font-size: var(--pr-text-caption-size); }
+.fields { display: grid; gap: var(--pr-floor-beside); }
 
-.group {
-  display: grid;
-  gap: $pr-spacing-sm;
-  padding: var(--pr-space);
-  border-radius: var(--pr-radius);
-  min-inline-size: 0;
-}
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pr-floor-beside); min-block-size: 44px; } /* prismata-allow-literal: the component model's control.minTarget */
+.save { display: flex; flex-wrap: wrap; gap: var(--pr-floor-beside); margin-inline-start: auto; }
+.save > :last-child { min-inline-size: 120px; } /* prismata-allow-literal: the board's Save */
 
-.groupHeading {
-  margin: 0;
-  font-size: var(--pr-text-subheading-size);
-  font-weight: 750;
-}
+.leaving { margin: 0 0 var(--pr-floor-text-line); }
+.leavingActions { display: flex; justify-content: flex-end; gap: var(--pr-floor-beside); flex-wrap: wrap; }
 
-.description { margin: 0; color: var(--pr-muted); }
-
-.fields { display: grid; gap: $pr-spacing-md; }
-
-/* The save bar stays in view at the foot of a long page while there is
-   something to save. */
-.bar {
-  position: sticky;
-  inset-block-end: $pr-spacing-sm;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: $pr-spacing-xs;
-  flex-wrap: wrap;
-}
-
-.barState { margin-inline-end: auto; font-weight: 800; }
-
-.leaving { margin: 0 0 $pr-spacing-md; }
-
-.leavingActions {
-  display: flex;
-  justify-content: flex-end;
-  gap: $pr-spacing-xs;
-  flex-wrap: wrap;
-}
+@media (forced-colors: active) { .group { border: 1px solid CanvasText; } .description { color: CanvasText; } }

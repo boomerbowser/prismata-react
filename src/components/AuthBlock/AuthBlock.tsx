@@ -35,6 +35,7 @@ import { TextInput } from '../TextInput/TextInput.js';
 import { PasswordInput } from '../PasswordInput/PasswordInput.js';
 import { PinInput } from '../PinInput/PinInput.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
+import { StatusLine } from '../../feedback/StatusLine.js';
 import { cx } from '../../styles/cx.js';
 import styles from './AuthBlock.module.scss';
 
@@ -104,13 +105,13 @@ export function AuthBlock({
 
   return (
     <div className={cx(styles['ground'], 'pr-plastic', className)} data-pr-state={state}>
-      <div className={cx(styles['card'], 'pr-haze')}>
+      <div className={cx(styles['card'], 'pr-resin panel')}>
+      <div className={cx(styles['fill'], 'pr-haze')}>
         {brand ? <div className={cx(styles['brand'])}>{brand}</div> : null}
         <Heading className={cx(styles['heading'])}>{HEADING[mode]}</Heading>
 
         {notice ? <p role="status" className={cx(styles['notice'])}>{notice}</p> : null}
-        {state === 'error' ? <p role="alert" className={cx(styles['failure'])}>{errorMessage}</p> : null}
-        {state === 'locked' ? <p role="alert" className={cx(styles['failure'])}>{lockedMessage}</p> : null}
+        {state === 'error' ? <StatusLine role="alert" status="danger">{errorMessage}</StatusLine> : null}
 
         <Form
           onSubmit={submit}
@@ -122,7 +123,7 @@ export function AuthBlock({
           <fieldset disabled={held} className={cx(styles['fields'])}>
             <Fields mode={mode} />
           </fieldset>
-          <Button type="submit" variant="primary" isDisabled={held} className={cx(styles['submit'])}>
+          <Button type="submit" variant="primary" isPending={busy} isDisabled={state === 'locked'} className={cx(styles['submit'])}>
             {SUBMIT[mode]}
           </Button>
         </Form>
@@ -131,6 +132,8 @@ export function AuthBlock({
 
         <VisuallyHidden role="status">{busy ? BUSY[mode] : ''}</VisuallyHidden>
       </div>
+      </div>
+      {state === 'locked' ? <p role="alert" className={cx(styles['note'])}>{lockedMessage}</p> : null}
     </div>
   );
 }

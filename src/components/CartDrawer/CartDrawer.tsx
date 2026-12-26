@@ -36,6 +36,7 @@ import { EmptyState } from '../EmptyState/EmptyState.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import { ListPresence } from '../../motion/ListPresence.js';
 import { moneyFormat, type Money } from '../../commerce/money.js';
+import { FramePlace } from '../../surfaces/framePlace.js';
 import { cx } from '../../styles/cx.js';
 import styles from './CartDrawer.module.scss';
 
@@ -94,6 +95,7 @@ export function CartDrawer({
       className={cx(styles['drawer'], className)}
     >
       <div className={cx(styles['body'])} data-pr-state={empty ? 'empty' : isUpdating ? 'updating' : 'open'}>
+        <FramePlace.Provider value="frost">
         {empty ? (
           <EmptyState state="empty" title={emptyLabel} />
         ) : (
@@ -123,7 +125,7 @@ export function CartDrawer({
             <CartSummary lines={summary} total={total} isUpdating={isUpdating} label="Basket summary" />
             <Button
               variant="primary"
-              isDisabled={isUpdating}
+              isPending={isUpdating}
               onPress={onCheckout}
               className={cx(styles['checkout'])}
             >
@@ -133,6 +135,7 @@ export function CartDrawer({
         )}
         {/* Polite, and rendered from the first frame, so the first change is a
             change and not an insertion, which a screen reader may not announce. */}
+        </FramePlace.Provider>
         <VisuallyHidden role="status">{said === null ? '' : announceTotal(said)}</VisuallyHidden>
       </div>
     </Drawer>

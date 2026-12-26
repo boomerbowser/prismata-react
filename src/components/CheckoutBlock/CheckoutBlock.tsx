@@ -40,6 +40,8 @@ import { Button } from '../Button/Button.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import { ErrorSummary } from '../../form/ErrorSummary.js';
 import type { Money } from '../../commerce/money.js';
+import { FramePlace } from '../../surfaces/framePlace.js';
+import { StatusLine } from '../../feedback/StatusLine.js';
 import { cx } from '../../styles/cx.js';
 import styles from './CheckoutBlock.module.scss';
 
@@ -105,10 +107,11 @@ export function CheckoutBlock({
         <section aria-labelledby={headingId} className={cx(styles['step'], 'pr-frost')}>
           <h2 id={headingId} className={cx(styles['heading'])}>{stepLabels[step]}</h2>
           {state === 'error' && errorMessage ? (
-            <div role="alert" className={cx(styles['failure'])}>{errorMessage}</div>
+            <StatusLine role="alert" status="danger" className={cx(styles['fields'])}>{errorMessage}</StatusLine>
           ) : null}
           <ErrorSummary errors={errors} />
-          <div className={cx(styles['fields'], 'pr-haze')}>
+          <FramePlace.Provider value="frost">
+          <div className={cx(step === 'address' ? styles['fields'] : undefined)}>
             {step === 'address' ? (
               <AddressForm {...address} errors={errors} isSubmitting={busy} />
             ) : step === 'shipping' ? (
@@ -117,14 +120,15 @@ export function CheckoutBlock({
               <PaymentMethod {...payment} isDisabled={busy} />
             )}
           </div>
+          </FramePlace.Provider>
           <div className={cx(styles['actions'])}>
             {index > 0 ? (
-              <Button variant="quiet" isDisabled={busy} onPress={() => { onStepChange(ORDER[index - 1]!); }}>{backLabel}</Button>
+              <Button isDisabled={busy} onPress={() => { onStepChange(ORDER[index - 1]!); }}>{backLabel}</Button>
             ) : null}
             {last ? (
-              <Button variant="primary" isDisabled={busy} onPress={onPlaceOrder}>{placeOrderLabel}</Button>
+              <Button variant="primary" isPending={busy} className={cx(styles['on'])} onPress={onPlaceOrder}>{placeOrderLabel}</Button>
             ) : (
-              <Button variant="primary" isDisabled={busy} onPress={() => { onContinue(step); }}>{continueLabel}</Button>
+              <Button variant="primary" isPending={busy} className={cx(styles['on'])} onPress={() => { onContinue(step); }}>{continueLabel}</Button>
             )}
           </div>
         </section>

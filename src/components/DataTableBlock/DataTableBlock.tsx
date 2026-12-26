@@ -130,7 +130,7 @@ export function DataTableBlock({
             {bulkActions.map((action) => (
               <Button
                 key={action.id}
-                variant={action.danger ? 'danger' : 'resin'}
+                {...(action.danger ? { variant: 'danger' as const } : {})}
                 onPress={() => { action.onAction(selection); }}
               >
                 {action.label(count)}

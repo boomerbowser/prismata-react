@@ -1,5 +1,6 @@
 @use '../../styles/field' as field;
 @use '../../styles/tokens' as *;
+@use '../../styles/panel';
 
 /* "Frost overlay with Haze rows." The suggestions are Prismata's `.pr-frost`
    popover with the combobox's row treatment, the same rows as Select and
@@ -71,24 +72,11 @@
 
 .resultsHeading { margin: 0; font-size: var(--pr-text-subheading-size); }
 
-.results {
-  display: grid;
-  gap: $pr-spacing-sm;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.result {
-  display: grid;
-  gap: $pr-spacing-2xs;
-  padding: $pr-spacing-sm var(--pr-space);
-  border-radius: var(--pr-radius);
-}
-
+.results { display: grid; gap: var(--pr-floor-beside); margin: 0; padding: 0; list-style: none; }
+.results:global(.pr-resin) { @include panel.frame; }
+.result { @include panel.fill; display: grid; align-content: center; gap: 2px; min-block-size: 64px; box-sizing: border-box; padding-block: 10px; border: 0; } /* prismata-allow-literal: the rows every block shares */
 .resultTitle { font-weight: 700; color: var(--pr-text); }
-
-.resultDescription { color: var(--pr-muted); }
+.resultDescription { color: var(--pr-muted); font-size: var(--pr-text-caption-size); }
 
 @media (forced-colors: active) {
   .option[data-focused] { outline: 2px solid Highlight; }

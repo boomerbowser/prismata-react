@@ -29,3 +29,6 @@
   .empty { background: Canvas; border: 1px solid CanvasText; }
   .body, .illustration { color: CanvasText; }
 }
+
+/* In a frame already: the fill alone, and as wide as it is given. */
+.empty.bare { inline-size: 100%; max-inline-size: none; padding: 0; }

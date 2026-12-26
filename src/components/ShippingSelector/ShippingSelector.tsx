@@ -28,6 +28,7 @@ import { RadioGroup, type RadioGroupProps } from '../Checkbox/Checkbox.js';
 import { SelectedRadio } from '../Checkbox/SelectedRadio.js';
 import { Price } from '../Price/Price.js';
 import { ChoiceBox } from '../Checkbox/ChoiceBox.js';
+import { useFramePlace } from '../../surfaces/framePlace.js';
 import { cx } from '../../styles/cx.js';
 import type { Money } from '../../commerce/money.js';
 import styles from './ShippingSelector.module.scss';
@@ -52,14 +53,15 @@ export interface ShippingSelectorProps
 export function ShippingSelector({
   options, label = 'Delivery', className, ...props
 }: ShippingSelectorProps): React.JSX.Element {
+  const { isFramed, fill } = useFramePlace('pr-haze');
   return (
-    <RadioGroup {...props} label={label} className={cx(styles['group'], className)} optionsClassName={cx('pr-resin panel', styles['frame'])}>
+    <RadioGroup {...props} label={label} className={cx(styles['group'], className)} optionsClassName={cx(isFramed ? 'pr-resin panel' : undefined, isFramed ? styles['frame'] : styles['bare'])}>
       {options.map((option) => (
         <SelectedRadio
           key={option.value}
           value={option.value}
           isDisabled={option.unavailable !== undefined}
-          className={cx('pr-haze', styles['option'])}
+          className={cx(fill ?? 'pr-haze', styles['option'])}
         >
           {({ isSelected, isInvalid }) => (<>
           <ChoiceBox kind="radio" isSelected={isSelected} isInvalid={isInvalid} className={styles['box']} />

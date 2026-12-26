@@ -29,10 +29,13 @@
   justify-items: start;
 }
 
-.name { margin: 0; }
+.name { margin: 0; font-size: var(--pr-text-title-size); line-height: var(--pr-text-title-leading); letter-spacing: var(--pr-text-title-tracking); font-weight: 800; }
 .price { margin: 0; }
 .description { color: var(--pr-muted); }
 
-/* The action the page exists for, as wide as the column so it is found without
-   looking for it. */
-.add { inline-size: 100%; }
+/* The action the page exists for (build.js productDetailCell). */
+.add { inline-size: 200px; max-inline-size: 100%; } /* prismata-allow-literal: the board's Add */
+
+/* Sold out: the picture fades and the words go quiet, and both can still be read. */
+.product[data-pr-state='unavailable'] .gallery { opacity: $pr-action-disabled-opacity; }
+.product[data-pr-state='unavailable'] :is(.name, .price) { color: var(--pr-muted); }

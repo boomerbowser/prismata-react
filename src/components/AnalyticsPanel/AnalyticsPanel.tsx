@@ -23,9 +23,11 @@
  * `ErrorScreen` is and `EmptyScreen` is not: one is a failure and one is a fact.
  */
 import { useId, type HTMLAttributes, type ReactNode } from 'react';
-import { Loader } from '../Loader/Loader.js';
+import { Bones } from '../Skeleton/Bones.js';
+import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import { EmptyState } from '../EmptyState/EmptyState.js';
 import { Result } from '../Result/Result.js';
+import { FramePlace } from '../../surfaces/framePlace.js';
 import { cx } from '../../styles/cx.js';
 import styles from './AnalyticsPanel.module.scss';
 
@@ -64,7 +66,7 @@ export function AnalyticsPanel({
       aria-labelledby={`${id}-title`}
       aria-busy={state === 'loading' || undefined}
       data-pr-state={state}
-      className={cx('pr-haze inset', styles['panel'], className)}
+      className={cx('pr-resin panel', styles['panel'], className)}
     >
       <div className={cx(styles['top'])}>
         <Heading id={`${id}-title`} className={cx(styles['heading'])}>{title}</Heading>
@@ -73,7 +75,13 @@ export function AnalyticsPanel({
 
       {/* Each of the three replaces the chart. An empty plot with axes reads as
           zero, and zero is a number the data did not say. */}
-      {state === 'loading' ? <Loader label="Drawing the chart" /> : null}
+      <FramePlace.Provider value="resin">
+      {state === 'loading' ? (
+        <div className={cx('pr-haze', styles['waiting'])}>
+          <VisuallyHidden role="status">Drawing the chart</VisuallyHidden>
+          <Bones rows={[[100, 0.5], [100, 0.8]]} />
+        </div>
+      ) : null}
       {state === 'empty' ? <EmptyState state="no-results" title={emptyLabel} /> : null}
       {state === 'error' ? (
         <div role="alert">
@@ -81,6 +89,7 @@ export function AnalyticsPanel({
         </div>
       ) : null}
       {state === 'at-rest' ? children : null}
+      </FramePlace.Provider>
     </section>
   );
 }

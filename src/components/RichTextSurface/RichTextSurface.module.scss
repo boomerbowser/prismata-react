@@ -55,6 +55,21 @@
   .frame[data-toolbar='auto'] { @include toolbar-below; }
 }
 
+/* On a panel already (build.js editorCell): the tools straight on it, 16 apart, whatever
+   follows them at the end of their row, and the text on a raised fill 160 high. */
+.open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--pr-floor-beside);
+
+  > .toolbar { --pr-toolbar-gap: var(--pr-floor-beside); }
+  > .fill { grid-column: 1 / -1; box-sizing: border-box; min-block-size: 160px; border: 0; border-radius: $pr-overlay-tooltip-radius; } /* prismata-allow-literal: the board's surface */
+  .surface { min-block-size: 160px; padding: var(--pr-floor-text-line) var(--pr-floor-text-edge); } /* prismata-allow-literal: as above */
+  &:has(.surface :focus-visible) > .fill { outline: $pr-focus-core-width solid var(--pr-focus-core); outline-offset: $pr-focus-core-offset; box-shadow: var(--pr-focus-ring); }
+}
+.end { grid-column: 2; justify-self: end; }
+
 /* The surface is the document, and wears `.pr-editor`: the type, the reading
    vocabulary, the caret, the padding, the selection tint (and the action pair
    on a selected highlight, D-39) and the empty block's prompt are the

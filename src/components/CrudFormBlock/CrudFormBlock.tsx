@@ -31,6 +31,7 @@ import { Button } from '../Button/Button.js';
 import { Fieldset } from '../FormField/FormField.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import { ErrorSummary } from '../../form/ErrorSummary.js';
+import { StatusLine } from '../../feedback/StatusLine.js';
 import { cx } from '../../styles/cx.js';
 import styles from './CrudFormBlock.module.scss';
 
@@ -94,7 +95,7 @@ export function CrudFormBlock({
     >
       <Heading className={cx(styles['heading'])}>{title}</Heading>
       {state === 'error' && errorMessage ? (
-        <div role="alert" className={cx(styles['failure'])}>{errorMessage}</div>
+        <StatusLine role="alert" status="danger" className={cx(styles['failure'])}>{errorMessage}</StatusLine>
       ) : null}
       <ErrorSummary errors={errors} />
 
@@ -104,17 +105,17 @@ export function CrudFormBlock({
           legend={section.title}
           {...(section.description ? { description: section.description } : {})}
           isDisabled={busy}
-          panelled
-          className={cx(styles['section'], 'pr-haze')}
+          className={cx(styles['section'], 'pr-haze raised')}
         >
           {section.children}
         </Fieldset>
       ))}
 
       <div className={cx(styles['actions'])}>
-        {state === 'saved' ? <span className={cx(styles['saved'])}>{savedLabel}</span> : null}
-        {onCancel ? <Button variant="quiet" isDisabled={busy} onPress={onCancel}>{cancelLabel}</Button> : null}
-        <Button type="submit" variant="primary" isDisabled={busy}>{submitLabel}</Button>
+        {onCancel ? <Button isDisabled={busy} onPress={onCancel}>{cancelLabel}</Button> : null}
+        {state === 'saved' ? <StatusLine aria-hidden="true" status="success">{savedLabel}</StatusLine>
+          : state === 'validating' ? <StatusLine aria-hidden="true" isPending>{SAID.validating}</StatusLine> : null}
+        <Button type="submit" variant="primary" isPending={state === 'submitting'} isDisabled={state === 'validating'} className={cx(styles['save'])}>{submitLabel}</Button>
       </div>
 
       {/* One polite region for every submission state, present from the first frame. */}
