@@ -55,6 +55,7 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
    machine the two are seconds apart, and every short wait below is counted from here. A story
    that never draws is read as it is, and fails the check that opened it. */
 const drawn = (on: Page): Promise<unknown> => on.waitForSelector('#storybook-root > *', { state: 'attached', timeout: 45_000 }).catch(() => {});
+page.setDefaultNavigationTimeout(90_000);
 const goto = page.goto.bind(page);
 page.goto = async (url, options) => {
   const response = await goto(url, options);
@@ -1677,9 +1678,9 @@ for (const id of ['inputs-text-and-choice--text-family', 'inputs-composite--toke
       await page.locator('#storybook-root [role=group] button').last().click();
     }, 'input', 'slider-step'],
     ['data-display-statistic--default', async (id) => setArgs(id, { value: '£51,004' }), '[class*="_value_"] > [class*="_layer_"]', 'highlight'],
-    ['data-display-badge--default', async (id) => setArgs(id, { count: 4, description: '4 unread messages' }), '[class*="_badge_"] > [class*="_layer_"]', 'highlight'],
+    ['data-display-badge--default', async (id) => setArgs(id, { count: 4, description: '4 unread messages' }), '[class*="_badge_"] [class*="_layer_"]', 'highlight'],
     ['data-display-badge--default', async (id) => setArgs(id, { count: 5, description: '5 unread messages' }), '[class*="_badge_"]', 'attention'],
-    ['data-display-delta-badge--default', async (id) => setArgs(id, { value: 7.5 }), '[class*="_delta_"] > [class*="_layer_"]', 'highlight'],
+    ['data-display-delta-badge--default', async (id) => setArgs(id, { value: 7.5 }), '[class*="_delta_"] [class*="_layer_"]', 'highlight'],
   ];
   for (const [id, act, where, recipe] of ROWS) {
     await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });
