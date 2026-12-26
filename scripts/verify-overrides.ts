@@ -54,7 +54,6 @@ const KNOWN = new Map<string, string>([
   ['dialog | width | pr-dialog', 'on purpose: the surface fills the scrim\'s measure up to its reading width, where core shrinks it to its content (seen when the content is narrow, as on the overlays board)'],
   ['discount | color | pr-haze', 'on purpose: the ink of the signal it reports'],
   ['event[data-status="current"] .marker | box-shadow | pr-resin', 'the board: the current event\'s marker dips under the selected tint (build.js timelineCell)'],
-  ['handle | border-top-left-radius | pr-resin', 'on purpose: a divider\'s hit area has no corners'],
   ['item[data-current] .row | color | pr-haze', 'the board: a chosen row takes the ink core gives a selected label (build.js navTreeCell)'],
   ['item[data-selected] .node | color | pr-haze', 'the board: a chosen node takes the ink core gives a selected label (build.js orgChartCell)'],
   ['option[data-disabled] | color | pr-haze', 'on purpose: a quiet option takes the quiet ink'],
@@ -85,6 +84,7 @@ const KNOWN = new Map<string, string>([
   ['toc | border-top-left-radius | pr-resin', 'the board: a 28px frame'],
   ['tree | border-top-left-radius | pr-resin', 'the board: a 28px frame'],
   ['trigger | gap | pr-nav-item', 'the board: a menu trigger\'s label and chevron'],
+  ['plane.plane | border-top-left-radius | pr-resin', 'the board: a command bar is a pill'],
   ['match | background-color | pr-haze', 'on purpose: a match lies on Haze, where core tints a `mark` in prose'],
 ]);
 
