@@ -1,6 +1,6 @@
 # The React docs site: design notes
 
-**Stage: mockup**, in light and dark. Drawn in Sketch by
+**Stage: draft**, in light and dark. The mockup was approved on 26 December 2026. Drawn in Sketch by
 `DocsSite.sketchplugin` from the baseline record, core 5.11.0. The look is the design-system site's
 approved direction A, "The prism" (16 December 2026). Meridian's words go in `REVIEW.md`.
 
@@ -55,6 +55,16 @@ header with section links.
 - By script: no text is closer than 8pt to its surface's edge. The script also reports two false
   cases: the baseline's key caps and quantity box, whose text boxes span the whole part, and the
   page title behind the phone's theme sheet.
-- By eye: all eighteen boards, light and dark.
-- Not yet: tablet width and the states of each part. Also the Get started, Blocks, Surfaces, Guides and
-  Platforms pages. They follow these templates and come at the draft stage.
+- By eye: all forty-two boards, light and dark.
+- The script's other reports are block previews, which are the baseline's own boards shrunk to a tile.
+
+## The draft stage
+
+It adds tablet width for the home and Button pages, the Props and Accessibility tabs, Installation, a
+guide, Surfaces, Blocks, Platforms, search, the phone menu, and a board of states for the parts the
+site adds. The states are the baseline's: convex on hover, dipped when pressed, and a ring for the
+keyboard only.
+
+- Block previews are the baseline's cells, so some show a note or a dashed bound from its boards. The
+  built site shows the real blocks.
+- Library names and statuses come from core's registry. Prismata React's own page is the only link.

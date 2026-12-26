@@ -1,4 +1,4 @@
-// The Prismata React docs site, mockup stage. Builds design/docs-site/docs-site.sketch.
+// The Prismata React docs site: the approved mockup and the draft stage. Builds design/docs-site/docs-site.sketch.
 //
 // Every value that changes how Prismata looks comes from the Sketch baseline's record, drawn by the
 // baseline builder's own functions, which this file loads and never copies. Numbers typed here are
@@ -11,7 +11,7 @@
 // Sketch is shared with the baseline's session: this builder closes only a document whose path is OUT.
 
 const BASE = `${NSHomeDirectory()}/Development/prismata/core/baseline`
-const NAMES = 'text,materialPlate,plasticGround,frame,button,overlayPlate,defaultOverlay,dialogPlate,rounded,col,colourRef,solid,cap,clipGroup,buildSwatches,buildTextStyles,buildLayerStyles,inShell,inWell,dippedPatch,selectedTint,hairline,thumb,trackWell,frostPanel,resinPanel,hazePlate,ctl,mono,lbl,cpt,bdy,kbdCap,drawIcon,SPF,IG,G3,BP,GLYPH,ICONFN,IBOX,IPAD,ICTL,FR,IR,TX,MU,progressBar,badgePill,statusBadgeCell,fieldCell,sliderCell,stripCell,alertCell,appBarCell,sparkCell,audioCell,qtyCell,ratingCell,commandBarCell,displayCell,tooltipCell,avatarGroupCell,toggleSafe'
+const NAMES = 'text,materialPlate,plasticGround,frame,button,overlayPlate,defaultOverlay,dialogPlate,rounded,col,colourRef,solid,cap,clipGroup,buildSwatches,buildTextStyles,buildLayerStyles,inShell,inWell,dippedPatch,selectedTint,hairline,thumb,trackWell,frostPanel,resinPanel,hazePlate,ctl,mono,lbl,cpt,bdy,kbdCap,drawIcon,SPF,IG,G3,BP,GLYPH,ICONFN,IBOX,IPAD,ICTL,FR,IR,TX,MU,progressBar,badgePill,statusBadgeCell,fieldCell,sliderCell,stripCell,alertCell,appBarCell,sparkCell,audioCell,qtyCell,ratingCell,commandBarCell,displayCell,tooltipCell,avatarGroupCell,navEntry,famOf,BLOCK_DRAW,swatchAt'
 
 function readFile(p) { return String(NSString.stringWithContentsOfFile_encoding_error(p, NSUTF8StringEncoding, null)) }
 function writeFile(p, t) { NSString.stringWithString(t).writeToFile_atomically_encoding_error(p, true, NSUTF8StringEncoding, null) }
@@ -112,18 +112,18 @@ function header(f, m, active, themeOpen) {
   btnRight(g, m, 'neutral', 'default', r - 48 - 8 - 48 - 16, y + 12, 'Search', { icon: B.GLYPH.search, iconSize: 16, name: 'Search' })
   return y + h
 }
-function phoneHeader(f, m) {
+function phoneHeader(f, m, open) {
   const g = new Group({ name: 'Site header (phone)', parent: f })
   B.materialPlate(g, 'Frost', P, m, 12, 12, PW - 24, 72)
   B.drawIcon(g, 'prismata', 32, 36, 24, B.col(P, m, 'primary'))
   label(g, 'Prismata React', 'subheading', m, 66, 36, { weight: 800 })
   iconBtn(g, m, 'search', PW - 12 - 12 - 48 - 8 - 48, 24, 'quiet', 'default', 'Search')
-  iconBtn(g, m, 'bars', PW - 12 - 12 - 48, 24, 'quiet', 'default', 'Menu')
+  iconBtn(g, m, open ? 'close' : 'bars', PW - 12 - 12 - 48, 24, 'quiet', open ? 'pressed' : 'default', 'Menu')
   return 84
 }
 
 // The code recipe with its copy button: canvas fill, an edge rim, never feathered.
-function commandLine(g, m, segs, x, y, w) {
+function commandLine(g, m, segs, x, y, w) { // one line of code
   B.rounded(new ShapePath({ name: 'Code / canvas', parent: g, frame: new Rectangle(x, y, w, 76), style: { fills: Array.of(B.solid(B.colourRef(P, m, 'canvas'))), borders: Array.of({ color: B.colourRef(P, m, 'edge'), thickness: 1, position: 'Inside', fillType: 'Color' }) } }), SEED.shape.radius)
   codeLine(g, m, segs, x + 24, y + 29)
   B.ctl(g, P, m, 'quiet', 'default', x + w - 16 - B.ICTL(), y + 16, null, { h: B.ICTL(), w: B.ICTL(), icon: B.GLYPH.copy, iconSize: 16, name: 'Copy' })
@@ -200,8 +200,8 @@ function scene(g, m, x, y, w, h, name) {
   return c
 }
 // Code on raised Haze inside a Frost panel, with its buttons in the plate's own head.
-function codePlate(g, m, lines, x, y, w, more, tall) {
-  const h = Math.max(tall || 0, 16 + 44 + 8 + lines.length * LH + 24)
+function codePlate(g, m, lines, x, y, w, more) {
+  const h = 16 + 44 + 8 + lines.length * LH + 24
   B.hazePlate(g, P, m, 'Haze raised', x, y, w, h, 'Code / Haze', B.IR())
   const c = B.ctl(g, P, m, 'neutral', 'default', 0, y + 16, 'Copy', { h: 44, icon: B.GLYPH.copy, iconSize: 12, name: 'Copy' })
   const cf = c.group.frame
@@ -309,13 +309,13 @@ function themeControls(g, m, x, y, w, full) {
 }
 
 const DOORS = Array.of(['Components', '262 parts, from buttons to charts.'], ['Blocks', '20 whole screens to start from.'], ['Guides', 'Theming, motion and forms.'])
-function doors(f, m, x, y, w, phone) {
-  const g = new Group({ name: 'Where to go next', parent: f }), n = phone ? 1 : 3, h = 120, cw = (w - (n - 1) * 16) / n
+function doors(f, m, x, y, w, phone, short) {
+  const g = new Group({ name: 'Where to go next', parent: f }), n = phone ? 1 : 3, h = short ? 84 : 120, cw = (w - (n - 1) * 16) / n
   DOORS.forEach((d, i) => {
     const dx = x + (i % n) * (cw + 16), dy = y + (phone ? i * (h + 16) : 0)
     B.materialPlate(g, 'Resin', P, m, dx, dy, cw, h)
     label(g, d[0], 'heading', m, dx + 24, dy + 28, { weight: 700 })
-    para(g, d[1], 'body', m, dx + 24, dy + 60, cw - 48 - (phone ? 0 : 40), { color: ink(m, 'muted') })
+    if (!short) para(g, d[1], 'body', m, dx + 24, dy + 60, cw - 48 - (phone ? 0 : 40), { color: ink(m, 'muted') })
     B.drawIcon(g, 'arrow-right', dx + cw - 24 - 20, dy + 32, 18, B.col(P, m, 'muted'))
   })
   return phone ? 3 * (h + 16) - 16 : h
@@ -409,8 +409,8 @@ function rail(f, m) {
   B.materialPlate(g, 'Frost', P, m, x, y, w, cy - y).index = 0
   return cy
 }
-function contents(f, m, x, y) {
-  const g = new Group({ name: 'On this page (contents list)', parent: f }), rows = Array.of('Playground', 'Variants', 'Card-shaped', 'Toggle', 'Disabled', 'Motion', 'Related'), w = 232, N = B.SPF().nest, rh = 40, h = 2 * N + 16 + rows.length * rh
+function contents(f, m, x, y, list) {
+  const g = new Group({ name: 'On this page (contents list)', parent: f }), rows = list || Array.of('Playground', 'Variants', 'Card-shaped', 'Toggle', 'Disabled', 'Motion', 'Related'), w = 232, N = B.SPF().nest, rh = 40, h = 2 * N + 16 + rows.length * rh
   B.resinPanel(g, P, m, x, y, w, h, 'Contents / Resin', SEED.shape.radius)
   B.hazePlate(g, P, m, 'Haze', x + N, y + N, w - 2 * N, h - 2 * N, 'Contents / Haze', Math.max(8, SEED.shape.radius - N))
   rows.forEach((r, i) => {
@@ -462,9 +462,9 @@ function playground(f, m, x, y, w, phone) {
   B.materialPlate(g, 'Frost', P, m, x, y, w, h).index = 0
   return h
 }
-// An example: its own ground and its code. `beside` puts the code at the example's side.
-function example(f, m, x, y, w, beside) {
-  const g = new Group({ name: beside ? 'Example, code beside' : 'Example, code below', parent: f }), N = 16
+// An example: its own ground, and its code below it (Meridian, 26 December 2026).
+function example(f, m, x, y, w) {
+  const g = new Group({ name: 'Example, code below', parent: f }), N = 16
   const row = (s, px, py, room) => {
     let bx = px, by = py
     FIVE.forEach((v) => {
@@ -473,20 +473,11 @@ function example(f, m, x, y, w, beside) {
     })
     return by + 48
   }
-  let h
-  if (beside) {
-    const cw = Math.round(w * 0.56), sw = w - 3 * N - cw, tmp = new Group({ name: 'measure', parent: f }), ch = row(tmp, 24, 32, sw - 48) + 32
-    tmp.remove()
-    row(scene(g, m, x + N, y + N, sw, ch), 24, 32, sw - 48)
-    codePlate(g, m, VARIANTS, x + 2 * N + sw, y + N, cw, 'Variants.tsx', ch)
-    h = ch + 2 * N
-  } else {
-    const sw = w - 2 * N, tmp = new Group({ name: 'measure', parent: f }), sh = row(tmp, 32, 40, sw - 64) + 40
-    tmp.remove() // from the board: Sketch deletes a group that loses its last child
-    row(scene(g, m, x + N, y + N, sw, sh), 32, 40, sw - 64)
-    h = N + sh + N
-    h += codePlate(g, m, VARIANTS, x + N, y + h, sw, 'Variants.tsx') + N
-  }
+  const sw = w - 2 * N, tmp = new Group({ name: 'measure', parent: f }), sh = row(tmp, 32, 40, sw - 64) + 40
+  tmp.remove() // from the board: Sketch deletes a group that loses its last child
+  row(scene(g, m, x + N, y + N, sw, sh), 32, 40, sw - 64)
+  let h = N + sh + N
+  h += codePlate(g, m, VARIANTS, x + N, y + h, sw, 'Variants.tsx') + N
   B.materialPlate(g, 'Frost', P, m, x, y, w, h).index = 0
   return h
 }
@@ -506,7 +497,7 @@ function themePanel(f, m, x, y, w) {
   return cy
 }
 
-function buttonDesktop(f, m, theme, beside) {
+function buttonDesktop(f, m, theme, tab) {
   B.plasticGround(f, P, m, W, f.frame.height)
   header(f, m, 'Components', theme)
   const railEnd = rail(f, m), x = 328, sideW = theme ? 328 : 232, sx = W - 24 - sideW, w = sx - 32 - x
@@ -517,13 +508,18 @@ function buttonDesktop(f, m, theme, beside) {
   commandLine(f, m, PLAY[0], x, y, 440)
   B.button(f, P, m, 'quiet', 'default', x + 440 + 16, y + 14, 'Source', null, { icon: B.ICONFN('external'), iconSize: 14, name: 'Source' })
   y += 76 + 24
-  segments(f, m, null, Array.of('Examples', 'Props', 'Accessibility'), 0, x, y, 408)
+  segments(f, m, null, Array.of('Examples', 'Props', 'Accessibility'), tab || 0, x, y, 408)
   y += 48 + 24
+  if (tab) {
+    y += (tab === 1 ? propsTable : keysTable)(f, m, x, y, w) + 56
+    contents(f, m, sx, 104, tab === 1 ? Array.of('Button props', 'From React Aria') : Array.of('Keyboard', 'For screen readers', 'What you still test'))
+    return footer(f, m, Math.max(y, railEnd + 24), false)
+  }
   y += playground(f, m, x, y, w, false) + 56
   label(f, 'Variants', 'title', m, x, y, { weight: 700 })
   const d = para(f, 'Primary and secondary take the palette’s tested pairs. Neutral is the default. Quiet steps back beside others, and danger warns before something is lost.', 'body', m, x, y + 40, Math.min(w, 680), { color: ink(m, 'text') })
   y = bottom(d) + 20
-  y += example(f, m, x, y, w, beside) + 56
+  y += example(f, m, x, y, w) + 56
   let sideEnd = 0
   if (theme) sideEnd = themePanel(f, m, sx, 104, sideW)
   else contents(f, m, sx, 104)
@@ -545,7 +541,7 @@ function buttonPhone(f, m) {
   label(f, 'Variants', 'title', m, PM, y, { weight: 700 })
   const d = para(f, 'Primary and secondary take the palette’s tested pairs. Neutral is the default.', 'body', m, PM, y + 38, iw)
   y = bottom(d) + 20
-  y += example(f, m, PM, y, iw, false) + 40
+  y += example(f, m, PM, y, iw) + 40
   return footer(f, m, y, true)
 }
 // The theme on a phone: a sheet over the page, with the default overlay between them.
@@ -639,6 +635,447 @@ function indexPhone(f, m) {
   return footer(f, m, y, true)
 }
 
+// ------------------------------------------------------------ draft stage: tables, pages, tablet, states
+
+// A reading table: raised Haze on a Frost panel, hairlines between rows.
+function readTable(f, m, name, heads, cols, rows, x, y, w) {
+  const g = new Group({ name, parent: f }), N = 16, px = x + N
+  let cy = y + N + 16
+  heads.forEach((h, i) => B.cpt(g, h, m, px + cols[i], cy, 200, { name: 'Column', color: ink(m, 'muted'), weight: 700 }))
+  cy += 34
+  rows.forEach((q) => {
+    new ShapePath({ name: 'Row line', parent: g, frame: new Rectangle(px + 24, cy, w - 2 * N - 48, 1), style: { fills: Array.of(B.solid(B.colourRef(P, m, 'edge'))), borders: [] } })
+    let end = cy
+    q.forEach((c, i) => {
+      const room = (i + 1 < cols.length ? cols[i + 1] : w - 2 * N - 24) - cols[i] - 16, code = c.slice(0, 1) === '`', str = code ? c.slice(1) : c
+      if (!str.length) return
+      const t = B.text(g, str, `${T(m)}caption`, new Rectangle(px + cols[i], cy + 14, room, 19), { name: code ? 'Code' : 'Cell', color: ink(m, i === 0 ? 'primary' : code ? 'secondary' : 'text') })
+      if (code) B.mono(t)
+      t.fixedWidth = true
+      t.adjustToFit()
+      t.frame = new Rectangle(px + cols[i], cy + 14, room, t.frame.height)
+      end = Math.max(end, bottom(t))
+    })
+    cy = end + 14
+  })
+  cy += 8
+  const plate = B.hazePlate(g, P, m, 'Haze raised', px, y + N, w - 2 * N, cy - y - N, 'Table / Haze', B.IR())
+  plate.index = 0
+  B.materialPlate(g, 'Frost', P, m, x, y, w, cy + N - y).index = 0
+  return cy + N - y
+}
+const PROPS = Array.of(
+  Array.of('`variant', "`'neutral' | 'primary' | 'secondary' | 'quiet' | 'danger'", "`'neutral'", 'Sets the fill, never the shape.'),
+  Array.of('`shape', "`'pill' | 'card'", "`'pill'", 'Card keeps the content radius.'),
+  Array.of('`isSelected', '`boolean', '', 'Makes it a toggle. Leave it out on an ordinary action.'),
+  Array.of('`isPending', '`boolean', '', 'Shows the loading ring while work is under way. Never reads as disabled.'),
+  Array.of('`iconOnly', '`boolean', '', 'A glyph and no label. Give it an aria-label.'),
+  Array.of('`signal', "`'success' | 'attention' | 'danger' | 'info'", '', 'Colours a passing outcome, such as Copied.'),
+  Array.of('`children', '`ReactNode', '', 'The label.'),
+)
+function propsTable(f, m, x, y, w) {
+  label(f, 'Button props', 'title', m, x, y + 8, { weight: 700 })
+  const d = para(f, 'Read from the source. Button also takes every prop of React Aria’s own Button.', 'body', m, x, y + 46, w, { color: ink(m, 'muted') })
+  const ty = bottom(d) + 20
+  return ty - y + readTable(f, m, 'Props table', Array.of('Prop', 'Type', 'Default', 'What it does'), Array.of(24, 144, 392, 504), PROPS, x, ty, w)
+}
+function keysTable(f, m, x, y, w) {
+  label(f, 'Keyboard', 'title', m, x, y + 8, { weight: 700 })
+  const ty = y + 56
+  let h = ty - y + readTable(f, m, 'Keyboard table', Array.of('Key', 'What it does'), Array.of(24, 200), Array.of(Array.of('Enter', 'Presses the button.'), Array.of('Space', 'Presses the button when the key comes up.'), Array.of('Tab', 'Moves to the next control. A disabled button is skipped.')), x, ty, w) + 48
+  label(f, 'For screen readers', 'title', m, x, y + h, { weight: 700 })
+  const d = para(f, 'A button is read by its label. A toggle also says whether it is pressed. While work is under way it is read as busy, and it keeps its place in the page.', 'body', m, x, y + h + 40, Math.min(w, 680))
+  h = bottom(d) - y + 40
+  label(f, 'What you still test', 'title', m, x, y + h, { weight: 700 })
+  const e = para(f, 'That each label says what will happen, and that the page moves focus somewhere sensible after a press.', 'body', m, x, y + h + 40, Math.min(w, 680))
+  return bottom(e) - y
+}
+
+// The navigation of the Get started and Guides sections.
+function startRail(f, m, active) {
+  const g = new Group({ name: 'Section navigation (Frost)', parent: f }), x = 24, y = 104, w = 272
+  let cy = y + 20
+  Array.of(['Get started', Array.of('Installation', 'Platforms')], ['Guides', Array.of('Motion', 'Theming and tokens', 'Materials', 'Accessibility', 'Forms', 'Server rendering')]).forEach((grp) => {
+    const title = grp[0], items = grp[1]
+    B.cpt(g, title, m, x + 24, cy, 200, { name: 'Group', color: ink(m, 'muted'), weight: 700 })
+    cy += 30
+    items.forEach((a) => {
+      const on = a === active
+      if (on) B.hazePlate(g, P, m, 'Haze raised', x + 16, cy, w - 32, 44, 'Current page', 22)
+      B.lbl(g, a, m, x + 40, cy + 11.5, w - 80, { name: 'Page', color: ink(m, on ? 'text' : 'muted'), weight: on ? 800 : 500 })
+      cy += 44
+    })
+    cy += 20
+  })
+  B.materialPlate(g, 'Frost', P, m, x, y, w, cy - y).index = 0
+  return cy
+}
+function codePanel(f, m, lines, x, y, w, file) {
+  const g = new Group({ name: `Code / ${file}`, parent: f }), h = codePlate(g, m, lines, x + 16, y + 16, w - 32, file) + 32
+  B.materialPlate(g, 'Frost', P, m, x, y, w, h).index = 0
+  return h
+}
+const STYLES = Array.of('core/theme', 'core/css', 'react/styles.css').map((q) => Array.of(['import', 'dim'], [` '@prismata/${q}';`, 'str']))
+const PROVIDER = Array.of(
+  Array.of(['<PrismataProvider', 'tag'], [' palette=', 'attr'], ['"prism"', 'str'], [' mode=', 'attr'], ['"system"', 'str'], ['>', 'tag']),
+  Array.of(['  <Button', 'tag'], [' variant=', 'attr'], ['"primary"', 'str'], ['>', 'tag'], ['Save', 'plain'], ['</Button>', 'tag']),
+  Array.of(['</PrismataProvider>', 'tag']),
+)
+function startBody(f, m, x, y0, w, phone) {
+  let y = y0
+  const step = (title, line) => {
+    label(f, title, 'title', m, x, y, { weight: 700 })
+    const d = para(f, line, 'body', m, x, y + 40, Math.min(w, 680))
+    y = bottom(d) + 16
+  }
+  step('Install', 'The library, and the core package it draws from.')
+  y += commandLine(f, m, phone ? Array.of(['npm install', 'dim'], [' @prismata/react@alpha', 'plain']) : INSTALL, x, y, phone ? w : 484) + 48
+  step('Import the styles', 'Once, before your own, in this order.')
+  y += codePanel(f, m, STYLES, x, y, w, 'Entry file') + 48
+  step('Add the provider', 'It themes everything inside it, so part of a page can be dark while the rest is light.')
+  y += codePanel(f, m, PROVIDER, x, y, w, 'App.tsx') + 48
+  step('Your framework', 'Where the provider goes in the one you use.')
+  if (phone) y += field(f, m, 'Framework', 'Next.js', x, y, w, { trail: 'chevron' }) + 16
+  else { segments(f, m, null, Array.of('Next.js', 'TanStack', 'React Router', 'Gatsby', 'Redwood', 'None'), 0, x, y, Math.min(w, 700)); y += 64 }
+  y += codePanel(f, m, Array.of(Array.of(["'use client';", 'str']), Array.of(['export function', 'dim'], [' Providers({ children }) {', 'plain']), Array.of(['  return', 'dim'], [' <PrismataProvider>', 'tag'], ['{children}', 'plain'], ['</PrismataProvider>', 'tag'], [';', 'plain']), Array.of(['}', 'plain'])), x, y, w, 'app/providers.tsx') + 48
+  return y
+}
+function startDesktop(f, m) {
+  B.plasticGround(f, P, m, W, f.frame.height)
+  header(f, m, 'Get started')
+  const re = startRail(f, m, 'Installation'), x = 328, w = W - 24 - 232 - 32 - x
+  const hd = display(f, 'Installation', m, x, 120, w, 56)
+  const sb = para(f, 'Three steps. Prismata React is an alpha, so its API can still change.', 'subheading', m, x, bottom(hd) + 8, w, { color: ink(m, 'muted') })
+  contents(f, m, W - 24 - 232, 104, Array.of('Install', 'Import the styles', 'Add the provider', 'Your framework'))
+  return footer(f, m, Math.max(re + 24, startBody(f, m, x, bottom(sb) + 32, w, false)), false)
+}
+function startPhone(f, m) {
+  B.plasticGround(f, P, m, PW, f.frame.height)
+  const iw = PW - 2 * PM, hd = display(f, 'Installation', m, PM, phoneHeader(f, m) + 32, iw, 44)
+  const sb = para(f, 'Three steps. Prismata React is an alpha, so its API can still change.', 'body', m, PM, bottom(hd) + 8, iw, { color: ink(m, 'muted') })
+  return footer(f, m, startBody(f, m, PM, bottom(sb) + 28, iw, true), true)
+}
+
+// A guide: prose on the page, and each thing it explains live in a Frost panel.
+function guideDesktop(f, m) {
+  B.plasticGround(f, P, m, W, f.frame.height)
+  header(f, m, 'Guides')
+  const re = startRail(f, m, 'Theming and tokens'), x = 328, w = W - 24 - 232 - 32 - x, F = B.SPF()
+  const hd = display(f, 'Theming and tokens', m, x, 120, w, 56)
+  const sb = para(f, 'One provider sets the palette, the mode and every other choice for what it wraps.', 'subheading', m, x, bottom(hd) + 8, w, { color: ink(m, 'muted') })
+  contents(f, m, W - 24 - 232, 104, Array.of('Palettes', 'Overlays', 'Every choice', 'Your brand', 'Tokens'))
+  let y = bottom(sb) + 32
+  label(f, 'Palettes', 'title', m, x, y, { weight: 700 })
+  const d = para(f, 'Eight, each drawn for light and for dark. Every pair of text and ground in them is tested.', 'body', m, x, y + 40, 680)
+  y = bottom(d) + 20
+  const g = new Group({ name: 'Palettes, live', parent: f }), names = Object.keys(SEED.palettes).slice(0, 8), cw = (w - 32 - 3 * 16) / 4
+  names.forEach((q, i) => {
+    const px = x + 16 + (i % 4) * (cw + 16), py = y + 16 + Math.floor(i / 4) * 152
+    const at = new Group({ name: `Palette / ${q}`, parent: g, frame: new Rectangle(px, py, cw, 136) }), c = B.clipGroup(at, 'Ground, clipped', new Rectangle(0, 0, cw, 136), B.IR())
+    c.layers[0].style.fills = Array.of({ fillType: 'Color', color: '#FFFFFF00' }) // not a Prismata value: the mask is never painted
+    B.plasticGround(c, q, m, cw, 136)
+    B.button(c, q, m, 'primary', 'default', 20, 20, 'Button')
+    B.lbl(c, B.cap(q), m, 24, 94, cw - 48, { name: 'Palette name', color: B.col(q, m, 'text').sketch, weight: 700 })
+  })
+  B.materialPlate(g, 'Frost', P, m, x, y, w, 320).index = 0
+  y += 320 + 48
+  label(f, 'Overlays', 'title', m, x, y, { weight: 700 })
+  const e = para(f, 'What a dialog draws over the page behind it. Glimmer is the default, and each has an opaque form for people who ask for less transparency.', 'body', m, x, y + 40, 680)
+  y = bottom(e) + 20
+  const o = new Group({ name: 'Overlays, live', parent: f }), list = overlays(), ow = (w - 32 - (list.length - 1) * 16) / list.length
+  list.forEach((O, i) => {
+    const s = scene(o, m, x + 16 + i * (ow + 16), y + 16, ow, 136, `Overlay / ${O.name}`)
+    B.button(s, P, m, 'primary', 'default', 16, 16, 'Page')
+    B.overlayPlate(s, P, m, O, 0, 0, ow, 136)
+    B.lbl(s, O.name, m, 20, 96, ow - 40, { name: 'Overlay name', color: ink(m, 'text'), weight: 700 })
+  })
+  B.materialPlate(o, 'Frost', P, m, x, y, w, 168).index = 0
+  y += 168 + 48
+  label(f, 'Every choice', 'title', m, x, y, { weight: 700 })
+  y += 48
+  y += readTable(f, m, 'Choices table', Array.of('Prop', 'Values', 'Default', 'What it changes'), Array.of(24, 160, 384, 520), Array.of(
+    Array.of('`palette', '`prism … fog', '`prism', 'Every colour, in both modes.'),
+    Array.of('`mode', '`light | dark | system', '`light', 'Light, dark, or the reader’s own setting.'),
+    Array.of('`overlay', '`glimmer … sky', '`glimmer', 'What sits between a dialog and the page.'),
+    Array.of('`atmosphere', '`15 to 100', '`100', 'How much of the palette colours the page.'),
+    Array.of('`density', '`compact | comfortable', '`comfortable', 'The room between parts. Never the size of a target.'),
+  ), x, y, w) + 56
+  return footer(f, m, Math.max(re + 24, y), false)
+}
+function overlays() {
+  const all = SEED.explorations.overlays, want = Array.of('Glimmer', 'Reverie', 'Oasis', 'Aura', 'Sky')
+  return want.map((n) => all.filter((O) => O.name === n)[0]).filter((O) => O)
+}
+
+// The five materials, then every other surface as a link.
+const MATERIALS = Array.of(['Plastic', 'The coloured ground.'], ['Frost', 'Holds panels, and diffuses what is behind.'], ['Resin', 'What you press.'], ['Haze', 'What you read, and what you type into.'], ['Stone', 'A backing for small labels.'], ['Overlay', 'Between a dialog and the page.'])
+const SURFACES = Array.of('Haze reading surface', 'Resin plane', 'Resin panel', 'Resin control', 'Field shell', 'Compact display', 'Static frame', 'Stone label backing', 'Dialog', 'Indicator', 'Status badge', 'Authored bubble', 'Table', 'Dock', 'Group', 'Navigation entry', 'Bare control', 'Drag handle', 'Selection control', 'Native control furniture')
+function material(s, m, id, w, h) {
+  const bx = (w - 220) / 2, by = (h - 104) / 2
+  if (id === 'Frost') B.materialPlate(s, 'Frost', P, m, bx, by, 220, 104)
+  if (id === 'Resin') B.materialPlate(s, 'Resin', P, m, bx, by, 220, 104)
+  if (id === 'Haze' || id === 'Stone') {
+    B.materialPlate(s, 'Frost', P, m, bx, by, 220, 104)
+    if (id === 'Haze') B.hazePlate(s, P, m, 'Haze raised', bx + 16, by + 16, 188, 72, 'Haze', B.IR())
+    else B.materialPlate(s, 'Stone raised', P, m, bx + 46, by + 34, 128, 36)
+  }
+  if (id === 'Overlay') { B.button(s, P, m, 'primary', 'default', bx + 40, by + 28, 'Behind it'); B.overlayPlate(s, P, m, B.defaultOverlay(), 0, 0, w, h) }
+}
+function surfacesDesktop(f, m) {
+  B.plasticGround(f, P, m, W, f.frame.height)
+  header(f, m, 'Surfaces')
+  const hd = display(f, 'Surfaces', m, 96, 136, 700, 56)
+  const sb = para(f, 'What every component is made of, and which one to choose for your own.', 'subheading', m, 96, bottom(hd) + 10, 800, { color: ink(m, 'muted') })
+  let y = bottom(sb) + 40
+  const cw = (W - 192 - 32) / 3, h = 296
+  MATERIALS.forEach((q, i) => {
+    const g = new Group({ name: `Material / ${q[0]}`, parent: f }), tx = 96 + (i % 3) * (cw + 16), ty = y + Math.floor(i / 3) * (h + 16)
+    B.materialPlate(g, 'Frost', P, m, tx, ty, cw, h)
+    material(scene(g, m, tx + 8, ty + 8, cw - 16, 184), m, q[0], cw - 16, 184)
+    label(g, q[0], 'heading', m, tx + 24, ty + 214, { weight: 700 })
+    B.bdy(g, q[1], m, tx + 24, ty + 246, cw - 48, 24, { color: ink(m, 'muted') })
+  })
+  y += 2 * (h + 16) + 40
+  label(f, 'Made from them', 'title', m, 96, y, { weight: 700 })
+  y += 48
+  const g = new Group({ name: 'Other surfaces', parent: f }), n = 4, lw = (W - 192 - 32) / n
+  SURFACES.forEach((q, i) => B.navEntry(g, P, m, i === 0 ? 'convex' : 'rest', 96 + 16 + (i % n) * lw, y + 16 + Math.floor(i / n) * 52, lw - 16, q, {}))
+  const gh = Math.ceil(SURFACES.length / n) * 52 - 8 + 32
+  B.materialPlate(g, 'Frost', P, m, 96, y, W - 192, gh).index = 0
+  return footer(f, m, y + gh + 64, false)
+}
+
+// The blocks: every one drawn by the baseline's own cell, shrunk to its tile.
+const BLOCKS = Array.of('dashboard-shell', 'metrics-row', 'analytics-panel', 'data-table-block', 'crud-form-block', 'settings-block', 'auth-block', 'profile-block', 'activity-feed', 'notification-centre', 'player-shell', 'playlist-block', 'storefront-block', 'product-detail-block', 'checkout-block', 'cart-drawer', 'pricing-block', 'onboarding-block', 'search-block', 'editor-block')
+const BLOCK_NAME = { 'crud-form-block': 'CRUD form' }
+function blocksDesktop(f, m) {
+  B.plasticGround(f, P, m, W, f.frame.height)
+  header(f, m, 'Blocks')
+  const hd = display(f, 'Blocks', m, 96, 136, 700, 56)
+  const sb = para(f, '20 whole pieces of a product. Copy one and make it yours.', 'subheading', m, 96, bottom(hd) + 10, 700, { color: ink(m, 'muted') })
+  field(f, m, null, 'Find a block', W - 96 - 360, 160, 360, { lead: 'search', placeholder: true })
+  let y = bottom(sb) + 40
+  const n = 4, cw = (W - 192 - (n - 1) * 16) / n, sh = 232, h = 8 + sh + 72
+  BLOCKS.forEach((id, i) => {
+    const g = new Group({ name: `Block / ${id}`, parent: f }), tx = 96 + (i % n) * (cw + 16), ty = y + Math.floor(i / n) * (h + 16)
+    B.materialPlate(g, 'Frost', P, m, tx, ty, cw, h)
+    const s = scene(g, m, tx + 8, ty + 8, cw - 16, sh, 'Preview ground'), sp = new Group({ name: `Preview / ${id}`, parent: s })
+    const draw = B.BLOCK_DRAW[id], map = SEED.stateMap.filter((q) => q.id === id)[0], all = Object.keys(map.states), open = all.filter((q) => q === 'open' || q === 'results' || q === 'with-results')[0], st = open || all[0], given = BLOCK_NAME[id]
+    try {
+      draw(sp, id, st, B.famOf(id, st), P, m, 0, 0)
+      sp.adjustToFit()
+      const k = Math.min((cw - 48) / sp.frame.width, (sh - 32) / sp.frame.height, 1)
+      if (k < 1) sp.sketchObject.multiplyBy(k)
+      sp.frame = new Rectangle((cw - 16 - sp.frame.width) / 2, (sh - sp.frame.height) / 2, sp.frame.width, sp.frame.height)
+    } catch (e) { LOG.warnings.push(`${id}: ${e}`) }
+    label(g, given || B.cap(id.replace('-block', '').split('-').join(' ')), 'heading', m, tx + 24, ty + 8 + sh + 22, { weight: 700 })
+  })
+  y += Math.ceil(BLOCKS.length / n) * (h + 16) - 16 + 64
+  return footer(f, m, y, false)
+}
+
+const LIBS = Array.of(['Web', 'Prismata React', 'Alpha, on npm', 'Read the installation'], ['Web', 'Prismata Vue', 'Planned'], ['Web', 'Prismata Svelte', 'Planned'], ['Web', 'Prismata Angular', 'Planned'], ['Web', 'Prismata Web Components', 'Planned'], ['Windows and Linux', 'Prismata Rust', 'In development'], ['iPhone, iPad, Mac', 'Prismata SwiftUI', 'Planned'], ['Android', 'Prismata Compose', 'Planned'], ['iOS and Android', 'Prismata React Native', 'Planned'])
+function platformsDesktop(f, m) {
+  B.plasticGround(f, P, m, W, f.frame.height)
+  header(f, m, 'Platforms')
+  const hd = display(f, 'Platforms', m, 96, 136, 900, 56)
+  const sb = para(f, 'The same design, built for each platform in its own way.', 'subheading', m, 96, bottom(hd) + 10, 800, { color: ink(m, 'muted') })
+  const y = bottom(sb) + 40, cw = (W - 192 - 32) / 3, h = 232
+  LIBS.forEach((L, i) => {
+    const g = new Group({ name: `Library / ${L[1]}`, parent: f }), tx = 96 + (i % 3) * (cw + 16), ty = y + Math.floor(i / 3) * (h + 16)
+    B.materialPlate(g, 'Frost', P, m, tx, ty, cw, h)
+    B.hazePlate(g, P, m, 'Haze raised', tx + 16, ty + 16, cw - 32, 128, 'Library / Haze', B.IR())
+    label(g, L[1], 'heading', m, tx + 40, ty + 38, { weight: 700 })
+    B.bdy(g, L[0], m, tx + 40, ty + 70, cw - 80, 24, { color: ink(m, 'text') })
+    B.cpt(g, L[2], m, tx + 40, ty + 102, cw - 80, { color: ink(m, 'muted') })
+    B.button(g, P, m, i ? 'neutral' : 'primary', i ? 'disabled' : 'default', tx + 16, ty + h - 16 - 48, L[3] || 'Coming soon')
+  })
+  return footer(f, m, y + 3 * (h + 16) - 16 + 64, false)
+}
+
+// Search, over the page and the default overlay.
+function searchDesktop(f, m) {
+  indexDesktop(f, m)
+  B.overlayPlate(f, P, m, B.defaultOverlay(), 0, 0, W, f.frame.height)
+  const g = new Group({ name: 'Search (command palette)', parent: f }), w = 640, x = (W - w) / 2, y = 120
+  const RES = Array.of(['Components', Array.of(['Button', 'Starts an action'], ['Button group', 'Three actions on one plane'], ['Copy button', 'Copies, then says so']), 0], ['Guides', Array.of(['Forms', 'Buttons that submit']), 9])
+  let cy = y + 16
+  B.inWell(g, P, m, x + 16, cy, w - 32, 52, 26)
+  B.drawIcon(g, 'search', x + 40, cy + 18, 16, B.col(P, m, 'muted'))
+  B.bdy(g, 'butt', m, x + 76, cy + 14, 300, 24, { name: 'Query', color: ink(m, 'text') })
+  cy += 52 + 20
+  RES.forEach((grp) => {
+    const title = grp[0], items = grp[1], on = grp[2]
+    B.cpt(g, title, m, x + 40, cy, 200, { name: 'Group', color: ink(m, 'muted'), weight: 700 })
+    cy += 28
+    items.forEach((q, i) => {
+      if (i === on) B.hazePlate(g, P, m, 'Haze raised', x + 16, cy, w - 32, 48, 'Result, highlighted', 24)
+      B.lbl(g, q[0], m, x + 40, cy + 13.5, 200, { name: 'Result', color: ink(m, 'text'), weight: 700 })
+      B.cpt(g, q[1], m, x + 240, cy + 15, w - 240 - 40, { name: 'About it', align: 'right', color: ink(m, 'muted') })
+      cy += 48
+    })
+    cy += 16
+  })
+  B.cpt(g, 'Arrow keys to move, Enter to open, Esc to close', m, x + 40, cy, w - 80, { name: 'Keyboard hints', color: ink(m, 'muted') })
+  cy += 18 + 24
+  B.dialogPlate(g, P, m, x, y, w, cy - y).index = 0
+  return 1000 // layout: a desktop's first screen
+}
+function menuPhone(f, m) {
+  const h = Math.max(844, f.frame.height)
+  B.plasticGround(f, P, m, PW, h)
+  phoneHeader(f, m, true)
+  const g = new Group({ name: 'Menu (Frost sheet)', parent: f })
+  let cy = 100 + 16
+  NAV.forEach((n) => {
+    const on = n === 'Components'
+    if (on) B.hazePlate(g, P, m, 'Haze raised', 12 + 16, cy, PW - 24 - 32, 48, 'Current section', 24)
+    B.lbl(g, n, m, 12 + 40, cy + 13.5, 240, { name: 'Section', color: ink(m, 'text'), weight: on ? 800 : 600 })
+    cy += 52
+    if (on) CATS.forEach((c) => {
+      B.lbl(g, c[0], m, 12 + 64, cy + 11.5, 200, { name: 'Category', color: ink(m, 'muted'), weight: 500 })
+      B.drawIcon(g, 'chevron-right', PW - 12 - 40 - 18, cy + 13, 18, B.col(P, m, 'muted'))
+      cy += 44
+    })
+  })
+  cy += 12
+  B.button(g, P, m, 'neutral', 'default', 12 + 16, cy, 'Theme', null, { w: 159, icon: B.ICONFN('colour'), iconSize: 18 })
+  B.button(g, P, m, 'neutral', 'default', 12 + 16 + 159 + 16, cy, m === 'dark' ? 'Light' : 'Dark', null, { w: 159, icon: B.ICONFN(m === 'dark' ? 'sun' : 'moon'), iconSize: 18 })
+  cy += 48 + 16
+  B.materialPlate(g, 'Frost', P, m, 12, 100, PW - 24, cy - 100).index = 0
+  return Math.max(844, cy + 24)
+}
+
+// ------------------------------------------------------------ tablet
+
+const TW = 768, TM = 40 // layout: a tablet held upright, its margin
+function tabletHeader(f, m) {
+  const g = new Group({ name: 'Site header (tablet)', parent: f })
+  B.materialPlate(g, 'Frost', P, m, 16, 16, TW - 32, 72)
+  B.drawIcon(g, 'prismata', 40, 40, 24, B.col(P, m, 'primary'))
+  label(g, 'Prismata React', 'heading', m, 76, 39, { weight: 800 })
+  const r0 = TW - 16 - 12
+  iconBtn(g, m, 'bars', r0 - 48, 28, 'quiet', 'default', 'Menu')
+  iconBtn(g, m, m === 'dark' ? 'sun' : 'moon', r0 - 104, 28, 'quiet', 'default', 'Light or dark')
+  iconBtn(g, m, 'colour', r0 - 160, 28, 'quiet', 'default', 'Theme')
+  btnRight(g, m, 'neutral', 'default', r0 - 176, 28, 'Search', { icon: B.GLYPH.search, iconSize: 16, name: 'Search' })
+  return 88
+}
+function tabletFooter(f, m, y) {
+  const g = new Group({ name: 'Site footer (Frost)', parent: f }), a = label(g, 'Prismata React', 'heading', m, 40, y + 26, { weight: 800 })
+  B.cpt(g, FOOT, m, 40, y + 58, 300, { color: ink(m, 'muted') })
+  let rx = TW - 16 - 16
+  Array.of('Prismata', 'npm', 'GitHub').forEach((s) => { const b = btnRight(g, m, 'quiet', 'default', rx, y + 28, s); rx -= b.w + 12 })
+  under(B.materialPlate(g, 'Frost', P, m, 16, y, TW - 32, 104), a)
+  return y + 104 + 16
+}
+function homeTablet(f, m) {
+  B.plasticGround(f, P, m, TW, f.frame.height)
+  const iw = TW - 2 * TM, hd = display(f, 'React components with real depth.', m, TM, tabletHeader(f, m) + 48, iw, 64)
+  const sb = para(f, 'Accessible, themed by one provider, and built on React Aria.', 'subheading', m, TM, bottom(hd) + 20, iw, { color: ink(m, 'muted') })
+  let y = bottom(sb) + 28
+  const a = B.button(f, P, m, 'primary', 'default', TM, y, 'Get started')
+  B.button(f, P, m, 'neutral', 'default', TM + a.w + 16, y, 'Browse components')
+  y += 48 + 28
+  commandLine(f, m, INSTALL, TM, y, 484)
+  y += 76 + 48
+  const cx = TW - TM - 368, q = inviteCard(f, m, cx, y, 368, false)
+  CARD_CODE.forEach((c) => {
+    const ly = q.parts[c.key], len = codeLine(f, m, c.segs, TM, ly - 9)
+    new ShapePath({ name: 'Leader', parent: f, frame: new Rectangle(TM + len + 12, ly, Math.max(8, cx - 12 - (TM + len + 12)), 1), style: { fills: Array.of(B.solid(B.colourRef(P, m, 'edge'))), borders: [] } })
+  })
+  y += q.h + 64
+  const t2 = display(f, 'One provider themes it all', m, TM, y, iw, 40)
+  y = bottom(t2) + 24
+  y += product(f, m, TM, y, iw) + 16
+  // The theme's controls in two columns: colour, then the rest.
+  const g = new Group({ name: 'Theme controls (Frost)', parent: f }), hw = (iw - 48 - 32) / 2, lx = TM + 24, rx = lx + hw + 32
+  B.cpt(g, 'Palette', m, lx, y + 24, 120, { name: 'Field label', color: ink(m, 'text'), weight: 600 })
+  const ph = palettes(g, m, lx + 4, y + 56, hw - 8, 4, 48)
+  const sh = 28 + ph + 28 + slider(g, m, 'Atmosphere', '100', 1, lx, y + 56 + ph + 24, hw)
+  const s1 = segments(g, m, 'Appearance', Array.of('Light', 'Dark'), m === 'dark' ? 1 : 0, rx, y + 24, hw) + 20
+  const th = Math.max(sh, s1 + field(g, m, 'Overlay', 'Glimmer', rx, y + 24 + s1, hw, { trail: 'chevron' })) + 48
+  B.materialPlate(g, 'Frost', P, m, TM, y, iw, th).index = 0
+  y += th + 48
+  y += doors(f, m, TM, y, iw, false, true) + 48
+  return tabletFooter(f, m, y)
+}
+function buttonTablet(f, m) {
+  B.plasticGround(f, P, m, TW, f.frame.height)
+  const iw = TW - 2 * TM
+  let y = tabletHeader(f, m) + 32
+  B.cpt(f, 'Components  /  Actions', m, TM, y, 400, { name: 'Breadcrumb', color: ink(m, 'muted'), weight: 600 })
+  const hd = display(f, 'Button', m, TM, y + 26, iw, 56)
+  const sb = para(f, 'Starts an action. One primary in each view.', 'subheading', m, TM, bottom(hd) + 8, iw, { color: ink(m, 'muted') })
+  y = bottom(sb) + 24
+  commandLine(f, m, PLAY[0], TM, y, 440)
+  B.button(f, P, m, 'quiet', 'default', TM + 456, y + 14, 'Source', null, { icon: B.ICONFN('external'), iconSize: 14, name: 'Source' })
+  y += 100
+  segments(f, m, null, Array.of('Examples', 'Props', 'Accessibility'), 0, TM, y, 408)
+  y += 72
+  y += playground(f, m, TM, y, iw, false) + 48
+  label(f, 'Variants', 'title', m, TM, y, { weight: 700 })
+  const d = para(f, 'Primary and secondary take the palette’s tested pairs. Neutral is the default. Quiet steps back beside others, and danger warns before something is lost.', 'body', m, TM, y + 40, iw)
+  y = bottom(d) + 20
+  y += example(f, m, TM, y, iw) + 48
+  return tabletFooter(f, m, y)
+}
+
+// ------------------------------------------------------------ states: every part the site adds, in each state
+
+const COLS = Array.of(['At rest', 'default', 'rest'], ['Hovered', 'hover', 'convex'], ['Pressed', 'pressed', 'dipped'], ['Keyboard focus', 'focus', 'focus'], ['Current or on', 'on', 'on'], ['Not available', 'disabled', 'quiet'])
+function statesBoard(f, m) {
+  B.plasticGround(f, P, m, W, f.frame.height)
+  const x0 = 48, lw = 184, cw = (W - 96 - lw - 32) / COLS.length
+  display(f, 'States', m, x0, 40, 600, 40)
+  let y = 112
+  COLS.forEach((c, i) => B.cpt(f, c[0], m, x0 + lw + 16 + i * cw, y, cw, { name: 'State', color: ink(m, 'muted'), weight: 700 }))
+  y += 32
+  const row = (name, h, draw) => {
+    const g = new Group({ name: `States / ${name}`, parent: f })
+    para(g, name, 'body', m, x0 + 24, y + (h + 40) / 2 - 13, lw - 32, { weight: 700 })
+    COLS.forEach((c, i) => draw(g, c[1], c[2], x0 + lw + 16 + i * cw, y + 20))
+    B.materialPlate(g, 'Frost', P, m, x0, y, W - 96, h + 40).index = 0
+    y += h + 40 + 16
+  }
+  const none = (g, x, yy) => B.cpt(g, 'Has none', m, x, yy + 13, cw - 16, { name: 'None', color: ink(m, 'muted') })
+  const iw = cw - 24
+  row('Section link', 44, (g, st, fam, x, yy) => {
+    if (st === 'disabled') { none(g, x, yy); return }
+    if (st === 'on') { B.hazePlate(g, P, m, 'Haze raised', x, yy, iw, 44, 'Current', 22); B.lbl(g, 'Components', m, x, yy + 11.5, iw, { align: 'center', color: ink(m, 'text'), weight: 800 }); return }
+    B.navEntry(g, P, m, fam, x, yy, iw, 'Components', { align: 'center' })
+  })
+  row('Navigation page', 44, (g, st, fam, x, yy) => {
+    if (st === 'disabled') { none(g, x, yy); return }
+    if (st === 'on') { B.hazePlate(g, P, m, 'Haze raised', x, yy, iw, 44, 'Current', 22); B.lbl(g, 'Button', m, x + 24, yy + 11.5, iw - 48, { color: ink(m, 'text'), weight: 800 }); return }
+    B.navEntry(g, P, m, fam, x, yy, iw, 'Button', { muted: fam === 'rest' })
+  })
+  row('Category', 44, (g, st, fam, x, yy) => {
+    if (st === 'disabled') { none(g, x, yy); return }
+    B.navEntry(g, P, m, st === 'on' ? 'rest' : fam, x, yy, iw, 'Actions', {})
+    B.drawIcon(g, st === 'on' ? 'chevron' : 'chevron-right', x + iw - 16 - 18, yy + 13 + (st === 'pressed' ? 1 : 0), 18, B.col(P, m, 'muted'))
+  })
+  row('Theme button', 48, (g, st, fam, x, yy) => iconBtn(g, m, 'colour', x, yy, 'quiet', st === 'on' ? 'pressed' : st, 'Theme'))
+  row('Copy button', 44, (g, st, fam, x, yy) => {
+    if (st === 'disabled') { none(g, x, yy); return }
+    if (st === 'on') B.ctl(g, P, m, 'neutral', 'default', x, yy, 'Copied', { h: 44, icon: B.GLYPH.check, iconSize: 12, signal: 'success', name: 'Copied' })
+    else B.ctl(g, P, m, 'neutral', st, x, yy, 'Copy', { h: 44, icon: B.GLYPH.copy, iconSize: 12, name: 'Copy' })
+  })
+  row('Palette', 48, (g, st, fam, x, yy) => {
+    if (st === 'disabled') { none(g, x, yy); return }
+    const S = B.inShell(g, P, m, st === 'on' ? 'dipped' : fam, x, yy, 48, 48, 24), dy = S.dy || 0
+    new ShapePath({ name: 'Palette colour', parent: g, shapeType: ShapePath.ShapeType.Oval, frame: new Rectangle(x + 6, yy + 6 + dy, 36, 36), style: { fills: Array.of(B.solid(B.colourRef('cobalt', m, 'primary'))), borders: [] } })
+    if (st === 'on') new ShapePath({ name: 'Chosen', parent: g, shapeType: ShapePath.ShapeType.Oval, frame: new Rectangle(x - 4, yy - 4, 56, 56), style: { fills: [], borders: Array.of({ color: ink(m, 'primary'), thickness: 2, position: 'Inside' }) } })
+  })
+  row('Tile', 88, (g, st, fam, x, yy) => {
+    if (st === 'on' || st === 'disabled') { none(g, x, yy + 20); return }
+    const S = B.inShell(g, P, m, fam, x, yy, iw, 88, 32), dy = S.dy || 0
+    B.lbl(g, 'Blocks', m, x + 24, yy + 22 + dy, iw - 80, { color: ink(m, 'text'), weight: 700 })
+    B.cpt(g, '20 to start from', m, x + 24, yy + 47 + dy, iw - 40, { color: ink(m, 'muted') })
+  })
+  return y + 32
+}
+
 // ------------------------------------------------------------ build
 
 // biome-ignore lint/correctness/noUnusedVariables: Sketch calls this handler by name (manifest.json)
@@ -647,7 +1084,7 @@ function onBuild(context) {
   const ONLY = has(ONLYP) ? readFile(ONLYP).split(String.fromCharCode(10)).filter((q) => q.length) : Array.of() // a quick build of named boards, into a scratch file
   const LAST = has(HP) ? JSON.parse(readFile(HP)) : {}
   const OUT = ONLY.length ? `${ROOT}/quick.sketch` : `${ROOT}/docs-site.sketch`, LOGP = `${ROOT}/build-log.json`
-  LOG = { at: new Date().toISOString(), ok: false, stage: 'mockup', boards: [], warnings: [] }
+  LOG = { at: new Date().toISOString(), ok: false, stage: 'draft', boards: [], warnings: [] }
   try {
     B = loadBaseline()
     SEED = JSON.parse(readFile(`${BASE}/record/seed.json`))
@@ -664,10 +1101,15 @@ function onBuild(context) {
     page.name = 'Docs site'
     const BOARDS = Array.of(
       ['Home / Desktop', W, homeDesktop], ['Home / Phone', PW, homePhone],
-      ['Button / Desktop', W, (f, m) => buttonDesktop(f, m, false, false)], ['Button / Phone', PW, buttonPhone],
-      ['Theme / Desktop', W, (f, m) => buttonDesktop(f, m, true, false)], ['Theme / Phone', PW, themePhone],
+      ['Button / Desktop', W, (f, m) => buttonDesktop(f, m, false, 0)], ['Button / Phone', PW, buttonPhone],
+      ['Theme / Desktop', W, (f, m) => buttonDesktop(f, m, true, 0)], ['Theme / Phone', PW, themePhone],
       ['Components / Desktop', W, indexDesktop], ['Components / Phone', PW, indexPhone],
-      ['Option B code beside / Desktop', W, (f, m) => buttonDesktop(f, m, false, true)],
+      ['Home / Tablet', TW, homeTablet], ['Button / Tablet', TW, buttonTablet],
+      ['Props / Desktop', W, (f, m) => buttonDesktop(f, m, false, 1)], ['Accessibility / Desktop', W, (f, m) => buttonDesktop(f, m, false, 2)],
+      ['Installation / Desktop', W, startDesktop], ['Installation / Phone', PW, startPhone],
+      ['Guide / Desktop', W, guideDesktop], ['Surfaces / Desktop', W, surfacesDesktop],
+      ['Blocks / Desktop', W, blocksDesktop], ['Platforms / Desktop', W, platformsDesktop],
+      ['Search / Desktop', W, searchDesktop], ['Menu / Phone', PW, menuPhone], ['States / Desktop', W, statesBoard],
     )
     // A board is drawn at the height it had last time, and again only if it now measures another.
     MODES.forEach((m, mi) => {
