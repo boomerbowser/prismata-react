@@ -8,7 +8,7 @@
  *
  * There are three requirements, and implementations most often miss the third:
  *
- *   - Each chip has a named remove control. `Chip` already does that.
+ *   - The chips are one list, and Delete removes the focused one (d133l1, `ChipList`).
  *   - Additions and removals are announced. A chip appearing is a visual event,
  *     and a live region tells somebody who cannot see it. Without this the
  *     field appears to swallow what was typed.
@@ -25,8 +25,7 @@ import {
   type KeyboardEvent, type ReactNode,
 } from 'react';
 import { cx } from '../../styles/cx.js';
-import { ListPresence } from '../../motion/ListPresence.js';
-import { PresentChip } from '../Chip/PresentChip.js';
+import { ChipList } from '../Chip/ChipList.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import { useFieldMotion } from '../FormField/useInvalidMotion.js';
 import { ErrorText } from '../FormField/Message.js';
@@ -142,23 +141,7 @@ function Field({
         onClick={() => entry.current?.focus()}
       >
         <div className={cx(styles['well'])} {...(invalid ? { 'data-invalid': true } : {})}>
-        <ListPresence>
-          {tags.map((tag) => (
-            <PresentChip
-              key={tag}
-              onRemove={() => {
-                remove(tag);
-                /* Removing the last chip destroys the element that had focus, and
-                   the browser then focuses the body, which drops a keyboard user
-                   out of the form. Focus goes where they were working. */
-                entry.current?.focus();
-              }}
-              removeLabel={`Remove ${tag}`}
-            >
-              {tag}
-            </PresentChip>
-          ))}
-        </ListPresence>
+        <ChipList values={tags} labelledBy={labelId} onRemove={remove} entry={entry} isDisabled={isDisabled} />
         <input
           ref={entry}
           className={cx(styles['entry'])}

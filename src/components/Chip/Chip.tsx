@@ -49,14 +49,21 @@ export interface ChipProps extends Omit<ToggleButtonProps, 'className' | 'style'
   onRemove?: () => void;
   /** What removing does, for the control's name, such as "Remove the London filter". */
   removeLabel?: string;
+  /** `pointer` when what holds the chip answers Delete itself: the cross is then drawn for a
+   *  pointer and is no control of its own. */
+  removal?: 'button' | 'pointer';
   className?: string;
 }
 
 export const Chip = forwardRef<HTMLDivElement, ChipProps>(function Chip(
-  { children, isSelectable = false, onRemove, removeLabel, className, ...props },
+  { children, isSelectable = false, onRemove, removeLabel, removal = 'button', className, ...props },
   ref,
 ) {
-  const remove = onRemove ? (
+  const remove = onRemove && removal === 'pointer' ? (
+    <span aria-hidden="true" className={cx(styles['remove'], 'pr-bare')} onClick={(event) => { event.stopPropagation(); onRemove(); }}>
+      <Glyph name="close" size={14} />
+    </span>
+  ) : onRemove ? (
     /* Its own button with its own name. "Remove" and "select" are two actions
        on one object, and a decorated span is reachable by neither keyboard nor
        screen reader. */
