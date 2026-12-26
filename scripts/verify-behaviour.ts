@@ -55,6 +55,7 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
    machine the two are seconds apart, and every short wait below is counted from here. A story
    that never draws is read as it is, and fails the check that opened it. */
 const drawn = (on: Page): Promise<unknown> => on.waitForSelector('#storybook-root > *', { state: 'attached', timeout: 45_000 }).catch(() => {});
+page.setDefaultNavigationTimeout(90_000);
 const goto = page.goto.bind(page);
 page.goto = async (url, options) => {
   const response = await goto(url, options);
