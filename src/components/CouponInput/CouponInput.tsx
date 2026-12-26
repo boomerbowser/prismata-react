@@ -115,7 +115,7 @@ export const CouponInput = forwardRef<HTMLInputElement, CouponInputProps>(
               {/* One shell holds the well and the button (build.js couponCell). A code that
                   has been taken stays in the field in the success ink, and the button
                   then takes it off again. */}
-              <FieldGroupShell isInvalid={isInvalid} className={cx('pr-field-shell block', styles['shell'], isApplied ? styles['applied'] : undefined)}>
+              <FieldGroupShell isInvalid={isInvalid} signal={isApplied ? 'success' : undefined} className={cx('pr-field-shell block', styles['shell'])}>
                 <Input ref={mergeRefs(field, forwardedRef)} placeholder={placeholder} className={cx(styles['input'])} />
                 {isApplied ? (
                   onRemove ? <Button aria-label={removeLabel(applied)} onPress={onRemove} className={cx(styles['apply'])}>Remove</Button> : null

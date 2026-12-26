@@ -21,6 +21,7 @@
  * They are a `<footer>` with the date in a `<time>`.
  */
 import { forwardRef, useMemo, type HTMLAttributes, type ReactNode } from 'react';
+import { RatingPlace } from '../Rating/place.js';
 import { Spoiler } from '../Spoiler/Spoiler.js';
 import { cx } from '../../styles/cx.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
@@ -63,7 +64,7 @@ export const Review = forwardRef<HTMLElement, ReviewProps>(function Review({
   return (
     <article {...props} ref={merged as never} className={cx('pr-frost', styles['review'], className)}>
       <div className={cx('pr-haze raised', styles['fill'])}>
-      {rating ? <div className={styles['rating']}>{rating}</div> : null}
+      {rating ? <RatingPlace.Provider value="line"><div className={styles['rating']}>{rating}</div></RatingPlace.Provider> : null}
       {title ? <h3 className={styles['title']}>{title}</h3> : null}
 
       {collapsible

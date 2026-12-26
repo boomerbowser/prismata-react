@@ -21,7 +21,7 @@
  */
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import { Text, type TextProps } from '../Text/Text.js';
-import { Price } from '../Price/Price.js';
+import { Amount } from '../../commerce/Amount.js';
 import { sameCurrency, type CurrencyDisplay, type Money } from '../../commerce/money.js';
 
 export interface PriceRangeProps extends Omit<TextProps, 'children'> {
@@ -42,16 +42,15 @@ export interface PriceRangeProps extends Omit<TextProps, 'children'> {
 export function PriceRange({
   from, to, sentence, fromSentence, currencyDisplay, ...props
 }: PriceRangeProps): React.JSX.Element {
-  const display = currencyDisplay === undefined ? {} : { currencyDisplay };
-  const low = <Price value={from} as="span" tabular={false} {...display} />;
+  const low = <Amount value={from} currencyDisplay={currencyDisplay} />;
 
   /* A range needs two different ends in one currency to be a range at all. */
   const spread = to !== undefined && sameCurrency(from, to) && to.amount !== from.amount
-    ? <Price value={to} as="span" tabular={false} {...display} />
+    ? <Amount value={to} currencyDisplay={currencyDisplay} />
     : null;
 
   return (
-    <Text {...props}>
+    <Text weight="strong" {...props}>
       {spread === null
         ? (fromSentence ?? ((one) => <>From {one}</>))(low)
         : (sentence ?? ((one, other) => <>{one}<span aria-hidden="true"> – </span><VisuallyHidden> to </VisuallyHidden>{other}</>))(low, spread)}

@@ -23,8 +23,9 @@
  * where a reader goes to find out when it will be back.
  */
 import { useContext, forwardRef, useMemo, type HTMLAttributes, type ReactNode } from 'react';
-import { Price } from '../Price/Price.js';
+import { Amount } from '../../commerce/Amount.js';
 import { DiscountBadge } from '../DiscountBadge/DiscountBadge.js';
+import { RatingPlace } from '../Rating/place.js';
 import { StockIndicator } from '../StockIndicator/StockIndicator.js';
 import { CommercePlace } from '../../commerce/place.js';
 import { cx } from '../../styles/cx.js';
@@ -92,20 +93,20 @@ export const ProductCard = forwardRef<HTMLElement, ProductCardProps>(function Pr
         </Heading>
 
         <p className={styles['prices']}>
-          {isGone ? <span className={styles['gone']}>{availabilityLabel ?? 'Sold out'}</span> : <Price value={price} as="span" />}
+          {isGone ? <span className={styles['gone']}>{availabilityLabel ?? 'Sold out'}</span> : <Amount value={price} />}
           {was === undefined || isGone ? null : (
             <>
               {/* The old price, struck through and said. A line through text
                   is only drawn; `<s>` carries it to a reader. */}
               <s className={styles['was']}>
-                <Price value={was} as="span" tabular={false} />
+                <Amount value={was} />
               </s>
               <DiscountBadge from={was} to={price} />
             </>
           )}
         </p>
 
-        {rating ? <div className={styles['rating']}>{rating}</div> : null}
+        {rating ? <RatingPlace.Provider value="line"><div className={styles['rating']}>{rating}</div></RatingPlace.Provider> : null}
 
         {availability && !isGone ? (
           <StockIndicator availability={availability}>{availabilityLabel}</StockIndicator>

@@ -63,6 +63,11 @@
 
 .readonly .symbol { inline-size: auto; block-size: auto; cursor: default; }
 
+/* A line of a review or a card: 16 with 4 between (build.js stars). */
+.inLine .symbols { gap: $pr-spacing-2xs; }
+.inLine .symbol svg { inline-size: 16px; block-size: 16px; } /* prismata-allow-literal: the board's shown star */
+.inLine .value { font-size: var(--pr-text-caption-size); }
+
 .field[data-disabled] { opacity: $pr-action-disabled-opacity; }
 
 @media (forced-colors: active) {

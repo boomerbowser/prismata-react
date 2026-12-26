@@ -29,7 +29,7 @@
 .detail :global(a), .detail [role='link'] { color: var(--pr-primary); font-weight: 700; cursor: pointer; }
 
 .total { display: flex; justify-content: flex-end; min-inline-size: var(--pr-floor-gap); }
-.subtotal { margin: 0; font-size: var(--pr-text-subheading-size); font-weight: 700; }
+.subtotal { margin: 0; font-size: var(--pr-text-subheading-size); font-weight: 700; font-variant-numeric: tabular-nums; }
 
 .controls { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--pr-floor-beside); }
 .quantity { inline-size: auto; }

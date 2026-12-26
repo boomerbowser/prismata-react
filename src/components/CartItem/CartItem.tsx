@@ -41,7 +41,7 @@ import { useContext,
 import { useNumberFormatter } from 'react-aria';
 import { Button } from '../Button/Button.js';
 import { QuantityStepper } from '../QuantityStepper/QuantityStepper.js';
-import { Price } from '../Price/Price.js';
+import { Amount } from '../../commerce/Amount.js';
 import { CommercePlace } from '../../commerce/place.js';
 import { Link } from 'react-aria-components';
 import { cx } from '../../styles/cx.js';
@@ -138,7 +138,7 @@ export const CartItem = forwardRef<HTMLElement, CartItemProps>(function CartItem
           <>
             {detail ? <p className={styles['detail']}>{detail}</p> : null}
             <p className={styles['unit']}>
-              <Price value={unitPrice} as="span" tabular={false} /> each
+              <Amount value={unitPrice} /> each
             </p>
           </>
         )}
@@ -146,7 +146,7 @@ export const CartItem = forwardRef<HTMLElement, CartItemProps>(function CartItem
 
       {/* The ring stands in the total's place while it is worked out. */}
       <div className={styles['total']}>
-        {isUpdating ? <span className="pr-loading-ring" aria-hidden="true" /> : <Price value={subtotal} as="p" className={cx(styles['subtotal'])} />}
+        {isUpdating ? <span className="pr-loading-ring" aria-hidden="true" /> : <p className={styles['subtotal']}><Amount value={subtotal} /></p>}
       </div>
       {isRemoved ? null : (
       <div className={styles['controls']}>

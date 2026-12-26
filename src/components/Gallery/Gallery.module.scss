@@ -40,7 +40,7 @@
   border: 0;
 }
 
-.thumb :global(img) {
+.thumb > * {
   display: block;
   inline-size: 100%;
   block-size: 100%;
@@ -60,7 +60,7 @@
 .stage :global(img), .stage > span > * { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
 .under { --pr-gallery-thumb: 60px; justify-content: start; max-inline-size: 100%; padding: 0; } /* prismata-allow-literal: the board's product thumbnail */
 .under .thumb { padding: 6px; } /* prismata-allow-literal: as above */
-.under .thumb :global(img) { border-radius: 12px; } /* prismata-allow-literal: as above */
+.under .thumb > * { border-radius: 12px; } /* prismata-allow-literal: as above */
 
 /* Forced colours has no pad to tint, because Prismata drops a translucent fill
    over system colours (and draws the CanvasText boundary). Selection falls back

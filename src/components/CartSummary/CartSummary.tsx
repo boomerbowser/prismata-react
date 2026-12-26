@@ -22,7 +22,7 @@
  * need to interrupt the reader.
  */
 import { useContext, forwardRef, type HTMLAttributes, type ReactNode } from 'react';
-import { Price } from '../Price/Price.js';
+import { Amount } from '../../commerce/Amount.js';
 import { CommercePlace } from '../../commerce/place.js';
 import { cx } from '../../styles/cx.js';
 import type { Money } from '../../commerce/money.js';
@@ -83,7 +83,7 @@ export const CartSummary = forwardRef<HTMLElement, CartSummaryProps>(
                   {line.note ? <span className={styles['note']}>{line.note}</span> : null}
                 </dt>
                 <dd className={styles['amount']}>
-                  <Price value={line.amount} as="span" />
+                  <Amount value={line.amount} />
                 </dd>
               </div>
             ))}
@@ -92,7 +92,7 @@ export const CartSummary = forwardRef<HTMLElement, CartSummaryProps>(
               <dt className={styles['term']}><strong>{totalLabel}</strong></dt>
               <dd className={styles['amount']} {...(isUpdating ? { 'aria-busy': true } : {})}>
                 {isUpdating ? <span className="pr-loading-ring" aria-hidden="true" /> : null}
-                <Price value={total} as="span" />
+                <Amount value={total} />
               </dd>
             </div>
           </dl>

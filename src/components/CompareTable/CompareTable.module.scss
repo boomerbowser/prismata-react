@@ -13,6 +13,17 @@
   font-weight: 700;
 }
 
+/* The held column lies over the row's line, so it draws its own length of it. */
+.compare :global(tbody tr:not(:first-child) th[scope='row'])::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 16px 0; /* prismata-allow-literal: where core's line starts */
+  block-size: 1px;
+  background: var(--pr-edge);
+}
+.compare :global(tbody td) { color: var(--pr-text); }
+
 .differs { font-weight: 800; }
 .differs[data-last] { display: flex; align-items: center; justify-content: space-between; gap: var(--pr-floor-gap); }
 .differs[data-last]::after {

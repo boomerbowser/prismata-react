@@ -23,7 +23,7 @@ export const AVAILABILITY_STATUS: Record<Availability, FeedbackStatus> = {
   'in-stock': 'success',
   low: 'attention',
   'out-of-stock': 'danger',
-  backorder: 'info',
+  backorder: 'attention',
 };
 
 /** A fallback wording, never a substitute for one the product wrote. */
