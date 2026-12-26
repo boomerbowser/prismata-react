@@ -120,7 +120,8 @@ export const CouponInput = forwardRef<HTMLInputElement, CouponInputProps>(
                 {isApplied ? (
                   onRemove ? <Button aria-label={removeLabel(applied)} onPress={onRemove} className={cx(styles['apply'])}>Remove</Button> : null
                 ) : (
-                  <Button type="submit" isPending={isApplying} isDisabled={!isApplying && value.trim() === ''} className={cx(styles['apply'])}>
+                  /* The ring alone while the code is sent, at the same width (build.js couponCell). */
+                  <Button type="submit" aria-label={applyLabel} iconOnly={isApplying} isPending={isApplying} isDisabled={!isApplying && value.trim() === ''} className={cx(styles['apply'])}>
                     {applyLabel}
                   </Button>
                 )}
