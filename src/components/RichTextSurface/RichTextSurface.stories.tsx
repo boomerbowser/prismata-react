@@ -83,3 +83,45 @@ export const WithMentions: StoryObj<typeof Mentions> = {
     </div>
   ),
 };
+
+const PEOPLE = [{ value: 'ada', label: 'Ada Lovelace' }, { value: 'alan', label: 'Alan Turing' }, { value: 'grace', label: 'Grace Hopper' }];
+
+/** Type "@" and a name. The list opens under the caret, in a text area and in an editable region. */
+export const AtTheCaret: StoryObj<typeof Mentions> = {
+  render: function AtTheCaretStory() {
+    const [query, setQuery] = useState<Record<string, string | null>>({});
+    const read = (field: string, text: string): void => {
+      const found = /@(\w*)$/.exec(text);
+      setQuery((was) => ({ ...was, [field]: found ? found[1]!.toLowerCase() : null }));
+    };
+    const props = (field: string) => {
+      const asked = query[field] ?? null;
+      const options = PEOPLE.filter((one) => one.label.toLowerCase().includes(asked ?? ''));
+      return { isOpen: asked !== null, options, onSelect: fn(), ...(options[0] ? { highlightedValue: options[0].value } : {}) };
+    };
+    return (
+      <div style={{ display: 'grid', gap: 32, maxInlineSize: 520 }}>
+        <Mentions {...props('comment')}>
+          <textarea
+            aria-label="Comment"
+            rows={4}
+            style={{ inlineSize: '100%', boxSizing: 'border-box', font: 'inherit', padding: 16 }}
+            onChange={(event) => { read('comment', event.target.value.slice(0, event.target.selectionEnd)); }}
+          />
+        </Mentions>
+        <Mentions {...props('message')}>
+          <div
+            role="textbox"
+            tabIndex={0}
+            aria-multiline="true"
+            aria-label="Message"
+            contentEditable
+            suppressContentEditableWarning
+            style={{ minBlockSize: 120, padding: 16 }}
+            onInput={(event) => { read('message', event.currentTarget.textContent ?? ''); }}
+          />
+        </Mentions>
+      </div>
+    );
+  },
+};

@@ -100,6 +100,8 @@ export function TreeView({
         {...props}
         aria-label={label}
         items={items}
+        /* A disabled row can be reached, opened and closed, and not chosen (d133l1). */
+        disabledBehavior="selection"
         onExpandedChange={handleExpandedChange}
         className={cx('pr-resin flat', styles['tree'], className)}
       >
@@ -107,6 +109,11 @@ export function TreeView({
       </Tree>
     </TreeLive.Provider>
   );
+}
+
+/* React Aria doesn't say that a row it lets through is disabled, and passes no ARIA on. */
+function sayDisabled(row: HTMLDivElement | null): void {
+  row?.setAttribute('aria-disabled', 'true');
 }
 
 function Row({ node }: { node: TreeNode }): React.JSX.Element {
@@ -118,7 +125,7 @@ function Row({ node }: { node: TreeNode }): React.JSX.Element {
       /* The depth as a number, so one rule indents every level and one gradient
          draws every guide. CSS cannot read `aria-level` as a number. */
       style={({ level }) => ({ '--pr-tree-level': level - 1 }) as React.CSSProperties}
-      {...(node.isDisabled === undefined ? {} : { isDisabled: node.isDisabled })}
+      {...(node.isDisabled ? { isDisabled: true, 'data-disabled': true, ref: sayDisabled } : {})}
     >
       <TreeItemContent>
         {({ hasChildItems }) => (

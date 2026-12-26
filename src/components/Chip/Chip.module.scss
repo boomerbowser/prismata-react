@@ -131,6 +131,13 @@
   block-size: $pr-action-min-target;
 }
 
+/* The chips of a field, as one list. They wrap with the input that follows them. */
+.list { display: contents; }
+.option { display: inline-flex; min-inline-size: 0; border-radius: $pr-action-radius; cursor: default; }
+.option:focus { outline: none; }
+.option:focus-visible { outline: $pr-focus-core-width solid var(--pr-focus-core); outline-offset: $pr-focus-core-offset; box-shadow: var(--pr-focus-ring); }
+.option .remove { cursor: pointer; }
+
 .remove:hover { background: var(--pr-surface); }
 
 @media (forced-colors: active) {

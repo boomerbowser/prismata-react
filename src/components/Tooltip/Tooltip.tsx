@@ -22,6 +22,7 @@ import { cx } from '../../styles/cx.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { Arrival } from '../../motion/Arrival.js';
 import { Departure } from '../../motion/Departure.js';
+import { Follow } from '../../overlays/Follow.js';
 import { OverlayArrow } from '../OverlayArrow/OverlayArrow.js';
 import styles from './Tooltip.module.scss';
 
@@ -52,6 +53,7 @@ export function Tooltip({
         <>
           <Arrival play={play} recipe="tooltip-in" />
           <Departure isExiting={isExiting} play={play} recipe="tooltip-out" scope={scope} />
+          <Follow part={scope as never} />
           {hasArrow ? <OverlayArrow material="frost" /> : null}
           {children}
         </>

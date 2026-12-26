@@ -54,8 +54,14 @@ export function CalendarHeatmap({
 }: CalendarHeatmapProps): ReactNode {
   const values = days.map((day) => day.value).filter((value): value is number => value !== null);
   const [low, high] = domain ?? [Math.min(0, ...values), Math.max(1, ...values)];
-  const marks = useMarkNavigation(days.length);
   const placed = place(days, weekStart);
+  /* A week is a column, so across is the same weekday a week on, and down is the next day
+     of the same week. A day the calendar doesn't hold is an edge. */
+  const marks = useMarkNavigation(days.length, (index, { across, down }) => {
+    const from = placed[index];
+    const to = from ? placed.findIndex((day) => day.week === from.week + across && day.row === from.row + down) : -1;
+    return to < 0 ? index : to;
+  });
   const weeks = placed.reduce((most, day) => Math.max(most, day.week + 1), 0);
 
   return (

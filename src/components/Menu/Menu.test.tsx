@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { expectNoAxeViolations } from '../../test/axe.js';
-import { renderWithPrismata, screen, waitFor } from '../../test/render.js';
+import { act, renderWithPrismata, screen, waitFor } from '../../test/render.js';
 import { Menu, MenuItem, MenuGroup, MenuSeparator, MenuTrigger, Submenu, ContextMenu } from './Menu.js';
 import { Button } from '../Button/Button.js';
 import { Dialog } from '../Dialog/Dialog.js';
@@ -47,6 +47,23 @@ describe('Menu', () => {
     const grid = screen.getByRole('menuitemcheckbox', { name: 'Grid' });
     expect(grid.getAttribute('aria-checked')).toBe('true');
     expect(screen.getByRole('menuitemcheckbox', { name: 'List' }).getAttribute('aria-checked')).toBe('false');
+  });
+
+  /* The check is the item's own, so the menu needs no selection for it to be said. */
+  it.each(['click', '{Enter}', ' '])('stays open when a checkable item is changed with %s', async (how) => {
+    const onAction = vi.fn();
+    renderWithPrismata(
+      <MenuTrigger>
+        <Button>View</Button>
+        <Menu label="View"><MenuItem isChecked onAction={onAction}>Grid</MenuItem></Menu>
+      </MenuTrigger>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'View' }));
+    const item = screen.getByRole('menuitemcheckbox', { name: 'Grid', checked: true });
+    if (how === 'click') await userEvent.click(item);
+    else { act(() => { item.focus(); }); await userEvent.keyboard(how); }
+    expect(onAction).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('menuitemcheckbox', { name: 'Grid' })).toBeInTheDocument();
   });
 
   it('runs an item and closes', async () => {

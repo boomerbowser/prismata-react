@@ -53,6 +53,7 @@ import { usePresetMotion } from '../../motion/usePresetMotion.js';
 import { Glyph } from '../../icons/Glyph.js';
 import { DrawnScroll } from '../ScrollArea/DrawnScroll.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
+import { reachable } from '../../utils/reachable.js';
 import { cx } from '../../styles/cx.js';
 import { PresenceExit } from '../../motion/PresenceExit.js';
 import styles from './CommandPalette.module.scss';
@@ -219,7 +220,7 @@ export function CommandPalette({
                             id={command.id}
                             textValue={command.label}
                             className={({ isFocused, isHovered }) => cx(styles['row'], (isFocused || isHovered) && 'pr-haze raised')}
-                            {...(command.isDisabled === undefined ? {} : { isDisabled: command.isDisabled })}
+                            {...reachable(command.isDisabled)}
                           >
                             {command.icon
                               ? <span className={cx(styles['icon'])} aria-hidden="true">{command.icon}</span>

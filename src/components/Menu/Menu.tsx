@@ -24,6 +24,7 @@ import {
   type MenuProps as AriaMenuProps, type MenuTriggerProps as AriaMenuTriggerProps,
   type PopoverProps as AriaPopoverProps,
 } from 'react-aria-components';
+import { reachable } from '../../utils/reachable.js';
 import { cx } from '../../styles/cx.js';
 import { Glyph } from '../../icons/Glyph.js';
 import { prismataStateProps, type PrismataStateFamily } from '../../theme/state.js';
@@ -31,6 +32,7 @@ import { DrawnScroll } from '../ScrollArea/DrawnScroll.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { Arrival } from '../../motion/Arrival.js';
 import { Departure } from '../../motion/Departure.js';
+import { Follow } from '../../overlays/Follow.js';
 import { SurfaceProvider, useOverlayMaterial, overlayMaterialProps, overlayMaterialClass } from '../../overlays/surface.js';
 import styles from './Menu.module.scss';
 
@@ -82,6 +84,7 @@ export function Menu<T extends object>({
         <>
           <Arrival play={play} recipe="menu-in" />
           <Departure isExiting={isExiting} play={play} recipe="menu-out" scope={scope} />
+          <Follow part={scope as never} trigger={triggerRef} />
           {/* A submenu opened from here is opening on top of this surface. */}
           <SurfaceProvider surface={material}>
             <DrawnScroll maxBlockSize="60vh">
@@ -140,12 +143,14 @@ export function MenuItem({
     <AriaMenuItem
       {...(id !== undefined ? { id } : {})}
       {...(textValue ? { textValue } : {})}
-      isDisabled={isDisabled}
-      {...(onAction ? { onAction } : {})}
-      {...(href !== undefined ? { href } : {})}
-      {...(target !== undefined ? { target } : {})}
-      /* React Aria turns this into role="menuitemcheckbox" and aria-checked. */
-      {...(checkable ? { selectionMode: 'multiple' as const } : {})}
+      /* A check is the item's own and not the menu's selection, so the item says it. */
+      {...reachable(isDisabled, checkable ? { role: 'menuitemcheckbox', 'aria-checked': isChecked } : undefined)}
+      {...(onAction && !isDisabled ? { onAction } : {})}
+      /* A link that goes nowhere is only a name, so a disabled one has no address. */
+      {...(href !== undefined && !isDisabled ? { href } : {})}
+      {...(target !== undefined && !isDisabled ? { target } : {})}
+      /* Several are often changed in one visit (d133l1). */
+      {...(checkable ? { shouldCloseOnSelect: false } : {})}
       {...(isDestructive ? { 'data-destructive': true } : {})}
       {...prismataStateProps(state)}
       className={({ isFocused, isHovered }) => cx(styles['item'], (isFocused || isHovered || state === 'convex') && 'pr-haze raised', className)}

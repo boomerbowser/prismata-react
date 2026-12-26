@@ -27,6 +27,7 @@ import {
   type TabsProps as AriaTabsProps,
   type Key,
 } from 'react-aria-components';
+import { reachable, useGuardedKey } from '../../utils/reachable.js';
 import { cx } from '../../styles/cx.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { useScrolledStrip } from '../../motion/useScrolledStrip.js';
@@ -62,8 +63,15 @@ export interface TabsProps extends Omit<AriaTabsProps, 'className' | 'style' | '
 }
 
 export function Tabs({
-  items, label, labelVisible = false, className, ...props
+  items, label, labelVisible = false, className, selectedKey, defaultSelectedKey, onSelectionChange, ...props
 }: TabsProps): React.JSX.Element {
+  /* A tab opens as it takes focus, and a disabled one takes focus and doesn't open. */
+  const [shown, show] = useGuardedKey({
+    value: selectedKey,
+    initial: defaultSelectedKey ?? items.find((item) => !item.isDisabled)?.id,
+    onChange: (next) => { if (next !== null) onSelectionChange?.(next); },
+    items,
+  }, () => false);
   const labelId = useId();
   /* Only a string can become an `aria-label`. A hidden rich label would be
      dropped silently and leave the list unnamed, so it is shown instead. */
@@ -79,7 +87,7 @@ export function Tabs({
   useScrolledStrip(plane, '[role=tab][aria-selected=true]');
 
   return (
-    <AriaTabs {...props} className={cx(styles['tabs'], className)}>
+    <AriaTabs {...props} {...(shown === null ? {} : { selectedKey: shown })} onSelectionChange={show} className={cx(styles['tabs'], className)}>
       {visible ? <span id={labelId} className={cx(styles['label'])}>{label}</span> : null}
       <TabList
         ref={planeRef as never}
@@ -92,7 +100,7 @@ export function Tabs({
             id={item.id}
             className={cx(styles['tab'])}
             {...prismataStateProps(item.state)}
-            {...(item.isDisabled === undefined ? {} : { isDisabled: item.isDisabled })}
+            {...reachable(item.isDisabled)}
           >
             {item.label}
           </Tab>

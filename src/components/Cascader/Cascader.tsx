@@ -18,10 +18,12 @@
  * hidden from assistive technology, and visually hidden text saying it opens a
  * further list.
  */
-import { useId, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useLocale } from 'react-aria';
 import {
   DialogTrigger, Button,  Dialog, ListBox, ListBoxItem, type Selection,
 } from 'react-aria-components';
+import { reachable } from '../../utils/reachable.js';
 import { cx } from '../../styles/cx.js';
 import { ArrivingPopover } from '../../overlays/ArrivingPopover.js';
 import { useFieldMotion } from '../FormField/useInvalidMotion.js';
@@ -109,6 +111,50 @@ export function Cascader({
     onChange?.(next);
   };
 
+  /* Right goes into the branch that is focused and Left comes back out of it (d133l1). The
+     next column may not be drawn yet, and then focus follows once it is. */
+  const { direction } = useLocale();
+  const lists = useRef<HTMLDivElement | null>(null);
+  const enter = useCallback((depth: number): boolean => {
+    const column = lists.current?.querySelector(`[data-column="${depth}"]`);
+    const option = column?.querySelector<HTMLElement>('[role="option"][aria-selected="true"]')
+      ?? column?.querySelector<HTMLElement>('[role="option"]:not([aria-disabled="true"])');
+    option?.focus();
+    return option !== null && option !== undefined;
+  }, []);
+  /* React Aria draws a list's options a pass after the list, so this looks again on the next
+     few frames and then gives up, with focus where it was. */
+  const looking = useRef(0);
+  const enterWhenDrawn = (depth: number, tries = 20): void => {
+    looking.current = requestAnimationFrame(() => {
+      if (!enter(depth) && tries > 0) enterWhenDrawn(depth, tries - 1);
+    });
+  };
+  useEffect(() => () => { cancelAnimationFrame(looking.current); }, []);
+  const onColumnsKey = (event: KeyboardEvent): void => {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    const option = (event.target as HTMLElement).closest<HTMLElement>('[role="option"]');
+    const depth = Number(option?.closest<HTMLElement>('[data-column]')?.dataset['column'] ?? NaN);
+    const key = option?.dataset['key'];
+    if (Number.isNaN(depth) || key === undefined) return;
+    event.preventDefault();
+    if ((event.key === 'ArrowRight') === (direction === 'rtl')) {
+      if (depth > 0) enter(depth - 1);
+      return;
+    }
+    const node = childrenAt(options, path)[depth]?.find((one) => one.value === key);
+    if (!node?.children?.length || node.isDisabled) return;
+    if (path[depth] === key) { enter(depth + 1); return; }
+    set([...path.slice(0, depth), key]);
+    enterWhenDrawn(depth + 1);
+  };
+
+  /* A combobox in what it is for: it shows the chosen path and opens the lists it comes
+     from. React Aria's trigger is a plain button, and takes no role from its props. */
+  const combobox = useCallback((node: HTMLButtonElement | null) => {
+    node?.setAttribute('role', 'combobox');
+  }, []);
+
   const columns = childrenAt(options, path);
   const chosen = labelsFor(options, path);
   /* Show the whole path. "Edinburgh" alone loses what disambiguates it. */
@@ -134,6 +180,7 @@ export function Cascader({
           className={cx(styles['shell'], 'pr-field-shell block')}
         >
           <Button
+            ref={combobox}
             aria-labelledby={labelId}
             isDisabled={isDisabled}
             {...(isInvalid ? { 'data-invalid': true } : {})}
@@ -147,8 +194,10 @@ export function Cascader({
         </div>
         <ArrivingPopover recipe="menu-in" exit="menu-out" className={cx(styles['popover'], 'pr-frost')}>
           <Dialog aria-labelledby={labelId} className={cx(styles['columns'])}>
+            <div ref={lists} className={cx(styles['lists'])} onKeyDown={onColumnsKey}>
             {columns.map((column, depth) => (
-              <DrawnScroll key={depth} maxBlockSize="40vh" className={cx(styles['scroll'])}>
+              <div key={depth} data-column={depth} className={cx(styles['place'])}>
+              <DrawnScroll maxBlockSize="40vh">
               {(viewport) => (
               <ListBox
                 aria-label={columnName(depth)}
@@ -160,7 +209,6 @@ export function Cascader({
                   if (chosen === undefined) return;
                   set([...path.slice(0, depth), String(chosen)]);
                 }}
-                disabledKeys={column.filter((node) => node.isDisabled).map((node) => node.value)}
                 className={cx(viewport.className, styles['column'])}
               >
                 {(node: CascaderNode) => {
@@ -171,6 +219,7 @@ export function Cascader({
                       /* `textValue` keeps typeahead on the label alone, so typing
                          "Uni" still finds it. */
                       textValue={node.label}
+                      {...reachable(node.isDisabled)}
                       className={(state) => optionClass(styles['option'], { isFocused: state.isFocused || state.isSelected, isHovered: state.isHovered })}
                     >
                       <span>{node.label}</span>
@@ -191,7 +240,9 @@ export function Cascader({
               </ListBox>
               )}
               </DrawnScroll>
+              </div>
             ))}
+            </div>
           </Dialog>
         </ArrivingPopover>
       </DialogTrigger>

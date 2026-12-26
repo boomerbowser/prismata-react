@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
-import { renderWithPrismata, screen } from '../../test/render.js';
+import { renderWithPrismata, screen, waitFor } from '../../test/render.js';
 import { Cascader } from './Cascader.js';
 
 const PLACES = [
@@ -20,7 +20,7 @@ describe('Cascader', () => {
     const user = userEvent.setup();
     const { container } = renderWithPrismata(<Cascader label="Location" options={PLACES} />);
     await user.tab();
-    expect(screen.getByRole('button', { name: /Location/ })).toHaveFocus();
+    expect(screen.getByRole('combobox', { name: /Location/ })).toHaveFocus();
     /* The trigger is the well inside the shell, and the shell plays the motion. */
     const shell = container.querySelector<HTMLElement>('.pr-field-shell');
     expect(shell?.dataset['prMotionName']).toBe('field-focus');
@@ -42,7 +42,7 @@ describe('Cascader', () => {
     renderWithPrismata(
       <Cascader label="Location" options={PLACES} defaultValue={['gb', 'sct']} />,
     );
-    await userEvent.click(screen.getByRole('button', { name: /Location/ }));
+    await userEvent.click(screen.getByRole('combobox', { name: /Location/ }));
 
     expect(screen.getByRole('listbox', { name: 'Location' })).toBeInTheDocument();
     expect(screen.getByRole('listbox', { name: 'United Kingdom' })).toBeInTheDocument();
@@ -59,7 +59,7 @@ describe('Cascader', () => {
         columnLabels={['Country', 'Region']}
       />,
     );
-    await userEvent.click(screen.getByRole('button', { name: /Location/ }));
+    await userEvent.click(screen.getByRole('combobox', { name: /Location/ }));
     expect(screen.getByRole('listbox', { name: 'Country' })).toBeInTheDocument();
     expect(screen.getByRole('listbox', { name: 'Region' })).toBeInTheDocument();
   });
@@ -70,7 +70,21 @@ describe('Cascader', () => {
     renderWithPrismata(
       <Cascader label="Location" options={PLACES} defaultValue={['gb', 'sct', 'edi']} />,
     );
-    expect(screen.getByRole('button', { name: /Location/ }).textContent)
+    expect(screen.getByRole('combobox', { name: /Location/ }).textContent)
       .toContain('United Kingdom / Scotland / Edinburgh');
+  });
+
+  /* Left and Right are the columns, Up and Down the options in one (d133l1). */
+  it('goes into a branch with Right and back out with Left', async () => {
+    const onChange = vi.fn();
+    renderWithPrismata(<Cascader label="Location" options={PLACES} onChange={onChange} />);
+    await userEvent.tab();
+    await userEvent.keyboard('{Enter}');
+    screen.getByRole('option', { name: /^United Kingdom/ }).focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(onChange).toHaveBeenLastCalledWith(['gb']);
+    await waitFor(() => { expect(screen.getByRole('option', { name: /^Scotland/ })).toHaveFocus(); });
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(screen.getByRole('option', { name: /^United Kingdom/ })).toHaveFocus();
   });
 });

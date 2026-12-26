@@ -17,6 +17,7 @@ import { Popover, type PopoverProps } from 'react-aria-components';
 import { useMotion } from '../motion/useMotion.js';
 import { Arrival } from '../motion/Arrival.js';
 import { Departure } from '../motion/Departure.js';
+import { Follow } from './Follow.js';
 import { mergeRefs } from '../utils/mergeRefs.js';
 
 export interface ArrivingPopoverProps extends PopoverProps {
@@ -41,6 +42,7 @@ export const ArrivingPopover = forwardRef<HTMLElement, ArrivingPopoverProps>(fun
         <>
           <Arrival play={play} recipe={recipe} />
           <Departure isExiting={renderProps.isExiting} play={play} recipe={exit} scope={scope} />
+          <Follow part={scope as never} trigger={props.triggerRef} />
           {typeof children === 'function' ? children(renderProps) : children}
         </>
       )}

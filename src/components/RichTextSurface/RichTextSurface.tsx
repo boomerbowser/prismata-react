@@ -45,7 +45,9 @@
  * inserted token. The product owns the trigger characters, the data and the
  * insertion, because only the document model knows where a mention goes.
  */
-import { useId, useState, type CSSProperties, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { caretIn } from '../../overlays/caret.js';
+import { mergeRefs } from '../../utils/mergeRefs.js';
 import { cx } from '../../styles/cx.js';
 import { AnimatePresence } from 'motion/react';
 import { usePresenceMotion } from '../../motion/ListPresence.js';
@@ -215,13 +217,14 @@ export function Mentions({
   children, isOpen, options, highlightedValue, onSelect,
   isLoading = false, emptyMessage = 'No matches', label = 'Suggestions', className,
 }: MentionsProps): React.JSX.Element {
+  const root = useRef<HTMLDivElement>(null);
   return (
-    <div className={cx(className)}>
+    <div ref={root} className={cx(styles['mentions'], className)}>
       {children}
       {/* The suggestions arrive with `menu-in` and leave with `menu-out`. */}
       <AnimatePresence initial={false}>
         {isOpen ? (
-          <Suggestions key="suggestions">
+          <Suggestions key="suggestions" root={root}>
             {isLoading ? (
               <div role="status" aria-live="polite" className={cx(styles['state'])}>Searching</div>
             ) : options.length === 0 ? (
@@ -262,7 +265,23 @@ export function Mentions({
   );
 }
 
-function Suggestions({ children }: { children: ReactNode }): React.JSX.Element {
+/* Under the caret, where the name is being typed (d133l1), and over what is below. It keeps
+   the place along the line it opened at, so it doesn't walk with every letter, and follows
+   the caret to another line. With no caret in the text it stands under the whole of it. */
+function Suggestions({ root, children }: { root: RefObject<HTMLElement | null>; children: ReactNode }): React.JSX.Element {
   const presence = usePresenceMotion('menu-in', 'menu-out');
-  return <div ref={presence as never} className={cx(styles['popover'], 'pr-frost')}>{children}</div>;
+  const own = useRef<HTMLDivElement | null>(null);
+  const merged = useMemo(() => mergeRefs(own, presence as never), [presence]);
+  const along = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const list = own.current;
+    const caret = root.current ? caretIn(root.current) : null;
+    if (!list || !root.current || !caret) return;
+    const box = root.current.getBoundingClientRect();
+    /* Out of the flow first: in it, the list is as wide as the text. */
+    list.style.position = 'absolute';
+    along.current ??= Math.max(0, Math.min(caret.x - box.left, box.width - list.offsetWidth));
+    Object.assign(list.style, { left: `${along.current}px`, top: `${caret.bottom - box.top}px` });
+  });
+  return <div ref={merged as never} className={cx(styles['popover'], 'pr-frost')}>{children}</div>;
 }

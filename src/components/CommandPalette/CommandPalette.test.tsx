@@ -161,7 +161,7 @@ describe('CommandPalette', () => {
     expect(within(option).getByText('⌘O').tagName).toBe('KBD');
   });
 
-  it('skips a disabled command', () => {
+  it('says that a command is disabled', () => {
     renderWithPrismata(
       <CommandPalette
         commands={[{ id: 'a', label: 'Allowed' }, { id: 'b', label: 'Blocked', isDisabled: true }]}

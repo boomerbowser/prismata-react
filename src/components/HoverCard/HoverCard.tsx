@@ -36,6 +36,7 @@ import { cx } from '../../styles/cx.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { Arrival } from '../../motion/Arrival.js';
 import { Departure } from '../../motion/Departure.js';
+import { Follow } from '../../overlays/Follow.js';
 import { SurfaceProvider, useOverlayMaterial, overlayMaterialProps, overlayMaterialClass } from '../../overlays/surface.js';
 import styles from './HoverCard.module.scss';
 
@@ -106,6 +107,7 @@ export function HoverCard({
           <>
             <Arrival play={play} recipe="popover-in" />
             <Departure isExiting={isExiting} play={play} recipe="popover-out" scope={scope} />
+            <Follow part={scope as never} />
             <SurfaceProvider surface={material}>
               {/* The card is hoverable. The counter keeps the pointer travelling
                   into it from closing it. */}

@@ -32,6 +32,26 @@ describe('Gallery', () => {
     expect(screen.getByRole('option', { name: 'Rain on the quay' })).toHaveFocus();
   });
 
+  /* A grid of pictures, so up and down are the rows (d133l1). jsdom lays nothing out, so
+     three pictures are placed by hand: two on the first row and one under the second. */
+  it('moves between rows with up and down, and stays at an edge', async () => {
+    const user = userEvent.setup();
+    renderWithPrismata(<Gallery items={items} label="Photographs" />);
+    const [first, second, third] = screen.getAllByRole('option');
+    [[first, 0, 0], [second, 100, 0], [third, 100, 100]].forEach(([one, left, top]) => {
+      Object.entries({ offsetLeft: left, offsetTop: top, offsetWidth: 96, offsetHeight: 96 }).forEach(([key, value]) => {
+        Object.defineProperty(one, key, { value, configurable: true });
+      });
+    });
+    await user.tab();
+    await user.keyboard('{ArrowRight}{ArrowDown}');
+    expect(third).toHaveFocus();
+    await user.keyboard('{ArrowDown}');
+    expect(third).toHaveFocus();
+    await user.keyboard('{ArrowUp}');
+    expect(second).toHaveFocus();
+  });
+
   it('opens the viewer on Enter', async () => {
     const user = userEvent.setup();
     renderWithPrismata(<Gallery items={items} label="Photographs" />);

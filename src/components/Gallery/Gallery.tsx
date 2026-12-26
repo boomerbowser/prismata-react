@@ -61,6 +61,18 @@ export interface GalleryProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chil
   nextLabel?: string;
 }
 
+/* The picture above or below, in however many columns the width allows: the nearest one
+   across in the next row that way. The one it started from, where there is no such row. */
+function rowNeighbour(thumbs: ReadonlyMap<number, HTMLElement>, from: number, way: 1 | -1): number {
+  const start = thumbs.get(from);
+  if (!start) return from;
+  const middle = (one: HTMLElement): number => one.offsetLeft + one.offsetWidth / 2;
+  const past = [...thumbs].filter(([, one]) => (one.offsetTop - start.offsetTop) * way > start.offsetHeight / 2);
+  const row = Math.min(...past.map(([, one]) => one.offsetTop * way));
+  return past.filter(([, one]) => one.offsetTop * way === row)
+    .sort(([, a], [, b]) => Math.abs(middle(a) - middle(start)) - Math.abs(middle(b) - middle(start)))[0]?.[0] ?? from;
+}
+
 export const Gallery = forwardRef<HTMLDivElement, GalleryProps>(function Gallery({
   items, label, formatPosition = (at, total) => `${at + 1} of ${total}`,
   previousLabel = 'Previous', nextLabel = 'Next', stage = false,
@@ -111,6 +123,8 @@ export const Gallery = forwardRef<HTMLDivElement, GalleryProps>(function Gallery
     switch (event.key) {
       case 'ArrowRight': event.preventDefault(); move(active + 1); break;
       case 'ArrowLeft': event.preventDefault(); move(active - 1); break;
+      case 'ArrowDown':
+      case 'ArrowUp': event.preventDefault(); move(rowNeighbour(thumbs.current, active, event.key === 'ArrowDown' ? 1 : -1)); break;
       case 'Home': event.preventDefault(); move(0); break;
       case 'End': event.preventDefault(); move(items.length - 1); break;
       case 'Enter':

@@ -23,6 +23,7 @@ import { cx } from '../../styles/cx.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { Arrival } from '../../motion/Arrival.js';
 import { Departure } from '../../motion/Departure.js';
+import { Follow } from '../../overlays/Follow.js';
 import { SurfaceProvider, useOverlayMaterial, overlayMaterialProps, overlayMaterialClass } from '../../overlays/surface.js';
 import { OverlayArrow } from '../OverlayArrow/OverlayArrow.js';
 import styles from './Popover.module.scss';
@@ -58,6 +59,7 @@ export function Popover({
         <>
           <Arrival play={play} recipe="popover-in" />
           <Departure isExiting={isExiting} play={play} recipe="popover-out" scope={scope} />
+          <Follow part={scope as never} trigger={props.triggerRef} />
           {hasArrow ? <OverlayArrow /> : null}
           {/* A `Dialog` rather than a bare div, because React Aria puts the focus
               behaviour there: content a person can reach has to be reachable and
