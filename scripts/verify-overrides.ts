@@ -30,6 +30,8 @@ const PAGES = Math.max(2, Math.min(6, cpus().length - 2));
 
 /* `module class | property | core class`, and why it stays. */
 const KNOWN = new Map<string, string>([
+  ['fill | color | pr-haze', 'the board: a change is written in its signal\'s ink (DeltaBadge)'],
+  ['kbd | box-shadow | pr-frost', 'the board: a key cap has a lower rim 2 below it (build.js kbdCap)'],
   ['bar | gap | pr-resin', 'the board: the transport\'s controls are 16 apart (build.js transport)'],
   ['bar, .lead, .trail | gap | pr-resin', 'a player in little room takes the small floors'],
   ['frame > .player | gap | pr-haze.pr-media', 'the board: the transport is 16 under the cover (build.js audioCell)'],
