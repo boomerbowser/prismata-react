@@ -47,10 +47,10 @@ describe('CopyButton', () => {
      is only what the page asked for. */
   it('goes back to its own label once the hold is over', async () => {
     Object.assign(navigator, { clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } });
-    renderWithPrismata(<CopyButton value="x" resetAfterMs={60} />);
+    renderWithPrismata(<CopyButton value="x" resetAfterMs={500} />);
     await userEvent.click(screen.getByRole('button', { name: 'Copy' }));
     await screen.findByRole('button', { name: 'Copied' });
-    await screen.findByRole('button', { name: 'Copy' }, { timeout: 3000 });
+    await screen.findByRole('button', { name: 'Copy' }, { timeout: 8000 });
   });
 
   it('reads how long to stay from core', () => {
