@@ -28,7 +28,7 @@
  * The reflow is by container, not viewport, for the same reason as the
  * dashboard grid: a band inside a pane is narrower than the window.
  */
-import { type HTMLAttributes, type ReactNode } from 'react';
+import { Children, Fragment, isValidElement, type HTMLAttributes, type ReactNode } from 'react';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import { FramePlace } from '../../surfaces/framePlace.js';
 import { cx } from '../../styles/cx.js';
@@ -48,10 +48,16 @@ export interface MetricsRowProps extends Omit<HTMLAttributes<HTMLUListElement>, 
   empty?: ReactNode;
 }
 
+/* Each metric is a tile, whether the product hands them over as a list or in a fragment. */
+function tilesOf(children: ReactNode): ReactNode[] {
+  return Children.toArray(children).flatMap((child) =>
+    (isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment ? tilesOf(child.props.children) : [child]));
+}
+
 export function MetricsRow({
   label, children, loading = false, empty, className, ...props
 }: MetricsRowProps): React.JSX.Element {
-  const tiles = Array.isArray(children) ? children : children === undefined ? [] : [children];
+  const tiles = tilesOf(children);
   const nothing = tiles.length === 0;
 
   if (nothing && empty !== undefined) {

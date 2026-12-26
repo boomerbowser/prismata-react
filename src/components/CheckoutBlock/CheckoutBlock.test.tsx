@@ -72,7 +72,7 @@ describe('CheckoutBlock', () => {
   it('announces the order being placed and holds its controls', () => {
     renderWithPrismata(<CheckoutBlock {...props} step="payment" state="submitting" />);
     expect(screen.getByText('Placing your order')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Place order' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Place order' })).toHaveAttribute('aria-busy', 'true');
   });
 
   it('says a failure that belongs to no field once, as an alert', () => {

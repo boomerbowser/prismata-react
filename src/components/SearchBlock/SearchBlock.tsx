@@ -144,7 +144,7 @@ export function SearchBlock({
           className={cx(styles['field'])}
         >
           <Label className={cx(styles['label'])}>{label}</Label>
-          <FieldGroupShell isInvalid={false} className={cx(styles['shell'], 'pr-field-shell block')}>
+          <FieldGroupShell isInvalid={false} isBusy={state === 'loading'} className={cx(styles['shell'], 'pr-field-shell block')}>
             <span className={cx(styles['glass'])}>{state === 'loading' ? <span aria-hidden="true" className="pr-loading-ring" /> : <Glyph name="search" size={16} />}</span>
             <Input className={cx(styles['control'])} {...(placeholder ? { placeholder } : {})} />
             {/* So a pointer can open the list without typing. React Aria keeps it

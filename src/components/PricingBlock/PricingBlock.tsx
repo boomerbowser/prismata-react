@@ -118,7 +118,7 @@ function Plan({ plan, isCurrent, onChoose, headingLevel, recommendedLabel, curre
         </Heading>
         <p className={cx(styles['price'])}>
           <span className={styles['amount']}><Amount value={plan.price} /></span>
-          {plan.period ? <span className={cx(styles['period'])}> / {plan.period}</span> : null}
+          {plan.period ? <span className={cx(styles['period'])}> {plan.period}</span> : null}
         </p>
         {plan.description ? <p className={cx(styles['description'])}>{plan.description}</p> : null}
         <ul className={cx(styles['features'])}>

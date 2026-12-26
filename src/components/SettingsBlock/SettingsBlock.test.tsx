@@ -82,7 +82,7 @@ describe('SettingsBlock', () => {
     expect(onSave).toHaveBeenCalledOnce();
     expect(onDiscard).toHaveBeenCalledOnce();
     rerender(<SettingsBlock {...props} state="saving" onSave={onSave} onDiscard={onDiscard} />);
-    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveAttribute('aria-busy', 'true');
     expect(screen.getByRole('status')).toHaveTextContent('Saving');
   });
 
