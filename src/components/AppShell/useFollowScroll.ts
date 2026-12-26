@@ -36,7 +36,8 @@ export function useFollowScroll(bar: RefObject<HTMLElement | null>, travel: (bar
     const read = (): void => {
       const distance = travel(element);
       const top = Math.max(0, region ? region.scrollTop : window.scrollY);
-      /* What there would be to scroll with the bar at rest. */
+      /* What there would be to scroll with the bar at rest. On a page the bar's margin keeps
+         its room, so that never changes; a shell's content grows by what the bar gave up. */
       const room = region ? region.scrollHeight - region.clientHeight + given * distance : page.scrollHeight - page.clientHeight;
       if (distance <= 0 || room < distance * 2) given = 0;
       else if (reduceMotion) given = top >= distance ? 1 : 0;
