@@ -1948,7 +1948,8 @@ for (const [id, openWith, exit] of ([
 {
   await page.goto(`${ORIGIN}/iframe.html?id=commerce-product-gallery--default&viewMode=story`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(400);
-  await page.locator('#storybook-root [role=option]').first().click();
+  /* A thumbnail changes the large picture, and the large picture opens the viewer. */
+  await page.locator('#storybook-root button[aria-label^="Enlarge"]').first().click();
   await page.waitForTimeout(900);
   await page.locator('[role=dialog] button[aria-label="Next"]').click();
   await page.waitForTimeout(300);
