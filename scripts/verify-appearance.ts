@@ -1478,7 +1478,7 @@ for (const [id, selector, what] of DISABLED) {
     ['resin haze', 'data-display-image-compare--default', '[class*="_grip_"]', 'pr-resin-haze'],
     ['resin-panel', 'overlays-floating-surfaces--window', '[class*="_window_"]', 'pr-resin panel'],
     ['control', 'actions-button--neutral', 'button[class*="_button_"]', 'pr-button'],
-    ['frost haze', 'data-display-chip--default', '[class*="_chip_"]:not([class*="_removable_"])', 'pr-frost-haze pr-tag'],
+    ['frost haze', 'inputs-choice-and-range--choices', '[class*="_chip_"]:not([class*="_removable_"])', 'pr-frost-haze pr-tag'],
     ['compact', 'inputs-choice-and-range--choices', '[class*="_removable_"]:not([data-selected])', 'pr-resin-haze pr-tag'],
     ['group', 'actions-icon-group-and-floating--groups', '.pr-group', 'pr-group'],
     ['stone', 'data-display-caption--overlaid', '[class*="_caption_"]', 'pr-stone'],
