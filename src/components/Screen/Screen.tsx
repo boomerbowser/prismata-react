@@ -57,7 +57,7 @@ export function Screen({
     <Region
       {...props}
       aria-label={label}
-      className={cx(styles['screen'], className)}
+      className={cx(styles['screen'], shellOwnsTheMain ? undefined : styles['alone'], className)}
     >
       {header}
       <div className={cx(styles['content'])}>{children}</div>

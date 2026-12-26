@@ -24,6 +24,7 @@ import {
 } from 'react';
 import { AnimatePresence, usePresence } from 'motion/react';
 import { useMotion } from '../../motion/useMotion.js';
+import { useFramePlace } from '../../surfaces/framePlace.js';
 import { cx } from '../../styles/cx.js';
 import styles from './List.module.scss';
 
@@ -43,14 +44,18 @@ export interface ListProps extends Omit<HTMLAttributes<HTMLElement>, 'children'>
   empty?: ReactNode;
 }
 
-export function List({ children, ordered = false, separated = true, framed = true, empty, className, ...props }: ListProps): ReactNode {
+export function List({ children, ordered = false, separated = true, framed: asked, empty, className, ...props }: ListProps): ReactNode {
+  const { isFramed, fill } = useFramePlace('pr-haze');
+  const framed = asked ?? isFramed;
+  /* In a frame already it brings its fill and no frame; on a fill, neither. */
+  const filled = framed || (asked === undefined && fill !== undefined);
   const [settled, setSettled] = useState(false);
   useEffect(() => { setSettled(true); }, []);
 
   const isEmpty = children === undefined || children === null
     || (Array.isArray(children) && children.length === 0);
   if (isEmpty && empty !== undefined) {
-    const nothing = <div className={cx(framed ? 'pr-haze' : undefined, framed ? styles['fill'] : undefined, styles['empty'], framed ? undefined : className)}>{empty}</div>;
+    const nothing = <div className={cx(filled ? fill ?? 'pr-haze' : undefined, filled ? styles['fill'] : undefined, styles['empty'], framed ? undefined : className)}>{empty}</div>;
     return framed ? <div className={cx('pr-resin panel', styles['frame'], className)}>{nothing}</div> : nothing;
   }
 
@@ -58,7 +63,7 @@ export function List({ children, ordered = false, separated = true, framed = tru
   const list = (
       <Element
         {...props}
-        className={cx(framed ? 'pr-haze' : undefined, framed ? styles['fill'] : undefined, styles['list'], separated ? styles['separated'] : undefined, framed ? undefined : className)}
+        className={cx(filled ? fill ?? 'pr-haze' : undefined, filled ? styles['fill'] : undefined, styles['list'], separated ? styles['separated'] : undefined, framed ? undefined : className)}
       >
         {/* Held in presence so a removed row can be seen leaving. Keyed through
             `Children.toArray`, which keeps a product's own keys and gives static

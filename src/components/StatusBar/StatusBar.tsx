@@ -22,6 +22,7 @@
  * Prismata, so this wears Prismata's class instead of reimplementing it.
  */
 import { type HTMLAttributes, type ReactNode } from 'react';
+import { Glyph } from '../../icons/Glyph.js';
 import { cx } from '../../styles/cx.js';
 import styles from './StatusBar.module.scss';
 
@@ -47,8 +48,12 @@ export function StatusBar({
     <div
       {...props}
       aria-busy={state === 'busy' || undefined}
-      className={cx(styles['bar'], 'pr-stone', className)}
+      data-pr-state={state}
+      className={cx('pr-frost', styles['frame'], className)}
     >
+      <div className={cx(styles['bar'], 'pr-stone')}>
+      {state === 'busy' ? <span aria-hidden="true" className="pr-loading-ring" /> : null}
+      {escalated ? <Glyph name="alert" size={18} /> : null}
       {/* Two regions, one message. Politeness is bound when a live region is
           inserted, so an escalation has to be new content in the assertive one
           rather than a changed attribute on the polite one. */}
@@ -61,7 +66,8 @@ export function StatusBar({
       <span role="alert" className={cx(styles['text'], styles['error'])}>
         {escalated ? status : ''}
       </span>
-      {children}
+      {children ? <div className={cx(styles['end'])}>{children}</div> : null}
+      </div>
     </div>
   );
 }

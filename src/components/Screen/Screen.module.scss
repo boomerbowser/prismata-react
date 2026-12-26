@@ -16,3 +16,12 @@
 }
 
 .content { min-block-size: 0; }
+
+/* On its own, the chrome stands 8 in and the content 16, as the board has them. A shell
+   has given both already. */
+.alone {
+  gap: var(--pr-floor-corner);
+  padding-block: max(var(--pr-floor-corner), env(safe-area-inset-top)) max(var(--pr-floor-corner), env(safe-area-inset-bottom));
+  padding-inline: max(var(--pr-floor-corner), env(safe-area-inset-left)) max(var(--pr-floor-corner), env(safe-area-inset-right));
+}
+.alone > .content { padding: var(--pr-floor-corner); }
