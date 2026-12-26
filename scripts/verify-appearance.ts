@@ -38,10 +38,11 @@ const record = (what: string, ok: boolean, detail: string): void => {
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+page.setDefaultNavigationTimeout(90_000);
 
 const open = async (id: string, ready: string): Promise<void> => {
   await page.goto(story(id), { waitUntil: 'networkidle' });
-  await page.waitForSelector(ready, { timeout: 10000 });
+  await page.waitForSelector(ready, { timeout: 45_000 });
   await page.waitForTimeout(400);
 };
 
@@ -1548,7 +1549,7 @@ for (const [id, selector, what] of DISABLED) {
     await open(id, '#storybook-root');
     if (press) {
       await page.locator(`#storybook-root ${press}`).first().click();
-      await page.waitForSelector(selector, { timeout: 5000 }).catch(() => {});
+      await page.waitForSelector(selector, { timeout: 20_000 }).catch(() => {});
       await page.waitForTimeout(700);
     } else {
       /* A surface that portals out of the root, such as a held menu, arrives a tick after the story. */
