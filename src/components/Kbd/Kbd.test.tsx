@@ -9,10 +9,10 @@ describe('Kbd', () => {
     expect(container.querySelector('kbd')).toHaveTextContent('Enter');
   });
 
-  /* 6A (16 December 2026): a cap is static, so its Haze is framed in Frost. */
+  /* 6A (16 December 2026): a cap is static, so it is Frost. */
   it('is framed in Frost, not Resin', () => {
     const { container } = renderWithPrismata(<Kbd>K</Kbd>);
-    expect(container.querySelector('kbd')).toHaveClass('pr-frost-haze');
+    expect(container.querySelector('kbd')).toHaveClass('pr-frost');
     expect(container.querySelector('kbd')).not.toHaveClass('pr-resin-haze');
   });
 

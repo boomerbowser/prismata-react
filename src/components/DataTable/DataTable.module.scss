@@ -47,16 +47,9 @@
  * header that is already `position: relative`.
  */
 /* Core draws the grip, and the line down the rows while it is held. Only the press area is
- * this library's: core's is 16 wide and lies across the boundary.
+ * this library's: core's is 16 wide.
  */
-.resizer.resizer {
-  inset-block: 0;
-  /* Inside its own column: past the edge, the next header's band covers half the grip. */
-  inset-inline-end: 0;
-  inline-size: $pr-action-min-target;
-  background-position: 100% 50%;
-}
-.resizer.resizer:dir(rtl) { background-position: 0 50%; }
+.resizer.resizer { inset-block: 0; inline-size: $pr-action-min-target; }
 .resizer[data-hovered] { background-image: linear-gradient(var(--pr-primary), var(--pr-primary)); }
 
 .resizer[data-focus-visible] {

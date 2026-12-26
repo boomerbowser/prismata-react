@@ -55,8 +55,9 @@ export const DeltaBadge = forwardRef<HTMLSpanElement, DeltaBadgeProps>(function 
       {...props}
       ref={ref}
       data-state={state}
-      className={cx(styles['delta'], 'pr-frost-haze', className)}
+      className={cx(styles['delta'], 'pr-frost', className)}
     >
+      <span className={cx('pr-haze raised', styles['fill'])}>
       <TrendGlyph direction={state === 'positive' ? 'up' : state === 'negative' ? 'down' : 'flat'} size={12} />
       <span aria-hidden="true">{`${deltaSign(value)}${magnitude}`}</span>
       <ChangeHighlight />
@@ -66,6 +67,7 @@ export const DeltaBadge = forwardRef<HTMLSpanElement, DeltaBadgeProps>(function 
         {state === 'neutral' ? 'no change' : `${magnitude} ${state === 'positive' ? 'up' : 'down'}`}
         {description === undefined ? null : <> in {description}</>}
       </VisuallyHidden>
+      </span>
     </span>
   );
 });

@@ -70,7 +70,7 @@ export const Image = forwardRef<HTMLImageElement, ImageProps>(function Image(
     >
       {state === 'error' ? (
         <span className={styles['fallback']}>
-          <span aria-hidden="true" className={styles['well']}><StatusGlyph status="danger" size={27} /></span>
+          <span aria-hidden="true" className={styles['well']}><StatusGlyph status="danger" size={20} /></span>
           {fallback}
         </span>
       ) : (

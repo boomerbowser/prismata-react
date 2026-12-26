@@ -1,11 +1,11 @@
 /* A status's symbol, drawn with core's own glyph inside the symbol well
- * (R-67: the well holds its 1.5x glyph). Decoration: the words say the status. */
+ * (build.js sigGlyph): attention is the plain exclamation mark. Decoration: the words say the status. */
 import { Glyph, type GlyphName } from '../icons/Glyph.js';
 import type { FeedbackStatus } from './status.js';
 
 const NAME: Record<FeedbackStatus, GlyphName> = {
   success: 'check',
-  attention: 'attention',
+  attention: 'alert',
   danger: 'close',
   info: 'info',
 };

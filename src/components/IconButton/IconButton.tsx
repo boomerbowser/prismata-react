@@ -144,7 +144,7 @@ export interface CloseButtonProps extends Omit<IconButtonProps, 'label' | 'icon'
 }
 
 export const CloseButton = forwardRef<HTMLButtonElement, CloseButtonProps>(function CloseButton(
-  { closes, icon = <Glyph name="close" />, variant = 'quiet', className, ...props },
+  { closes, icon = <Glyph name="close" size={20} />, variant = 'quiet', className, ...props },
   ref,
 ) {
   return (

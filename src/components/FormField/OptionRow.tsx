@@ -16,7 +16,7 @@ export function OptionContent({ children, isSelected, checkClassName }: {
   return (
     <>
       {children}
-      {isSelected ? <span className={checkClassName} aria-hidden="true"><Glyph name="check" size={27} /></span> : null}
+      {isSelected ? <span className={checkClassName} aria-hidden="true"><Glyph name="check" size={20} /></span> : null}
     </>
   );
 }

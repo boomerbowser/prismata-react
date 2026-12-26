@@ -87,7 +87,7 @@ export const Banner = forwardRef<HTMLDivElement, BannerProps>(function Banner({
           className={cx(styles['dismiss'])}
           {...(dismissState ? { state: dismissState } : {})}
           label={dismissLabel}
-          icon={<Glyph name="close" />}
+          icon={<Glyph name="close" size={18} />}
           onPress={() => {
             onDismiss();
             /* Focus moves after the handler. The caller's handler removes this

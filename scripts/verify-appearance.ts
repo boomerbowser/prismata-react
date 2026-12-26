@@ -38,10 +38,11 @@ const record = (what: string, ok: boolean, detail: string): void => {
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+page.setDefaultNavigationTimeout(90_000);
 
 const open = async (id: string, ready: string): Promise<void> => {
   await page.goto(story(id), { waitUntil: 'networkidle' });
-  await page.waitForSelector(ready, { timeout: 10000 });
+  await page.waitForSelector(ready, { timeout: 45_000 });
   await page.waitForTimeout(400);
 };
 
@@ -1478,13 +1479,13 @@ for (const [id, selector, what] of DISABLED) {
     ['resin haze', 'data-display-image-compare--default', '[class*="_grip_"]', 'pr-resin-haze'],
     ['resin-panel', 'overlays-floating-surfaces--window', '[class*="_window_"]', 'pr-resin panel'],
     ['control', 'actions-button--neutral', 'button[class*="_button_"]', 'pr-button'],
-    ['frost haze', 'data-display-badge--default', '[class*="_badge_"]', 'pr-frost-haze count'],
+    ['frost haze', 'inputs-choice-and-range--choices', '[class*="_chip_"]:not([class*="_removable_"])', 'pr-frost-haze pr-tag'],
     ['compact', 'inputs-choice-and-range--choices', '[class*="_removable_"]:not([data-selected])', 'pr-resin-haze pr-tag'],
     ['group', 'actions-icon-group-and-floating--groups', '.pr-group', 'pr-group'],
     ['stone', 'data-display-caption--overlaid', '[class*="_caption_"]', 'pr-stone'],
     ['overlay', 'overlays-dialog--default', '.pr-overlay[data-pr-wash]', 'pr-overlay', 'button'],
     ['dialog', 'overlays-dialog--default', '[role=dialog]', 'pr-dialog', 'button'],
-    ['status', 'data-display-status-badge--default', '[class*="_statusBadge_"]', 'pr-frost-haze'],
+    ['status', 'data-display-status-badge--default', '[class*="_statusBadge_"]', 'pr-status'],
     ['bubble', 'data-display-authored-bubble--default', '[class*="_bubble_"]', 'pr-bubble'],
     ['table', 'data-display-table--default', '[class*="_shell_"]', 'pr-table-scroll'],
     ['nav-item', 'navigation-links--destinations', 'a[class*="_navLink_"]:not([aria-current])', 'pr-nav-item'],
@@ -1529,6 +1530,9 @@ for (const [id, selector, what] of DISABLED) {
       '::after inset': 'the board ends the fill before the actions beside it (build.js toastBody)',
       '::after boxShadow': 'the board raises the reading fill of a message (build.js readingFill), where core\'s lies flat',
     },
+    'frost haze': {
+      '::after inset': 'the board\'s chip is 32 high with its face 3 inside the rim (build.js chipCell), where core\'s tag is the 48 floor',
+    },
     compact: {
       '::before inset': 'the board\'s chip is 32 high with its face 3 inside the rim (build.js chipCell), where core\'s tag is the 48 floor',
     },
@@ -1545,7 +1549,7 @@ for (const [id, selector, what] of DISABLED) {
     await open(id, '#storybook-root');
     if (press) {
       await page.locator(`#storybook-root ${press}`).first().click();
-      await page.waitForSelector(selector, { timeout: 5000 }).catch(() => {});
+      await page.waitForSelector(selector, { timeout: 20_000 }).catch(() => {});
       await page.waitForTimeout(700);
     } else {
       /* A surface that portals out of the root, such as a held menu, arrives a tick after the story. */

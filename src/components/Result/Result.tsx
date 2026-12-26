@@ -72,7 +72,7 @@ export const Result = forwardRef<HTMLDivElement, ResultProps>(function Result({
     >
       {outcome === 'success' ? <Arrival play={play} recipe="success" /> : null}
       <div className={cx('pr-haze raised', styles['fill'])}>
-        <span aria-hidden="true" className={styles['well']}><StatusGlyph status={status} size={27} /></span>
+        <span aria-hidden="true" className={styles['well']}><StatusGlyph status={status} size={20} /></span>
         <Heading className={styles['title']}>{title}</Heading>
         {children ? <div className={styles['body']}>{children}</div> : null}
       </div>

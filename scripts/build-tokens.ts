@@ -30,6 +30,7 @@
  *   node scripts/build-tokens.ts
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -110,6 +111,17 @@ const scss = [
   '',
 ].join('\n');
 
+/* How long a confirmation that leaves by itself stays, once its opening recipe has settled
+   (CONTRACT §12, `hold`). It is in the component model and not among the flat tokens, and
+   the model is far too large to import for one number. */
+const holds: Record<string, Record<string, number>> = {};
+const model = createRequire(import.meta.url);
+for (const category of ['actions', 'typography']) {
+  const { components } = model(`@prismata/core/components/${category}.json`) as { components: { id: string; grows?: { state: string; hold?: number }[] }[] };
+  for (const one of components) for (const growth of one.grows ?? []) if (growth.hold !== undefined) (holds[one.id] ??= {})[growth.state] = growth.hold;
+}
+if (holds['copy-button']?.['copied'] === undefined) throw new Error("The component model gives the copy button's `copied` growth no `hold`, which CopyButton reads (core 5.11.0).");
+
 const ts = [
   "/* Generated from Prismata's design tokens. Do not edit, and do not commit. */",
   '',
@@ -118,6 +130,9 @@ const ts = [
   '} as const;',
   '',
   'export type PrismataTokenName = keyof typeof prismataTokens;',
+  '',
+  '/** Milliseconds a confirmation stays after its opening recipe settles, by component and state. */',
+  `export const prismataHolds = ${JSON.stringify(holds)} as const;`,
   '',
 ].join('\n');
 

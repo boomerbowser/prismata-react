@@ -121,7 +121,7 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(function Alert({
           /* Named for what it dismisses rather than "Close": a page with three
              alerts otherwise offers a reader three identical buttons. */
           label={dismissLabel ?? (typeof title === 'string' ? `Dismiss: ${title}` : 'Dismiss')}
-          icon={<Glyph name="close" />}
+          icon={<Glyph name="close" size={18} />}
           onPress={() => {
             setOwnDismissed(true);
             onDismiss?.();

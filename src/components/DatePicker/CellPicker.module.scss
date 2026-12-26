@@ -25,7 +25,7 @@
   color: var(--pr-text);
   cursor: pointer;
 }
-.navButton svg { inline-size: 22px; block-size: 22px; margin: 0; } /* prismata-allow-literal: the field glyph box */
+.navButton svg { inline-size: 18px; block-size: 18px; margin: 0; } /* prismata-allow-literal: the calendar's arrows (build.js calendarCell) */
 .navButton[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
 .navButton[data-focus-visible] {
   outline: $pr-focus-core-width solid var(--pr-focus-core);
@@ -40,7 +40,10 @@
   justify-content: center;
 }
 .cells.scrolls { padding-inline: var(--pr-floor-nest); padding-block: var(--pr-floor-corner); } /* room for core's bar 8 in from the edge, and for the cells' ring */
-.cells.wide { grid-template-columns: repeat(4, 46px); } /* prismata-allow-literal: the board's year and clock cell */
+/* A year or a time is as wide as the widest of them, with the small text floor at each
+   side (build.js cellsCell, d138v6). */
+.cells.wide { grid-template-columns: repeat(4, minmax(max-content, 1fr)); inline-size: max-content; max-inline-size: 100%; margin-inline: auto; }
+.cells.wide > .cell { padding-inline: var(--pr-floor-small-text-edge); }
 
 .cell {
   position: relative;

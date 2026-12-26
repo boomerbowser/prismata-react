@@ -22,9 +22,16 @@ const require = createRequire(import.meta.url);
 const { libraries } = require('@prismata/core/libraries') as { libraries: { package?: string }[] };
 
 /* The `latest` tag, or, for a package published only under a pre-release tag
-   (an alpha), that tag's version. */
+   (an alpha), that tag's version. None for a library npm does not have yet. */
 function published(name: string): string | null {
-  const tags = JSON.parse(execFileSync('npm', ['view', name, 'dist-tags', '--json'], { encoding: 'utf8' }));
+  let tags: Record<string, string>;
+  try {
+    tags = JSON.parse(execFileSync('npm', ['view', name, 'dist-tags', '--json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })) as Record<string, string>;
+  } catch (error) {
+    /* Core lists a library before its first release. Any other failure is a real one. */
+    if (/E404/.test(String((error as { stderr?: unknown }).stderr))) return null;
+    throw error;
+  }
   return tags.latest ?? Object.values(tags)[0] ?? null;
 }
 
