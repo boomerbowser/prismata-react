@@ -28,7 +28,8 @@ import styles from './WaterfallChart.module.scss';
 
 export interface WaterfallStep {
   name: string;
-  /** The change. Ignored for a total, which is read from the running sum. */
+  /** The change. A total is read from the running sum and ignores this, unless it is the
+   *  first step: that one is the balance the rest start from. */
   value: number;
   /** A subtotal or the final total, drawn from the axis instead of floating. */
   total?: boolean;
@@ -69,7 +70,7 @@ export function WaterfallChart({
       {(frame) => {
         const { inner } = frame;
         const band = scaleBand().domain(steps.map((step) => step.name))
-          .range([0, inner.width]).padding(0.25);
+          .range([0, inner.width]).padding(0.38);
         const reach = laid.flatMap((step) => [step.from, step.to]).concat([0]);
         const value = scaleLinear()
           .domain([Math.min(...reach), Math.max(...reach)])
@@ -89,8 +90,8 @@ export function WaterfallChart({
             <g className={styles['connectors']} aria-hidden="true">
               {laid.slice(0, -1).map((step, index) => {
                 const next = laid[index + 1]!;
-                const x1 = inner.x + (band(step.name) ?? 0);
-                const x2 = inner.x + (band(next.name) ?? 0) + band.bandwidth();
+                const x1 = inner.x + (band(step.name) ?? 0) + band.bandwidth();
+                const x2 = inner.x + (band(next.name) ?? 0);
                 const y = inner.y + value(step.to);
                 return (
                   <line
@@ -122,9 +123,9 @@ export function WaterfallChart({
                       : `${step.name}, ${formatDelta(step.delta)}, running total ${format(step.to)}`}
                     className={styles['step']}
                     data-kind={kind}
-                    data-active={marks.active === index ? '' : undefined}
                   >
                     <path
+                      data-datum="4 6"
                       className={styles['fill']}
                       d={height <= 0 ? '' : `M${x},${top + height}V${top + radius}`
                         + `a${radius},${radius} 0 0 1 ${radius},${-radius}h${width - radius * 2}`
@@ -150,8 +151,9 @@ interface LaidStep extends WaterfallStep {
 /** Where each bar starts and ends, and what the running total is after it. */
 export function layout(steps: readonly WaterfallStep[]): LaidStep[] {
   let running = 0;
-  return steps.map((step) => {
+  return steps.map((step, index) => {
     if (step.total) {
+      if (index === 0) running = step.value;
       /* A total is drawn from the axis. It is where the running total has got to,
          and floating it would make the picture show a step of its own size. */
       return { ...step, from: 0, to: running, delta: 0 };

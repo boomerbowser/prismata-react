@@ -21,10 +21,13 @@ import { ChartSurface, type ChartSurfaceProps } from '../ChartSurface/ChartSurfa
 import { seriesColour } from '../../charts/channel.js';
 import { useMarkNavigation } from '../../charts/useMarkNavigation.js';
 import { scaleLinear } from '../../charts/scales.js';
-import { chartGeometry } from '../../theme/chartGeometry.js';
 import { MARK_TARGET } from '../../charts/target.js';
 import { cx } from '../../styles/cx.js';
 import styles from './NetworkGraph.module.scss';
+
+/** A node is a small Haze disc, 20 to 36 across by its weight (build.js networkCell). */
+const SMALLEST = 20;
+const LARGEST = 36;
 
 export interface GraphNode {
   id: string;
@@ -63,7 +66,7 @@ export function NetworkGraph({
     <ChartSurface
       {...surface}
       height={height}
-      insets={{ top: 8, right: 8, bottom: 8, left: 8 }}
+      insets={{ top: 16, right: 24, bottom: 16, left: 24 }}
       table={table ?? {
         columns: ['Node', 'Connections', 'Connected to'],
         rows: nodes.map((node) => [
@@ -77,7 +80,7 @@ export function NetworkGraph({
     >
       {(frame) => {
         const { inner } = frame;
-        const pad = chartGeometry.pointMax;
+        const pad = LARGEST / 2;
         const xs = nodes.map((node) => node.x);
         const ys = nodes.map((node) => node.y);
         const across = scaleLinear().domain(span(xs)).range([pad, Math.max(pad, inner.width - pad)]);
@@ -85,7 +88,7 @@ export function NetworkGraph({
         const weights = nodes.map((node) => node.weight).filter((w): w is number => w !== undefined);
         const area = scaleLinear()
           .domain(weights.length ? span(weights) : [0, 1])
-          .range([chartGeometry.pointMin ** 2, chartGeometry.pointMax ** 2]);
+          .range([SMALLEST ** 2, LARGEST ** 2]);
         const at = (id: string) => {
           const node = nodes.find((one) => one.id === id);
           return node ? [inner.x + across(node.x), inner.y + down(node.y)] : null;
@@ -117,7 +120,7 @@ export function NetworkGraph({
               {nodes.map((node, index) => {
                 const joined = neighbours.get(node.id) ?? [];
                 const size = node.weight === undefined
-                  ? chartGeometry.pointMin * 1.5
+                  ? SMALLEST + 4
                   : Math.sqrt(area(node.weight));
                 return (
                   <g
@@ -129,7 +132,6 @@ export function NetworkGraph({
                       + (joined.length ? `, to ${joined.map(named).join(', ')}` : '')
                       + (node.weight === undefined ? '' : `, ${format(node.weight)}`)}
                     className={styles['node']}
-                    data-active={marks.active === index ? '' : undefined}
                     style={{ '--series-colour': seriesColour(node.group ?? 0) } as CSSProperties}
                     transform={`translate(${inner.x + across(node.x)},${inner.y + down(node.y)})`}
                   >
@@ -140,7 +142,7 @@ export function NetworkGraph({
                       width={MARK_TARGET}
                       height={MARK_TARGET}
                     />
-                    <circle className={styles['dot']} r={size / 2} />
+                    <circle data-datum="round" className={styles['dot']} r={size / 2} />
                   </g>
                 );
               })}

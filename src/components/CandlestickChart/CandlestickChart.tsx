@@ -59,7 +59,7 @@ export function CandlestickChart({
       {(frame) => {
         const { inner } = frame;
         const band = scaleBand().domain(candles.map((candle) => candle.period))
-          .range([0, inner.width]).padding(0.3);
+          .range([0, inner.width]).padding(0.6);
         const reach = candles.flatMap((candle) => [candle.high, candle.low]);
         const value = scaleLinear()
           .domain(reach.length ? [Math.min(...reach), Math.max(...reach)] : [0, 1])
@@ -97,8 +97,8 @@ export function CandlestickChart({
                     aria-label={`${candle.period}, ${direction(candle)}, open ${format(candle.open)}, `
                       + `high ${format(candle.high)}, low ${format(candle.low)}, close ${format(candle.close)}`}
                     className={styles['candle']}
+                    data-datum="4 6"
                     data-direction={rose ? 'rose' : 'fell'}
-                    data-active={marks.active === index ? '' : undefined}
                   >
                     <line
                       className={styles['wick']}

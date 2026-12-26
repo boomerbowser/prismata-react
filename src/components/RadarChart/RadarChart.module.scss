@@ -31,13 +31,6 @@
 
 .target { fill: transparent; }
 
-.point:focus-visible { outline: none; }
-
-.point[data-active] .dot,
-.point:hover .dot {
-  transform: scale(1.6);
-}
-
 @media (forced-colors: active) {
   .ring,
   .spoke { stroke: CanvasText; stroke-dasharray: 2 4; }
@@ -46,5 +39,4 @@
      difference between two series. */
   .area { fill: none; stroke: CanvasText; }
   .dot { fill: CanvasText; }
-  .point[data-active] .dot { fill: Highlight; }
 }

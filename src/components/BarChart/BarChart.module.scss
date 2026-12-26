@@ -19,14 +19,6 @@
   transition: opacity var(--pr-state) var(--pr-ease-settle);
 }
 
-/* Emphasis lowers the opacity of every other bar and leaves this one alone. A
-   bar that lightens on hover changes the colour a reader is comparing against
-   its neighbours. */
-.marks:hover .bar:not(:hover) .fill,
-.marks:focus-within .bar:not([data-active]) .fill {
-  opacity: 0.55;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .bar .fill { transition: none; }
 }
@@ -40,7 +32,4 @@
     stroke: CanvasText;
     stroke-width: 1px;
   }
-  .marks:hover .bar:not(:hover) .fill,
-  .marks:focus-within .bar:not([data-active]) .fill { opacity: 1; }
-  .bar[data-active] .fill { fill: Highlight; }
 }

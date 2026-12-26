@@ -50,7 +50,7 @@ export function Heatmap({
     <ChartSurface
       {...surface}
       height={height}
-      insets={{ top: 24, right: 8, bottom: 8, left: 88 }}
+      insets={{ top: 40, right: 24, bottom: 20, left: 104 }}
       table={table ?? {
         columns: ['Row', ...columnLabels],
         rows: rowLabels.map((label, r) => [
@@ -92,9 +92,9 @@ export function Heatmap({
                 <text
                   key={label}
                   className={styles['axisLabel']}
-                  x={inner.x - 8}
+                  x={24}
                   y={inner.y + r * (side + gap) + side / 2}
-                  textAnchor="end"
+                  textAnchor="start"
                   dominantBaseline="middle"
                 >
                   {label}
@@ -117,7 +117,6 @@ export function Heatmap({
                     aria-label={`${rowLabel}, ${columnLabel}, `
                       + `${value === null || value === undefined ? 'no measurement' : format(value)}`}
                     className={styles['cell']}
-                    data-active={marks.active === index ? '' : undefined}
                     data-empty={step === 0 ? '' : undefined}
                     data-missing={missing ? '' : undefined}
                     style={{
@@ -129,7 +128,7 @@ export function Heatmap({
                       '--cell-strength': String(step / INTENSITY_STEPS),
                     } as CSSProperties}
                   >
-                    <rect className={styles['fill']} x={x} y={y} width={side} height={side} />
+                    <rect data-datum="3 6" className={styles['fill']} x={x} y={y} width={side} height={side} rx={4} />
                     {showValues && value !== null && value !== undefined && side >= 28 ? (
                       <text
                         className={styles['value']}

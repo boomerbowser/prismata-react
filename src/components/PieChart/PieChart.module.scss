@@ -1,5 +1,4 @@
 @use '../../styles/tokens' as *;
-@use '../../charts/label' as chart;
 
 /* "Segments separated by a hairline in the surface colour."
  *
@@ -15,19 +14,9 @@
 
 .wedge .fill {
   fill: var(--series-colour);
-  transition: opacity var(--pr-state) var(--pr-ease-settle);
+  transition: translate calc(var(--pr-motion-enabled) * #{$pr-motion-duration-state} / var(--pr-motion-speed)) #{$pr-motion-easing-settle};
 }
 
-.label { @include chart.chart-label; }
-
-.wedge:focus-visible { outline: none; }
-
-/* Hover and focus dim the other wedges and leave this one as it is, because a
-   wedge that brightens changes the colour a reader is matching to the legend. */
-.chart :global(svg) g:hover .wedge:not(:hover) .fill,
-.chart :global(svg) g:focus-within .wedge:not([data-active]) .fill {
-  opacity: 0.55;
-}
 
 .centre { overflow: visible; }
 
@@ -38,7 +27,50 @@
   justify-content: center;
   text-align: center;
   color: var(--pr-text);
+  font-weight: 800;
 }
+
+/* The segment moves out along its own middle, and its entry in the key is raised
+   (build.js pieCell). */
+.wedge[data-out] .fill { translate: var(--out-x) var(--out-y); }
+
+/* The ring is the whole circle's, and the segment that has the focus stands out of it. */
+.ring { fill: none; stroke: none; pointer-events: none; }
+.wedge:focus-visible ~ .ring { stroke: var(--pr-focus-core); stroke-width: $pr-focus-core-width; filter: drop-shadow(0 0 6px var(--pr-focus-feather-1)); } /* prismata-allow-literal: the focus halo's first feather, which an SVG circle can only take as a filter */
+
+.hub { fill: var(--pr-haze-fill); }
+
+.key {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(var(--key-start) - 12px) 0; /* prismata-allow-literal: a raised entry starts 12 before its mark */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.entry {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-floor-gap);
+  box-sizing: border-box;
+  inline-size: fit-content;
+  max-inline-size: calc(100% - 12px); /* prismata-allow-literal: as above */
+  min-block-size: 36px; /* prismata-allow-literal: the board's entry */
+  padding-inline: 12px var(--pr-floor-text-edge); /* prismata-allow-literal: as above */
+  border: 0;
+  border-radius: $pr-action-radius;
+  font-size: var(--pr-text-caption-size);
+  font-weight: 600;
+}
+/* At rest an entry is bare, so neither its fill nor the rim a frame gives a fill shows. */
+.entry:not([data-raised]) { box-shadow: none; }
+.entry:not([data-raised])::before { opacity: 0; }
+.mark { flex: none; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--series-colour); } /* prismata-allow-literal: the board's mark */
+.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {
   .wedge .fill { transition: none; }
@@ -52,8 +84,4 @@
     stroke: CanvasText;
     stroke-width: 1px;
   }
-  .wedge[data-active] .fill { fill: Highlight; }
-  .label { fill: CanvasText; stroke: Canvas; }
-  .chart :global(svg) g:hover .wedge:not(:hover) .fill,
-  .chart :global(svg) g:focus-within .wedge:not([data-active]) .fill { opacity: 1; }
 }

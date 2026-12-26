@@ -12,15 +12,19 @@
 .line {
   fill: none;
   stroke: var(--series-colour);
-  stroke-width: var(--pr-chart-stroke);
+  stroke-width: 2.5px; /* prismata-allow-literal: the board's line (build.js lineCell); core's chart.stroke is 2 */
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .point .shape {
   fill: var(--series-colour);
-  transition: opacity var(--pr-state) var(--pr-ease-settle);
+  stroke: var(--pr-surface);
+  stroke-width: 4px; /* prismata-allow-literal: a collar 2 wide outside the point, half of a centred stroke */
+  paint-order: stroke fill;
 }
+/* A dense series draws no points, and each is still found and marked where it is. */
+.point .unseen { fill: transparent; }
 
 /* The 44px hit area. Transparent rather than absent: a shape with no fill takes
    no pointer events at all, so `fill: transparent` is necessary here and is not
@@ -29,22 +33,7 @@
   fill: transparent;
 }
 
-.point:focus-visible,
-.point:hover { outline: none; }
-
-.point[data-active] .shape,
-.point:hover .shape {
-  /* Emphasis by size rather than by colour: the colour is which series this is,
-     and changing it under a pointer changes the one thing the chart is for. */
-  transform: scale(1.35);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .point .shape { transition: none; }
-}
-
 @media (forced-colors: active) {
   .line { stroke: CanvasText; }
   .point .shape { fill: CanvasText; }
-  .point[data-active] .shape { fill: Highlight; }
 }

@@ -33,6 +33,9 @@ import { cx } from '../../styles/cx.js';
 import { useRef, type CSSProperties } from 'react';
 import styles from './AreaChart.module.scss';
 
+/** The first and last point stand this far inside the rules (build.js lineCell). */
+const EDGE = 16;
+
 export interface AreaChartProps extends Omit<ChartSurfaceProps, 'children' | 'table'> {
   series: readonly ChartSeries[];
   categories: readonly string[];
@@ -79,7 +82,7 @@ export function AreaChart({
     >
       {(frame) => {
         const { inner } = frame;
-        const across = scalePoint().domain(categories.map(String)).range([0, inner.width]);
+        const across = scalePoint().domain(categories.map(String)).range([Math.min(EDGE, inner.width / 2), Math.max(inner.width / 2, inner.width - EDGE)]);
         const visible = drawn.map((one) => one.series);
         const domain = stacked
           ? stackedDomain(visible, categories.length)
@@ -145,7 +148,6 @@ export function AreaChart({
                       seriesName={one.name}
                       categories={categories}
                       offset={slot * categories.length}
-                      active={marks.active}
                       markProps={tip.markProps}
                       visible={points}
                     />

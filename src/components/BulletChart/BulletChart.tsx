@@ -16,7 +16,6 @@
  * step of Prismata's intensity ramp, so "acceptable" and "good" read as a scale.
  */
 import { type CSSProperties, type ReactNode } from 'react';
-import { intensityFill } from '../../charts/intensity.js';
 import { cx } from '../../styles/cx.js';
 import styles from './BulletChart.module.scss';
 
@@ -30,33 +29,41 @@ export interface BulletRange {
 export interface BulletChartProps {
   /** What is measured. */
   label: ReactNode;
-  value: number;
+  /** `null` when nothing has been measured yet: the ranges and the target still show. */
+  value: number | null;
   target: number;
   min?: number;
   max?: number;
   /** Bands from worst to best, in order. */
   ranges?: readonly BulletRange[];
+  /** What the target is called beside the title. */
+  targetLabel?: string;
   format?: (value: number) => string;
+  /** What it says with nothing measured. */
+  emptyLabel?: string;
   className?: string;
 }
 
 export function BulletChart({
   label, value, target, min = 0, max = 100, ranges = [],
-  format = (v) => String(v), className,
+  format = (v) => String(v), targetLabel = 'Target', emptyLabel = 'No measure yet: ranges and target only', className,
 }: BulletChartProps): ReactNode {
   const span = max - min || 1;
   const at = (v: number) => `${Math.min(100, Math.max(0, ((v - min) / span) * 100))}%`;
-  const band = ranges.find((range) => value <= range.to);
-  const text = `${format(value)} of a target of ${format(target)}`
+  const band = value === null ? undefined : ranges.find((range) => value <= range.to);
+  const text = value === null ? emptyLabel : `${format(value)} of a target of ${format(target)}`
     + (band ? `, ${band.name}` : '');
 
   return (
     <div className={cx(styles['bullet'], className)}>
-      <span className={styles['label']}>{label}</span>
+      <span className={styles['heading']}>
+        <span className={styles['label']}>{label}</span>
+        <span className={styles['targetLabel']}>{`${targetLabel} ${format(target)}`}</span>
+      </span>
       <div
         className={styles['track']}
         role="meter"
-        aria-valuenow={value}
+        aria-valuenow={value ?? min}
         aria-valuemin={min}
         aria-valuemax={max}
         aria-valuetext={text}
@@ -69,11 +76,11 @@ export function BulletChart({
             style={{
               '--range-from': at(ranges[index - 1]?.to ?? min),
               '--range-to': at(range.to),
-              '--range-fill': intensityFill(index + 1),
+              '--range-strength': `${Math.round(100 - (50 * (ranges.length - 1 - index)) / Math.max(1, ranges.length - 1))}%`,
             } as CSSProperties}
           />
         ))}
-        <span className={styles['measure']} style={{ '--measure-to': at(value) } as CSSProperties} />
+        {value === null ? null : <span className={styles['measure']} style={{ '--measure-to': at(value) } as CSSProperties} />}
         <span className={styles['target']} style={{ '--target-at': at(target) } as CSSProperties} />
       </div>
       {/* The reading as text. It is shown as well as announced, because a bar

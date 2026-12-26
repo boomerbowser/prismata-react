@@ -38,4 +38,10 @@ describe('WaterfallChart', () => {
     const { container } = renderWithPrismata(<WaterfallChart label="Accounts" steps={steps} />);
     await expectNoAxeViolations(container);
   });
+
+  /* The board's bridge starts from a balance, in the total's own colour. */
+  it('starts from an opening total when the first step is one', () => {
+    const steps = layout([{ name: 'Start', value: 50, total: true }, { name: 'Sales', value: 25 }, { name: 'End', value: 0, total: true }]);
+    expect(steps.map((step) => [step.from, step.to])).toEqual([[0, 50], [50, 75], [0, 75]]);
+  });
 });

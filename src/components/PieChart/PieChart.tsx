@@ -18,8 +18,8 @@
  */
 import { useRef, type CSSProperties, type ReactNode } from 'react';
 import { ChartSurface, type ChartSurfaceProps } from '../ChartSurface/ChartSurface.js';
-import { ChartLegend } from '../ChartLegend/ChartLegend.js';
 import { ChartTooltip } from '../ChartTooltip/ChartTooltip.js';
+import type { ChartFrame } from '../../charts/types.js';
 import { seriesColour } from '../../charts/channel.js';
 import { useMarkNavigation } from '../../charts/useMarkNavigation.js';
 import { useMarkTooltip, type MarkTip } from '../../charts/useMarkTooltip.js';
@@ -45,6 +45,21 @@ export interface PieChartProps extends Omit<ChartSurfaceProps, 'children' | 'tab
   table?: ChartSurfaceProps['table'];
 }
 
+/** How far the segment under the pointer or the keyboard stands out of the circle. */
+const OUT = 6;
+/** From the circle to the key's marks, and the least width a key can be read in. */
+const KEY_GAP = 24;
+const KEY_WIDTH = 132;
+
+/* The circle at the start with its key beside it, or in the middle where there is no room
+   for a key. The names are on the segments and in the table either way. */
+function arrange({ inner }: ChartFrame, wantsKey: boolean): { radius: number; cx: number; key: boolean } {
+  const beside = Math.min(inner.height / 2, (inner.width - KEY_GAP - KEY_WIDTH) / 2);
+  if (wantsKey && beside >= 48) return { radius: beside, cx: inner.x + beside, key: true };
+  const radius = Math.min(inner.width, inner.height) / 2;
+  return { radius, cx: inner.x + inner.width / 2, key: false };
+}
+
 export function PieChart({
   slices, hole = 0, centre, format = (value) => String(value),
   formatShare = (share) => `${Math.round(share * 100)}%`,
@@ -62,35 +77,47 @@ export function PieChart({
       height={height}
       /* A circle needs no axis gutters, and keeping the default ones would
          shrink it off-centre. */
-      insets={{ top: 8, right: 8, bottom: 8, left: 8 }}
+      insets={{ top: 16, right: 24, bottom: 16, left: 24 }}
       table={table ?? pieTable(slices, format, formatShare, total)}
       empty={surface.empty ?? slices.length === 0}
-      /* A wedge carries its share as a label and its name nowhere. On a pie the
-         legend is the only place the slice is named, so it is here by default.
-         A caller who has named the slices some other way passes
-         `legend={null}`. */
-      legend={legend === undefined && slices.length > 1
-        ? <ChartLegend entries={slices.map((one, index) => ({ name: one.name, index }))} />
-        : legend}
+      /* The key is beside the circle (build.js pieCell), where each name can carry its
+         share. A caller's own legend goes above the plot as on any chart. */
+      {...(legend === undefined ? {} : { legend })}
       tooltip={(frame) => {
         const at = tip.index === null ? undefined : tips.current[tip.index];
-        return at ? (
-          <ChartTooltip
-            shown={tip.shown}
-            x={at.x}
-            y={at.y}
-            bounds={{ width: frame.width, height: frame.height }}
-            title={at.title}
-            rows={at.rows}
-          />
-        ) : null;
+        const plot = arrange(frame, legend === undefined);
+        return (
+          <>
+            {plot.key ? (
+              /* Hidden from assistive technology: every segment already says its name,
+                 its value and its share, and the table lists them. */
+              <ul aria-hidden="true" className={styles['key']} style={{ '--key-start': `${plot.cx + plot.radius + KEY_GAP}px` } as CSSProperties}>
+                {slices.map((slice, index) => (
+                  <li key={slice.name} data-raised={tip.shown && tip.index === index ? '' : undefined} className={cx('pr-haze raised', styles['entry'])} style={{ '--series-colour': seriesColour(index) } as CSSProperties}>
+                    <span className={styles['mark']} />
+                    <span className={styles['name']}>{`${slice.name} ${formatShare(total === 0 ? 0 : Math.max(0, slice.value) / total)}`}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {at ? (
+              <ChartTooltip
+                shown={tip.shown}
+                x={at.x}
+                y={at.y}
+                bounds={{ width: frame.width, height: frame.height }}
+                title={at.title}
+                rows={at.rows}
+              />
+            ) : null}
+          </>
+        );
       }}
       className={cx(styles['chart'], className)}
     >
       {(frame) => {
         const { inner } = frame;
-        const radius = Math.min(inner.width, inner.height) / 2;
-        const cx$ = inner.x + inner.width / 2;
+        const { radius, cx: cx$ } = arrange(frame, legend === undefined);
         const cy = inner.y + inner.height / 2;
         const drawn = wedges(slices, { radius, hole });
         const built: MarkTip[] = [];
@@ -118,34 +145,23 @@ export function PieChart({
                 role="graphics-symbol"
                 aria-label={`${wedge.name}, ${format(wedge.value)}, ${formatShare(wedge.share)} of ${format(total)}`}
                 className={styles['wedge']}
-                data-active={marks.active === wedge.index ? '' : undefined}
                 /* A segment grows out of the centre, which is this group's own
                    origin: the parent translates to it. Prismata's `mark-in`, once. */
                 data-mark-in=""
+                data-out={tip.shown && tip.index === wedge.index ? '' : undefined}
                 style={{
                   '--series-colour': seriesColour(wedge.index),
+                  '--out-x': `${OUT * (wedge.centroid[0] / Math.hypot(...wedge.centroid) || 0)}px`,
+                  '--out-y': `${OUT * (wedge.centroid[1] / Math.hypot(...wedge.centroid) || 0)}px`,
                   transformBox: 'view-box',
                   transformOrigin: '0px 0px',
                 } as CSSProperties}
               >
-                <path className={styles['fill']} d={wedge.path} />
-                {/* The label is the second channel. It is drawn only where the
-                    wedge is big enough to hold it, so a 2% sliver gets no label
-                    rather than one that spills out. The same words are on the
-                    mark itself and in the table either way. */}
-                {wedge.share >= 0.08 ? (
-                  <text
-                    className={styles['label']}
-                    x={wedge.centroid[0]}
-                    y={wedge.centroid[1]}
-                    textAnchor="middle"
-                    dominantBaseline="middle"
-                  >
-                    {formatShare(wedge.share)}
-                  </text>
-                ) : null}
+                <path data-datum="none" className={styles['fill']} d={wedge.path} />
               </g>
             ))}
+            <circle className={styles['ring']} r={radius + 4} />
+            {hole > 0 ? <circle className={styles['hub']} r={Math.max(0, radius * hole - 2)} /> : null}
             {centre ? (
               <foreignObject
                 className={styles['centre']}

@@ -26,7 +26,8 @@ import styles from './Gauge.module.scss';
 export type GaugeStatus = 'success' | 'attention' | 'danger' | 'info';
 
 export interface GaugeProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
-  value: number;
+  /** `null` when nothing has been measured yet. */
+  value: number | null;
   min?: number;
   max?: number;
   /** What is being measured. */
@@ -37,21 +38,22 @@ export interface GaugeProps extends Omit<HTMLAttributes<HTMLDivElement>, 'childr
   status?: GaugeStatus;
   /** What that band is called. Required with `status`: colour is never alone. */
   statusLabel?: string;
-  /** Drawn size. */
+  /** How the two ends of the scale read. Plain numbers by default. */
+  formatEnd?: (value: number) => string;
+  /** Drawn width. The arc is half as high. */
   size?: number;
 }
 
 export function Gauge({
   value, min = 0, max = 100, label, valueLabel, status, statusLabel,
-  size = 160, className, ...props
+  size = 160, formatEnd = String, className, ...props
 }: GaugeProps): ReactNode {
   const span = max - min;
-  const fraction = span === 0 ? 0 : Math.min(1, Math.max(0, (value - min) / span));
-  const text = valueLabel ?? String(value);
-  const sweep = (chartGeometry.gaugeSweep * Math.PI) / 180;
-  /* Centred on the bottom: the arc runs from half its sweep before twelve
-     o'clock to half after, measured the way `d3-shape` measures, which puts the
-     gap at the bottom where the value goes. */
+  const fraction = span === 0 || value === null ? 0 : Math.min(1, Math.max(0, (value - min) / span));
+  const text = value === null ? '—' : valueLabel ?? String(value);
+  const sweep = Math.PI;
+  /* The board's gauge is the upper half of a circle, from nine o'clock to three (build.js
+     gaugeCell), with the reading standing in it and the two ends named beneath. */
   const from = -sweep / 2;
   const radius = size / 2;
   const stroke = chartGeometry.ringStroke;
@@ -66,19 +68,19 @@ export function Gauge({
       <div
         className={styles['dial']}
         role="meter"
-        aria-valuenow={value}
+        aria-valuenow={value ?? min}
         aria-valuemin={min}
         aria-valuemax={max}
         aria-valuetext={statusLabel ? `${text}, ${statusLabel}` : text}
         aria-label={typeof label === 'string' ? label : undefined}
       >
-        <svg aria-hidden="true" className={styles['arc']} viewBox={`0 0 ${size} ${size}`}>
+        <svg aria-hidden="true" className={styles['arc']} viewBox={`0 0 ${size} ${radius}`}>
           <g transform={`translate(${radius},${radius})`}>
             <path className={styles['track']} d={arcPath(radius, stroke, from, from + sweep)} />
-            <path
+            {fraction > 0 ? <path
               className={styles['value']}
               d={arcPath(radius, stroke, from, from + sweep * fraction)}
-            />
+            /> : null}
           </g>
         </svg>
         <span className={styles['reading']}>
@@ -86,6 +88,7 @@ export function Gauge({
           {statusLabel ? <span className={styles['status']}>{statusLabel}</span> : null}
         </span>
       </div>
+      <span aria-hidden="true" className={styles['ends']}><span>{formatEnd(min)}</span><span>{formatEnd(max)}</span></span>
       <span className={styles['caption']}>{label}</span>
     </div>
   );

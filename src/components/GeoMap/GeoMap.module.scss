@@ -11,7 +11,7 @@
 
 .shape {
   fill: var(--cell-fill);
-  stroke: var(--pr-edge);
+  stroke: var(--pr-rim);
   stroke-width: var(--pr-chart-hairline);
   transition: fill var(--pr-state) var(--pr-ease-settle);
 }
@@ -21,14 +21,6 @@
 /* A region the join missed, as against one that measured nought. */
 .region[data-missing] .shape { stroke-dasharray: 3 3; }
 
-.region:focus-visible { outline: none; }
-
-.region:hover .shape,
-.region[data-active] .shape {
-  stroke: var(--pr-text);
-  stroke-width: var(--pr-chart-stroke);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .shape { transition: none; }
 }
@@ -36,6 +28,9 @@
 /* One colour left. A choropleth cannot carry intensity in paint here, and a
    region is not a square that can be scaled about its centre, so the ramp
    becomes a stroke weight, the one channel an irregular outline has. */
+.scale { fill: var(--pr-muted); font-size: var(--pr-text-caption-size); font-family: var(--pr-font); }
+.step { fill: var(--cell-fill); }
+
 @media (forced-colors: active) {
   .shape {
     fill: Canvas;
@@ -47,5 +42,4 @@
   }
   .region[data-empty] .shape { fill: none; }
   .region[data-missing] .shape { stroke-dasharray: 2 3; }
-  .region[data-active] .shape { fill: Highlight; }
 }

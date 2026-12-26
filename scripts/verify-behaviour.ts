@@ -514,15 +514,18 @@ for (const { edge, flush, square } of EDGES) {
      rule anyway, because a consumer who does not load Prismata's element styles
      is the case D-1 is about, and this gate cannot see that consumer. */
   const ring = await page.evaluate(() => {
+    /* The ring is one layer over the plot, laid on the mark that has the focus. */
     const active = document.activeElement;
-    if (!active) return null;
-    const style = getComputedStyle(active);
-    return { width: style.outlineWidth, style: style.outlineStyle, tag: active.tagName };
+    const layer = document.querySelector<HTMLElement>('#storybook-root [data-state="focus"]');
+    if (!active || !layer) return null;
+    const style = getComputedStyle(layer);
+    const a = (active.querySelector('[data-datum]') ?? active).getBoundingClientRect(), b = layer.getBoundingClientRect();
+    return { width: style.outlineWidth, style: style.outlineStyle, around: b.left < a.left && b.right > a.right && b.top < a.top && b.bottom > a.bottom };
   });
   record(
-    'a focused mark paints a focus ring',
-    ring !== null && ring.style !== 'none' && Number.parseFloat(ring.width) > 0,
-    `the focused ${ring?.tag} has outline-style ${ring?.style} at ${ring?.width}`,
+    'a focused mark has a focus ring round it',
+    ring !== null && ring.style !== 'none' && Number.parseFloat(ring.width) > 0 && ring.around,
+    ring ? `the ring is ${ring.style} at ${ring.width}, and ${ring.around ? 'goes round' : 'misses'} the mark` : 'no ring was drawn',
   );
 }
 

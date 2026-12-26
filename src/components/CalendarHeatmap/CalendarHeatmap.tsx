@@ -62,7 +62,7 @@ export function CalendarHeatmap({
     <ChartSurface
       {...surface}
       height={height}
-      insets={{ top: 20, right: 8, bottom: 8, left: 36 }}
+      insets={{ top: 20, right: 24, bottom: 36, left: 24 }}
       table={table ?? {
         columns: ['Date', 'Value'],
         rows: days.map((day) => [
@@ -87,7 +87,7 @@ export function CalendarHeatmap({
                   key={month.label}
                   className={styles['axisLabel']}
                   x={inner.x + month.week * (side + gap)}
-                  y={inner.y - 6}
+                  y={inner.y + 7 * (side + gap) + 16}
                 >
                   {month.label}
                 </text>
@@ -105,7 +105,6 @@ export function CalendarHeatmap({
                     aria-label={`${formatDate(day.date)}, `
                       + `${day.value === null ? 'no measurement' : format(day.value)}`}
                     className={styles['day']}
-                    data-active={marks.active === index ? '' : undefined}
                     data-empty={step === 0 ? '' : undefined}
                     data-missing={missing ? '' : undefined}
                     style={{
@@ -115,6 +114,7 @@ export function CalendarHeatmap({
                     } as CSSProperties}
                   >
                     <rect
+                      data-datum="3 6"
                       className={styles['fill']}
                       x={inner.x + day.week * (side + gap)}
                       y={inner.y + day.row * (side + gap)}
@@ -124,7 +124,7 @@ export function CalendarHeatmap({
                          takes none of Prismata's action geometry. This is the
                          smallest radius that stops a 14px square reading as a
                          pixel. */
-                      rx={2}
+                      rx={3}
                     />
                   </g>
                 );
