@@ -6,8 +6,8 @@
 
 .panel { @include commerce.frame; display: grid; gap: var(--pr-floor-beside); }
 
-.applied { display: grid; gap: var(--pr-floor-corner); justify-items: start; padding-inline: calc(var(--pr-floor-text-edge) - var(--pr-floor-nest)); }
-.chips { display: flex; flex-wrap: wrap; gap: var(--pr-floor-corner); margin: 0; padding: 0; list-style: none; }
+.applied { display: grid; gap: var(--pr-floor-gap); justify-items: start; padding-inline: calc(var(--pr-floor-text-edge) - var(--pr-floor-nest)); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--pr-floor-gap); margin: 0; padding: 0; list-style: none; }
 
 .facets { display: grid; gap: var(--pr-floor-beside); min-inline-size: 0; }
 
