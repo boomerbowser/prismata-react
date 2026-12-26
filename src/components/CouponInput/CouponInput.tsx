@@ -23,9 +23,9 @@
  * the code is gone. `Banner`'s `returnFocusTo` follows the same reasoning, but
  * here the component knows the target and does not have to ask.
  *
- * `applying` disables the action and does not swap it for a spinner. A control
- * that disappears under the reader's cursor mid-press is the defect
- * `MediaControls` avoids with its single play toggle.
+ * While a code is on its way the button stays where it is, keeps its name and its
+ * focus, and shows its ring. A control that disappears under the reader's cursor
+ * mid-press is the defect `MediaControls` avoids with its single play toggle.
  */
 import {
   forwardRef, useEffect, useRef, type FormEvent, type ReactNode,
@@ -115,7 +115,7 @@ export const CouponInput = forwardRef<HTMLInputElement, CouponInputProps>(
               {/* One shell holds the well and the button (build.js couponCell). A code that
                   has been taken stays in the field in the success ink, and the button
                   then takes it off again. */}
-              <FieldGroupShell isInvalid={isInvalid} className={cx('pr-field-shell block', styles['shell'], isApplied ? styles['applied'] : undefined)}>
+              <FieldGroupShell isInvalid={isInvalid} signal={isApplied ? 'success' : undefined} className={cx('pr-field-shell block', styles['shell'])}>
                 <Input ref={mergeRefs(field, forwardedRef)} placeholder={placeholder} className={cx(styles['input'])} />
                 {isApplied ? (
                   onRemove ? <Button aria-label={removeLabel(applied)} onPress={onRemove} className={cx(styles['apply'])}>Remove</Button> : null
@@ -130,9 +130,13 @@ export const CouponInput = forwardRef<HTMLInputElement, CouponInputProps>(
           )}
         </TextField>
         {isApplied ? (
-          <p className={styles['taken']}><Glyph name="check" size={18} />{appliedMessage(applied)}</p>
+          /* The status below says it, so this is only drawn. */
+          <p aria-hidden="true" className={styles['taken']}><Glyph name="check" size={18} />{appliedMessage(applied)}</p>
         ) : null}
         <span role="status" className={styles['announcement']}>{isApplied ? appliedMessage(applied) : ''}</span>
+        {/* Assertive. The reader has to act on a refused code before they can finish,
+            which is the narrow case where interrupting is right. */}
+        {error !== undefined && !isApplied ? <span role="alert" className={styles['announcement']}>{error}</span> : null}
       </form>
     );
   },

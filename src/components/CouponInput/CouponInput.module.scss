@@ -17,7 +17,10 @@ $button: 96px; /* prismata-allow-literal: the board's Apply */
 .input { @include field.control; }
 .apply { inline-size: $button; min-block-size: 44px; } /* prismata-allow-literal: the component model's control.minTarget */
 
-.applied .input { color: var(--pr-success-ink); }
+/* Core lays a read-only well flat. The board keeps this one dipped while a code is sent and
+   once it is taken, because the field is still the answer to the question above it. */
+.input[readonly] { box-shadow: var(--pr-shadow-dipped); }
+.shell[data-prismata-signal='success'] .input[readonly] { box-shadow: var(--pr-shadow-dipped), inset 0 0 0 1.5px var(--pr-success-ink); } /* prismata-allow-literal: core's own signal edge */
 .taken { display: flex; align-items: center; gap: var(--pr-floor-corner); margin: 0; padding-inline-start: 12px; color: var(--pr-success-ink); font-size: var(--pr-text-caption-size); } /* prismata-allow-literal: under the well, as a field's message is */
 
 .announcement {
@@ -30,5 +33,5 @@ $button: 96px; /* prismata-allow-literal: the board's Apply */
 }
 
 @media (forced-colors: active) {
-  .applied .input, .taken { color: CanvasText; }
+  .taken { color: CanvasText; }
 }

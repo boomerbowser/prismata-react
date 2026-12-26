@@ -58,10 +58,13 @@ export function FieldShell({
  * button. `Group` gives the collection one focus ring and one name, and this
  * gives it the validity React Aria resolved.
  */
-export interface FieldGroupShellProps extends FieldShellProps {}
+export interface FieldGroupShellProps extends FieldShellProps {
+  /** A signal of the field's own that is not a fault: a code that was taken. */
+  signal?: 'success' | undefined;
+}
 
 export function FieldGroupShell({
-  isInvalid, playsFocus = true, className, state, isBusy, children,
+  isInvalid, playsFocus = true, className, state, isBusy, signal, children,
 }: FieldGroupShellProps): React.JSX.Element {
   const [scope, play] = useFieldMotion(isInvalid);
   return (
@@ -70,7 +73,7 @@ export function FieldGroupShell({
       className={cx(className)}
       {...prismataStateProps(state)}
       {...(isBusy ? { 'aria-busy': true } : {})}
-      {...(isInvalid ? { 'data-invalid': true, 'data-prismata-signal': 'danger' } : {})}
+      {...(isInvalid ? { 'data-invalid': true, 'data-prismata-signal': 'danger' } : signal ? { 'data-prismata-signal': signal } : {})}
       {...(playsFocus ? { onFocus: () => play('field-focus') } : {})}
     >
       {children}
