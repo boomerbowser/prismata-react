@@ -78,6 +78,8 @@ const KNOWN = new Map<string, string>([
   ['toc | border-top-left-radius | pr-resin', 'the board: a 28px frame'],
   ['tree | border-top-left-radius | pr-resin', 'the board: a 28px frame'],
   ['trigger | gap | pr-nav-item', 'the board: a menu trigger\'s label and chevron'],
+  ['entry:not([data-raised]) | box-shadow | pr-haze', 'the board: a pie\'s key is bare until its segment is chosen'],
+  ['toggle:not([data-shown]) .entry | color | pr-haze', 'the board: a series that is off takes the quiet ink'],
   ['option[data-selected] | color | pr-haze', 'the board: the words of a chosen option take the mark\'s ink'],
   ['pill[data-selected] | color | pr-haze', 'as a chosen option'],
   ['stepper[data-shape="pill"] .step[data-state="current"] .control | color | pr-haze', 'the board: the current step is a chosen one'],
