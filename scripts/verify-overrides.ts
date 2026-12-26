@@ -85,6 +85,8 @@ const KNOWN = new Map<string, string>([
   ['toc | border-top-left-radius | pr-resin', 'the board: a 28px frame'],
   ['tree | border-top-left-radius | pr-resin', 'the board: a 28px frame'],
   ['trigger | gap | pr-nav-item', 'the board: a menu trigger\'s label and chevron'],
+  ['open > .fill | border-top-left-radius | pr-haze.pr-scroll-area', 'the board: the editor\'s fill has a card\'s corners'],
+  ['step[data-state="current"] .disc | color | pr-haze', 'the board: the current step is a chosen one'],
   ['match | background-color | pr-haze', 'on purpose: a match lies on Haze, where core tints a `mark` in prose'],
 ]);
 
