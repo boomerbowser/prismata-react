@@ -64,6 +64,9 @@ export interface MediaControlsProps
   mediaLabel?: string;
 }
 
+/** The board's glyph in a transport control. Core's drawings already carry the 1.5 of R-65. */
+const GLYPH = 16;
+
 export const MediaControls = forwardRef<HTMLDivElement, MediaControlsProps>(
   function MediaControls({
     isPlaying, onPlayPause, currentTime, duration, onSeek, isBuffering = false, bufferedTo, isEnded = false,
@@ -84,7 +87,7 @@ export const MediaControls = forwardRef<HTMLDivElement, MediaControlsProps>(
               className={styles['control'] ?? ''}
               data-pr-part="skip"
               label={`Back ${skipBy} seconds`}
-              icon={<Glyph name="chevrons-left" />}
+              icon={<Glyph name="chevrons-left" size={GLYPH} />}
               onPress={() => onSkip(-skipBy)}
             />
           ) : null}
@@ -96,7 +99,7 @@ export const MediaControls = forwardRef<HTMLDivElement, MediaControlsProps>(
           <IconButton
             className={cx(styles['control'], styles['play'])}
             label={`Play${of}`}
-            icon={<Glyph name={isPlaying ? 'pause' : isEnded ? 'refresh' : 'play'} />}
+            icon={<Glyph name={isPlaying ? 'pause' : isEnded ? 'refresh' : 'play'} size={GLYPH} />}
             isSelected={isPlaying}
             isPending={isBuffering}
             onPress={onPlayPause}
@@ -107,7 +110,7 @@ export const MediaControls = forwardRef<HTMLDivElement, MediaControlsProps>(
               className={styles['control'] ?? ''}
               data-pr-part="skip"
               label={`Forward ${skipBy} seconds`}
-              icon={<Glyph name="chevrons-right" />}
+              icon={<Glyph name="chevrons-right" size={GLYPH} />}
               onPress={() => onSkip(skipBy)}
             />
           ) : null}
@@ -141,7 +144,7 @@ export const MediaControls = forwardRef<HTMLDivElement, MediaControlsProps>(
               <IconButton
                 className={styles['control'] ?? ''}
                 label={`Mute${of}`}
-                icon={<Glyph name={isMuted ? 'volume-off' : 'volume'} />}
+                icon={<Glyph name={isMuted ? 'volume-off' : 'volume'} size={GLYPH} />}
                 isSelected={isMuted}
                 onPress={onMuteToggle}
               />

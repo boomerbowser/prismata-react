@@ -123,7 +123,7 @@ export const Resizable = forwardRef<HTMLDivElement, ResizableProps>(function Res
         data-pr-state={isDisabled ? 'disabled' : isDragging ? 'dragging' : atMin ? 'at-min' : atMax ? 'at-max' : 'idle'}
         className={cx(framed ? 'pr-resin flat' : 'pr-resin divider', styles['handle'])}
       >
-        {framed ? <Glyph name="grip" size={24} /> : null}
+        {framed ? <Glyph name="grip" size={16} /> : null}
       </div>
       <div className={cx(framed ? 'pr-haze' : undefined, styles['region'])} style={{ flex: '1 1 0' }}>{secondary}</div>
     </div>

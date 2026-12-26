@@ -92,7 +92,7 @@ export const DragHandle = forwardRef<HTMLDivElement, DragHandleProps>(function D
            core's icon (IC-1), which took the place of the recipe's dot grid. */
         className={cx(styles['handle'], 'pr-bare', 'pr-drag-handle')}
       >
-        <Glyph name="grip" size={30} />
+        <Glyph name="grip" size={20} />
       </button>
       {children}
     </div>

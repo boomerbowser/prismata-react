@@ -1117,6 +1117,32 @@ for (const { edge, flush, square } of EDGES) {
       + 'per command between the reader and the next field',
     );
   }
+
+  /* The bar takes the room it is given. One sized to its commands measures itself, and on a
+     slow first load it settles with some of them hidden and nothing to bring them back. */
+  const room = await page.evaluate(() => {
+    const bar = document.querySelector<HTMLElement>('#storybook-root [role="toolbar"]')!;
+    const css = getComputedStyle(bar.parentElement!);
+    return { bar: Math.round(bar.getBoundingClientRect().width), given: Math.round(bar.parentElement!.clientWidth - Number.parseFloat(css.paddingLeft) - Number.parseFloat(css.paddingRight)) };
+  });
+  record('a command bar is as wide as the room it has', Math.abs(room.bar - room.given) <= 1, `the bar is ${room.bar}px in ${room.given}px`);
+
+  /* Commands that went into the menu come back when the room does. A bar sized to its own
+     commands passes every other check here and loses them for good. */
+  const size = page.viewportSize()!;
+  const shown = (): Promise<string[]> => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#storybook-root [role="toolbar"] button')].filter((button) => button.offsetWidth > 0).map((button) => button.textContent ?? ''));
+  const wide = await shown();
+  await page.setViewportSize({ width: 260, height: size.height });
+  await page.waitForTimeout(400);
+  const narrow = await shown();
+  await page.setViewportSize(size);
+  await page.waitForTimeout(400);
+  const again = await shown();
+  record(
+    'a command bar gives its commands back when it has room again',
+    wide.length > 1 && narrow.length < wide.length && again.join() === wide.join(),
+    `wide it showed ${wide.join(', ')}; narrow, ${narrow.join(', ')}; wide again, ${again.join(', ')}`,
+  );
 }
 
 /* -------------------------------------------- a stack that knows which way
@@ -1490,6 +1516,9 @@ for (const id of ['navigation-rails-and-bars--rail']) {
   for (const dir of ['ltr', 'rtl']) {
     for (const [name, id, plane, segments, selected, arrows] of STRIPS) {
       await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story&globals=direction:${dir}`, { waitUntil: 'networkidle' });
+      /* The strip itself, and not a fixed wait: a busy machine takes longer than any number
+         here. One that never places a pill is read as it is, and fails below. */
+      await page.waitForSelector(`#storybook-root ${plane} > .pr-indicator.pill[data-placed]`, { state: 'attached', timeout: 45000 }).catch(() => {});
       await page.waitForTimeout(400);
       const load = await measure(plane, selected);
       record(
