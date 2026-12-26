@@ -1805,7 +1805,8 @@ for (const [label, open, recipe] of ([
   await page.keyboard.press('Enter');
   await page.waitForTimeout(150);
   const arrived = await played('list-in');
-  await page.locator('#storybook-root .pr-field-shell button[aria-label^="Remove"]').first().click();
+  /* The cross is a pointer's way to it; the keyboard's is Delete on the chip (d133l1). */
+  await page.locator('#storybook-root .pr-field-shell [role=option] [class*="_remove_"]').first().click();
   await page.waitForTimeout(60);
   const leaving = await played('list-out', '[inert]');
   const during = await chips();
@@ -2664,6 +2665,40 @@ const skipped = [];
       }
     }
     await engine.close();
+  }
+}
+
+/* ---------------------------------- a floating part stays with its trigger (d135mf)
+ *
+ * It moves with its trigger while any of it can be seen, on the page and inside a panel
+ * that scrolls, and closes once the trigger has left the view. */
+for (const [what, style, scroll] of [
+  ['the page', '#storybook-root { padding: 300px 0 1800px }', (to: number) => { window.scrollTo(0, to); }],
+  ['a panel', '#storybook-root { height: 420px; overflow: auto; padding: 200px 0 1600px; box-sizing: border-box }', (to: number) => { document.querySelector('#storybook-root')!.scrollTop = to; }],
+] as const) {
+  for (const name of ['Actions', 'Details']) {
+    await page.goto(`${ORIGIN}/iframe.html?id=overlays-anchored-surfaces--on-the-page&viewMode=story`, { waitUntil: 'networkidle' });
+    await page.addStyleTag({ content: style });
+    const trigger = page.locator('#storybook-root button', { hasText: name }).first();
+    await trigger.click();
+    await page.waitForTimeout(settled('menu-in') + 300);
+    /* How far the part's top is from its trigger's, or null once it has gone. */
+    const apart = () => trigger.evaluate((element) => {
+      const part = [...document.querySelectorAll<HTMLElement>('[data-placement]')].find((one) => one.getBoundingClientRect().width > 0);
+      return part ? part.getBoundingClientRect().top - element.getBoundingClientRect().top : null;
+    });
+    const before = await apart();
+    await page.evaluate(scroll, 90);
+    await page.waitForTimeout(200);
+    const after = await apart();
+    await page.evaluate(scroll, 1100);
+    await page.waitForFunction(() => ![...document.querySelectorAll<HTMLElement>('[data-placement]')].some((one) => one.getBoundingClientRect().width > 0), undefined, { timeout: 8000 }).catch(() => {});
+    const gone = await apart();
+    record(
+      `${name}, opened from ${what}: it moves with its trigger, and closes once the trigger is out of view`,
+      before !== null && after !== null && Math.abs(after - before) < 4 && gone === null,
+      `${before?.toFixed(1)}px from its trigger, ${after?.toFixed(1)}px after a scroll; ${gone === null ? 'closed' : 'still open'} once the trigger had gone`,
+    );
   }
 }
 
