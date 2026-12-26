@@ -28,7 +28,8 @@ import styles from './WaterfallChart.module.scss';
 
 export interface WaterfallStep {
   name: string;
-  /** The change. Ignored for a total, which is read from the running sum. */
+  /** The change. A total is read from the running sum and ignores this, unless it is the
+   *  first step: that one is the balance the rest start from. */
   value: number;
   /** A subtotal or the final total, drawn from the axis instead of floating. */
   total?: boolean;
@@ -150,8 +151,9 @@ interface LaidStep extends WaterfallStep {
 /** Where each bar starts and ends, and what the running total is after it. */
 export function layout(steps: readonly WaterfallStep[]): LaidStep[] {
   let running = 0;
-  return steps.map((step) => {
+  return steps.map((step, index) => {
     if (step.total) {
+      if (index === 0) running = step.value;
       /* A total is drawn from the axis. It is where the running total has got to,
          and floating it would make the picture show a step of its own size. */
       return { ...step, from: 0, to: running, delta: 0 };
