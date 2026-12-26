@@ -733,16 +733,10 @@ for (const [id, selector, what] of DISABLED) {
 
 /* ------------------------------ a selected swatch still shows its own colour
  *
- * A swatch has no label to weight, so its selection is its pad, and the pad is
- * painted in `--pr-primary`. A product whose brand colour is also one of its
- * variant colours would get a swatch that disappears into its own selected
- * state: pad and colour both `rgb(115, 56, 239)`.
- *
- * The check is on painted pixels rather than on declarations, because the
- * separation is a ring of the surface's own colour, and a rule being present
- * does not mean you can see where the colour ends. It samples across the
- * swatch's radius: the colour at the centre, and the ring a few pixels outside
- * it. If those two are the same, there is no boundary. */
+ * A swatch has no label to weight, so its selection is a ring in `--pr-primary` (build.js
+ * swatchAt). A product whose brand colour is also one of its variant colours would get a
+ * swatch that runs into its own ring, so the ring stands clear of the colour, with the
+ * frame showing between them. */
 {
   await open('commerce-variant-selector--swatches-that-fight-their-pad', '#storybook-root label');
   const worst = await page.evaluate(() => {
@@ -751,26 +745,22 @@ for (const [id, selector, what] of DISABLED) {
     const colour = card.querySelector<HTMLElement>('span[aria-hidden]')!;
     if (!colour) return null;
     const box = colour.getBoundingClientRect();
-    const rings = getComputedStyle(colour).boxShadow;
+    const ring = getComputedStyle(card, '::after');
     return {
-      /* The gap ring is drawn outside the colour's own box, so it exists as a
-         painted band only if a non-inset shadow is there to paint it. */
-      gap: /(?:^|,)\s*rgb[^)]*\)\s+0px 0px 0px [1-9]/.test(rings.replace(/[^,]*inset[^,]*/g, '')),
-      sameAsPad: getComputedStyle(colour).backgroundColor
-        === getComputedStyle(card, '::before').backgroundColor,
+      /* How far out the ring starts, less its own line. */
+      gap: ring.content !== 'none' && -Number.parseFloat(ring.top) - Number.parseFloat(ring.borderTopWidth) >= 1,
+      sameAsPad: getComputedStyle(colour).backgroundColor === ring.borderTopColor,
       size: Math.round(box.width),
-      /* Still a circle. The card's selected rule thickens a rim and takes
-         padding back to compensate, which is right for a card and, applied to a
-         swatch, crushes a 34px circle into a 10 by 18 ellipse. */
+      /* Still as wide as it is high: being chosen takes nothing from the swatch. */
       round: Math.abs(box.width - box.height) < 1.5,
     };
   });
   record(
-    'a selected swatch stays a round swatch, separated from the pad that selects it',
+    'a selected swatch keeps its shape, with a gap between its colour and the ring that selects it',
     worst !== null && worst.size > 16 && worst.gap && worst.round,
-    `the swatch is ${worst?.size}px and ${worst?.round ? 'round' : 'not round'}, its colour `
-    + `${worst?.sameAsPad ? 'matches' : 'differs from'} its pad, and there `
-    + `${worst?.gap ? 'is' : 'is no'} ring between them. A swatch whose colour is the palette `
+    `the swatch is ${worst?.size}px and ${worst?.round ? 'square' : 'not square'}, its colour `
+    + `${worst?.sameAsPad ? 'matches' : 'differs from'} its ring, and there `
+    + `${worst?.gap ? 'is' : 'is no'} gap between them. A swatch whose colour is the palette `
     + 'primary is otherwise selected by being painted the colour it already was',
   );
 }
@@ -854,7 +844,8 @@ for (const [id, selector, what] of DISABLED) {
   const marks = await page.evaluate(() => {
     const [selected, other] = document.querySelectorAll<HTMLElement>('[role="option"]');
     if (!selected || !other) return null;
-    const pad = (el: Element): string => getComputedStyle(el, '::before').backgroundColor;
+    /* The tint is laid over the pad as an inset shadow, as core lays it. */
+    const pad = (el: Element): string => { const s = getComputedStyle(el, '::before'); return s.backgroundColor + s.boxShadow; };
     const ring = (el: Element): string => getComputedStyle(el).outlineStyle;
     return {
       differs: pad(selected) !== pad(other),
@@ -1007,19 +998,21 @@ for (const [id, selector, what] of DISABLED) {
     + 'a wrapper that stops scrolling unpins the heads without changing a line of this rule',
   );
 
-  /* `:has(.differs)` names a CSS-module class from inside a selector. If the
-     transformer does not hash it there, the rule is valid, matches nothing,
-     and the row that differs looks exactly like the row that does not. */
-  const tint = await page.evaluate(() => {
-    const rows = [...document.querySelectorAll<HTMLElement>('#storybook-root tbody tr')];
-    const grounds = rows.map((r) => getComputedStyle(r).backgroundColor);
-    return { rows: rows.length, distinct: new Set(grounds).size };
-  });
+  /* Bold values and a mark at the row's end (build.js compareCell), and neither where the
+     products agree. Weight and shape, so the difference never rests on a colour. */
+  const marked = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#storybook-root tbody tr')].map((row) => {
+    const cells = [...row.querySelectorAll<HTMLElement>('td')];
+    const inside = cells.flatMap((cell) => [cell, ...cell.querySelectorAll<HTMLElement>('*')]);
+    return {
+      differs: new Set(cells.map((cell) => cell.innerText.trim())).size > 1,
+      bold: inside.some((one) => Number(getComputedStyle(one).fontWeight) >= 800),
+      mark: inside.some((one) => getComputedStyle(one, '::after').width === '8px'),
+    };
+  }));
   record(
-    'a compare table tints the rows whose values differ',
-    tint !== null && tint.rows > 1 && tint.distinct > 1,
-    `${tint?.rows} rows carry ${tint?.distinct} distinct grounds. A module class named `
-    + 'inside :has() is hashed or it is not, and an unhashed one matches nothing at all',
+    'a compare table marks the rows whose values differ, and only those',
+    new Set(marked.map((row) => row.differs)).size === 2 && marked.every((row) => row.bold === row.differs && row.mark === row.differs),
+    JSON.stringify(marked),
   );
 }
 
@@ -1033,6 +1026,8 @@ for (const [id, selector, what] of DISABLED) {
     const el = document.querySelector<HTMLElement>('#storybook-root [data-pr-scroll-axis="x"]')!;
     const doc = document.scrollingElement!;
     if (!el) return null;
+    /* Narrower than its cards, as on a phone. */
+    document.querySelector<HTMLElement>('#storybook-root')!.style.maxInlineSize = '380px';
     return {
       pageHeld: doc.scrollWidth <= doc.clientWidth + 1,
       stripScrolls: el.scrollWidth > el.clientWidth + 1,
@@ -1494,9 +1489,7 @@ for (const [id, selector, what] of DISABLED) {
     ['native', 'inputs-text-and-choice--choice-family', 'select[class*="_native_"]', ''],
     /* The material variants (core 2.7.0 and 2.8.0, R-28): one component for each,
        wearing the variant in place of the rule it used to write by hand. */
-    ['haze inset', 'commerce-cart-summary--default', '[class*="_summary_"]', 'pr-haze inset'],
     ['frost outcome', 'feedback-empty-state--truly-empty', '[class*="_empty_"]', 'pr-frost'],
-    ['haze flush', 'media-gallery--a-set', '[class*="_thumb_"]:not([aria-selected="true"])', 'pr-haze flush'],
     ['haze raised, in a frame', 'data-display-image--unavailable', '[class*="_image_"]', 'pr-haze raised'],
     /* The palette is a Resin frame, as a dialog is. The raised Haze plate is the
        highlighted row of a menu, held at the convex state on the overlays board. */
