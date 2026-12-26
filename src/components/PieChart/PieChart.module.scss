@@ -66,6 +66,8 @@
   font-size: var(--pr-text-caption-size);
   font-weight: 600;
 }
+/* At rest an entry is bare, so neither its fill nor the rim a frame gives a fill shows. */
+.entry:not([data-raised]) { box-shadow: none; }
 .entry:not([data-raised])::before { opacity: 0; }
 .mark { flex: none; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--series-colour); } /* prismata-allow-literal: the board's mark */
 .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -358,7 +358,7 @@ export const VideoPlayer = forwardRef<HTMLVideoElement, VideoPlayerProps>(functi
             transport's is the one with a name and a place in the tab order. */}
         {started ? null : (
           <button type="button" tabIndex={-1} aria-hidden="true" className={cx('pr-button', 'icon-only', styles['start'])} onClick={media.toggle}>
-            <span className="pr-button-face"><Glyph name="play" size={36} /></span>
+            <span className="pr-button-face"><Glyph name="play" size={24} /></span>
           </button>
         )}
         {nativeCaptions ? null : <CaptionCues cues={tracks.activeCues} captionStyle={captionStyle} />}
@@ -412,7 +412,7 @@ export const VideoPlayer = forwardRef<HTMLVideoElement, VideoPlayerProps>(functi
               <IconButton
                 label={words.pictureInPicture}
                 className={styles['control'] ?? ''}
-                icon={<Glyph name="picture-in-picture" />}
+                icon={<Glyph name="picture-in-picture" size={16} />}
                 isSelected={media.isPictureInPicture}
                 onPress={media.togglePictureInPicture}
               />
@@ -422,7 +422,7 @@ export const VideoPlayer = forwardRef<HTMLVideoElement, VideoPlayerProps>(functi
                 data-pr-part="full-screen"
                 label={words.fullScreen}
                 className={styles['control'] ?? ''}
-                icon={<Glyph name={isFullScreen ? 'fullscreen-exit' : 'fullscreen'} />}
+                icon={<Glyph name={isFullScreen ? 'fullscreen-exit' : 'fullscreen'} size={16} />}
                 isSelected={isFullScreen}
                 onPress={toggleFullScreen}
               />

@@ -242,7 +242,7 @@ export function MediaSettings({
     const [only] = choices as [Choice];
     return (
       <MenuTrigger>
-        <IconButton ref={button} className={styles['control'] ?? ''} openState="selected" label={label} icon={<Glyph name="settings" />} />
+        <IconButton ref={button} className={styles['control'] ?? ''} openState="selected" label={label} icon={<Glyph name="settings" size={16} />} />
         <Menu label={label} {...position}>
           <MenuGroup
             label={only.title}
@@ -259,7 +259,7 @@ export function MediaSettings({
 
   return (
     <MenuTrigger>
-      <IconButton ref={button} className={styles['control'] ?? ''} openState="selected" label={label} icon={<Glyph name="settings" />} />
+      <IconButton ref={button} className={styles['control'] ?? ''} openState="selected" label={label} icon={<Glyph name="settings" size={16} />} />
       <Menu label={label} {...position}>
         {choices.map((choice) => {
           const option = choice.options.find((one) => one.id === choice.selected);
