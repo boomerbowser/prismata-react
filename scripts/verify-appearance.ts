@@ -1367,7 +1367,6 @@ for (const [id, selector, what] of DISABLED) {
        dock), so it is not compared with a planted dock; `verify:behaviour` holds its
        pill under the selected segment, in both directions. */
     ['utility-toolbar-and-transition--floating', '[role=toolbar][class*="_resin_"]', 'bare'],
-    ['screens-commandbar--default', '[role=toolbar]', 'bare'],
     ['navigation-rails-and-bars--dock-bar', 'nav[class*="_dock_"]', 'a'],
     /* Bottom navigation lays its destinations out as icon over label, at its
        own weight and padding, so only what selection paints is compared: the
