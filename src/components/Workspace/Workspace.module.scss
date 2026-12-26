@@ -1,19 +1,22 @@
-@use '../../styles/tokens' as *;
+@use '../../styles/panel';
 
 /* "Plastic foundation with Frost panels." The foundation belongs to the page. A
    workspace inside a shell that paints Plastic would add a second foundation
    over the first, so this file styles only the panels and their layout. */
 .workspace {
   display: grid;
-  gap: $pr-spacing-md;
+  gap: var(--pr-floor-corner);
   min-block-size: 0;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
 }
 
-/* "Panels keep panel radius." */
+/* Each pane is a Frost panel of its own (build.js workspaceCell), and what it holds stands
+   on raised fills the nest floor in. */
 .pane {
-  /* The element wears Prismata's `.pr-frost.pane.flat` (2.7.0): the Frost panel at the content radius, without grain, with Prismata's fallbacks. */
+  @include panel.frame;
+
+  box-sizing: border-box;
   min-inline-size: 0;
   min-block-size: 0;
 }

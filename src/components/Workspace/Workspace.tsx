@@ -36,6 +36,7 @@
  * so focus is tracked as it moves.
  */
 import { useEffect, useRef, type HTMLAttributes, type ReactNode } from 'react';
+import { FramePlace } from '../../surfaces/framePlace.js';
 import { cx } from '../../styles/cx.js';
 import styles from './Workspace.module.scss';
 
@@ -99,9 +100,9 @@ export function Workspace({
           aria-label={pane.label}
           /* Focusable only as the target of the move above, never a tab stop. */
           tabIndex={-1}
-          className={cx('pr-frost pane flat', styles['pane'])}
+          className={cx('pr-frost', styles['pane'])}
         >
-          {pane.children}
+          <FramePlace.Provider value="frost">{pane.children}</FramePlace.Provider>
         </section>
       ))}
     </div>

@@ -53,7 +53,6 @@ const KNOWN = new Map<string, string>([
   ['control | background-color | pr-haze', 'waits for commerce: checkout steps'],
   ['dialog | width | pr-dialog', 'on purpose: the surface fills the scrim\'s measure up to its reading width, where core shrinks it to its content (seen when the content is narrow, as on the overlays board)'],
   ['event[data-status="current"] .marker | box-shadow | pr-resin', 'the board: the current event\'s marker dips under the selected tint (build.js timelineCell)'],
-  ['handle | border-top-left-radius | pr-resin', 'on purpose: a divider\'s hit area has no corners'],
   ['item[data-current] .row | color | pr-haze', 'the board: a chosen row takes the ink core gives a selected label (build.js navTreeCell)'],
   ['item[data-selected] .node | color | pr-haze', 'the board: a chosen node takes the ink core gives a selected label (build.js orgChartCell)'],
   ['stepper[data-shape="marker"] .step[data-state="current"] .marker | box-shadow | pr-resin', 'the board: the current step dips'],
@@ -87,6 +86,7 @@ const KNOWN = new Map<string, string>([
   ['stepper[data-shape="pill"] .step[data-state="error"] .control | color | pr-haze', 'the board: a step with a problem is in the danger ink'],
   ['open > .fill | border-top-left-radius | pr-haze.pr-scroll-area', 'the board: the editor\'s fill has a card\'s corners'],
   ['step[data-state="current"] .disc | color | pr-haze', 'the board: the current step is a chosen one'],
+  ['plane.plane | border-top-left-radius | pr-resin', 'the board: a command bar is a pill'],
   ['match | background-color | pr-haze', 'on purpose: a match lies on Haze, where core tints a `mark` in prose'],
 ]);
 

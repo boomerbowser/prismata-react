@@ -55,6 +55,6 @@ describe('Resizable', () => {
     expect(container.querySelectorAll('.pr-resin.panel > .pr-haze')).toHaveLength(2);
     rerender(<Resizable framed={false} secondary="Two">One</Resizable>);
     expect(container.querySelector('.pr-haze')).toBeNull();
-    expect(screen.getByRole('separator')).toHaveClass('divider');
+    expect(screen.getByRole('separator')).not.toHaveClass('pr-resin');
   });
 });

@@ -71,7 +71,7 @@ export function PageHeader({
       data-pr-state={condensed ? 'condensed' : 'at-rest'}
       className={cx(
         styles['header'],
-        isPlain ? undefined : cx('pr-frost flat', styles['banded']),
+        isPlain ? undefined : cx('pr-frost', styles['banded']),
         condensed ? styles['condensed'] : undefined,
         className,
       )}

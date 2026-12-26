@@ -48,3 +48,6 @@
   .control[data-selected] { outline: 2px solid Highlight; }
   .control[data-selected] .fill::before { box-shadow: none; }
 }
+
+/* A fill of the frame it stands in, with the words where a card's own would be. */
+.placed { padding: var(--pr-floor-edge) var(--pr-floor-text-edge); border: 0; border-radius: $pr-overlay-tooltip-radius; color: var(--pr-text); }

@@ -31,10 +31,9 @@
     max(#{$pr-spacing-lg}, env(safe-area-inset-right));
 }
 
-/* The card stops at the reading measure. A `Result` stretched to a 1500px
-   display puts its heading and its actions at opposite ends of a line too long
-   to track across. */
+/* The card is as wide as the board has it (build.js outcomeScreen), and no wider than the
+   view. */
 @mixin state-screen-card {
   inline-size: 100%;
-  max-inline-size: $pr-layout-reading-max;
+  max-inline-size: 320px; /* prismata-allow-literal: the board's card */
 }
