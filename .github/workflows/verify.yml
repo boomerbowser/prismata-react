@@ -207,6 +207,10 @@ jobs:
           # one of this library's rules overriding core's. All eight palettes, light
           # and dark, as verify:theme is.
           pnpm run verify:materials
+
+          # The baseline's own numbers (B-7): the button's values and depth in every
+          # palette, the loading motion and the overlays, against what the boards draw.
+          pnpm run verify:conformance
         env:
           STORYBOOK_ORIGIN: http://127.0.0.1:6006
           VERIFY_WEBKIT: '1'

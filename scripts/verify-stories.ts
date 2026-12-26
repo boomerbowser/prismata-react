@@ -28,7 +28,7 @@ const FLOOR: Record<string, number> = {
    component to point docgen at. Exemptions are a named list, because a pattern
    would also excuse the next file that forgets its component. */
 /* The category boards lay many components out in the board's order, so none is the subject. */
-const NOT_A_COMPONENT = new Set(['styles/parity/Parity.stories.tsx', 'components/Dialog/Board.stories.tsx',
+const NOT_A_COMPONENT = new Set(['styles/parity/Parity.stories.tsx', 'styles/parity/Conformance.stories.tsx', 'components/Dialog/Board.stories.tsx',
   'components/Alert/Board.stories.tsx', 'components/FormField/InputsBoard.stories.tsx', 'components/Card/DataBoard.stories.tsx',
   'components/ChartSurface/ChartsBoard.stories.tsx', 'components/ProductCard/CommerceBoard.stories.tsx', 'components/MetricsRow/BlocksBoard.stories.tsx', 'components/Screen/ScreensBoard.stories.tsx', 'components/VideoPlayer/MediaBoard.stories.tsx', 'components/Toolbar/UtilityBoard.stories.tsx', 'motion/Growth.stories.tsx']);
 

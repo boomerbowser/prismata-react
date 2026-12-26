@@ -13,5 +13,10 @@
 /* A fieldset for `disabled`, which holds every field at once; its chrome goes. */
 .fields { display: grid; gap: var(--pr-floor-beside); margin: 0; padding: 0; border: 0; min-inline-size: 0; }
 .submit { justify-self: stretch; }
+/* Locked, the board dims the card's content with the material left in place. The button
+   dims itself. The links to another way in still work, so they keep their strength. */
+.ground[data-pr-state='locked'] :is(.brand, .heading, .fields) { opacity: $pr-action-disabled-opacity; }
+/* Dimmed once: a field's own button would dim again inside them. */
+.ground[data-pr-state='locked'] .fields button { opacity: 1; }
 .alternatives { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--pr-floor-corner); }
 @media (forced-colors: active) { .fill { border: 1px solid CanvasText; } .notice, .note { color: CanvasText; } }

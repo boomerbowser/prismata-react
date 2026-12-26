@@ -1601,6 +1601,22 @@ for (const id of ['actions-icon-group-and-floating--icons', 'actions-icon-group-
   record(`every glyph is centred in its control (${id})`, off.length === 0, off.join('; '));
 }
 
+/* ------------------------- a locked sign-in card goes quiet, and its way out does not */
+{
+  await open('blocks-authblock--locked', '#storybook-root fieldset');
+  const seen = await page.evaluate(() => {
+    const strength = (selector: string): number => {
+      let by = 1;
+      for (let at = document.querySelector(selector); at; at = at.parentElement) by *= Number(getComputedStyle(at).opacity);
+      return +by.toFixed(2);
+    };
+    return { title: strength('#storybook-root h1'), field: strength('#storybook-root fieldset input'), submit: strength('#storybook-root button[type=submit]'), show: strength('#storybook-root fieldset button'), link: strength('#storybook-root [class*=alternatives] :is(a, button)'), note: strength('#storybook-root [role=alert]') };
+  });
+  const quiet = seen.title;
+  record('a locked sign-in card dims its title, fields and button alike, and leaves its note and links at full strength',
+    quiet > 0.3 && quiet < 0.8 && seen.field === quiet && seen.submit === quiet && seen.show === quiet && seen.note === 1 && seen.link === 1, JSON.stringify(seen));
+}
+
 await browser.close();
 
 console.log(JSON.stringify({

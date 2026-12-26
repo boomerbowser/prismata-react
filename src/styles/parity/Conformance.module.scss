@@ -1,0 +1,39 @@
+/* The conformance scenes. Places and sizes are the board's (Button / All palettes,
+   document 04), and the pages are the size of the overlay boards. */
+.panel {
+  position: relative;
+  width: 1020px; /* prismata-allow-literal: the board's panel */
+  height: 580px; /* prismata-allow-literal: the board's panel */
+  overflow: hidden;
+}
+
+.disc {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.waiting {
+  display: grid;
+  justify-items: start;
+  gap: var(--pr-space);
+  padding: var(--pr-space);
+}
+
+.waiting > :last-child { width: 100%; }
+
+.overlays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pr-space);
+}
+
+/* A page of its own: the wash is fixed, and a transform makes this box what it is
+   fixed to. */
+.page {
+  position: relative;
+  isolation: isolate;
+  width: 300px; /* prismata-allow-literal: a stand-in page */
+  height: 200px; /* prismata-allow-literal: a stand-in page */
+  overflow: hidden;
+  transform: translateZ(0);
+}
