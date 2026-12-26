@@ -5,6 +5,11 @@
    Restating 999px here would undo that for a bar that wraps. The actions
    inside are Prismata actions and take their pill geometry from there. */
 
+/* A floating toolbar is as wide as its tools. This one hides what does not fit, so it needs
+   the room it has and not the room it uses: sized to its commands, it shrank as they went
+   and never got them back. The class is doubled to come after the toolbar's own rule. */
+.bar.bar { inline-size: 100%; }
+
 /* The measuring row has to be as wide as the bar, or it measures itself.
  *
  * `Toolbar` is a nowrap flex container, so a child that is not told to grow
