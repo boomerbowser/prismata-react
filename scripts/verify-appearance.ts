@@ -1610,11 +1610,13 @@ for (const id of ['actions-icon-group-and-floating--icons', 'actions-icon-group-
       for (let at = document.querySelector(selector); at; at = at.parentElement) by *= Number(getComputedStyle(at).opacity);
       return +by.toFixed(2);
     };
-    return { title: strength('#storybook-root h1'), field: strength('#storybook-root fieldset input'), submit: strength('#storybook-root button[type=submit]'), show: strength('#storybook-root fieldset button'), link: strength('#storybook-root [class*=alternatives] :is(a, button)'), note: strength('#storybook-root [role=alert]') };
+    const haze = Number(getComputedStyle(document.querySelector('#storybook-root form')!.closest('.pr-haze')!, '::before').opacity);
+    return { haze, title: strength('#storybook-root h1'), field: strength('#storybook-root fieldset input'), submit: strength('#storybook-root button[type=submit]'), show: strength('#storybook-root fieldset button'), link: strength('#storybook-root [class*=alternatives] :is(a, button)'), note: strength('#storybook-root [role=alert]') };
   });
-  const quiet = seen.title;
-  record('a locked sign-in card dims its title, fields and button alike, and leaves its note and links at full strength',
-    quiet > 0.3 && quiet < 0.8 && seen.field === quiet && seen.submit === quiet && seen.show === quiet && seen.note === 1 && seen.link === 1, JSON.stringify(seen));
+  /* The board's own figure, record/seed.json's control.states.disabled.opacity. */
+  const quiet = 0.55;
+  record('a locked sign-in card dims its Haze, title, fields and button alike, as far as the board does, and leaves its note and links at full strength',
+    seen.haze === quiet && seen.title === quiet && seen.field === quiet && seen.submit === quiet && seen.show === quiet && seen.note === 1 && seen.link === 1, JSON.stringify(seen));
 }
 
 await browser.close();

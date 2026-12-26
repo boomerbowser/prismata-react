@@ -43,6 +43,13 @@ const PLANT = process.env['CONFORMANCE_PLANT'] === '1';
 const BOARDS = process.argv.includes('--boards');
 const reference = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'conformance-reference.json'), 'utf8')) as Reference;
 
+/* Numbers read from one release say nothing about another's drawing. */
+const installed = (JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../node_modules/@prismata/core/package.json'), 'utf8')) as { version: string }).version;
+if (installed !== reference.core) {
+  console.error(`conformance-reference.json was read from core ${reference.core}, and ${installed} is installed. Run node scripts/build-conformance-reference.ts.`);
+  process.exit(1);
+}
+
 type Section = 'values' | 'depth' | 'pointer' | 'motion' | 'overlays' | 'twin' | 'boards';
 const checked = {} as Record<Section, number>;
 const failures: { section: Section; what: string }[] = [];
@@ -239,13 +246,16 @@ async function measureTheme(page: Page, palette: string, mode: Mode): Promise<vo
 }
 
 function judgeDepth(): void {
-  const miss = (from: Depths, key: string): string | null => {
+  const read = (from: Depths, key: string, mode: Mode): number => {
     const [palette, variant, state, part] = key.split(' ') as [string, string, string, 'ring' | 'pad'];
+    const of = (s: string): Depth => from[`${palette} ${variant} ${mode} ${s}`]!;
+    return +(of(state)[part] - of('default')[part]).toFixed(1);
+  };
+  const miss = (from: Depths, key: string): string | null => {
     const ruled = reference.depth[key]!;
     const wrong: string[] = [];
     for (const mode of MODES) {
-      const of = (s: string): Depth => from[`${palette} ${variant} ${mode} ${s}`]!;
-      const got = +(of(state)[part] - of('default')[part]).toFixed(1);
+      const got = read(from, key, mode);
       /* A reading under the noise floor has no sign to agree with. */
       if (Math.abs(ruled[mode]) >= DEPTH[mode] && Math.sign(got) !== Math.sign(ruled[mode])) wrong.push(`${mode} turns the other way, ${got} against ${ruled[mode]}`);
       else if (+Math.abs(got - ruled[mode]).toFixed(1) > DEPTH[mode]) wrong.push(`${mode} ${got} against ${ruled[mode]}`);
@@ -255,7 +265,9 @@ function judgeDepth(): void {
   for (const key of Object.keys(reference.depth)) {
     const mine = miss(depths.react, key);
     const theirs = miss(depths.core, key);
-    if (mine && mine === theirs && (CORES.has(key) || !RULED_GRAPHICS)) {
+    /* The two are painted apart, and software drawing moves a reading by a tenth. */
+    const alike = MODES.every((mode) => Math.abs(read(depths.react, key, mode) - read(depths.core, key, mode)) < (RULED_GRAPHICS ? 0.05 : 0.15));
+    if (mine && alike && (CORES.has(key) || !RULED_GRAPHICS)) {
       cores += 1;
       check('depth', true, key);
       notes.push(`core's own miss, ${key}: ${mine} L*`);
@@ -515,7 +527,7 @@ for (const [section, n] of Object.entries(EXPECTED) as [Section, number][]) {
   if (checked[section] !== n) failures.push({ section, what: `checked ${checked[section] ?? 0} of ${n}` });
 }
 if (PLANT) {
-  const missed = (Object.keys(EXPECTED) as Section[]).filter((section) => section !== 'twin' && !failures.some((f) => f.section === section));
+  const missed = (Object.keys(EXPECTED) as Section[]).filter((section) => !failures.some((f) => f.section === section));
   console.log(missed.length ? `A planted fault went unseen in: ${missed.join(', ')}.` : `Every planted fault was caught (${failures.length} failures).`);
   process.exit(missed.length ? 1 : 0);
 }

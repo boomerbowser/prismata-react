@@ -108,7 +108,7 @@ export function AuthBlock({
       <div className={cx(styles['card'], 'pr-resin panel')}>
       <div className={cx(styles['fill'], 'pr-haze')}>
         {brand ? <div className={cx(styles['brand'])}>{brand}</div> : null}
-        <Heading className={cx(styles['heading'])} data-disabled={state === 'locked' || undefined}>{HEADING[mode]}</Heading>
+        <Heading className={cx(styles['heading'])}>{HEADING[mode]}</Heading>
 
         {notice ? <p role="status" className={cx(styles['notice'])}>{notice}</p> : null}
         {state === 'error' ? <StatusLine role="alert" status="danger">{errorMessage}</StatusLine> : null}
