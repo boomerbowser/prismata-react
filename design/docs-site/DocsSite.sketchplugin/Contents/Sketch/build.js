@@ -20,7 +20,7 @@ function loadBaseline() {
   const src = readFile(`${BASE}/PrismataBaseline.sketchplugin/Contents/Sketch/build.js`)
   const pick = NAMES.split(',').map((n) => `${n}: typeof ${n} === 'undefined' ? null : ${n}`).join(', ')
   // biome-ignore lint/security/noGlobalEval: loads the baseline builder's functions, a local file
-  return eval(`${src}\n;({ init: function (s, g, i) { SEED = s; GRAIN = g; ICONSET = i; }, log: function () { return LOG; }, fontFile: FONT_FILE, ${pick} })`)
+  return eval(`${src}\n;({ init: function (s, g, i, sp) { SEED = s; GRAIN = g; ICONSET = i; if (sp && typeof RS !== 'undefined') RS = sp; }, log: function () { return LOG; }, fontFile: FONT_FILE, ${pick} })`)
 }
 
 const sketch = require('sketch')
@@ -1088,7 +1088,8 @@ function onBuild(context) {
   try {
     B = loadBaseline()
     SEED = JSON.parse(readFile(`${BASE}/record/seed.json`))
-    B.init(SEED, NSImage.alloc().initWithContentsOfFile(`${BASE}/assets/grain.png`), JSON.parse(readFile(`${BASE}/${SEED.icon.set}`)))
+    const SP = `${BASE}/record/spacing.json` // the spacing steps and rooms, which the baseline's builder reads from core 5.12.0 on
+    B.init(SEED, NSImage.alloc().initWithContentsOfFile(`${BASE}/assets/grain.png`), JSON.parse(readFile(`${BASE}/${SEED.icon.set}`)), NSFileManager.defaultManager().fileExistsAtPath(SP) ? JSON.parse(readFile(SP)) : null)
     LOG.record = { core: SEED.core }
     framework('CoreText')
     CTFontManagerRegisterFontsForURL(NSURL.fileURLWithPath(B.fontFile), 1, null)
