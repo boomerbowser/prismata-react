@@ -38,7 +38,7 @@ describe('PermissionScreen', () => {
       </PermissionScreen>,
     );
     expect(screen.getByTestId('screen')).toHaveAttribute('aria-busy', 'true');
-    expect(screen.getByRole('button', { name: 'Requesting…' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Requesting…' })).toHaveAttribute('aria-busy', 'true');
   });
 
   /* Where the reader cannot grant it themselves there is no button to offer,

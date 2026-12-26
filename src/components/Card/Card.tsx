@@ -19,6 +19,7 @@
  */
 import { forwardRef, useMemo, type HTMLAttributes, type ReactNode } from 'react';
 import { Button, Link, ToggleButton } from 'react-aria-components';
+import { useFramePlace } from '../../surfaces/framePlace.js';
 import { cx } from '../../styles/cx.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { useListItemMotion } from '../../motion/ListPresence.js';
@@ -50,7 +51,10 @@ export const Card = forwardRef<HTMLElement, CardProps>(function Card(
 ) {
   const named = Boolean(props['aria-label'] ?? props['aria-labelledby']);
   const Element = named ? 'section' : 'div';
-  const classes = cx(styles['card'], 'pr-frost reading', className);
+  /* On a frame already it brings only its fill, and on a fill only its words. */
+  const { isFramed, fill: placed } = useFramePlace('pr-haze raised');
+  const classes = isFramed ? cx(styles['card'], 'pr-frost reading', className)
+    : cx(placed, placed === undefined ? undefined : styles['placed'], className);
 
   /* In a product's `ListPresence`, this arrives with `list-in` when it is
      added and leaves with `list-out` when it is removed. Anywhere else it

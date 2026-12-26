@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { ViewStack, type StackedView } from './ViewStack.js';
+import { Card } from '../Card/Card.js';
 import { Button } from '../Button/Button.js';
 
 const meta = {
@@ -27,7 +28,7 @@ const meta = {
   },
   args: {
     views: [
-      { id: 'inbox', label: 'Inbox', children: <p style={{ padding: 16 }}>Two messages.</p> },
+      { id: 'inbox', label: 'Inbox', children: <Card>Two messages.</Card> },
     ],
   },
 } satisfies Meta<typeof ViewStack>;
@@ -41,11 +42,11 @@ export const Pushed: Story = {
   args: {
     onPop: () => {},
     views: [
-      { id: 'inbox', label: 'Inbox', children: <p style={{ padding: 16 }}>Two messages.</p> },
+      { id: 'inbox', label: 'Inbox', children: <Card>Two messages.</Card> },
       {
         id: 'message',
         label: 'The quarterly figures',
-        children: <p style={{ padding: 16 }}>They are attached.</p>,
+        children: <Card>They are attached.</Card>,
       },
     ],
   },
@@ -70,7 +71,7 @@ function Drivable(): React.JSX.Element {
     {
       id: 'message',
       label: 'The quarterly figures',
-      children: <p style={{ padding: 16 }}>They are attached.</p>,
+      children: <Card>They are attached.</Card>,
     },
   ];
 

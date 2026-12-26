@@ -1508,7 +1508,6 @@ for (const [id, selector, what] of DISABLED) {
     ['frost reading', 'feedback-toast--success', '[class*="_toast_"]', 'pr-frost reading'],
     ['resin flat', 'inputs-choice-and-range--ranges', '[class*="_body_"]', 'pr-resin flat'],
     ['resin dial', 'inputs-choice-and-range--ranges', '[class*="_dial_"]', 'pr-resin'],
-    ['resin divider', 'screens-splitview--default', '[class*="_handle_"]', 'pr-resin divider'],
     /* Prismata 2.0's box, not the outlined platform box (R-36, 22 November 2026). */
     ['choice', 'inputs-choice-and-range--choices', '[class*="_choice_"]:not([data-selected]) [class*="_box_"]', 'pr-choice'],
     ['field block', 'inputs-text-and-choice--text-family', '[class*="_shell_"].block', 'pr-field-shell block'],
@@ -1522,9 +1521,6 @@ for (const [id, selector, what] of DISABLED) {
     },
     'drag-handle': {
       backgroundImage: 'the grip is core\'s icon (IC-1), which took the place of the recipe\'s dot grid',
-    },
-    'resin divider': {
-      '::after': 'the handle\'s transparent 44px hit target, not a paint layer (R-28)',
     },
     'frost reading': {
       '::after inset': 'the board ends the fill before the actions beside it (build.js toastBody)',

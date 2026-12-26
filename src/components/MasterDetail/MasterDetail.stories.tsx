@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { MasterDetail } from './MasterDetail.js';
+import { List, ListItem } from '../List/List.js';
 import { EmptyState } from '../EmptyState/EmptyState.js';
 
 const meta = {
@@ -28,10 +29,11 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const list = (
-  <ul style={{ margin: 0, padding: 16 }}>
-    <li>The quarterly figures</li>
-    <li>Re: the quarterly figures</li>
-  </ul>
+  <List>
+    <ListItem isSelected onPress={() => {}}>The quarterly figures</ListItem>
+    <ListItem onPress={() => {}}>Board minutes</ListItem>
+    <ListItem onPress={() => {}}>Travel in October</ListItem>
+  </List>
 );
 
 export const Default: Story = {
@@ -40,7 +42,12 @@ export const Default: Story = {
 
 export const NothingChosen: Story = {
   args: {
-    list,
+    list: (
+      <List>
+        <ListItem onPress={() => {}}>The quarterly figures</ListItem>
+        <ListItem onPress={() => {}}>Board minutes</ListItem>
+      </List>
+    ),
     selectedKey: null,
     emptySelection: <EmptyState state="empty" title="Choose a message to read" />,
   },
