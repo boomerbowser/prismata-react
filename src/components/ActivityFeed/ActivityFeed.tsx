@@ -81,7 +81,7 @@ export function ActivityFeed({
     >
       <div className={cx(styles['top'])}>
         <Heading id={headingId} className={cx(styles['heading'])}>{title}</Heading>
-        {isLive ? <StatusLine status="success">{liveLabel}</StatusLine> : null}
+        {isLive ? <StatusLine status="info">{liveLabel}</StatusLine> : null}
       </div>
 
       {state === 'loading' ? (

@@ -43,7 +43,7 @@ import { DataTable, type DataTableColumn, type DataTableRow } from '../DataTable
 import { Toolbar } from '../Toolbar/Toolbar.js';
 import { Button } from '../Button/Button.js';
 import { Pagination } from '../Pagination/Pagination.js';
-import { Loader } from '../Loader/Loader.js';
+import { SkeletonBox } from '../Skeleton/Skeleton.js';
 import { EmptyState } from '../EmptyState/EmptyState.js';
 import { Result } from '../Result/Result.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
@@ -93,6 +93,15 @@ export interface DataTableBlockProps {
 }
 
 const countOf = (keys: Selection, rows: number): number => (keys === 'all' ? rows : keys.size);
+
+/* Three rows standing where the first ones will be (build.js, the loading table). */
+const waiting = (columns: readonly DataTableColumn[]): DataTableRow[] => [0.7, 0.55, 0.8].map((share, row) => ({
+  id: `waiting-${row}`,
+  name: '',
+  cells: Object.fromEntries(columns.map((column, at) => [column.id, (
+    <SkeletonBox key={column.id} className="pr-skeleton-item" width={`${Math.round((at === 0 ? 0.8 : share) * 100)}%`} height="14px" /* prismata-allow-literal: the board's bone */ />
+  )])),
+}));
 
 export function DataTableBlock({
   title, headingLevel = 2, label, columns, rows, filters, bulkActions = [],
@@ -149,7 +158,13 @@ export function DataTableBlock({
           selected. Inside it, the first selection would go unannounced. */}
       <VisuallyHidden role="status">{selecting ? selectedLabel(count) : ''}</VisuallyHidden>
 
-      {state === 'loading' ? <Loader label="Loading the table" /> : null}
+      {state === 'loading' ? (
+        <>
+          <VisuallyHidden role="status">Loading the table</VisuallyHidden>
+          {/* Only drawn: nothing in it can be read, reached or sorted yet. */}
+          <div inert aria-hidden="true" className="pr-skeleton"><DataTable label={label} columns={columns} rows={waiting(columns)} /></div>
+        </>
+      ) : null}
       {state === 'error' ? (
         <div role="alert">
           <Result

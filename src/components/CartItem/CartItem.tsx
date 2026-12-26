@@ -144,7 +144,7 @@ export const CartItem = forwardRef<HTMLElement, CartItemProps>(function CartItem
       </div>
 
       {/* The ring stands in the total's place while it is worked out. */}
-      <div className={styles['total']}>
+      <div className={styles['total']} {...(isUpdating ? { 'aria-busy': true } : {})}>
         {isUpdating ? <span className="pr-loading-ring" aria-hidden="true" /> : <p className={styles['subtotal']}><Amount value={subtotal} /></p>}
       </div>
       {isRemoved ? null : (

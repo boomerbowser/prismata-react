@@ -49,7 +49,9 @@ describe('OnboardingBlock', () => {
     renderWithPrismata(<Harness />);
     await start();
     expect(screen.queryByRole('progressbar')).toBeNull();
-    expect(document.querySelector('[role="progressbar"]')).toHaveAttribute('aria-valuenow', '1');
+    const steps = document.querySelector('ol[aria-hidden="true"]');
+    expect(steps?.querySelectorAll('li')).toHaveLength(3);
+    expect(steps?.querySelectorAll('li[data-state="current"]')).toHaveLength(1);
   });
 
   /* Focus moves with the step. */

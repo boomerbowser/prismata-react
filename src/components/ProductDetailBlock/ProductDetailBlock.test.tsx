@@ -50,7 +50,7 @@ describe('ProductDetailBlock', () => {
 
   it('waits while adding, and says so', () => {
     renderWithPrismata(<ProductDetailBlock {...props} isAdding />);
-    expect(screen.getByRole('button', { name: 'Add to basket' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Add to basket' })).toHaveAttribute('aria-busy', 'true');
     expect(screen.getByText('Adding to your basket')).toBeInTheDocument();
   });
 

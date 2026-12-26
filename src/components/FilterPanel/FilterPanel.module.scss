@@ -12,6 +12,7 @@
 .facets { display: grid; gap: var(--pr-floor-beside); min-inline-size: 0; }
 
 .group { @include commerce.fill; display: grid; gap: var(--pr-floor-corner); }
+.ring { display: flex; }
 .groupTitle { display: flex; align-items: center; justify-content: space-between; gap: var(--pr-floor-gap); margin: 0; font-size: var(--pr-text-caption-size); font-weight: 700; }
 .options { display: flex; flex-wrap: wrap; gap: var(--pr-floor-beside); }
 .options > :global(.pr-button) { min-block-size: 44px; } /* prismata-allow-literal: the component model's control.minTarget */

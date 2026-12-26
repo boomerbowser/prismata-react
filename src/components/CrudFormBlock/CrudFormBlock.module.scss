@@ -10,6 +10,10 @@
 .failure { padding-inline: calc(var(--pr-floor-text-edge) - var(--pr-floor-nest)); }
 .section { @include panel.fill; box-sizing: border-box; gap: var(--pr-floor-beside); min-inline-size: 0; border: 0; }
 
+/* A legend sits on its fieldset's edge unless it floats. The board has it inside. */
+.section > :global(legend) { float: inline-start; font-weight: 700; }
+.section > :global(legend + span) { padding-inline: 0; margin-block-start: calc(var(--pr-floor-corner) - var(--pr-floor-beside)); }
+
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pr-floor-beside); }
 .save { min-inline-size: 120px; margin-inline-start: auto; } /* prismata-allow-literal: the board's Save */
 
