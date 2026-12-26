@@ -122,12 +122,18 @@ describe('TreeView', () => {
     expect(readme.getAttribute('aria-checked')).toBeNull();
   });
 
-  it('skips a disabled row', () => {
+  it('reaches a disabled row, says so, and never chooses it', async () => {
+    const onSelectionChange = vi.fn();
     renderWithPrismata(
-      <TreeView label="Files" items={[{ id: 'a', label: 'A', isDisabled: true }, { id: 'b', label: 'B' }]} />,
+      <TreeView label="Files" selectionMode="single" onSelectionChange={onSelectionChange} items={[{ id: 'a', label: 'A', isDisabled: true }, { id: 'b', label: 'B' }]} />,
     );
     expect(screen.getByRole('row', { name: 'A' })).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByRole('row', { name: 'B' }).getAttribute('aria-disabled')).toBeNull();
+    await userEvent.tab();
+    await userEvent.keyboard('{Home}');
+    expect(screen.getByRole('row', { name: 'A' })).toHaveFocus();
+    await userEvent.keyboard('{Enter} ');
+    expect(onSelectionChange).not.toHaveBeenCalled();
   });
 
   /* Nothing in Prismata moves at rest, so a row that was there when the tree

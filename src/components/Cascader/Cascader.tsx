@@ -23,6 +23,7 @@ import { useLocale } from 'react-aria';
 import {
   DialogTrigger, Button,  Dialog, ListBox, ListBoxItem, type Selection,
 } from 'react-aria-components';
+import { reachable } from '../../utils/reachable.js';
 import { cx } from '../../styles/cx.js';
 import { ArrivingPopover } from '../../overlays/ArrivingPopover.js';
 import { useFieldMotion } from '../FormField/useInvalidMotion.js';
@@ -141,7 +142,8 @@ export function Cascader({
       if (depth > 0) enter(depth - 1);
       return;
     }
-    if (!childrenAt(options, path)[depth]?.find((node) => node.value === key)?.children?.length) return;
+    const node = childrenAt(options, path)[depth]?.find((one) => one.value === key);
+    if (!node?.children?.length || node.isDisabled) return;
     if (path[depth] === key) { enter(depth + 1); return; }
     set([...path.slice(0, depth), key]);
     enterWhenDrawn(depth + 1);
@@ -207,7 +209,6 @@ export function Cascader({
                   if (chosen === undefined) return;
                   set([...path.slice(0, depth), String(chosen)]);
                 }}
-                disabledKeys={column.filter((node) => node.isDisabled).map((node) => node.value)}
                 className={cx(viewport.className, styles['column'])}
               >
                 {(node: CascaderNode) => {
@@ -218,6 +219,7 @@ export function Cascader({
                       /* `textValue` keeps typeahead on the label alone, so typing
                          "Uni" still finds it. */
                       textValue={node.label}
+                      {...reachable(node.isDisabled)}
                       className={(state) => optionClass(styles['option'], { isFocused: state.isFocused || state.isSelected, isHovered: state.isHovered })}
                     >
                       <span>{node.label}</span>

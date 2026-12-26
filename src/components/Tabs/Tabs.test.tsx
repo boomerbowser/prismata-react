@@ -86,7 +86,7 @@ describe('Tabs', () => {
     expect(panel.getAttribute('aria-labelledby')).toBe(tab.id);
   });
 
-  it('skips a disabled tab', async () => {
+  it('stops on a disabled tab without opening it', async () => {
     const user = userEvent.setup();
     renderWithPrismata(
       <Tabs
@@ -96,7 +96,10 @@ describe('Tabs', () => {
     );
     await user.tab();
     await user.keyboard('{ArrowRight}');
-    expect(screen.getByRole('tab', { name: 'API' })).toHaveFocus();
+    expect(screen.getByRole('tab', { name: 'Usage' })).toHaveFocus();
+    expect(screen.getByRole('tab', { name: 'Usage' })).toHaveAttribute('aria-selected', 'false');
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByRole('tab', { name: 'API' })).toHaveAttribute('aria-selected', 'true');
   });
 
   /* `isDisabled` is only forwarded when the caller declared it. Passing a

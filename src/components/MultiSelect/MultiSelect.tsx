@@ -34,6 +34,7 @@ import {
   DialogTrigger, Dialog, Button,  ListBox, ListBoxItem,
   SearchField, Input,
 } from 'react-aria-components';
+import { reachable } from '../../utils/reachable.js';
 import { cx } from '../../styles/cx.js';
 import { ListPresence } from '../../motion/ListPresence.js';
 import { PresentChip } from '../Chip/PresentChip.js';
@@ -120,12 +121,15 @@ export function MultiSelect({
 
   const atLimit = maxSelected !== undefined && selected.length >= maxSelected;
 
+  /* Disabled, or one too many. It can be reached and not chosen. */
+  const isOff = (option: SelectOption): boolean => Boolean(option.isDisabled) || (atLimit && !selected.includes(option.value));
+
   /* A filter hides options; it must not deselect them. React Aria reports the
      selection of the collection it can see, so the keys currently filtered out
      are carried across by hand. Otherwise narrowing the list would empty the
      field without warning. */
   const receive = (keys: Iterable<unknown>): void => {
-    const shown = new Set(visible.map((option) => option.value));
+    const shown = new Set(visible.filter((option) => !isOff(option)).map((option) => option.value));
     const chosen = new Set([...keys].map(String));
     const next = options
       .map((option) => option.value)
@@ -234,9 +238,6 @@ export function MultiSelect({
                   selectionMode="multiple"
                   selectedKeys={new Set(selected)}
                   onSelectionChange={(keys) => receive(keys === 'all' ? visible.map((o) => o.value) : keys)}
-                  disabledKeys={visible
-                    .filter((option) => option.isDisabled || (atLimit && !selected.includes(option.value)))
-                    .map((option) => option.value)}
                   renderEmptyState={() => (
                     <p className={cx(styles['empty'])}>No options match “{query}”.</p>
                   )}
@@ -246,6 +247,7 @@ export function MultiSelect({
                     <ListBoxItem
                       id={option.value}
                       textValue={textFor(option.value)}
+                      {...reachable(isOff(option))}
                       className={(state) => optionClass(styles['option'], state)}
                     >
                       {({ isSelected }) => (

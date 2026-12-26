@@ -20,13 +20,14 @@
  * core's drawn scroll area. A native select's popup belongs to the platform, so
  * its scrolling cannot be reached from here.
  */
-import { forwardRef, useId, type ReactNode, type SelectHTMLAttributes } from 'react';
+import { forwardRef, useId, useRef, type ReactNode, type SelectHTMLAttributes } from 'react';
 import {
   Select as AriaSelect, SelectValue, Label,  ListBox, ListBoxItem,
   Text, type SelectProps as AriaSelectProps,
 } from 'react-aria-components';
 import type { PrismataStateFamily } from '../../theme/state.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
+import { reachable, useGuardedKey } from '../../utils/reachable.js';
 import { cx } from '../../styles/cx.js';
 import { ArrivingPopover } from '../../overlays/ArrivingPopover.js';
 import { DrawnScroll } from '../ScrollArea/DrawnScroll.js';
@@ -61,11 +62,20 @@ export interface SelectProps extends Omit<AriaSelectProps<SelectOption>, 'classN
 }
 
 export function Select({
-  label, options, description, errorMessage, placeholder = 'Choose one', hideLabel = false, prefix, className, state, ...props
+  label, options, description, errorMessage, placeholder = 'Choose one', hideLabel = false, prefix, className, state,
+  value, defaultValue, onChange, selectedKey, defaultSelectedKey, onSelectionChange, onOpenChange, ...props
 }: SelectProps): React.JSX.Element {
+  /* While the list is closed, Left and Right choose the next option without opening it. */
+  const isOpen = useRef(props.isOpen ?? props.defaultOpen ?? false);
+  const [chosen, choose] = useGuardedKey({
+    value: value === undefined ? selectedKey : value,
+    initial: defaultValue ?? defaultSelectedKey,
+    onChange: (next) => { onChange?.(next); onSelectionChange?.(next); },
+    items: options.map((option) => ({ id: option.value, isDisabled: option.isDisabled })),
+  }, () => !isOpen.current);
 
   return (
-    <AriaSelect {...props} {...declaredInvalid(props.isInvalid, errorMessage)} className={cx(styles['field'], className)}>
+    <AriaSelect {...props} value={chosen} onChange={choose} onOpenChange={(open) => { isOpen.current = open; onOpenChange?.(open); }} {...declaredInvalid(props.isInvalid, errorMessage)} className={cx(styles['field'], className)}>
       {({ isInvalid }) => (
       <>
       {hideLabel ? <VisuallyHidden><Label>{label}</Label></VisuallyHidden> : <Label className={cx(styles['label'])}>{label}</Label>}
@@ -95,7 +105,7 @@ export function Select({
                 <ListBoxItem
                   id={option.value}
                   textValue={typeof option.label === 'string' ? option.label : option.value}
-                  isDisabled={option.isDisabled ?? false}
+                  {...reachable(option.isDisabled)}
                   className={(state) => optionClass(styles['option'], state)}
                 >
                   {({ isSelected }) => (

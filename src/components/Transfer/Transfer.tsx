@@ -20,6 +20,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ListBox, ListBoxItem, type Selection } from 'react-aria-components';
 import { DrawnScroll } from '../ScrollArea/DrawnScroll.js';
+import { reachable, withoutDisabled } from '../../utils/reachable.js';
 import { cx } from '../../styles/cx.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { Arrival } from '../../motion/Arrival.js';
@@ -131,14 +132,13 @@ export function Transfer({
         aria-labelledby={headingId}
         selectionMode="multiple"
         selectedKeys={selection}
-        onSelectionChange={onSelectionChange}
-        disabledKeys={pool.filter((item) => item.isDisabled).map((item) => item.value)}
+        onSelectionChange={(next) => { onSelectionChange(withoutDisabled(next, pool.map((item) => ({ id: item.value, isDisabled: item.isDisabled })), new Set())); }}
         items={pool}
         className={cx(viewport.className, styles['list'])}
         renderEmptyState={() => <div className={cx(styles['empty'])}>{emptyMessage}</div>}
       >
         {(item: TransferItem) => (
-          <ListBoxItem id={item.value} textValue={item.label} className={cx('pr-haze', styles['item'])}>
+          <ListBoxItem id={item.value} textValue={item.label} {...reachable(item.isDisabled)} className={cx('pr-haze', styles['item'])}>
             <ItemLabel arriving={isNew(headingId, item.value)}>{item.label}</ItemLabel>
           </ListBoxItem>
         )}

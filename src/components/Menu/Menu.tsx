@@ -24,6 +24,7 @@ import {
   type MenuProps as AriaMenuProps, type MenuTriggerProps as AriaMenuTriggerProps,
   type PopoverProps as AriaPopoverProps,
 } from 'react-aria-components';
+import { reachable } from '../../utils/reachable.js';
 import { cx } from '../../styles/cx.js';
 import { Glyph } from '../../icons/Glyph.js';
 import { prismataStateProps, type PrismataStateFamily } from '../../theme/state.js';
@@ -140,10 +141,11 @@ export function MenuItem({
     <AriaMenuItem
       {...(id !== undefined ? { id } : {})}
       {...(textValue ? { textValue } : {})}
-      isDisabled={isDisabled}
-      {...(onAction ? { onAction } : {})}
-      {...(href !== undefined ? { href } : {})}
-      {...(target !== undefined ? { target } : {})}
+      {...reachable(isDisabled)}
+      {...(onAction && !isDisabled ? { onAction } : {})}
+      /* A link that goes nowhere is only a name, so a disabled one has no address. */
+      {...(href !== undefined && !isDisabled ? { href } : {})}
+      {...(target !== undefined && !isDisabled ? { target } : {})}
       /* React Aria turns this into role="menuitemcheckbox" and aria-checked. */
       {...(checkable ? { selectionMode: 'multiple' as const } : {})}
       {...(isDestructive ? { 'data-destructive': true } : {})}

@@ -17,12 +17,13 @@
  * nothing cannot be told apart from one that is still loading, or from a broken
  * field. Each state says which it is, in text.
  */
-import type { ReactNode } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import {
   ComboBox as AriaComboBox, Label, Input, Button,  ListBox, ListBoxItem,
   Text, type ComboBoxProps as AriaComboBoxProps,
 } from 'react-aria-components';
 import type { PrismataStateFamily } from '../../theme/state.js';
+import { reachable } from '../../utils/reachable.js';
 import { cx } from '../../styles/cx.js';
 import { ArrivingPopover } from '../../overlays/ArrivingPopover.js';
 import { DrawnScroll } from '../ScrollArea/DrawnScroll.js';
@@ -64,6 +65,16 @@ export interface ComboBoxProps
   state?: PrismataStateFamily;
 }
 
+/* Enter takes the highlighted option without pressing it, so a disabled one is held back
+   here. The list stays open on it, which is the answer to the press. */
+function keepDisabled(event: KeyboardEvent<HTMLInputElement>): void {
+  if (event.key !== 'Enter') return;
+  const active = event.currentTarget.getAttribute('aria-activedescendant');
+  if (!active || document.getElementById(active)?.getAttribute('aria-disabled') !== 'true') return;
+  event.preventDefault();
+  event.stopPropagation();
+}
+
 function Field({
   label, options, description, errorMessage, placeholder, isLoading = false,
   emptyMessage = 'No matches', isFiltered = false, className, state, allowsCustomValue, ...props
@@ -94,7 +105,7 @@ function Field({
         {/* Focus never leaves this input. The highlighted row is named through
             `aria-activedescendant`, which React Aria maintains. */}
         {isLoading ? <span className={cx(styles['leading'])} aria-hidden="true"><span className="pr-loading-ring" /></span> : null}
-        <Input className={cx(styles['control'], isLoading ? styles['withLeading'] : undefined)} {...(placeholder ? { placeholder } : {})} />
+        <Input onKeyDownCapture={keepDisabled} className={cx(styles['control'], isLoading ? styles['withLeading'] : undefined)} {...(placeholder ? { placeholder } : {})} />
         <Button className={cx(styles['trigger'], 'pr-bare')}><Glyph name="chevron" /></Button>
       </FieldGroupShell>
       {description ? (
@@ -119,7 +130,7 @@ function Field({
                   <ListBoxItem
                     id={option.value}
                     textValue={option.label}
-                    isDisabled={option.isDisabled ?? false}
+                    {...reachable(option.isDisabled)}
                     className={(state) => optionClass(styles['option'], state)}
                   >
                     {({ isSelected }) => (
