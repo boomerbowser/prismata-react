@@ -16,9 +16,10 @@
 /* Two columns or more on one Frost plane, a hairline between them (the board's
    cascader). Each column scrolls in its own drawn scroll area. */
 .popover { @include options.popover; }
-.columns { display: flex; outline: none; }
-.scroll { min-inline-size: calc(#{$pr-action-min-target} * 4); flex: 1; }
-.scroll + .scroll { border-inline-start: 1px solid var(--pr-edge); }
+.columns { outline: none; }
+.lists { display: flex; }
+.place { min-inline-size: calc(#{$pr-action-min-target} * 4); flex: 1; }
+.place + .place { border-inline-start: 1px solid var(--pr-edge); }
 .column { @include options.list; }
 
 .option { @include options.option; justify-content: space-between; }
@@ -30,8 +31,8 @@
 /* Narrow screens show one column at a time with a way back. Four columns in a
    phone's width are too narrow to read. */
 @media (max-width: $pr-breakpoint-sm) {
-  .columns { flex-direction: column; }
-  .scroll + .scroll { border-inline-start: 0; border-block-start: 1px solid var(--pr-edge); }
+  .lists { flex-direction: column; }
+  .place + .place { border-inline-start: 0; border-block-start: 1px solid var(--pr-edge); }
 }
 
 .description { @include field.message; }
