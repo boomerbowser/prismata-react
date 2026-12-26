@@ -121,7 +121,7 @@ export const Resizable = forwardRef<HTMLDivElement, ResizableProps>(function Res
         aria-valuemax={maxSize}
         aria-disabled={isDisabled || undefined}
         data-pr-state={isDisabled ? 'disabled' : isDragging ? 'dragging' : atMin ? 'at-min' : atMax ? 'at-max' : 'idle'}
-        className={cx(framed ? 'pr-resin flat' : 'pr-resin divider', styles['handle'])}
+        className={cx(framed ? 'pr-resin flat' : undefined, styles['handle'])}
       >
         {framed ? <Glyph name="grip" size={16} /> : null}
       </div>

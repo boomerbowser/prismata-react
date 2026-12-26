@@ -47,11 +47,11 @@ export function StatusBar({
   return (
     <div
       {...props}
-      aria-busy={state === 'busy' || undefined}
       data-pr-state={state}
       className={cx('pr-frost', styles['frame'], className)}
     >
-      <div className={cx(styles['bar'], 'pr-stone')}>
+      {/* Busy on the ring's own parent, which is where core looks before it turns one. */}
+      <div aria-busy={state === 'busy' || undefined} className={cx(styles['bar'], 'pr-stone')}>
       {state === 'busy' ? <span aria-hidden="true" className="pr-loading-ring" /> : null}
       {escalated ? <Glyph name="alert" size={18} /> : null}
       {/* Two regions, one message. Politeness is bound when a live region is

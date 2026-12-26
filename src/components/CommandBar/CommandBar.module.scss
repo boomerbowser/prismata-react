@@ -1,9 +1,8 @@
 @use '../../styles/tokens' as *;
 
-/* "Pill; overflow to a menu." The bar is Prismata's dock, whose radius (2.10.1)
-   is concentric with the pills inside it, which for one row of them is a pill.
-   Restating 999px here would undo that for a bar that wraps. The actions
-   inside are Prismata actions and take their pill geometry from there. */
+/* A Resin pill with each command a raised button of its own, 16 in and 16 apart (build.js
+   commandBarCell). A `Toolbar` is the other drawing: a dock, whose tools are quiet. */
+.plane.plane { --pr-overflow-gap: var(--pr-floor-beside); box-sizing: border-box; padding: var(--pr-floor-nest); border-radius: $pr-action-radius; }
 
 /* A floating toolbar is as wide as its tools. This one hides what does not fit, so it needs
    the room it has and not the room it uses: sized to its commands, it shrank as they went

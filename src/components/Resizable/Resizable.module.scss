@@ -18,38 +18,41 @@
 
 .region { min-width: 0; min-height: 0; overflow: hidden; }
 
-/* The handle wears Prismata's `.pr-resin.divider` (2.7.0): the Resin fill and
-   blur with no rim, shadow or sheen, the outline colour where translucency
-   gives way and CanvasText in forced colours. It is a line, so it is square. */
+/* Between two panes that bring their own surface (build.js splitViewCell): a bar 4 by 32
+   in the quiet ink, on the page, with room for a pane's edge either side. */
 .handle {
+  position: relative;
+  isolation: isolate;
   flex: none;
+  display: grid;
+  place-content: center;
+  align-self: center;
   padding: 0;
-  border-radius: 0;
   touch-action: none;
 }
+.horizontal > .handle { inline-size: 20px; block-size: $pr-action-min-target; cursor: col-resize; } /* prismata-allow-literal: the board's gap between panes */
+.vertical > .handle { inline-size: $pr-action-min-target; block-size: 20px; cursor: row-resize; } /* prismata-allow-literal: as above */
 
-.horizontal > .handle { inline-size: $pr-spacing-2xs; cursor: col-resize; }
-.vertical > .handle { block-size: $pr-spacing-2xs; cursor: row-resize; }
+.resizable:not(.framed) > .handle::before { content: ''; inline-size: 4px; block-size: 32px; border-radius: 2px; background: var(--pr-muted); } /* prismata-allow-literal: the board's bar */
+.vertical:not(.framed) > .handle::before { inline-size: 32px; block-size: 4px; } /* prismata-allow-literal: the same bar, turned */
 
-/* The target. Transparent, centred on the visible handle, and 44px across, so
-   a 4px grip has a 44px place to press. `display` and `box-shadow` are
-   restated because this layer is Resin's `::after`, the optical rims, which the
-   divider hides; the target takes neither. */
+/* The target, 44 across and centred on the bar. It dips while it is held. */
 .handle::after {
-  display: block;
-  box-shadow: none;
   content: '';
   position: absolute;
+  z-index: -1;
   inset: 50% auto auto 50%;
   translate: -50% -50%;
-  min-inline-size: $pr-action-min-target;
-  min-block-size: $pr-action-min-target;
-  inline-size: 100%;
-  block-size: 100%;
+  display: block;
+  inline-size: $pr-action-min-target;
+  block-size: $pr-action-min-target;
+  border-radius: 50%;
+  box-shadow: none;
 }
-
-.handle:hover, .handle[data-pr-state='dragging'] { background: var(--pr-primary); }
-.handle[data-pr-state='at-min'], .handle[data-pr-state='at-max'] { background: var(--pr-edge); }
+.resizable:not(.framed) > .handle:hover::before { background: var(--pr-primary); }
+.resizable:not(.framed) > .handle[data-pr-state='dragging']::after { background: var(--pr-haze-fill); box-shadow: var(--pr-shadow-dipped); }
+.resizable:not(.framed) > .handle:focus-visible { outline: none; }
+.resizable:not(.framed) > .handle:focus-visible::after { outline: $pr-focus-core-width solid var(--pr-focus-core); box-shadow: var(--pr-focus-ring); }
 
 /* The framed region (build.js resizableCell): panes 16 inside the frame, and a handle 20
    by 44 on the frame between them, 16 from each. */
