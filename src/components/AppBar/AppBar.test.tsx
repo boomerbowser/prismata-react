@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { act } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../../test/axe.js';
 import { renderWithPrismata, screen } from '../../test/render.js';
 import { AppBar } from './AppBar.js';
@@ -33,5 +34,39 @@ describe('AppBar', () => {
   it('starts at rest, before anything has scrolled past it', () => {
     renderWithPrismata(<AppBar title="Workspace" data-testid="bar" />);
     expect(screen.getByTestId('bar').dataset['prState']).toBe('at-rest');
+  });
+
+  /* A point of height for each point scrolled, over the first 16, and back again. */
+  it('condenses with the scroll, point for point', () => {
+    const page = document.documentElement;
+    const room = vi.spyOn(page, 'scrollHeight', 'get').mockReturnValue(page.clientHeight + 400);
+    renderWithPrismata(<AppBar title="Workspace" data-testid="bar" />);
+    const bar = screen.getByTestId('bar');
+    const at = (y: number): string => {
+      act(() => { Object.defineProperty(window, 'scrollY', { value: y, configurable: true }); window.dispatchEvent(new Event('scroll')); });
+      return `${bar.style.getPropertyValue('--pr-app-bar-condensed')} ${bar.dataset['prState']}`;
+    };
+    expect(at(4)).toBe('0.25 scrolled');
+    expect(at(200)).toBe('1 condensed');
+    expect(at(8)).toBe('0.5 scrolled');
+    expect(at(0)).toBe('0 at-rest');
+    room.mockRestore();
+  });
+
+  /* Condensing gives the room back to the content, so a view that barely scrolls would
+     stop scrolling, grow the bar, scroll again, and shake. */
+  it('stays at rest in a view that hardly scrolls', () => {
+    const page = document.documentElement;
+    const room = vi.spyOn(page, 'scrollHeight', 'get').mockReturnValue(page.clientHeight + 20);
+    renderWithPrismata(<AppBar title="Workspace" data-testid="bar" />);
+    act(() => { Object.defineProperty(window, 'scrollY', { value: 20, configurable: true }); window.dispatchEvent(new Event('scroll')); });
+    expect(screen.getByTestId('bar').style.getPropertyValue('--pr-app-bar-condensed')).toBe('0');
+    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+    room.mockRestore();
+  });
+
+  it('is always short when it is told to be', () => {
+    renderWithPrismata(<AppBar title="Workspace" isCondensed data-testid="bar" />);
+    expect(screen.getByTestId('bar').dataset['prState']).toBe('condensed');
   });
 });
