@@ -160,6 +160,7 @@ refs, effects and cleanup.
 | `pnpm verify:behaviour` | Checks keyboard and motion behaviour in a browser. |
 | `pnpm verify:theme` | Checks the theme as rendered. |
 | `pnpm verify:materials` | Compares the rendered materials with Prismata's. |
+| `pnpm verify:conformance` | Measures the rendered button, loading motion and overlays against the Sketch baseline's own numbers. |
 | `pnpm verify:overrides` | Finds styles here that replace a value Prismata draws. |
 | `pnpm verify:spacing` | Checks the spacing floors in every story, at both densities. |
 | `pnpm verify:contrast` | Checks that text can be read in every palette, light and dark. |

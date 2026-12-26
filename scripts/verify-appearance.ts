@@ -1601,6 +1601,24 @@ for (const id of ['actions-icon-group-and-floating--icons', 'actions-icon-group-
   record(`every glyph is centred in its control (${id})`, off.length === 0, off.join('; '));
 }
 
+/* ------------------------- a locked sign-in card goes quiet, and its way out does not */
+{
+  await open('blocks-authblock--locked', '#storybook-root fieldset');
+  const seen = await page.evaluate(() => {
+    const strength = (selector: string): number => {
+      let by = 1;
+      for (let at = document.querySelector(selector); at; at = at.parentElement) by *= Number(getComputedStyle(at).opacity);
+      return +by.toFixed(2);
+    };
+    const haze = Number(getComputedStyle(document.querySelector('#storybook-root form')!.closest('.pr-haze')!, '::before').opacity);
+    return { haze, title: strength('#storybook-root h1'), field: strength('#storybook-root fieldset input'), submit: strength('#storybook-root button[type=submit]'), show: strength('#storybook-root fieldset button'), link: strength('#storybook-root [class*=alternatives] :is(a, button)'), note: strength('#storybook-root [role=alert]') };
+  });
+  /* The board's own figure, record/seed.json's control.states.disabled.opacity. */
+  const quiet = 0.55;
+  record('a locked sign-in card dims its Haze, title, fields and button alike, as far as the board does, and leaves its note and links at full strength',
+    seen.haze === quiet && seen.title === quiet && seen.field === quiet && seen.submit === quiet && seen.show === quiet && seen.note === 1 && seen.link === 1, JSON.stringify(seen));
+}
+
 await browser.close();
 
 console.log(JSON.stringify({

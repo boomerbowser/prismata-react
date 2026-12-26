@@ -136,6 +136,9 @@ async function runs(page: Page): Promise<Run[]> {
       };
       const baselineInk = parent.closest('a, button.pr-bare') && same('--pr-primary') ? 'link in --pr-primary'
         : parent.closest('[data-state="complete"]') && same('--pr-primary') ? 'finished step in --pr-primary'
+        /* The bulge a hovered action shows is drawn over its pad and under its label, and its
+           light half takes a white label under 4.5:1 in the light modes (26 December 2026). */
+        : parent.closest('.pr-button.primary[data-prismata-state="convex"], .pr-button.secondary[data-prismata-state="convex"]') ? 'label on the hovered bulge'
         : ['--pr-danger-ink', '--pr-success-ink', '--pr-attention-ink', '--pr-info-ink'].find(same) ?? null;
       out.push({
         text: text.slice(0, 32), where: (parent.closest('[class*="pr-"]')?.className.toString() ?? parent.tagName).replace(/_\w+_\w+_\d+/g, '').trim().slice(0, 40) || parent.tagName.toLowerCase(),
