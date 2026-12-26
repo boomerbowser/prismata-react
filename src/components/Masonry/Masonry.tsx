@@ -48,8 +48,8 @@ export const Masonry = forwardRef<HTMLElement, MasonryProps>(function Masonry(
 
   const wall = useRef<HTMLElement | null>(null);
   const slide = useSlide();
-  const moved = useCallback((before: Places) => {
-    const now = places(wall.current);
+  const moved = useCallback(({ wall: at, tiles: before }: Seen) => {
+    const { tiles: now } = places(at);
     for (const [tile, from] of before) {
       const to = now.get(tile);
       if (to) slide(tile, from.x - to.x, from.y - to.y);
@@ -66,22 +66,23 @@ export const Masonry = forwardRef<HTMLElement, MasonryProps>(function Masonry(
 /* Where each tile's middle is seen, from the wall's own corner, so a wall that has
    itself moved has not moved its tiles. The middle, because a settling tile is turned a
    little and only its middle stays put. */
-type Places = Map<HTMLElement, { x: number; y: number }>;
-function places(wall: HTMLElement | null): Places {
-  const found: Places = new Map();
-  if (!wall) return found;
+interface Seen { wall: HTMLElement | null; tiles: Map<HTMLElement, { x: number; y: number }> }
+function places(wall: HTMLElement | null): Seen {
+  const found: Seen['tiles'] = new Map();
+  if (!wall) return { wall, tiles: found };
   const corner = wall.getBoundingClientRect();
   for (const tile of wall.children) {
     const box = tile.getBoundingClientRect();
     found.set(tile as HTMLElement, { x: box.left + box.width / 2 - corner.left, y: box.top + box.height / 2 - corner.top });
   }
-  return found;
+  return { wall, tiles: found };
 }
 
 /* Reads the wall in the moment before React changes it, which only a class can do. A
-   tile already on its way is read where it is seen, so it turns instead of jumping. */
-class Watch extends Component<{ read: () => Places; onMoved: (before: Places) => void; children?: ReactNode }> {
-  override getSnapshotBeforeUpdate(): Places { return this.props.read(); }
-  override componentDidUpdate(_props: unknown, _state: unknown, before: Places): void { this.props.onMoved(before); }
+   tile already on its way is read where it is seen, so it turns instead of jumping. The
+   wall is kept with what was read: its ref is empty again while its children are told. */
+class Watch extends Component<{ read: () => Seen; onMoved: (before: Seen) => void; children?: ReactNode }> {
+  override getSnapshotBeforeUpdate(): Seen { return this.props.read(); }
+  override componentDidUpdate(_props: unknown, _state: unknown, before: Seen): void { this.props.onMoved(before); }
   override render(): ReactNode { return this.props.children; }
 }

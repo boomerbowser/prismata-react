@@ -2699,7 +2699,7 @@ const skipped = [];
      last is the new one, and one interrupted half way never jumps. */
   await page.goto(`${ORIGIN}/iframe.html?id=utility-marks-and-lists--coming-and-going&viewMode=story`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(400);
-  const slide = (again: number | null) => page.evaluate(async (again) => {
+  const slide = (again: boolean) => page.evaluate(async (again) => {
     const press = (name: string): void => { [...document.querySelectorAll<HTMLElement>('#storybook-root button')].find((one) => one.textContent === name)!.click(); };
     const tile = document.querySelector<HTMLElement>('#storybook-root [aria-label="Tile 200"]')!;
     const middle = (): { x: number; y: number } => { const r = tile.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
@@ -2711,33 +2711,36 @@ const skipped = [];
       const tick = (): void => {
         const now = performance.now() - start;
         seen.push(middle());
-        if (again !== null && !pressed && now > again) { pressed = true; press('Remove the first'); seen.push(middle()); }
-        if (now < 1800) requestAnimationFrame(tick); else resolve();
+        /* Interrupted once it is seen on its way, whenever that is. */
+        if (again && !pressed && Math.hypot(seen.at(-1)!.x - seen[0]!.x, seen.at(-1)!.y - seen[0]!.y) > 20) { pressed = true; press('Remove the first'); seen.push(middle()); }
+        if (now < 1800 || (now < 10_000 && tile.dataset['prMotionState'] === 'running')) requestAnimationFrame(tick); else resolve();
       };
       requestAnimationFrame(tick);
     });
     const steps = seen.slice(1).map((one, at) => Math.hypot(one.x - seen[at]!.x, one.y - seen[at]!.y));
     const far = Math.max(...seen.map((one) => Math.hypot(one.x - seen[0]!.x, one.y - seen[0]!.y)));
-    return { far, largest: Math.max(...steps), first: steps[0]!, places: new Set(seen.map((one) => `${one.x.toFixed(0)},${one.y.toFixed(0)}`)).size, left: tile.style.translate, name: tile.dataset['prMotionName'], state: tile.dataset['prMotionState'], home: Math.hypot(seen.at(-1)!.x - seen[0]!.x, seen.at(-1)!.y - seen[0]!.y) };
+    const last = seen.at(-1)!;
+    const between = seen.filter((one) => Math.hypot(one.x - seen[0]!.x, one.y - seen[0]!.y) > 5 && Math.hypot(one.x - last.x, one.y - last.y) > 5).length;
+    return { far, between, largest: Math.max(...steps), first: steps[0]!, places: new Set(seen.map((one) => `${one.x.toFixed(0)},${one.y.toFixed(0)}`)).size, left: tile.style.translate, name: tile.dataset['prMotionName'], state: tile.dataset['prMotionState'], home: Math.hypot(seen.at(-1)!.x - seen[0]!.x, seen.at(-1)!.y - seen[0]!.y) };
   }, again);
-  const slid = await slide(null);
+  const slid = await slide(false);
   record(
     'a tile added to a masonry wall slides the others to their places, and leaves nothing behind',
-    slid.far > 40 && slid.places > 4 && slid.first < slid.far / 2 && slid.name === 'reorder' && slid.state === 'finished' && slid.left === '',
+    slid.far > 40 && slid.between > 0 && slid.first < slid.far / 2 && slid.name === 'reorder' && slid.state === 'finished' && slid.left === '',
     JSON.stringify(slid),
   );
   await page.goto(`${ORIGIN}/iframe.html?id=utility-marks-and-lists--coming-and-going&viewMode=story`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(400);
-  const turned = await slide(120);
+  const turned = await slide(true);
   record(
     'a tile interrupted on its way turns back from where it is seen',
-    turned.places > 4 && turned.home < 1 && turned.state === 'finished' && turned.left === '',
+    turned.places > 2 && turned.far > 20 && turned.home < 1 && turned.state === 'finished' && turned.left === '',
     JSON.stringify(turned),
   );
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(`${ORIGIN}/iframe.html?id=utility-marks-and-lists--coming-and-going&viewMode=story`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(400);
-  const still = await slide(null);
+  const still = await slide(false);
   record('under reduced motion a tile is at its new place at once', still.places === 2 && still.state === 'instant', JSON.stringify(still));
   await page.emulateMedia({ reducedMotion: null });
 }

@@ -23,7 +23,8 @@ $by: var(--pr-app-bar-condensed, 0);
   margin-block-end: calc((#{$rest} - #{$short}) * #{$by});
   /* A bar pinned to the top of a phone viewport sits under the notch without
      the safe-area inset. */
-  padding-block: $pr-spacing-2xs;
+  /* Given up with the height, or a 48 control would hold the short bar open. */
+  padding-block: calc(#{$pr-spacing-2xs} * (1 - #{$by}));
   padding-inline-start: max(var(--pr-floor-text-edge), env(safe-area-inset-left));
   padding-inline-end: max(var(--pr-floor-edge), env(safe-area-inset-right));
   color: var(--pr-text);

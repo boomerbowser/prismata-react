@@ -9,7 +9,7 @@
  *
  * A view that hardly scrolls is left at rest. In a shell the content grows by what the
  * bar gives up, which could take away the very scroll that condensed it. */
-import { useLayoutEffect, useState, type RefObject } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import { usePrismataTheme } from '../../theme/PrismataProvider.js';
 import { useShellScroll } from './scrollContext.js';
 
@@ -21,7 +21,9 @@ export function useFollowScroll(bar: RefObject<HTMLElement | null>, travel: (bar
   const shell = useShellScroll();
   const { reduceMotion } = usePrismataTheme();
 
-  useLayoutEffect(() => {
+  /* Not a layout effect: those run from the leaves up, so a bar in a shell would look for
+     the region it scrolls with before the shell had one. */
+  useEffect(() => {
     const element = bar.current;
     if (!element) return undefined;
     const say = (amount: number, scrolled: boolean): void => {
