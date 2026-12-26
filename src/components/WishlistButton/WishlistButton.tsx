@@ -27,6 +27,7 @@
 import { forwardRef, type ReactNode } from 'react';
 import { Button } from '../Button/Button.js';
 import { IconButton } from '../IconButton/IconButton.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { cx } from '../../styles/cx.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { useChangeMotion, entered } from '../../motion/useChangeMotion.js';
@@ -51,12 +52,6 @@ export interface WishlistButtonProps {
   className?: string;
 }
 
-const Heart = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M12 20s-7-4.6-7-9.3A4 4 0 0 1 12 8a4 4 0 0 1 7 2.7C19 15.4 12 20 12 20Z" />
-  </svg>
-);
-
 export const WishlistButton = forwardRef<HTMLButtonElement, WishlistButtonProps>(
   function WishlistButton({
     item, isSaved, onChange, name, iconOnly = false, children,
@@ -80,7 +75,7 @@ export const WishlistButton = forwardRef<HTMLButtonElement, WishlistButtonProps>
         <IconButton
           {...shared}
           label={label}
-          icon={Heart}
+          icon={<Glyph name={isSaved ? 'heart-filled' : 'heart'} size={14} />}
           variant="neutral"
           circle
           className={cx(styles['wish'], className)}
@@ -90,7 +85,7 @@ export const WishlistButton = forwardRef<HTMLButtonElement, WishlistButtonProps>
 
     return (
       <Button {...shared} aria-label={label} className={cx(styles['pill'], className)}>
-        <span aria-hidden="true" className={styles['mark']}>{Heart}</span>
+        <span aria-hidden="true" className={styles['mark']}><Glyph name={isSaved ? 'heart-filled' : 'heart'} size={14} /></span>
         {children ?? 'Save'}
       </Button>
     );

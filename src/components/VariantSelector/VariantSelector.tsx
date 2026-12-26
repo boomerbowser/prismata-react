@@ -27,6 +27,7 @@
 import { type ReactNode } from 'react';
 import { RadioGroup, type RadioGroupProps } from '../Checkbox/Checkbox.js';
 import { SelectedRadio } from '../Checkbox/SelectedRadio.js';
+import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import { cx } from '../../styles/cx.js';
 import styles from './VariantSelector.module.scss';
 
@@ -61,6 +62,7 @@ export function VariantSelector({
       label={label}
       orientation="horizontal"
       className={cx(styles['group'], className)}
+      optionsClassName={cx('pr-resin panel', styles['frame'])}
     >
       {variants.map((variant) => (
         <SelectedRadio
@@ -69,7 +71,7 @@ export function VariantSelector({
           isDisabled={variant.unavailable !== undefined}
           className={cx(
             styles['variant'],
-            shape === 'swatch' ? cx('pr-haze flush', styles['swatch']) : cx('pr-haze flush', styles['pill']),
+            shape === 'swatch' ? styles['swatch'] : cx('pr-haze', styles['pill']),
           )}
           /* The swatch's name, because its own content is a colour with no text.
              The pill needs none, because its content is its name. */
@@ -89,9 +91,9 @@ export function VariantSelector({
             />
           ) : (
             <>
-              <span>{variant.label}</span>
+              <span className={styles['name']}>{variant.label}</span>
               {variant.unavailable === undefined ? null : (
-                <span className={styles['why']}>{variant.unavailable}</span>
+                <VisuallyHidden>{`, ${variant.unavailable}`}</VisuallyHidden>
               )}
             </>
           )}

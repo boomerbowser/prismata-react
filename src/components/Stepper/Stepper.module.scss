@@ -178,69 +178,74 @@ button.control[data-focus-visible] {
 
 /* ---------------------------------------------------- the pill shape
  *
- * The catalogue's `checkout-steps`: "Haze step fills", "steps are pills;
- * connectors are hairlines". Everything semantic is shared with the marker
- * shape above (the ordered list, `aria-current`, the state said in words), and
- * only the drawing differs.
- *
- * The marker stays, holding the number or the check mark, but it stops being a
- * Resin disc and becomes the leading glyph inside the pill. A pill with a
- * floating disc in it is two materials deep, and Resin never contains Resin.
+ * `checkout-steps` (build.js checkoutSteps): Haze pills 44 high in one Resin frame, 16
+ * apart, with a short line between each and the next. The semantics are the marker
+ * shape's, and only the drawing differs. A step is brought up to the reader when it is
+ * done in the marker shape alone (c11n9).
  */
-/* A pill step is a Haze pill, Prismata's `.pr-haze.flush` (2.7.0), so it does
-   not wear `pr-bare`. The marker shape's steps do. The bare recipe removes both
-   pseudo-elements, and this fill is the `::before`. So the bare class goes on
-   the marker shape's controls only, and the Haze classes on the pill shape's. */
-.stepper[data-shape='pill'] .control {
-  display: inline-flex;
-  align-items: center;
-  gap: $pr-spacing-2xs;
+$line: 1.5px; /* prismata-allow-literal: the board's connector between pills */
+
+.stepper[data-shape='pill'] {
+  flex-wrap: wrap;
+  gap: var(--pr-floor-beside);
   box-sizing: border-box;
-  padding: $pr-spacing-2xs $pr-spacing-sm;
-  border: 1px solid var(--pr-rim);
-  border-radius: $pr-action-radius;
-  min-block-size: $pr-action-min-target;
-  color: inherit;
-}
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  padding: calc(var(--pr-floor-nest) - 1px); /* prismata-allow-literal: the rim */
+  border-radius: calc(#{$pr-action-min-target} / 2 + var(--pr-floor-nest));
 
-.stepper[data-shape='pill'] .text { font-size: inherit; }
+  .step { flex: 0 1 auto; }
 
-/* The pill's marker is a glyph, not a disc: it wears no Resin. */
-.stepper[data-shape='pill'] .marker {
-  inline-size: auto;
-  block-size: auto;
-}
+  .control {
+    gap: var(--pr-floor-gap);
+    box-sizing: border-box;
+    min-block-size: $pr-action-min-target;
+    padding-inline: var(--pr-floor-text-edge);
+    border: 0;
+    border-radius: calc(#{$pr-action-min-target} / 2);
+  }
+  .control:has(> .marker) { padding-inline-start: var(--pr-floor-edge); }
 
-/* "Connectors are hairlines", against the marker shape's 2px track. */
-.stepper[data-shape='pill'] .step:not(:last-child)::after {
-  background: var(--pr-edge);
+  .marker { font-weight: inherit; }
+  .marker svg { inline-size: auto; block-size: auto; }
+  .label { font-weight: 700; }
+  .step[data-state='upcoming'] .label { color: var(--pr-text); }
+  .step[data-state='complete'] .control { color: var(--pr-primary); }
+
+  .step[data-state='current'] .control { color: var(--pr-on-primary-soft); }
+  .step[data-state='current'] .label { font-weight: 800; }
+  .step[data-state='current'] .control::before { box-shadow: inset 0 0 0 99px var(--pr-selected-tint), var(--pr-shadow-dipped); } /* prismata-allow-literal: core's selected tint over the dip */
+
+  .step[data-state='error'] .control { color: var(--pr-danger-ink); }
+  .step[data-state='error'] .control::before { border: 1.5px solid var(--pr-danger-ink); } /* prismata-allow-literal: the board's edge for a signal */
+
+  .step[data-disabled][data-state='upcoming'] .control { opacity: $pr-action-disabled-opacity; }
+  button.control[data-hovered]::before { box-shadow: var(--pr-shadow-raised); }
+  button.control[data-focus-visible] { border-radius: calc(#{$pr-action-min-target} / 2); }
+
+  /* The line into a step takes the primary once the flow has got that far. */
+  .step:not(:last-child)::after { background: var(--pr-edge); }
+  .step:not(:last-child):has(+ :is([data-state='current'], [data-state='complete'], [data-state='error']))::after { background: var(--pr-primary); }
 }
 
 .stepper[data-shape='pill'][data-orientation='horizontal'] .step:not(:last-child)::after {
-  inset-inline-start: 100%;
-  inset-inline-end: calc(#{$pr-spacing-md} * -1);
-  inset-block-start: 50%;
-  block-size: 1px;
+  inset-inline-start: calc(100% + #{$clear});
+  inline-size: calc(var(--pr-floor-beside) - 2 * #{$clear});
+  inset-block-start: calc(50% - #{$line} / 2);
+  block-size: $line;
 }
 
-.stepper[data-shape='pill'][data-orientation='vertical'] .step:not(:last-child)::after {
-  inset-block-start: 100%;
-  inset-block-end: calc(#{$pr-spacing-md} * -1);
-  inset-inline-start: calc(#{$pr-action-min-target} / 2);
-  inline-size: 1px;
-}
-
-/* The current step carries the weight, which is the rule everywhere else in
-   Prismata and is already what the marker shape does. The rim thickens with it so
-   the position is legible to somebody who cannot resolve a weight difference. */
-.stepper[data-shape='pill'] .step[data-state='current'] .control {
-  border-width: 2px;
-  border-color: var(--pr-primary);
-  padding: calc(#{$pr-spacing-2xs} - 1px) calc(#{$pr-spacing-sm} - 1px);
+.stepper[data-shape='pill'][data-orientation='vertical'] {
+  .step { justify-content: flex-start; }
+  .step:not(:last-child)::after {
+    inset-block-start: calc(100% + #{$clear});
+    block-size: calc(var(--pr-floor-beside) - 2 * #{$clear});
+    inset-inline-start: calc(#{$pr-action-min-target} / 2);
+    inline-size: $line;
+  }
 }
 
 @media (forced-colors: active) {
   .stepper[data-shape='pill'] .control { border: 1px solid CanvasText; }
   .stepper[data-shape='pill'] .step[data-state='current'] .control { border: 2px solid Highlight; }
 }
-

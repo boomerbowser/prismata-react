@@ -12,7 +12,7 @@ describe('PriceRange', () => {
   it('reads as a sentence, not two numbers with a dash', () => {
     renderWithPrismata(<PriceRange from={forty} to={sixty} data-testid="r" />);
     const range = screen.getByTestId('r');
-    expect(range).toHaveTextContent('From £40.00 to £60.00');
+    expect(range).toHaveTextContent('£40.00 – to £60.00');
     expect(range.textContent).not.toMatch(/[–—-]/);
   });
 

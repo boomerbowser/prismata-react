@@ -19,6 +19,7 @@
  * interval, so the component renders the `from` end alone instead of a
  * sentence that reads as a range.
  */
+import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import { Text, type TextProps } from '../Text/Text.js';
 import { Price } from '../Price/Price.js';
 import { sameCurrency, type CurrencyDisplay, type Money } from '../../commerce/money.js';
@@ -53,7 +54,7 @@ export function PriceRange({
     <Text {...props}>
       {spread === null
         ? (fromSentence ?? ((one) => <>From {one}</>))(low)
-        : (sentence ?? ((one, other) => <>From {one} to {other}</>))(low, spread)}
+        : (sentence ?? ((one, other) => <>{one}<span aria-hidden="true"> – </span><VisuallyHidden> to </VisuallyHidden>{other}</>))(low, spread)}
     </Text>
   );
 }

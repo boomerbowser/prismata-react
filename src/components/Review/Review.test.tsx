@@ -38,7 +38,7 @@ describe('Review', () => {
       </Review>,
     );
     expect(screen.getByText(/the light on the water/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Read the whole review' }));
+    await user.click(screen.getByRole('button', { name: 'Read more' }));
     expect(screen.getByRole('button', { name: 'Show less' })).toBeInTheDocument();
   });
 

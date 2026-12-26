@@ -1,33 +1,20 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/commerce' as commerce;
 
-/* "Frost panel with Haze groups." The panel is Frost because it is a reading
-   surface that holds controls. It is not itself a control plane. */
-.panel {
-  /* The element wears Prismata's `.pr-frost.pane.flat` (2.7.0): the Frost panel at the content radius, without grain, with Prismata's fallbacks. */
-  display: grid;
-  gap: var(--pr-block-gap, $pr-spacing-md);
-  padding: var(--pr-block-padding, $pr-spacing-md);
-  color: var(--pr-text);
-}
+/* FilterPanel: a Frost frame with each facet on a raised Haze fill of its own, 16 apart
+ * (build.js filterCell). What is applied comes first, with a way to clear it. */
 
-.applied { display: grid; gap: $pr-spacing-xs; justify-items: start; }
+.panel { @include commerce.frame; display: grid; gap: var(--pr-floor-beside); }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $pr-spacing-2xs;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+.applied { display: grid; gap: var(--pr-floor-corner); justify-items: start; padding-inline: calc(var(--pr-floor-text-edge) - var(--pr-floor-nest)); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--pr-floor-corner); margin: 0; padding: 0; list-style: none; }
 
-/* The facet groups. Haze, per the catalogue, separated by space and not by
-   rules between facets. */
-.facets { display: grid; gap: $pr-spacing-md; }
+.facets { display: grid; gap: var(--pr-floor-beside); min-inline-size: 0; }
 
-/* Loading: the facets are held at full strength (R-6) under core's loading ring,
-   and stay where they are, so the reader does not lose their place while the
-   counts are recomputed. */
+.group { @include commerce.fill; display: grid; gap: var(--pr-floor-corner); }
+.groupTitle { display: flex; align-items: center; justify-content: space-between; gap: var(--pr-floor-gap); margin: 0; font-size: var(--pr-text-caption-size); font-weight: 700; }
+.options { display: flex; flex-wrap: wrap; gap: var(--pr-floor-beside); }
+.options > :global(.pr-button) { min-block-size: 44px; } /* prismata-allow-literal: the component model's control.minTarget */
 
 .announcement {
   position: absolute;
@@ -37,4 +24,3 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-

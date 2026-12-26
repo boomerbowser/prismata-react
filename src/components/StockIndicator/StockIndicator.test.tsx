@@ -21,7 +21,9 @@ describe('StockIndicator', () => {
     const { rerender } = renderWithPrismata(<StockIndicator availability="in-stock" data-testid="s" />);
     expect(screen.getByTestId('s')).toHaveAttribute('data-status', 'success');
     rerender(<StockIndicator availability="out-of-stock" data-testid="s" />);
-    expect(screen.getByTestId('s')).toHaveAttribute('data-status', 'danger');
+    /* Nothing to buy is the absence of a signal, said in the quiet ink. */
+    expect(screen.getByTestId('s')).not.toHaveAttribute('data-status');
+    expect(screen.getByTestId('s')).toHaveTextContent('Out of stock');
   });
 
   /* The wording is the product's: "Only 2 left" is a merchandising decision. */

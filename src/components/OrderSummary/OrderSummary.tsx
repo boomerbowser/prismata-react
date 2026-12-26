@@ -28,7 +28,8 @@
  * be a second copy of the total's markup to keep correct.
  */
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
-import { StatusBadge } from '../StatusBadge/StatusBadge.js';
+import { StatusLine } from '../../feedback/StatusLine.js';
+import { CommercePlace } from '../../commerce/place.js';
 import { cx } from '../../styles/cx.js';
 import type { FeedbackStatus } from '../../feedback/status.js';
 import styles from './OrderSummary.module.scss';
@@ -77,21 +78,23 @@ export const OrderSummary = forwardRef<HTMLElement, OrderSummaryProps>(
         ref={ref}
         aria-label={referenceText}
         data-state={state}
-        className={cx('pr-haze inset', styles['order'], className)}
+        className={cx('pr-resin panel', styles['order'], className)}
       >
+        <div className={cx('pr-haze', styles['fill'])}>
         <header className={styles['header']}>
           <div className={styles['who']}>
             <p className={styles['reference']}>{reference}</p>
             {placed ? <p className={styles['placed']}>{placed}</p> : null}
           </div>
-          <StatusBadge status={ORDER_STATUS[state]}>
+          <StatusLine isPending={state === 'pending'} status={state === 'cancelled' ? undefined : ORDER_STATUS[state]}>
             {stateLabel ?? ORDER_LABEL[state]}
-          </StatusBadge>
+          </StatusLine>
         </header>
 
-        {children}
+        {children ? <CommercePlace.Provider value="frame">{children}</CommercePlace.Provider> : null}
 
         {actions ? <div className={styles['actions']}>{actions}</div> : null}
+        </div>
       </article>
     );
   },

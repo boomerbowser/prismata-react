@@ -160,10 +160,13 @@ export function CheckboxGroup({
 }
 
 export type RadioGroupProps =
-  Omit<AriaRadioGroupProps, 'className' | 'style' | 'children'> & GroupExtras;
+  Omit<AriaRadioGroupProps, 'className' | 'style' | 'children'> & GroupExtras & {
+    /** Classes for the element that holds the options, for a set drawn in a frame. */
+    optionsClassName?: string;
+  };
 
 export function RadioGroup({
-  label, description, errorMessage, orientation = 'vertical', className, children, ...props
+  label, description, errorMessage, orientation = 'vertical', className, optionsClassName, children, ...props
 }: RadioGroupProps): React.JSX.Element {
 
   return (
@@ -177,7 +180,7 @@ export function RadioGroup({
       <FieldShell
         isInvalid={isInvalid}
         playsFocus={false}
-        className={cx(styles['options'], orientation === 'horizontal' ? styles['horizontal'] : undefined)}
+        className={cx(styles['options'], orientation === 'horizontal' ? styles['horizontal'] : undefined, optionsClassName)}
       >
         {children}
       </FieldShell>

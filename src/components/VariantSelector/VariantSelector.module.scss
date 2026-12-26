@@ -1,90 +1,67 @@
 @use '../../styles/tokens' as *;
-@use '../../styles/option' as option;
+@use '../../styles/commerce' as commerce;
 
-/* Variants wrap: a size run is eight of them and a colour run can be twenty. */
-.group > * { display: flex; flex-wrap: wrap; gap: $pr-spacing-xs; }
+/* VariantSelector: Haze pills 44 high in a Resin frame, or swatches 44 square, all 16 apart
+ * (build.js variantCell). The chosen pill dips under the selected tint and the chosen
+ * swatch takes a ring. A variant that can't be had is struck through and quiet.
+ */
 
-.variant {
-  @include option.option-states;
+.frame {
+  @include commerce.frame;
+
+  flex-wrap: wrap;
+  gap: var(--pr-floor-beside);
+  inline-size: fit-content;
+  max-inline-size: 100%;
 }
 
-/* The pill. Its label is its name and its weight is its selection. */
 .pill {
-  @include option.option;
-  @include option.option-selected;
+  @include commerce.option;
 
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 52px; /* prismata-allow-literal: the board's smallest option */
+  min-block-size: $pr-action-min-target;
+  padding-inline: var(--pr-floor-text-edge);
   border-radius: $pr-action-radius;
-  inline-size: auto;
-  justify-content: center;
-  gap: $pr-spacing-2xs;
+  font-weight: 600;
 }
+.pill:has(> .name:only-child) { padding-inline: 18px; } /* prismata-allow-literal: the board's S is 52 wide and its XL 60 */
+.pill[data-selected] { font-weight: 800; }
+.pill[data-disabled] .name { text-decoration: line-through; text-decoration-thickness: 1.5px; } /* prismata-allow-literal: the board's strike */
 
-/* Why it cannot be chosen, in the option's own text instead of a tooltip.
-   Lighter than the label, because the label is still what is being read. */
-.why { color: var(--pr-muted); font-size: var(--pr-text-caption-size); font-weight: 500; }
-
-/* The swatch. "Swatch variants are circles."
- *
- * The pad is the selection, because a colour has no weight to take. The colour
- * sits inset inside it, so choosing one shrinks the colour instead of drawing a
- * ring around it. An outline at an offset is how Prismata draws focus, and an
- * option with one keeps looking focused after focus has left. */
 .swatch {
-  /* The element wears Prismata's `.pr-haze.flush` (2.7.0): the Haze fill to its own edge, with Prismata's opaque, reduced-transparency and forced-colours routes. */
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-grid;
   box-sizing: border-box;
   inline-size: $pr-action-min-target;
   block-size: $pr-action-min-target;
-  padding: $pr-spacing-2xs;
-  border: 1px solid var(--pr-rim);
-  border-radius: 50%;
+  border-radius: 14px; /* prismata-allow-literal: the board's swatch (build.js swatchAt) */
   cursor: pointer;
 }
-
 .colour {
-  inline-size: 100%;
-  block-size: 100%;
-  border-radius: 50%;
+  border-radius: inherit;
   background: var(--pr-surface-alt);
-
-  /* Two rings.
-   *
-   * A hairline inside the colour handles a swatch that matches the page, such
-   * as white on white. It does not handle a swatch that matches the pad. The
-   * selected pad is `--pr-primary`, so a product whose brand colour is a variant
-   * colour gets a swatch that vanishes into its own selected state. With a
-   * swatch set to `var(--pr-primary)`, pad and colour are both
-   * `rgb(115, 56, 239)`, and a 0.18 alpha hairline between them separates
-   * nothing.
-   *
-   * The outer ring is the surface's own colour, sitting in the pad's padding as
-   * a gap. It does not have to contrast with either neighbour: the colour is
-   * drawn against it on the inside and the pad on the outside. Where the gap and
-   * the colour match (white again), the inner hairline separates them. Each ring
-   * covers the case the other cannot. */
-  box-shadow:
-    inset 0 0 0 1px var(--pr-control-edge),
-    0 0 0 2px var(--pr-surface);
-  transition: scale calc(var(--pr-motion-enabled) * #{$pr-motion-duration-state} / var(--pr-motion-speed))
-    #{$pr-motion-easing-settle};
+  /* A swatch the colour of what it lies on still has an edge. */
+  box-shadow: inset 0 0 0 1px var(--pr-control-edge);
 }
-
-/* Chosen: the pad tints and the colour draws back into it. Both, because the
-   pad alone can be lost against a swatch of a similar colour. */
-.swatch[data-selected]::before { background: var(--pr-primary); filter: none; }
-.swatch[data-selected] .colour { scale: 0.78; }
-
-.swatch[data-disabled] { cursor: not-allowed; }
-.swatch[data-disabled] .colour { opacity: $pr-action-disabled-opacity; }
-
-@media (prefers-reduced-motion: reduce) { .colour { transition: none; } }
+.swatch[data-selected] .colour { box-shadow: inset 0 0 0 1px var(--pr-control-edge), var(--pr-shadow-dipped); }
+.swatch[data-selected]::after {
+  content: '';
+  position: absolute;
+  inset: -4px; /* prismata-allow-literal: the board's selection ring */
+  border: 2px solid var(--pr-primary);
+  border-radius: 18px; /* prismata-allow-literal: as above */
+  pointer-events: none;
+}
+.swatch[data-focus-visible] {
+  outline: $pr-focus-core-width solid var(--pr-focus-core);
+  outline-offset: 6px; /* prismata-allow-literal: clear of the selection ring */
+  box-shadow: var(--pr-focus-ring);
+}
+.swatch[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
 
 @media (forced-colors: active) {
-  .why { color: CanvasText; }
-  .swatch { border: 1px solid CanvasText; }
-  .swatch[data-selected] { border: 2px solid Highlight; }
-  .colour { box-shadow: inset 0 0 0 1px CanvasText; }
+  .colour { forced-color-adjust: none; box-shadow: inset 0 0 0 1px CanvasText; }
+  .swatch[data-selected]::after { border-color: Highlight; }
 }

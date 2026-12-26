@@ -1,7 +1,7 @@
 /* StockIndicator. Availability, in words.
  *
  * "Words carry the state; status colour reinforces it." That is
- * `StatusBadge`'s contract, so this is a `StatusBadge` with the availability
+ * a status's contract, so this is a `StatusLine` with the availability
  * vocabulary in front of it rather than a second badge that draws the same well
  * slightly differently.
  *
@@ -17,10 +17,10 @@
  * what a reader is told, rather than a colour they have to interpret.
  */
 import { forwardRef, type ReactNode } from 'react';
-import { StatusBadge, type StatusBadgeProps } from '../StatusBadge/StatusBadge.js';
+import { StatusLine, type StatusLineProps } from '../../feedback/StatusLine.js';
 import { AVAILABILITY_LABEL, AVAILABILITY_STATUS, type Availability } from '../../commerce/availability.js';
 
-export interface StockIndicatorProps extends Omit<StatusBadgeProps, 'status' | 'children'> {
+export interface StockIndicatorProps extends Omit<StatusLineProps, 'status' | 'isPending' | 'children'> {
   availability: Availability;
   /** The words. Defaults to Prismata React's fallback wording for the state. */
   children?: ReactNode;
@@ -29,9 +29,10 @@ export interface StockIndicatorProps extends Omit<StatusBadgeProps, 'status' | '
 export const StockIndicator = forwardRef<HTMLSpanElement, StockIndicatorProps>(
   function StockIndicator({ availability, children, ...props }, ref) {
     return (
-      <StatusBadge {...props} ref={ref} status={AVAILABILITY_STATUS[availability]}>
+      /* Out of stock is no signal: it is the absence of one, in the quiet ink. */
+      <StatusLine {...props} ref={ref} status={availability === 'out-of-stock' ? undefined : AVAILABILITY_STATUS[availability]}>
         {children ?? AVAILABILITY_LABEL[availability]}
-      </StatusBadge>
+      </StatusLine>
     );
   },
 );

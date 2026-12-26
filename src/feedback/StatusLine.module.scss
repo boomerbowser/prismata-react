@@ -1,0 +1,29 @@
+@use '../styles/tokens' as *;
+
+.line {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pr-floor-corner);
+  color: var(--pr-muted);
+  font-size: var(--pr-text-caption-size);
+  font-weight: 700;
+}
+.line[aria-busy] { gap: var(--pr-floor-gap); }
+
+.well {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 32px; /* prismata-allow-literal: the board's well, 28 grown to hold its glyph (R-67) */
+  block-size: 32px; /* prismata-allow-literal: as above */
+  border-radius: 50%;
+}
+
+.line[data-status='success'] { color: var(--pr-success-ink); .well { background: var(--pr-success-surface); } }
+.line[data-status='attention'] { color: var(--pr-attention-ink); .well { background: var(--pr-attention-surface); } }
+.line[data-status='danger'] { color: var(--pr-danger-ink); .well { background: var(--pr-danger-surface); } }
+.line[data-status='info'] { color: var(--pr-info-ink); .well { background: var(--pr-info-surface); } }
+
+@media (forced-colors: active) {
+  .line[data-status] { color: CanvasText; .well { background: Canvas; } }
+}

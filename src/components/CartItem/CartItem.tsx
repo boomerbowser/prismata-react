@@ -35,13 +35,15 @@
  * document body and a keyboard reader starts again from the top of the page.
  * `Banner` takes `returnFocusTo` for the same reason.
  */
-import {
+import { useContext,
   forwardRef, useMemo, useEffect, useRef, useState, type HTMLAttributes, type ReactNode, type RefObject,
 } from 'react';
 import { useNumberFormatter } from 'react-aria';
 import { Button } from '../Button/Button.js';
 import { QuantityStepper } from '../QuantityStepper/QuantityStepper.js';
 import { Price } from '../Price/Price.js';
+import { CommercePlace } from '../../commerce/place.js';
+import { Link } from 'react-aria-components';
 import { cx } from '../../styles/cx.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { useListItemMotion } from '../../motion/ListPresence.js';
@@ -73,6 +75,11 @@ export interface CartItemProps extends Omit<HTMLAttributes<HTMLElement>, 'childr
   returnFocusTo?: RefObject<HTMLElement | null>;
   /** The line is being recalculated. */
   isUpdating?: boolean;
+  /** Taken out, and still here to be put back: the line quiets and offers `onUndo`. */
+  isRemoved?: boolean;
+  onUndo?: () => void;
+  removedLabel?: string;
+  undoLabel?: string;
   /** What a quantity change says. Given the new count and the new subtotal. */
   announceQuantity?: (quantity: number, subtotal: string, name: string) => string;
 }
@@ -80,7 +87,8 @@ export interface CartItemProps extends Omit<HTMLAttributes<HTMLElement>, 'childr
 export const CartItem = forwardRef<HTMLElement, CartItemProps>(function CartItem({
   name, nameText, media, detail, quantity, onQuantityChange,
   minQuantity = 1, maxQuantity, unitPrice, subtotal, onRemove,
-  removeLabel = (one) => `Remove ${one}`, returnFocusTo, isUpdating = false,
+  removeLabel = (one) => `Remove ${one}`, returnFocusTo, isUpdating = false, isRemoved = false,
+  onUndo, removedLabel = 'Removed', undoLabel = 'Undo',
   announceQuantity, className, ...props
 }, ref): ReactNode {
   const money = useNumberFormatter(moneyFormat(subtotal));
@@ -104,6 +112,7 @@ export const CartItem = forwardRef<HTMLElement, CartItemProps>(function CartItem
   /* In a product's `ListPresence`, this arrives with `list-in` when it is
      added and leaves with `list-out` when it is removed. Anywhere else it
      does not move. */
+  const framed = useContext(CommercePlace) === 'page';
   const scope = useListItemMotion();
   const merged = useMemo(() => mergeRefs(ref, scope as never), [ref, scope]);
   return (
@@ -112,18 +121,35 @@ export const CartItem = forwardRef<HTMLElement, CartItemProps>(function CartItem
       ref={merged as never}
       aria-label={nameText}
       {...(isUpdating ? { 'data-updating': '', 'aria-busy': true } : {})}
-      className={cx('pr-haze inset', styles['item'], className)}
+      {...(isRemoved ? { 'data-removed': '' } : {})}
+      className={cx(framed ? cx('pr-resin panel', styles['frame']) : undefined, styles['item'], className)}
     >
+      <div className={cx('pr-haze', styles['fill'])}>
       {media ? <div aria-hidden="true" className={styles['media']}>{media}</div> : null}
 
       <div className={styles['text']}>
         <p className={styles['name']}>{name}</p>
-        {detail ? <p className={styles['detail']}>{detail}</p> : null}
-        <p className={styles['unit']}>
-          <Price value={unitPrice} as="span" tabular={false} /> each
-        </p>
+        {isRemoved ? (
+          <p className={styles['detail']}>
+            {removedLabel}
+            {onUndo ? <>{' · '}<Link onPress={onUndo} aria-label={`${undoLabel}: ${nameText}`}>{undoLabel}</Link></> : null}
+          </p>
+        ) : (
+          <>
+            {detail ? <p className={styles['detail']}>{detail}</p> : null}
+            <p className={styles['unit']}>
+              <Price value={unitPrice} as="span" tabular={false} /> each
+            </p>
+          </>
+        )}
       </div>
 
+      {/* The ring stands in the total's place while it is worked out. */}
+      <div className={styles['total']}>
+        {isUpdating ? <span className="pr-loading-ring" aria-hidden="true" /> : <Price value={subtotal} as="p" className={cx(styles['subtotal'])} />}
+      </div>
+      {isRemoved ? null : (
+      <div className={styles['controls']}>
       <QuantityStepper
         label={`Quantity of ${nameText}`}
         showLabel={false}
@@ -134,8 +160,6 @@ export const CartItem = forwardRef<HTMLElement, CartItemProps>(function CartItem
         className={cx(styles['quantity'])}
       />
 
-      {isUpdating ? <span className={cx('pr-loading-ring', styles['ring'])} aria-hidden="true" /> : null}
-      <Price value={subtotal} as="p" className={cx(styles['subtotal'])} />
 
       {onRemove ? (
         <Button
@@ -154,6 +178,9 @@ export const CartItem = forwardRef<HTMLElement, CartItemProps>(function CartItem
           Remove
         </Button>
       ) : null}
+      </div>
+      )}
+      </div>
 
       {/* The subtotal, announced. The stepper already says the quantity, as
           the value of the control being operated, and what the reader does

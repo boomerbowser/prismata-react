@@ -24,6 +24,7 @@
  */
 import { Children, forwardRef, isValidElement, type HTMLAttributes, type ReactNode } from 'react';
 import { ScrollArea } from '../ScrollArea/ScrollArea.js';
+import { CommercePlace } from '../../commerce/place.js';
 import { cx } from '../../styles/cx.js';
 import { ListPresence, PresenceItem } from '../../motion/ListPresence.js';
 import styles from './RecentlyViewed.module.scss';
@@ -50,7 +51,7 @@ export const RecentlyViewed = forwardRef<HTMLElement, RecentlyViewedProps>(
       return empty === undefined ? <></> : (
         <section {...props} ref={ref} aria-label={label} className={cx(styles['strip'], className)}>
           {heading ? <h2 className={styles['heading']}>{heading}</h2> : null}
-          <p className={styles['empty']}>{empty}</p>
+          <div className={cx('pr-resin panel', styles['frame'], styles['empty'])}>{empty}</div>
         </section>
       );
     }
@@ -60,6 +61,8 @@ export const RecentlyViewed = forwardRef<HTMLElement, RecentlyViewedProps>(
         {heading ? <h2 className={styles['heading']}>{heading}</h2> : null}
         {/* Resin, because Prismata's scroll contract gives Resin to compact and
             horizontal scrollers and Frost to panels and reading surfaces. */}
+        <CommercePlace.Provider value="frame">
+        <div className={cx('pr-resin panel', styles['frame'])}>
         <ScrollArea axis="x" variant="resin" className={cx(styles['scroller'])}>
           <ul className={styles['row']}>
             {/* Keyed by the caller's own keys, so an item viewed just now arrives
@@ -74,6 +77,8 @@ export const RecentlyViewed = forwardRef<HTMLElement, RecentlyViewedProps>(
             </ListPresence>
           </ul>
         </ScrollArea>
+        </div>
+        </CommercePlace.Provider>
       </section>
     );
   },

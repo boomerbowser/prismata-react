@@ -23,6 +23,7 @@ import { useContext, type ReactNode } from 'react';
 import { RadioGroupStateContext } from 'react-aria-components';
 import { RadioGroup, type RadioGroupProps } from '../Checkbox/Checkbox.js';
 import { SelectedRadio } from '../Checkbox/SelectedRadio.js';
+import { ChoiceBox } from '../Checkbox/ChoiceBox.js';
 import { cx } from '../../styles/cx.js';
 import styles from './PaymentMethod.module.scss';
 
@@ -81,14 +82,17 @@ export function PaymentMethod({
       {...props}
       label={label}
       className={cx(styles['group'], className)}
+      optionsClassName={cx('pr-resin panel', styles['frame'])}
     >
       {methods.map((method) => (
         <SelectedRadio
           key={method.value}
           value={method.value}
           isDisabled={method.unavailable !== undefined}
-          className={cx('pr-haze flush', styles['option'])}
+          className={cx('pr-haze', styles['option'])}
         >
+          {({ isSelected, isInvalid }) => (<>
+          <ChoiceBox kind="radio" isSelected={isSelected} isInvalid={isInvalid} className={styles['box']} />
           {method.mark ? (
             <span aria-hidden="true" className={styles['mark']}>{method.mark}</span>
           ) : null}
@@ -96,13 +100,17 @@ export function PaymentMethod({
           {method.unavailable ?? method.detail ? (
             <span className={styles['detail']}>{method.unavailable ?? method.detail}</span>
           ) : null}
+          </>)}
         </SelectedRadio>
       ))}
 
       {provider ? (
         <div className={styles['new']}>
-          <SelectedRadio value={newMethodValue} className={cx('pr-haze flush', styles['option'])}>
+          <SelectedRadio value={newMethodValue} className={cx('pr-haze', styles['option'])}>
+            {({ isSelected, isInvalid }) => (<>
+            <ChoiceBox kind="radio" isSelected={isSelected} isInvalid={isInvalid} className={styles['box']} />
             <span className={styles['name']}>{newMethodLabel}</span>
+            </>)}
           </SelectedRadio>
           {/* Mounted only while it is chosen. A provider's element is an iframe
               that talks to a payment processor. Four of them behind unchosen
