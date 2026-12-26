@@ -25,10 +25,12 @@
   border-radius: $pr-overlay-tooltip-radius;
 
   .content { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pr-floor-corner) var(--pr-floor-gap); }
-  .title { flex: 1 1 60%; padding-inline-start: 0; }
+  .title { flex: 1 1 14ch; }
+  &[data-unread] .title { padding-inline-start: 0; }
   .body { flex: 1 0 100%; margin: 0; }
-  .time { margin: 0; margin-inline-end: auto; }
+  .time { margin: 0; }
   .actions { gap: var(--pr-floor-beside); margin: 0; }
+  .actions:empty { display: none; }
   .mark { inset-inline: auto var(--pr-floor-corner); inset-block-start: calc(50% - 4px); inline-size: 8px; block-size: 8px; } /* prismata-allow-literal: the board's mark in a row */
   .dismiss { position: static; flex: none; translate: none; }
 }
