@@ -10,6 +10,7 @@ import './site.css';
 import './frame.css';
 import './page.css';
 import './home.css';
+import './sections.css';
 import { SiteFrame } from './_site/SiteFrame';
 import reactPackage from '@prismata/react/package.json';
 

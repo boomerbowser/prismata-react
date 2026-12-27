@@ -46,7 +46,8 @@ export const usePath = () => {
 };
 
 /* Pages laid out without side columns, centred. */
-const WIDE = (path: string) => path === '/' || path === '/components' || path === '/platforms' || path === '/libraries';
+const WIDE_PAGES = new Set(['/', '/components', '/blocks', '/surfaces', '/platforms', '/libraries']);
+const WIDE = (path: string) => WIDE_PAGES.has(path);
 
 export function Logo() {
   return (
@@ -66,7 +67,7 @@ function useToc(path: string, main: RefObject<HTMLElement | null>) {
     const scan = () => {
       clearTimeout(t);
       t = window.setTimeout(() => {
-        const hs = [...el.querySelectorAll<HTMLElement>('h2[id], h3[id]')].filter((h) => !h.closest('[data-toc-skip], .example-ground, .demo-stage, [hidden], [inert]'));
+        const hs = [...el.querySelectorAll<HTMLElement>('h2[id], h3[id]')].filter((h) => !h.closest('[data-toc-skip], .example-ground, [hidden], [inert]'));
         setEntries(hs.map((h) => ({ id: h.id, label: h.dataset['tocLabel'] ?? h.textContent ?? '', level: h.tagName === 'H2' ? 1 : 2 })));
       }, 60);
     };

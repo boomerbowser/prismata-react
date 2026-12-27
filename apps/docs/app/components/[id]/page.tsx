@@ -26,7 +26,7 @@ import { Command } from '../../_site/Command';
 import { CategoryPage } from '../../_docs/CategoryPage';
 import { TablePanel } from '../../_site/TablePanel';
 import { Icon } from '../../_site/Icon';
-import { Breadcrumb, PropsTable, SurfaceChips } from '../../../lib/page-parts';
+import { Breadcrumb, Pager, PropsTable, SurfaceChips } from '../../../lib/page-parts';
 
 const PLAYS = plays as unknown as Record<string, Play>;
 
@@ -159,9 +159,6 @@ export default async function ComponentPage({ params }: { params: Promise<{ id: 
   const importLine = names.length ? `import { ${names.join(', ')} } from '@prismata/react';` : null;
   const propsEntries = (Array.isArray(doc?.props) ? doc.props : [doc?.props ?? names[0] ?? '']).flatMap((k) => propsFor(k));
   const file = propsEntries.find((e) => e.file)?.file;
-  const index = componentPages.findIndex((p) => p.id === page.id);
-  const prev = componentPages[index - 1];
-  const next = componentPages[index + 1];
   const related: Page[] = doc
     ? doc.related.map((id) => pageById.get(id)).filter((p): p is Page => !!p)
     : componentPages.filter((p) => p.category === page.category && p.id !== page.id).slice(0, 4);
@@ -215,10 +212,7 @@ export default async function ComponentPage({ params }: { params: Promise<{ id: 
           {related.map((p) => <li key={p.id}><NextLink href={`/${p.section}/${p.id}`} className="pr-nav-item">{p.name}</NextLink></li>)}
         </ul>
       </section>
-      <nav className="pager" aria-label="Previous and next component">
-        {prev ? <NextLink href={`/components/${prev.id}`} className="pr-button quiet" rel="prev"><span className="pr-button-face"><span className="visually-hidden">Previous: </span><Icon name="chevron-right" size={16} className="pager-back" /> {prev.name}</span></NextLink> : <span />}
-        {next ? <NextLink href={`/components/${next.id}`} className="pr-button quiet" rel="next"><span className="pr-button-face"><span className="visually-hidden">Next: </span>{next.name} <Icon name="chevron-right" size={16} className="pager-on" /></span></NextLink> : null}
-      </nav>
+      <Pager pages={componentPages} id={page.id} what="component" />
     </article>
   );
 }

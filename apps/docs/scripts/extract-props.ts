@@ -94,7 +94,7 @@ function parseMembers(body: string): Member[] {
       if ('{(<['.includes(c)) depth++;
       else if ('})>]'.includes(c) && !(c === '>' && rest[j - 1] === '=')) depth--;
       else if (c === ';' && depth === 0) break;
-      else if (c === '\n' && depth === 0 && !/[|&]\s*$/.test(rest.slice(m[0].length, j)) && !/^\s*[|&]/.test(rest.slice(j + 1))) break;
+      else if (c === '\n' && depth === 0 && !/(?:[|&]|\*\/)\s*$/.test(rest.slice(m[0].length, j)) && !/^\s*(?:\/\*\*(?:(?!\*\/)[\s\S])*\*\/\s*)?[|&]/.test(rest.slice(j + 1))) break;
     }
     const type = rest.slice(m[0].length, j).replace(/\s+/g, ' ').trim();
     const defaultMatch = doc.match(/[Dd]efaults? (?:to )?`([^`]+)`/);
