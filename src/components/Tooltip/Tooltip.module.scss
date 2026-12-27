@@ -17,7 +17,7 @@
   /* The catalogue's tooltip radius, `component.overlay.tooltipRadius`, published
      from Prismata 2.3.0. The other overlays share the content radius instead. */
   border-radius: $pr-overlay-tooltip-radius;
-  max-inline-size: $pr-overlay-tooltip-max-width;
+  max-inline-size: min(#{overlay.window-room()}, #{$pr-overlay-tooltip-max-width});
   /* 36 high with its caption 9 from the top, 16 from the sides (build.js
      tooltipCell): the small text-edge floor. */
   padding: 9px var(--pr-floor-small-text-edge); /* prismata-allow-literal: build.js tooltipCell */

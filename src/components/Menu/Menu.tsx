@@ -33,6 +33,7 @@ import { useMotion } from '../../motion/useMotion.js';
 import { Arrival } from '../../motion/Arrival.js';
 import { Departure } from '../../motion/Departure.js';
 import { Follow } from '../../overlays/Follow.js';
+import { useWindowFloor } from '../../overlays/useWindowFloor.js';
 import { SurfaceProvider, useOverlayMaterial, overlayMaterialProps, overlayMaterialClass } from '../../overlays/surface.js';
 import styles from './Menu.module.scss';
 
@@ -67,10 +68,12 @@ export function Menu<T extends object>({
      but holds an exiting overlay for its running animations, and `Departure`
      starts the recipe where React Aria will find it. */
   const [scope, play] = useMotion();
+  const room = useWindowFloor();
 
   return (
     <Popover
       {...(triggerRef ? { triggerRef } : {})}
+      containerPadding={room}
       {...(placement ? { placement } : {})}
       {...(offset === undefined ? {} : { offset })}
       ref={scope as never}

@@ -23,9 +23,10 @@
 import { Extension, type Editor, type Range } from '@tiptap/core';
 import { PluginKey } from '@tiptap/pm/state';
 import { Suggestion } from '@tiptap/suggestion';
-import { useEffect, useId, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { BLOCK_TYPES, FORMAT_ICONS, LISTS, type FormatId } from '../components/RichTextSurface/formats.js';
 import { cx } from '../styles/cx.js';
+import { useWindowFloor } from '../overlays/useWindowFloor.js';
 import styles from './RichTextEditor.module.scss';
 
 export interface SlashCommand {
@@ -200,6 +201,9 @@ export function slashCommandsExtension(store: SlashStore, commands: () => readon
   });
 }
 
+/* Between the text's line and the menu. */
+const GAP = 6; // prismata-allow-literal: a text gap, not a surface's floor
+
 /** The menu, rendered under the "/" while it is open. */
 export function SlashMenu({ store, editor }: { store: SlashStore; editor: Editor }): ReactNode {
   const state = useSyncExternalStore(store.subscribe, store.get, store.get);
@@ -228,12 +232,36 @@ export function SlashMenu({ store, editor }: { store: SlashStore; editor: Editor
     option?.scrollIntoView?.({ block: 'nearest' });
   });
 
+  /* Under the "/", and above it where there is less room below; never nearer the window's
+     edge than its floor (S-14). Measured before it is painted, so it doesn't move. */
+  const menu = useRef<HTMLDivElement>(null);
+  const floor = useWindowFloor();
+  const { open, rect, items } = state;
+  useLayoutEffect(() => {
+    const node = menu.current;
+    if (!open || !rect || !node) return undefined;
+    const place = (): void => {
+      const { clientWidth, clientHeight } = document.documentElement;
+      const below = clientHeight - rect.bottom - GAP - floor;
+      const above = rect.top - GAP - floor;
+      node.style.removeProperty('max-block-size');
+      const up = node.offsetHeight > below && above > below;
+      node.style.maxBlockSize = `${Math.max(0, Math.min(node.offsetHeight, up ? above : below))}px`;
+      node.style.top = `${up ? rect.top - GAP - node.offsetHeight : rect.bottom + GAP}px`;
+      const start = getComputedStyle(node).direction === 'rtl' ? rect.right - node.offsetWidth : rect.left;
+      node.style.left = `${Math.max(floor, Math.min(start, clientWidth - floor - node.offsetWidth))}px`;
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => { window.removeEventListener('resize', place); };
+  }, [open, rect, items, floor]);
+
   if (!state.open || !state.rect) return null;
 
   return (
     <div
+      ref={menu}
       className={cx('pr-frost', styles['slash'])}
-      style={{ insetBlockStart: `${state.rect.bottom + 6}px`, insetInlineStart: `${state.rect.left}px` }}
     >
       {state.items.length === 0 ? (
         <p className={styles['slashEmpty']}>No matching blocks</p>

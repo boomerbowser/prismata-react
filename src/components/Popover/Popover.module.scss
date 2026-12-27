@@ -9,7 +9,7 @@
 .popover {
   @include overlay.surface;
   --pr-frost-reading-inset: var(--pr-floor-nest);
-  max-inline-size: min(92vw, #{$pr-overlay-max-width});
+  max-inline-size: min(#{overlay.window-room()}, #{$pr-overlay-max-width});
 }
 
 .body {

@@ -201,7 +201,7 @@ export function DatePicker({
       </FieldGroupShell>
       {description ? <Text slot="description" className={cx(styles['description'])}>{description}</Text> : null}
       <ErrorMessage>{errorMessage}</ErrorMessage>
-      <ArrivingPopover recipe="menu-in" exit="menu-out" className={cx(styles['popover'], 'pr-frost')}>
+      <ArrivingPopover recipe="menu-in" exit="menu-out" className={cx(styles['popover'], 'pr-frost', 'pr-scroll-frost')}>
         <Dialog>
           <Calendar className={cx('pr-resin', styles['band'])} {...(isDateUnavailable ? { isDateUnavailable } : {})}>
             <CalendarBody />
@@ -257,7 +257,7 @@ export function DateRangePicker({
       </FieldGroupShell>
       {description ? <Text slot="description" className={cx(styles['description'])}>{description}</Text> : null}
       <ErrorMessage>{errorMessage}</ErrorMessage>
-      <ArrivingPopover recipe="menu-in" exit="menu-out" className={cx(styles['popover'], 'pr-frost')}>
+      <ArrivingPopover recipe="menu-in" exit="menu-out" className={cx(styles['popover'], 'pr-frost', 'pr-scroll-frost')}>
         <Dialog>
           <RangeCalendar className={cx('pr-resin', styles['band'])} {...(isDateUnavailable ? { isDateUnavailable } : {})}>
             <CalendarBody />

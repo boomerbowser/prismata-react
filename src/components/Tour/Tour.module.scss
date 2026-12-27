@@ -46,14 +46,14 @@
   inset-block-start: 50%;
   inset-inline-start: 50%;
   translate: -50% -50%;
-  inline-size: min(92vw, 40ch, calc(100% - 2 * var(--pr-floor-nest)));
+  inline-size: min(40ch, calc(100% - 2 * var(--pr-floor-window)));
   padding: $pr-spacing-md;
   color: var(--pr-text);
 }
 
 /* Under its target when there is little room beside it. */
 .panel[data-anchored='below'] {
-  inset-block-start: calc(var(--panel-top) + #{$pr-spacing-sm});
+  inset-block-start: var(--panel-top);
   inset-inline-start: var(--panel-left);
   translate: none;
 }

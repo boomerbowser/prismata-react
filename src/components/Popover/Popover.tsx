@@ -24,6 +24,7 @@ import { useMotion } from '../../motion/useMotion.js';
 import { Arrival } from '../../motion/Arrival.js';
 import { Departure } from '../../motion/Departure.js';
 import { Follow } from '../../overlays/Follow.js';
+import { useWindowFloor } from '../../overlays/useWindowFloor.js';
 import { SurfaceProvider, useOverlayMaterial, overlayMaterialProps, overlayMaterialClass } from '../../overlays/surface.js';
 import { OverlayArrow } from '../OverlayArrow/OverlayArrow.js';
 import styles from './Popover.module.scss';
@@ -46,15 +47,16 @@ export interface PopoverProps extends Omit<AriaPopoverProps, 'className' | 'chil
 }
 
 export function Popover({
-  label, hasArrow = true, reading = true, padded = true, children, className, ...props
+  label, hasArrow = true, reading = true, padded = true, children, className, containerPadding, ...props
 }: PopoverProps): React.JSX.Element {
   const material = useOverlayMaterial();
   /* `popover-in` on the mount that is the opening; `popover-out` as it closes,
      held on screen by React Aria until it has played (see `Departure`). */
   const [scope, play] = useMotion();
+  const room = useWindowFloor(containerPadding);
 
   return (
-    <AriaPopover {...props} ref={scope as never} className={cx(styles['popover'], overlayMaterialClass(material), material === 'frost' && reading && 'reading', className)} {...overlayMaterialProps(material)}>
+    <AriaPopover {...props} containerPadding={room} ref={scope as never} className={cx(styles['popover'], overlayMaterialClass(material), material === 'frost' && reading && 'reading', className)} {...overlayMaterialProps(material)}>
       {({ isExiting }) => (
         <>
           <Arrival play={play} recipe="popover-in" />

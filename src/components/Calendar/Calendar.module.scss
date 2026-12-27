@@ -23,7 +23,7 @@
   padding-inline: var(--pr-floor-corner);
 }
 
-.heading { font-weight: 650; font-size: var(--pr-text-caption-size); }
+.heading { white-space: nowrap; font-weight: 650; font-size: var(--pr-text-caption-size); }
 
 .navButton {
 
@@ -48,9 +48,16 @@
   box-shadow: var(--pr-focus-ring);
 }
 
-/* Cells are Haze circles 40 across (build.js cellsCell), 8 apart so seven of
-   them fit a phone; the board draws four, 16 apart. */
-.grid { border-collapse: separate; border-spacing: var(--pr-floor-corner); }
+/* Cells are Haze circles 40 across (build.js cellsCell), 8 apart; the board draws four,
+   16 apart. In less room the days shrink inside the edge, down to a seventh of the column
+   (Meridian, 22 December 2026; core's `calendar-day`), so a month fits any phone. */
+.grid {
+  border-collapse: separate;
+  border-spacing: var(--pr-floor-corner);
+  table-layout: fixed;
+  inline-size: calc(7 * 40px + 8 * var(--pr-floor-corner)); /* prismata-allow-literal: seven of the board's day cells */
+  max-inline-size: 100%;
+}
 .grid td { padding: 0; }
 
 .weekday {
@@ -66,8 +73,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  inline-size: 40px; /* prismata-allow-literal: the board's day cell (build.js cellsCell) */
-  block-size: 40px; /* prismata-allow-literal: the board's day cell (build.js cellsCell) */
+  inline-size: 100%;
+  aspect-ratio: 1;
   border-radius: 50%;
   font-size: var(--pr-text-caption-size);
   font-weight: 650;
@@ -111,14 +118,13 @@
 .panel .heading { order: -1; margin: 0 auto 0 0; font-size: var(--pr-text-body-size); font-weight: 700; letter-spacing: normal; line-height: var(--pr-text-body-leading); }
 .panel .heading:dir(rtl) { margin: 0 0 0 auto; }
 
-/* One reading fill under the month, its days 44 across and touching (build.js calendarCell). */
+/* One reading fill under the month, its days a target across and touching (build.js
+   calendarCell). They shrink with the grid as a picker's do. */
 .fill { padding: var(--pr-floor-edge); border-radius: $pr-overlay-tooltip-radius; } /* the frame's radius less the nest floor */
-.fill .grid { border-spacing: 0; }
+.fill .grid { border-spacing: 0; inline-size: calc(7 * #{$pr-action-min-target}); }
 .fill .weekday { padding: 0 0 $pr-spacing-2xs; }
 .fill .cell {
   isolation: isolate;
-  inline-size: $pr-action-min-target;
-  block-size: $pr-action-min-target;
   font-size: var(--pr-text-body-size);
   font-weight: 600;
 }

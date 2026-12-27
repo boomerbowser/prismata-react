@@ -1,5 +1,6 @@
 @use '../../styles/field' as field;
 @use '../../styles/tokens' as *;
+@use '../../styles/overlay';
 @use '../../styles/panel';
 
 /* "Frost overlay with Haze rows." The suggestions are Prismata's `.pr-frost`
@@ -29,7 +30,8 @@
 .trigger svg { inline-size: $pr-icon-size; block-size: $pr-icon-size; }
 
 .popover {
-  min-inline-size: var(--trigger-width);
+  min-inline-size: min(var(--trigger-width), #{overlay.window-room()});
+  max-inline-size: overlay.window-room();
   max-block-size: 40vh;
   padding: $pr-spacing-2xs;
   border-radius: var(--pr-radius);

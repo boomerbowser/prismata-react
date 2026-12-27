@@ -18,7 +18,7 @@ npm install @prismata/react@alpha @prismata/core
 ```
 
 **It is an alpha, published as it stands.** Its API can change between alphas
-without notice. It depends on `@prismata/core` 5.12.0. New core releases are taken up by hand, in a pull request.
+without notice. It depends on `@prismata/core` 5.14.0. New core releases are taken up by hand, in a pull request.
 
 Prismata was called Crystal until core 3.0.0, and this library was published as
 `@crystal-ui/react` until 0.2.0-alpha.1. Both old packages are deprecated. Records
@@ -163,5 +163,6 @@ refs, effects and cleanup.
 | `pnpm verify:conformance` | Measures the rendered button, loading motion and overlays against the Sketch baseline's own numbers. |
 | `pnpm verify:overrides` | Finds styles here that replace a value Prismata draws. |
 | `pnpm verify:spacing` | Checks the spacing floors in every story, at both densities. |
+| `pnpm verify:window-edge` | Opens every floating part from a corner of a small window and checks how near the window's edge it comes. |
 | `pnpm verify:contrast` | Checks that text can be read in every palette, light and dark. |
 | `pnpm verify:appearance` | Checks rendered states that a DOM without layout cannot see. |

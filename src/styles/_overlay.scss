@@ -23,6 +23,13 @@
      edge and the content shadow, and its three fallbacks. */
 }
 
+/* The widest a floating part may be in this window: the window less its floor at both
+   sides (S-14). React Aria moves a part to keep that floor, and a part wider than the room
+   has nowhere to move to. */
+@function window-room() {
+  @return calc(100vw - 2 * var(--pr-floor-window));
+}
+
 /* A composite widget holds focus on behalf of whichever row is active, so the
    container must not wear the focus ring. Prismata's global rule puts a halo on
    anything with a tabindex. That suits a scroll region that is itself the focus

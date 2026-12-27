@@ -37,6 +37,7 @@ import { useMotion } from '../../motion/useMotion.js';
 import { Arrival } from '../../motion/Arrival.js';
 import { Departure } from '../../motion/Departure.js';
 import { Follow } from '../../overlays/Follow.js';
+import { useWindowFloor } from '../../overlays/useWindowFloor.js';
 import { SurfaceProvider, useOverlayMaterial, overlayMaterialProps, overlayMaterialClass } from '../../overlays/surface.js';
 import styles from './HoverCard.module.scss';
 
@@ -63,6 +64,7 @@ export function HoverCard({
   /* A hover card is a popover that opens on intent: `popover-in`, as the
      catalogue assigns it, on the mount that is the opening. */
   const [scope, play] = useMotion();
+  const room = useWindowFloor();
   const [intentOpen, setOpen] = useState(false);
   const isOpen = held ?? intentOpen;
   /* How many of {trigger, card} the pointer or focus is currently within.
@@ -100,6 +102,7 @@ export function HoverCard({
       <span className={cx(styles['trigger'])} {...intent}>{trigger}</span>
       <AriaPopover
         {...overlayMaterialProps(material)}
+        containerPadding={room}
         ref={scope as never}
         className={cx(styles['card'], overlayMaterialClass(material), material === 'frost' && 'reading', className)}
       >

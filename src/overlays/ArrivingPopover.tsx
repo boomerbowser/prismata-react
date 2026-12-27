@@ -18,6 +18,8 @@ import { useMotion } from '../motion/useMotion.js';
 import { Arrival } from '../motion/Arrival.js';
 import { Departure } from '../motion/Departure.js';
 import { Follow } from './Follow.js';
+import { Short } from './Short.js';
+import { useWindowFloor } from './useWindowFloor.js';
 import { mergeRefs } from '../utils/mergeRefs.js';
 
 export interface ArrivingPopoverProps extends PopoverProps {
@@ -28,21 +30,23 @@ export interface ArrivingPopoverProps extends PopoverProps {
 }
 
 export const ArrivingPopover = forwardRef<HTMLElement, ArrivingPopoverProps>(function ArrivingPopover(
-  { recipe, exit, children, ...props },
+  { recipe, exit, children, containerPadding, ...props },
   ref,
 ) {
   const [scope, play] = useMotion();
+  const room = useWindowFloor(containerPadding);
   /* Kept stable. Otherwise React detaches the old callback on every commit,
      nulling the scope, and attaches the new one only after the children's
      layout effects, which is when `Departure` reads it. */
   const merged = useMemo(() => mergeRefs(ref, scope as never), [ref, scope]);
   return (
-    <Popover {...props} ref={merged as never}>
+    <Popover {...props} containerPadding={room} ref={merged as never}>
       {(renderProps) => (
         <>
           <Arrival play={play} recipe={recipe} />
           <Departure isExiting={renderProps.isExiting} play={play} recipe={exit} scope={scope} />
           <Follow part={scope as never} trigger={props.triggerRef} />
+          <Short part={scope as never} />
           {typeof children === 'function' ? children(renderProps) : children}
         </>
       )}
