@@ -88,6 +88,9 @@ interface Drawn {
   coreDifference: string | null;
   /* The density in force on the element: a story can pin its own. */
   density: Density | null;
+  /* A pin input past four digits, whose boxes take the compact rim once the full row does
+     not fit (core's `pin-box` exception). verify-behaviour holds when they take it. */
+  narrowed: boolean;
   /* A tab strip, which wears the dock's material at its own measure. */
   strip: boolean;
   /* A figure's pill, which the board draws closer than the small text floor: its words are
@@ -155,6 +158,7 @@ async function measure(page: Page, checks: { id: string; selector: string }[]): 
         out.push({
           coreDifference: samePadding ? 'bare core has the same padding' : null,
           density: pinned === 'compact' || pinned === 'comfortable' ? pinned : null,
+          narrowed: element.closest('[class*="_long_"]') !== null && parseFloat(getComputedStyle(element.parentElement!).columnGap) < 16,
           strip: element.matches('.pr-dock[role=tablist]'),
           /* build.js badgePill has 8 either side of a count, and deltaBadgeCell 12 after a change. */
           pill: element.matches('.count') ? 8 : element.matches('[class*="_delta_"]') ? 12 : null,
@@ -187,7 +191,7 @@ function judge(drawn: Drawn, density: Density): string[] {
   const found: string[] = [];
   const sides = { top: drawn.top, right: drawn.right, bottom: drawn.bottom, left: drawn.left };
   if (m.rim) {
-    const want = floors.fieldRim[density];
+    const want = floors.fieldRim[drawn.narrowed ? 'compact' : density];
     for (const [side, value] of Object.entries(sides)) {
       const rim = value + drawn.border;
       if (Math.abs(rim - want) > 0.5) found.push(`${side} rim ${rim}px, R-50 rules ${want}px`);

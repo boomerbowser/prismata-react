@@ -100,6 +100,14 @@ const scssValue = (value: unknown): string => {
 
 const entries = Object.entries(tokenMap).filter(([, value]) => value === null || typeof value !== 'object');
 
+const model = createRequire(import.meta.url);
+
+/* The field rim and the beside floor at compact density. A long pin input takes both at
+   comfortable density too, once its row stops fitting (the model's `pin-box` exception, core 5.12.0), and a
+   stylesheet can only read those of the density in force. */
+const { floors } = model('@prismata/core/flat') as { floors: { fieldRim?: { compact?: number }; compact?: { beside?: number } } };
+if (floors.fieldRim?.compact === undefined || floors.compact?.beside === undefined) throw new Error('Core gives no compact field rim or beside floor, which PinInput reads.');
+
 const scss = [
   "// Generated from Prismata's design tokens. Do not edit, and do not commit.",
   `// Source: ${SOURCE}`,
@@ -108,6 +116,8 @@ const scss = [
   '// mode or density is a custom property instead and is not listed here.',
   '',
   ...entries.map(([name, value]) => `$pr-${kebab(name)}: ${scssValue(value)};`),
+  `$pr-field-rim-compact: ${floors.fieldRim.compact}px;`,
+  `$pr-floor-beside-compact: ${floors.compact.beside}px;`,
   '',
 ].join('\n');
 
@@ -115,7 +125,6 @@ const scss = [
    (CONTRACT §12, `hold`). It is in the component model and not among the flat tokens, and
    the model is far too large to import for one number. */
 const holds: Record<string, Record<string, number>> = {};
-const model = createRequire(import.meta.url);
 for (const category of ['actions', 'typography']) {
   const { components } = model(`@prismata/core/components/${category}.json`) as { components: { id: string; grows?: { state: string; hold?: number }[] }[] };
   for (const one of components) for (const growth of one.grows ?? []) if (growth.hold !== undefined) (holds[one.id] ??= {})[growth.state] = growth.hold;

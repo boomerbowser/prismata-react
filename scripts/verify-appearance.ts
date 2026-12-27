@@ -1310,6 +1310,15 @@ for (const [id, selector, what] of DISABLED) {
           mark.append(use);
           planted.append(mark);
         }
+        /* A pin input past four digits takes the compact rim once its full row does not fit
+           (core's `pin-box` exception), so it is held to core's shell at that rim. The full
+           row is 44 and two rims a box, a beside floor apart. */
+        const room = shell.closest<HTMLElement>('[class*="_long_"]');
+        if (room) {
+          const own = getComputedStyle(room), many = room.querySelectorAll('.pr-field-shell').length;
+          const full = many * (44 + 2 * parseFloat(own.getPropertyValue('--pr-field-rim'))) + (many - 1) * parseFloat(own.getPropertyValue('--pr-floor-beside'));
+          if (room.clientWidth < full) planted.style.setProperty('--pr-field-rim', '4px');
+        }
         shell.parentElement!.append(planted);
         const a = getComputedStyle(shell), b = getComputedStyle(planted);
         const invalid = shell.matches('[data-invalid], [data-invalid] *');
