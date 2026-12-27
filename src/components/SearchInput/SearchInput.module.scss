@@ -25,6 +25,8 @@
 }
 
 .control:focus { outline: none; }
+/* The field has a clear control of its own. Chromium and Safari add another. */
+.control::-webkit-search-cancel-button { display: none; }
 
 .leadingIcon {
   @include field.leading-icon;

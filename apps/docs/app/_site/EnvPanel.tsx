@@ -109,7 +109,8 @@ function BrandColour({ value, onChange, label, help }: { value: string; onChange
 
 const optionLabel = (o: string) => (o === 'ltr' ? 'LTR' : o === 'rtl' ? 'RTL' : o[0]!.toUpperCase() + o.slice(1));
 
-function Control({ axis, env, onChange }: { axis: Axis; env: Env; onChange: (patch: Partial<Env>) => void }) {
+/* One choice. The home page's screen shows four of these beside it. */
+export function ThemeControl({ axis, env, onChange }: { axis: Axis; env: Env; onChange: (patch: Partial<Env>) => void }) {
   const set = (v: string | number | boolean) => onChange({ [axis.key]: v } as Partial<Env>);
   const options = axis.kind === 'choice' ? axis.options.map((o) => ({ value: o, label: optionLabel(o) })) : [];
   const help = axis.help && axis.kind !== 'brand' ? <p className="env-help">{axis.help}</p> : null;
@@ -155,12 +156,12 @@ function Controls({ env, onChange }: { env: Env; onChange: (patch: Partial<Env>)
   const [open, setOpen] = useState(hidden);
   return (
     <div className="theme-controls">
-      {main!.axes.map((a) => <Control key={a.key} axis={a} env={env} onChange={onChange} />)}
+      {main!.axes.map((a) => <ThemeControl key={a.key} axis={a} env={env} onChange={onChange} />)}
       <Button variant="quiet" className="theme-wide" aria-expanded={open} aria-controls="theme-more" onPress={() => setOpen(!open)}>
         {open ? 'Fewer choices' : 'More: motion, type, direction'}
       </Button>
       <Collapse id="theme-more" isExpanded={open}>
-        <div className="theme-controls">{more!.axes.map((a) => <Control key={a.key} axis={a} env={env} onChange={onChange} />)}</div>
+        <div className="theme-controls">{more!.axes.map((a) => <ThemeControl key={a.key} axis={a} env={env} onChange={onChange} />)}</div>
       </Collapse>
     </div>
   );

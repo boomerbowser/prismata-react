@@ -46,7 +46,7 @@ export const usePath = () => {
 };
 
 /* Pages laid out without side columns, centred. */
-const WIDE = (path: string) => path === '/' || path === '/platforms' || path === '/libraries';
+const WIDE = (path: string) => path === '/' || path === '/components' || path === '/platforms' || path === '/libraries';
 
 export function Logo() {
   return (

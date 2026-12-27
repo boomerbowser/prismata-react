@@ -9,9 +9,9 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
-import { CopyButton, Kbd, Tabs } from '@prismata/react';
+import { Kbd, Tabs } from '@prismata/react';
 import { exportFor, propsFor } from '../../../lib/props';
-import { componentPages, FAMILIES, pageById, type Page } from '../../../lib/site';
+import { componentCategories, componentPages, FAMILIES, pageById, type Page } from '../../../lib/site';
 import { demoSource } from '../../../lib/demo-source';
 import plays from '../../../lib/play.generated.json';
 import type { Play } from '../../../lib/play';
@@ -22,19 +22,24 @@ import { LiveExample } from '../../_docs/LiveExample';
 import { ServerDemo } from '../../_docs/ServerDemo';
 import { FramedDemo } from '../../_docs/FramedDemo';
 import { DemoFrame } from '../../_site/DemoFrame';
-import { highlight } from '../../_site/highlight';
+import { Command } from '../../_site/Command';
+import { CategoryPage } from '../../_docs/CategoryPage';
+import { TablePanel } from '../../_site/TablePanel';
 import { Icon } from '../../_site/Icon';
-import { Breadcrumb, PropsTable, SurfaceChips, TablePanel } from '../../../lib/page-parts';
+import { Breadcrumb, PropsTable, SurfaceChips } from '../../../lib/page-parts';
 
 const PLAYS = plays as unknown as Record<string, Play>;
 
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return componentPages.map((p) => ({ id: p.id }));
+  return [...componentPages, ...componentCategories].map((p) => ({ id: p.id }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const page = pageById.get((await params).id);
+  const { id } = await params;
+  const category = componentCategories.find((c) => c.id === id);
+  if (category) return { title: category.name, description: category.line };
+  const page = pageById.get(id);
   return page ? { title: page.name, description: DOCS[page.id]?.lead ?? page.anatomy } : {};
 }
 
@@ -143,7 +148,10 @@ function Accessibility({ page, doc }: { page: Page; doc: DocModule | undefined }
 }
 
 export default async function ComponentPage({ params }: { params: Promise<{ id: string }> }) {
-  const page = pageById.get((await params).id);
+  const { id } = await params;
+  const category = componentCategories.find((c) => c.id === id);
+  if (category) return <CategoryPage category={category} />;
+  const page = pageById.get(id);
   if (!page || page.section !== 'components') notFound();
   const doc = DOCS[page.id];
   const family = FAMILIES[page.id];
@@ -178,16 +186,13 @@ export default async function ComponentPage({ params }: { params: Promise<{ id: 
 
   return (
     <article className="page component-page">
-      <Breadcrumb items={[['Components', '/components'], [page.categoryName, `/components#${page.category}`]]} />
+      <Breadcrumb items={[['Components', '/components'], [page.categoryName, `/components/${page.category}`]]} />
       <h1 className="page-title">{page.name}</h1>
       <p className="lead">{doc?.lead ?? page.anatomy}</p>
 
       <div className="page-actions">
         {importLine ? (
-          <div className="command">
-            <code tabIndex={0}>{highlight(importLine)}</code>
-            <CopyButton value={importLine} label="Copy the import" iconOnly />
-          </div>
+          <Command line={importLine} copies="Copy the import" />
         ) : null}
         <a className="pr-button quiet" href={`https://github.com/boomerbowser/prismata-react/tree/main/${file ?? 'src/components'}`} target="_blank" rel="noreferrer">
           <span className="pr-button-face"><Icon name="external" size={16} /> Source<span className="visually-hidden"> on GitHub (opens in a new tab)</span></span>
@@ -195,7 +200,7 @@ export default async function ComponentPage({ params }: { params: Promise<{ id: 
       </div>
 
       <Tabs
-        className="page-tabs"
+        className="page-tabs bare-tabs"
         label={`${page.name} documentation`}
         items={[
           { id: 'examples', label: 'Examples', content: <Examples page={page} doc={doc} /> },

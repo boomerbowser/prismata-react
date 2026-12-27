@@ -32,7 +32,7 @@ export function CodePlate({ source, language = 'tsx', label, collapsedLines = 0,
         <span className="code-file">{filename ?? language.toUpperCase()}</span>
         <span className="code-actions">
           {tools}
-          <CopyButton value={source} {...(subject ? { subject } : {})} />
+          <CopyButton value={source} iconSize={12} {...(subject ? { subject } : {})} />
         </span>
       </div>
       <pre id={id} className="code-pre" data-collapsed={!expanded} style={!expanded ? { ['--rows' as string]: collapsedLines } : undefined} tabIndex={0}>
