@@ -5,8 +5,6 @@
 import surfaceRecipes from '@prismata/core/surface-recipes';
 import surfaceVocabulary from '@prismata/core/surfaces';
 import catalogue from '@prismata/core/catalogue';
-import libraryRegistry from '@prismata/core/libraries';
-import libraryVersions from './library-versions.json';
 
 export interface Branch {
   declarations?: Record<string, string>;
@@ -48,37 +46,15 @@ export interface VocabularyEntry {
   partial?: Record<string, string>;
 }
 
-export interface CatalogueEntry {
-  id: string;
-  name: string;
-  material: string;
-  surface: string[];
-  category: string;
-}
-
 export const surfaces = (surfaceRecipes as unknown as { surfaces: Surface[] }).surfaces;
 const vocabulary = (surfaceVocabulary as unknown as { surfaces: VocabularyEntry[] }).surfaces;
 export const coreVersion = (catalogue as unknown as { version: string }).version;
-
-export const entries: CatalogueEntry[] = (catalogue as unknown as {
-  categories: { name: string; components: Omit<CatalogueEntry, 'category'>[] }[];
-}).categories.flatMap((category) => category.components.map((entry) => ({ ...entry, category: category.name })));
 
 export function surface(id: string): { recipe: Surface; vocabulary: VocabularyEntry } {
   const recipe = surfaces.find((s) => s.id === id);
   const entry = vocabulary.find((s) => s.id === id);
   if (!recipe || !entry) throw new Error(`@prismata/core ${coreVersion} publishes no surface "${id}"`);
   return { recipe, vocabulary: entry };
-}
-
-export function madeOf(id: string): CatalogueEntry[] {
-  return entries.filter((entry) => entry.surface.includes(id));
-}
-
-/* A selector that is a compound of classes can be worn by a specimen; one keyed
-   on an element or a pseudo-element (`input[type=range]`, `::backdrop`) cannot. */
-export function classesOf(selector: string): string | null {
-  return /^(\.[a-z][a-z0-9-]*)+$/.test(selector) ? selector.slice(1).split('.').join(' ') : null;
 }
 
 export const MODES: { key: keyof NonNullable<Recipe['fallbacks']>; label: string }[] = [
@@ -96,20 +72,3 @@ export function describeBranch(branch: Branch | null | undefined): string {
   }
   return parts.join('; ') || 'Unchanged';
 }
-
-export interface Library {
-  platform: string;
-  name: string | null;
-  framework: string;
-  status: 'built' | 'planned';
-  stage: string | null;
-  package: string | null;
-  registry: string | null;
-  repository: string | null;
-  documentation: string | null;
-}
-
-/* Prismata's component libraries, from the installed registry, each with the
-   version its package has published (scripts/library-versions.ts). */
-export const libraries = (libraryRegistry as unknown as { libraries: Library[] }).libraries;
-export const publishedVersions = (libraryVersions as { packages: Record<string, string | null> }).packages;

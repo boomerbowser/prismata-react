@@ -102,7 +102,6 @@ export const blocks = pages.filter((p) => p.section === 'blocks');
 
 export const counts = {
   components: pages.filter((p) => p.section === 'components').reduce((n, p) => n + 1 + p.members.length, 0),
-  componentPages: pages.filter((p) => p.section === 'components').length,
   blocks: blocks.length,
   categories: componentCategories.length,
 };
@@ -179,8 +178,6 @@ export function searchIndex(leads: ReadonlyMap<string, string>): SearchEntry[] {
 
 export const surfaceName = new Map(surfaces.map((s) => [s.id, s.name]));
 export const componentPages = pages.filter((p) => p.section === 'components');
-export const pageFor = (id: string): Page | undefined =>
-  pageById.get(id) ?? pageById.get(memberOf.get(id) ?? '');
 
 /* Components and blocks made of a surface, members included. */
 export const wornBy = (surfaceId: string) =>

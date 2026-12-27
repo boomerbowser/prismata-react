@@ -20,4 +20,5 @@ apps/docs/lib/*.generated.json
 apps/docs/app/_play/
 apps/docs/public/component-manifest.json
 apps/docs/public/llms.txt
+apps/docs/public/icon.svg
 apps/docs/public/demo/

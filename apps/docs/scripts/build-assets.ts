@@ -10,7 +10,7 @@
  *
  *   node scripts/build-assets.ts
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,11 +20,8 @@ const require = createRequire(import.meta.url);
 const SHADERS = dirname(require.resolve('@prismata/core/shaders/manifest.json'));
 
 /* Every icon the site names. Add a name here before using it. */
-export const NAMES = [
-  'search', 'sun', 'sliders-vertical', 'close', 
-  'prismata', 'colour', 'moon', 'bars', 'chevron', 'chevron-right',
-  'code', 'book-open', 'external', 'play-circle', 'layers-minus', 'accessibility', 'activity-square', 'monitor', 'arrow-up-right',
-  'arrow-right', 'skip-back', 'play', 'skip-forward', 'user',
+const NAMES = [
+  'search', 'sun', 'close', 'prismata', 'colour', 'moon', 'bars', 'chevron', 'chevron-right', 'code', 'external', 'play-circle', 'accessibility', 'arrow-right', 'skip-back', 'play', 'skip-forward', 'user',
 ];
 /* Prismata's four shaders, plus the shared prelude they include. */
 const SHADER_FILES = ['_common.glsl', 'resin-refraction.frag', 'resin-caustics.frag', 'frost-displacement.frag', 'mirage-flow.frag', 'manifest.json'];
@@ -60,4 +57,8 @@ writeFileSync(join(HERE, '../lib/shaders.generated.ts'), [
   '};',
   '',
 ].join('\n'));
+/* The browser tab's icon is core's own, copied so that it follows core. */
+const PUBLIC = join(HERE, '../public');
+mkdirSync(PUBLIC, { recursive: true });
+copyFileSync(join(SHADERS, '../icon.svg'), join(PUBLIC, 'icon.svg'));
 console.log(`Inlined ${NAMES.length} icons and ${SHADER_FILES.length} shader files from @prismata/core.`);
