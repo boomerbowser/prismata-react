@@ -3,26 +3,44 @@
 
 /* PinInput: a row of single-character wells. */
 
-.field { @include field.field; }
+.field { @include field.field; min-inline-size: 0; }
 .label { @include field.label; }
 
-.wells { display: flex; gap: var(--pr-floor-gap); }
+/* How the row takes the room it has (core `below: shrink`, 5.12.0). Every box keeps its
+   height and narrows so they all fit, a floor apart. Past four digits narrowing alone
+   leaves a well too thin to read, so as soon as the full row does not fit the boxes also
+   take the compact rim and gap, as the baseline's More arrangements board draws six.
 
-/* "Square-ish wells at the field radius; 44px minimum." Each well is Prismata's
-   field shell, with its 20px radius and 8px inset, around a cell that takes
-   Prismata's 44px floor, so the well is as tall as every other field and as wide
-   as it is tall. */
+   The width at which the full row stops fitting depends on how many digits there are and
+   on the density, and a container query cannot read either. So the room is a container,
+   and `100cqi` inside `clamp` makes the switch at that exact width. */
+.room {
+  --pin-rim: var(--pr-field-rim);
+  --pin-gap: var(--pr-floor-beside);
+  --pin-box: calc(#{field.$field-control-floor} + 2 * var(--pin-rim));
+  --pin-full: calc(var(--pin-length) * var(--pin-box) + (var(--pin-length) - 1) * var(--pin-gap));
+  container-type: inline-size;
+  /* A size container has no width of its own to offer, so a parent that hugs its content
+     would close it to nothing. This is the width it asks for. */
+  contain-intrinsic-inline-size: var(--pin-full);
+}
+
+.wells { display: flex; gap: var(--pin-gap); }
+
 .well {
   /* The shell wears Prismata's `.pr-field-shell.block` (2.7.0): the shell as a block that fills its row. */
+  flex: 0 1 auto;
   inline-size: field.$field-height;
-  /* A cell keeps its own width: core sizes the code as fixed, where a field fills. */
   min-inline-size: 0;
-  flex: none;
   justify-content: center;
 }
 
+.long .wells { gap: clamp(var(--pr-floor-small-beside), var(--pin-gap) + (100cqi - var(--pin-full)) * 9999, var(--pin-gap)); }
+.long .well { --pr-field-rim: clamp(#{$pr-field-rim-compact}, var(--pin-rim) + (100cqi - var(--pin-full)) * 9999, var(--pin-rim)); }
+
 .cell {
   inline-size: 100%;
+  min-inline-size: 0;
   padding: 0;
   font: inherit;
   font-size: var(--pr-text-heading-size);

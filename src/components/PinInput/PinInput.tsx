@@ -18,7 +18,7 @@
  * Arrow keys move between the wells too, because a person who wants to change the
  * third character should not have to delete the fourth, fifth and sixth.
  */
-import { useCallback, useId, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { useCallback, useId, useRef, useState, type ClipboardEvent, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { cx } from '../../styles/cx.js';
 import { useFieldMotion } from '../FormField/useInvalidMotion.js';
 import { ErrorText } from '../FormField/Message.js';
@@ -122,33 +122,38 @@ export function PinInput({
       {/* One group, so the row is announced as one field of N characters rather
           than as N fields each called "digit". */}
       <div
-        ref={shellScope as never}
-        /* React's onFocus is focusin, so focus arriving at any control inside
-           marks the field once with Prismata's `field-focus`. */
-        onFocus={() => { void playField('field-focus'); }}
-        role="group"
-        aria-labelledby={labelId}
-        {...(describedBy ? { 'aria-describedby': describedBy } : {})}
-        className={cx(styles['wells'])}
+        className={cx(styles['room'], length > 4 && styles['long'])}
+        style={{ '--pin-length': length } as CSSProperties}
       >
-        {Array.from({ length }, (_, index) => (
-          <div key={index} className={cx(styles['well'], 'pr-field-shell block')} {...(invalid ? { 'data-invalid': true, 'data-prismata-signal': 'danger' } : {})}>
-            <input
-              ref={(node) => { cells.current[index] = node; }}
-              className={cx(styles['cell'])}
-              type={isMasked ? 'password' : 'text'}
-              inputMode="numeric"
-              autoComplete={index === 0 ? 'one-time-code' : 'off'}
-              maxLength={1}
-              disabled={isDisabled}
-              aria-label={`Character ${index + 1} of ${length}`}
-              value={current[index] ?? ''}
-              onChange={(event) => setCharacter(index, event.target.value.slice(-1))}
-              onKeyDown={onKeyDown(index)}
-              onPaste={onPaste}
-            />
-          </div>
-        ))}
+        <div
+          ref={shellScope as never}
+          /* React's onFocus is focusin, so focus arriving at any control inside
+             marks the field once with Prismata's `field-focus`. */
+          onFocus={() => { void playField('field-focus'); }}
+          role="group"
+          aria-labelledby={labelId}
+          {...(describedBy ? { 'aria-describedby': describedBy } : {})}
+          className={cx(styles['wells'])}
+        >
+          {Array.from({ length }, (_, index) => (
+            <div key={index} className={cx(styles['well'], 'pr-field-shell block')} {...(invalid ? { 'data-invalid': true, 'data-prismata-signal': 'danger' } : {})}>
+              <input
+                ref={(node) => { cells.current[index] = node; }}
+                className={cx(styles['cell'])}
+                type={isMasked ? 'password' : 'text'}
+                inputMode="numeric"
+                autoComplete={index === 0 ? 'one-time-code' : 'off'}
+                maxLength={1}
+                disabled={isDisabled}
+                aria-label={`Character ${index + 1} of ${length}`}
+                value={current[index] ?? ''}
+                onChange={(event) => setCharacter(index, event.target.value.slice(-1))}
+                onKeyDown={onKeyDown(index)}
+                onPaste={onPaste}
+              />
+            </div>
+          ))}
+        </div>
       </div>
       {description ? (
         <span id={descriptionId} className={cx(styles['description'])}>{description}</span>
