@@ -41,10 +41,12 @@ export interface CopyButtonProps extends Omit<ButtonProps, 'onPress' | 'children
   errorLabel?: string;
   /** How long the confirmation stays once its movement has settled. Core's 2 seconds by default. */
   resetAfterMs?: number;
+  /** The icon's size in px: 20, as the board draws the button. A code block's is 12, and one line of code's is 16. */
+  iconSize?: number;
 }
 
 export function CopyButton({
-  value, label = 'Copy', subject, copiedLabel = 'Copied', errorLabel = 'Couldn’t copy', resetAfterMs = prismataHolds['copy-button'].copied, ...props
+  value, label = 'Copy', subject, copiedLabel = 'Copied', errorLabel = 'Couldn’t copy', resetAfterMs = prismataHolds['copy-button'].copied, iconSize = 20, ...props
 }: CopyButtonProps): React.JSX.Element {
   const [outcome, setOutcome] = useState<'copied' | 'failed' | null>(null);
   const copied = outcome === 'copied';
@@ -103,7 +105,7 @@ export function CopyButton({
         {...(outcome ? { signal: copied ? 'success' as const : 'danger' as const } : {})}
         onPress={() => void copy()}
       >
-        <Glyph name={copied ? 'check' : outcome ? 'alert' : 'copy'} />
+        <Glyph name={copied ? 'check' : outcome ? 'alert' : 'copy'} size={iconSize} />
         {/* An icon alone keeps the words for anyone who cannot see the glyph change. */}
         {props.iconOnly
           ? <VisuallyHidden as="span">{copied ? copiedLabel : outcome ? errorLabel : label}</VisuallyHidden>

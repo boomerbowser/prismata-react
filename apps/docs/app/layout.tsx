@@ -9,6 +9,7 @@ import '@prismata/react/styles.css';
 import './site.css';
 import './frame.css';
 import './page.css';
+import './home.css';
 import { SiteFrame } from './_site/SiteFrame';
 import reactPackage from '@prismata/react/package.json';
 

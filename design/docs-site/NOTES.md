@@ -108,3 +108,37 @@ Calls the boards leave open:
 Live controls are on every page whose component has two or more simple choices that change something
 you can see. The plan counted 98 props entries, some of which share a page. `scripts/play-index.ts`
 says which props it leaves out, and why.
+
+## Built: home, components index and installation (step 3)
+
+Calls the boards leave open, or where the built page differs from its board:
+
+- The card's field shows its label. The board draws only the placeholder, but the line beside it says
+  `label="Invite"`, and that line has to be true of what a reader copies.
+- `<Card>` and `</Card>` are not beside the card on a wide window. Its frame is a `Workspace` pane, and
+  the phone and tablet boards leave those two lines out as well.
+- The card's buttons are at rest. The board shows them hovered and pressed. The real ones do that when
+  a reader uses them.
+- The code beside the card uses darker inks than the board in light. On the page's own ground the
+  board's two measured 3.8 to 4.3 to 1.
+- "5 fewer than yesterday" is quiet text. The library draws a downward trend in red, which would call
+  fewer open issues bad.
+- A tile opens a page of its own, `/components/actions` and twelve like it, with every component in
+  the group and what each is for. No board draws it. It uses the reading table from the Props board.
+  Old links such as `/components#actions` go there.
+- Typing in "Find a component" shows matches in that same table, in place of the tiles.
+- Between a phone and a wide window the tiles take two columns, and the last one takes both.
+- The States board draws a tile's hover and press on Resin. These tiles are Frost, and take the same two
+  shadows.
+- A tile counts components, as the boards do, so Inputs and forms says 52. The navigation counts pages,
+  so it says 51: one component shares its parent's page.
+- The parts in the tiles can't be pressed. Each tile is one link, and a link can't hold other controls.
+- The overlay tile is core's panel and fill, not `Menu`, because the library opens a menu over the page.
+- The Media tile's Play is core's primary button in plain markup, because `IconButton` has no primary
+  variant. The library needs one.
+- Each framework keeps one line of its own under the tabs.
+
+Gone with the old pages: the Plastic, Frost and Resin picture, the four reasons, the category counts,
+"View the code for this screen", the alpha notice, and the table of entry points. The Blocks page and
+the rich text page say how to import from the other two entry points. The colour wash over the screen
+when its palette changes stays.

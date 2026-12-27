@@ -1,29 +1,19 @@
-/* Installation. One page with a tab per framework rather than six near-copies,
- * because the only thing that differs between frameworks is where the three
- * stylesheet imports and the provider go.
+/* Installation (design/docs-site, the Installation boards): three steps, then
+ * where the provider goes in the framework a reader uses.
  *
- * The package, import order, provider and the esbuild command are the
- * library README's own. The per-framework file placement is a draft for the
- * development team to confirm against each framework's current template. */
+ * The packages, the import order, the provider and the esbuild command are the
+ * library README's own. Each framework's file is that framework's current
+ * template, for the development team to confirm. */
 import type { Metadata } from 'next';
-import NextLink from 'next/link';
-import { Alert, Prose, Tabs } from '@prismata/react';
-import reactPackage from '@prismata/react/package.json';
-import { coreVersion } from '../../lib/site';
+import type { ReactNode } from 'react';
 import { Code } from '../_site/Code';
+import { Command } from '../_site/Command';
+import { Frameworks, type Framework } from './Frameworks';
 
 export const metadata: Metadata = { title: 'Installation' };
 
-const VERSION = (reactPackage as { version: string }).version;
-
-const INSTALL = `npm install @prismata/react@alpha @prismata/core`;
-const STYLES = `import '@prismata/core/theme';
-import '@prismata/core/css';
-import '@prismata/react/styles.css';`;
-
-const FRAMEWORKS = [
-  { id: 'next', label: 'Next.js', file: 'app/providers.tsx', note: 'App Router. The provider is a client component; the layout imports the stylesheets and wraps children in it.', code: `'use client';
-${STYLES}
+const FRAMEWORKS: Framework[] = [
+  { id: 'next', label: 'Next.js', file: 'app/providers.tsx', note: 'The provider is a client component. Import the styles in app/layout.tsx.', code: `'use client';
 import { PrismataProvider } from '@prismata/react';
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -31,8 +21,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 }
 
 // app/layout.tsx: <body><Providers>{children}</Providers></body>` },
-  { id: 'tanstack', label: 'TanStack Start', file: 'src/routes/__root.tsx', note: 'Wrap the root route’s outlet.', code: `${STYLES}
-import { Outlet, createRootRoute } from '@tanstack/react-router';
+  { id: 'tanstack', label: 'TanStack', file: 'src/routes/__root.tsx', note: 'Wrap the root route’s outlet, and import the styles in this file.', code: `import { Outlet, createRootRoute } from '@tanstack/react-router';
 import { PrismataProvider } from '@prismata/react';
 
 export const Route = createRootRoute({
@@ -40,93 +29,65 @@ export const Route = createRootRoute({
     <PrismataProvider palette="prism" mode="system"><Outlet /></PrismataProvider>
   ),
 });` },
-  { id: 'react-router', label: 'React Router', file: 'app/root.tsx', note: 'Framework mode. Wrap the root Outlet.', code: `${STYLES}
-import { Outlet } from 'react-router';
+  { id: 'react-router', label: 'React Router', file: 'app/root.tsx', note: 'In framework mode, wrap the root Outlet and import the styles in this file.', code: `import { Outlet } from 'react-router';
 import { PrismataProvider } from '@prismata/react';
 
 export default function App() {
   return <PrismataProvider palette="prism" mode="system"><Outlet /></PrismataProvider>;
 }` },
-  { id: 'gatsby', label: 'Gatsby', file: 'gatsby-browser.tsx and gatsby-ssr.tsx', note: 'Both files export the same wrapRootElement.', code: `${STYLES}
-import { PrismataProvider } from '@prismata/react';
+  { id: 'gatsby', label: 'Gatsby', file: 'gatsby-browser.tsx and gatsby-ssr.tsx', note: 'Both files export the same wrapRootElement. Import the styles in gatsby-browser.tsx.', code: `import { PrismataProvider } from '@prismata/react';
 
 export const wrapRootElement = ({ element }) => (
   <PrismataProvider palette="prism" mode="system">{element}</PrismataProvider>
 );` },
-  { id: 'redwood', label: 'Redwood', file: 'web/src/App.tsx', note: 'Inside RedwoodProvider, around the Routes.', code: `${STYLES}
-import { PrismataProvider } from '@prismata/react';
+  { id: 'redwood', label: 'Redwood', file: 'web/src/App.tsx', note: 'It goes inside RedwoodProvider, around the Routes. Import the styles in this file.', code: `import { PrismataProvider } from '@prismata/react';
 
 const App = ({ children }) => (
   <RedwoodProvider>
     <PrismataProvider palette="prism" mode="system">{children}</PrismataProvider>
   </RedwoodProvider>
 );` },
-  { id: 'bundler', label: 'No framework', file: 'server.jsx', note: 'The package is published for a bundler. Plain Node ESM refuses it, because it imports Prismata’s JSON without an import attribute; any bundler inlines it. The stylesheets belong to the page, so a server bundle leaves them out.', code: `esbuild server.jsx --bundle --platform=node --format=esm --jsx=automatic \\
+  { id: 'bundler', label: 'None', file: 'server.jsx', note: 'To render on a server, bundle first: Node alone can’t load the package’s JSON. The styles belong to the page, so a server bundle leaves them out.', code: `esbuild server.jsx --bundle --platform=node --format=esm --jsx=automatic \\
   --loader:.css=empty --outfile=server.mjs` },
 ];
+
+function Step({ id, title, line, children }: { id: string; title: string; line: string; children: ReactNode }) {
+  return (
+    <section className="page-section step" aria-labelledby={id}>
+      <h2 id={id}>{title}</h2>
+      <p>{line}</p>
+      {children}
+    </section>
+  );
+}
 
 export default function Installation() {
   return (
     <article className="page">
       <h1 className="page-title">Installation</h1>
-      <p className="lead">Install the library and Prismata core, import three stylesheets in order, and wrap your app, or any part of it, in one provider.</p>
+      <p className="lead">Three steps. Prismata React is an alpha, so its API can still change.</p>
 
-      <Alert status="info" title={`Prismata React ${VERSION} is an alpha`}>
-        Its API can change between alphas without notice. It depends on <code className="inline">@prismata/core</code> {coreVersion} and follows each new core release.
-      </Alert>
+      <Step id="install" title="Install" line="The library, and the core package it draws from.">
+        <Command line="npm install @prismata/react@alpha @prismata/core" copies="Copy the install command" />
+      </Step>
 
-      <Prose><h2 id="install">1. Install</h2></Prose>
-      <Code source={INSTALL} language="sh" filename="Terminal" />
+      <Step id="styles" title="Import the styles" line="Once, before your own, in this order.">
+        <Code filename="Entry file" subject="the style imports" source={`import '@prismata/core/theme';
+import '@prismata/core/css';
+import '@prismata/react/styles.css';`} />
+      </Step>
 
-      <Prose>
-        <h2 id="styles">2. Import the stylesheets</h2>
-        <p>Once, before your own styles, in this order. Prismata paints every <code>&lt;button&gt;</code> by element, so without the core stylesheets a button falls back to the browser’s default look.</p>
-      </Prose>
-      <Code source={STYLES} filename="entry" />
+      <Step id="provider" title="Add the provider" line="It themes everything inside it, so part of a page can be dark while the rest is light.">
+        <Code filename="App.tsx" subject="the provider" source={`import { Button, PrismataProvider } from '@prismata/react';
 
-      <Prose>
-        <h2 id="provider">3. Add the provider</h2>
-        <p>The provider scopes the theme to its own element, so a dark region inside a light page needs no second root. <code>usePrismataTheme</code> throws outside a provider.</p>
-      </Prose>
-      <Code source={`import { PrismataProvider, Button } from '@prismata/react';
-
-<PrismataProvider palette="prism" mode="light">
+<PrismataProvider palette="prism" mode="system">
   <Button variant="primary">Save</Button>
-</PrismataProvider>`} filename="App.tsx" />
+</PrismataProvider>`} />
+      </Step>
 
-      <Prose><h2 id="frameworks">Your framework</h2></Prose>
-      <Tabs
-        className="tabs-scroll"
-        label="Framework"
-        items={FRAMEWORKS.map((f) => ({
-          id: f.id,
-          label: f.label,
-          content: (
-            <>
-              <p className="section-intro">{f.note}</p>
-              <Code source={f.code} filename={f.file} />
-            </>
-          ),
-        }))}
-      />
-
-      <Prose><h2 id="entry-points">Entry points</h2></Prose>
-      <div className="table-shell pr-haze">
-        <table className="props-table">
-          <tbody>
-            <tr><th scope="row">@prismata/react</th><td className="doc">Every component.</td></tr>
-            <tr><th scope="row">@prismata/react/blocks</th><td className="doc">The <NextLink href="/blocks">blocks</NextLink>, which products are expected to fork.</td></tr>
-            <tr><th scope="row">@prismata/react/editor</th><td className="doc"><code className="inline">RichTextEditor</code>, with TipTap bound to it. TipTap is an optional peer dependency, installed only if you import this.</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <Prose><h2 id="next">Next</h2></Prose>
-      <div className="related">
-        <NextLink href="/components" className="card-link pr-haze"><strong>Components</strong><span className="desc">Every component, by category.</span></NextLink>
-        <NextLink href="/guides/theming" className="card-link pr-haze"><strong>Theming</strong><span className="desc">Palettes, modes and the environment.</span></NextLink>
-        <NextLink href="/guides/motion" className="card-link pr-haze"><strong>Motion</strong><span className="desc">The recipes, and reduced motion.</span></NextLink>
-      </div>
+      <Step id="frameworks" title="Your framework" line="Where the provider goes in the one you use.">
+        <Frameworks frameworks={FRAMEWORKS} />
+      </Step>
     </article>
   );
 }

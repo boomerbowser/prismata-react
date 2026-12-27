@@ -80,10 +80,20 @@ export const pageById = new Map(pages.map((p) => [p.id, p]));
 /* Component categories in the order a reader reaches for them. Blocks are not
    here: they are their own section beside Components. */
 const ORDER = ['actions', 'inputs', 'layout', 'navigation', 'feedback', 'data-display', 'overlays', 'typography', 'charts', 'media', 'commerce', 'screens', 'utility'];
+/* What a category holds, in the few words its tile has room for. */
+const LINES: Record<string, string> = {
+  actions: 'Buttons and their groups.', inputs: 'Fields, choices and pickers.', layout: 'Shells, grids and stacks.',
+  navigation: 'Tabs, menus and steps.', feedback: 'Alerts, toasts and progress.', 'data-display': 'Cards, tables and lists.',
+  overlays: 'Dialogs, menus and popovers.', typography: 'Titles, prose and code.', charts: 'Lines, bars and gauges.',
+  media: 'Video, audio and galleries.', commerce: 'Products, carts and prices.', screens: 'Whole-page layouts.',
+  utility: 'Portals, focus and copying.',
+};
 export const componentCategories = ORDER.map((id) => {
   const cat = categories.find((c) => c.id === id);
   if (!cat) throw new Error(`@prismata/core ${coreVersion} publishes no catalogue category "${id}"`);
-  return { id, name: SHORT[id] ?? cat.name, description: cat.description, pages: pages.filter((p) => p.category === id) };
+  if (pageById.has(id)) throw new Error(`The category "${id}" and a component share the address /components/${id}`);
+  const own = pages.filter((p) => p.category === id);
+  return { id, name: SHORT[id] ?? cat.name, line: LINES[id] ?? cat.description, pages: own, parts: own.reduce((n, p) => n + 1 + p.members.length, 0) };
 });
 export const blocks = pages.filter((p) => p.section === 'blocks');
 export const blockCategoryDescription = categories.find((c) => c.id === 'blocks')?.description ?? '';
@@ -114,7 +124,7 @@ export const GUIDES: { id: string; label: string; built: boolean; holds: string[
    Plain data, safe to hand to client components. */
 
 export interface NavItem { label: string; to: string; planned?: boolean; keywords?: string[] }
-export interface NavGroup { label: string; items: NavItem[]; collapsible?: boolean }
+export interface NavGroup { label: string; items: NavItem[]; collapsible?: boolean; /** Its own page, for a group that has one. */ to?: string }
 export type SectionId = 'start' | 'components' | 'blocks' | 'surfaces' | 'guides' | 'platforms';
 export type NavModel = Partial<Record<SectionId, NavGroup[]>>;
 
@@ -133,6 +143,7 @@ export const navModel: NavModel = {
     ...componentCategories.map((c) => ({
       label: c.name,
       collapsible: true,
+      to: `/components/${c.id}`,
       items: c.pages.map((p) => ({ label: p.name, to: `/components/${p.id}`, keywords: p.members.map((m) => m.name.toLowerCase()) })),
     })),
   ],

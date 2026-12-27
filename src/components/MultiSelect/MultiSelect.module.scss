@@ -49,6 +49,8 @@
 .dialog { outline: none; display: grid; gap: $pr-spacing-2xs; }
 
 .search { display: block; }
+/* Chromium and Safari add a clear button of their own. The board draws none here. */
+.searchInput::-webkit-search-cancel-button { display: none; }
 .searchInput {
   inline-size: 100%;
   min-block-size: calc(#{$pr-action-min-target} - #{$pr-spacing-xs});

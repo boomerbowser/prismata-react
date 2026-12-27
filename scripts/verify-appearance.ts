@@ -1351,6 +1351,21 @@ for (const [id, selector, what] of DISABLED) {
   }
 }
 
+/* A filled search field shows one clear control, its own: the browser's is not drawn. */
+{
+  await open('inputs-text-and-choice--text-family', '#storybook-root input[type=search]');
+  const field = page.locator('#storybook-root input[type=search]').first();
+  await field.fill('report');
+  /* A page can't read that part's style, so it is taken away and the field compared with itself. */
+  await field.evaluate((node) => { node.style.caretColor = 'transparent'; });
+  await page.waitForTimeout(400);
+  const drawn = await field.screenshot();
+  await page.addStyleTag({ content: '::-webkit-search-cancel-button { display: none !important; }' });
+  const without = await field.screenshot();
+  const own = await field.evaluate((node) => node.closest('.pr-field-shell')!.querySelectorAll('button').length);
+  record('a filled search field has one clear control', drawn.equals(without) && own === 1, `${drawn.equals(without) ? '' : "the browser's is drawn too, and "}the field has ${own} of its own`);
+}
+
 /* ------------------------------------------------ a strip is Prismata's dock
  *
  * Prismata's catalogue names the tab strip, the segmented control, the toolbar,

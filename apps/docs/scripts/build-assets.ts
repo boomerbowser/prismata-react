@@ -24,6 +24,7 @@ export const NAMES = [
   'search', 'sun', 'sliders-vertical', 'close', 
   'prismata', 'colour', 'moon', 'bars', 'chevron', 'chevron-right',
   'code', 'book-open', 'external', 'play-circle', 'layers-minus', 'accessibility', 'activity-square', 'monitor', 'arrow-up-right',
+  'arrow-right', 'skip-back', 'play', 'skip-forward', 'user',
 ];
 /* Prismata's four shaders, plus the shared prelude they include. */
 const SHADER_FILES = ['_common.glsl', 'resin-refraction.frag', 'resin-caustics.frag', 'frost-displacement.frag', 'mirage-flow.frag', 'manifest.json'];

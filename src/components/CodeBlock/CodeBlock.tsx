@@ -55,7 +55,7 @@ export const CodeBlock = forwardRef<HTMLDivElement, CodeBlockProps>(function Cod
             <code>{children}</code>
           </pre>
         </div>
-        {copyable ? <CopyButton value={children} subject={`the ${language ?? 'code'} sample`} className={cx(styles['copy'])} /> : null}
+        {copyable ? <CopyButton value={children} iconSize={12} subject={`the ${language ?? 'code'} sample`} className={cx(styles['copy'])} /> : null}
       </div>
     </div>
   );

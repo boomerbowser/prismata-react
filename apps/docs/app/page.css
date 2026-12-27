@@ -19,8 +19,8 @@
 .page-tabs { margin-block-start: 24px; }
 /* The baseline's tabs stand over a Frost panel. A page's tabs change the page:
    what they show has panels of its own, and Frost inside Frost reads as neither. */
-:is(.page-tabs, .tabs-scroll) > [role="tabpanel"] { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-:is(.page-tabs, .tabs-scroll) > [role="tabpanel"]::before { content: none; }
+.bare-tabs > [role="tabpanel"] { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.bare-tabs > [role="tabpanel"]::before { content: none; }
 
 /* ------------------------------------------------------------- sections */
 .component-page .page-section { margin-block-start: 56px; }

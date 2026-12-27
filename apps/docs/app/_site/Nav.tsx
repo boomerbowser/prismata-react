@@ -68,7 +68,7 @@ export function SectionNav({ section, groups, path, idPrefix, filterable = true,
   section: SectionId; groups: NavGroup[]; path: string; idPrefix: string; filterable?: boolean; onNavigate?: () => void;
 }) {
   const [filter, setFilter] = useState('');
-  const home = groups.find((g) => g.collapsible && g.items.some((i) => i.to === path))?.label ?? null;
+  const home = groups.find((g) => g.collapsible && (g.to === path || g.items.some((i) => i.to === path)))?.label ?? null;
   const [open, setOpen] = useState(home);
   useEffect(() => { setOpen(home); setFilter(''); }, [home, section]);
   const text = filter.trim().toLowerCase();

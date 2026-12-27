@@ -1,24 +1,10 @@
 'use client';
 
-/* The running parts the pages place by name: the home demo and
- * the motion card. Component demos are not here: each
- * page loads only its own, through app/_docs/demos.generated.ts. */
-import { useEffect, useMemo, useRef, type ComponentType, type ReactNode } from 'react';
+/* The motion card. Component demos are not here: each page loads only its own,
+ * through app/_docs/demos.generated.ts. */
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import motionRecipes from '@prismata/core/motion-recipes';
 import { EnvScope, useSiteEnv } from '../_site/env';
-
-import Workspace from '../_demos/home/Workspace';
-
-/* The home page's demo, by its file under app/_demos/. */
-const DEMOS: Record<string, ComponentType> = {
-  'home/Workspace.tsx': Workspace,
-};
-
-export function Demo({ file }: { file: string }) {
-  const D = DEMOS[file];
-  if (!D) throw new Error(`No demo registered for app/_demos/${file}`);
-  return <D />;
-}
 
 /* ---------------------------------------------------------------- motion */
 
