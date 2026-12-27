@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '../out');
-const PER_PAGE_KB = 275;
+const PER_PAGE_KB = 200;
 
 const files = readdirSync(OUT, { recursive: true, encoding: 'utf8' }).map((f) => join(OUT, f)).filter((f) => statSync(f).isFile());
 const total = files.reduce((n, f) => n + statSync(f).size, 0);

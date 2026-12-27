@@ -17,6 +17,7 @@ import reactPackage from '@prismata/react/package.json';
 export const metadata: Metadata = {
   title: { default: 'Prismata React', template: '%s · Prismata React' },
   description: 'The Prismata Design System for React: components, blocks, surfaces and the code that runs.',
+  icons: { icon: { url: '/icon.svg', type: 'image/svg+xml' } },
 };
 
 /* Before first paint: if the reader saved an environment, hide the page until

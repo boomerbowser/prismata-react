@@ -169,3 +169,14 @@ for the rest, or where a page differs from its board:
 
 Also fixed on the way: the icon button's live controls still offered `resin`, the neutral button's old
 name, because the script that reads props stopped at a comment inside a list of choices.
+
+## Built: checks and clean-up (step 5)
+
+- `apps/docs/scripts/check-site.ts` opens every built page at five widths, and one page of each kind in
+  every palette and mode. CI first makes it catch planted faults.
+- What stands inside an example is the library's, whose own gates measure its text. Only its materials
+  are looked at here.
+- Highlight and Overlay badge had Haze straight on Plastic in their examples. Both now stand on Resin,
+  as the baseline draws them.
+- The browser tab shows core's icon.
+- A page may take 200 KB of the export, down from 275. It takes 171.

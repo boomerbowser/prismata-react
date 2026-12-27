@@ -258,3 +258,31 @@ jobs:
         env:
           STORYBOOK_ORIGIN: http://127.0.0.1:6006
           CONTRAST_SHARD: ${{ matrix.part }}/3
+
+  # What the documentation site's design rules out, looked for in every page of the
+  # built site: Haze straight on Plastic, text against an edge, a page wider than
+  # its window, and text that can't be read in one of the eight palettes.
+  site:
+    name: Built site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run tokens
+      - run: npx playwright install --with-deps chromium
+      - run: pnpm run build
+      - run: pnpm --filter @prismata/docs build
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+      # First that it can fail: four faults, planted in one page.
+      - run: pnpm --filter @prismata/docs run check:site
+        env:
+          CHECK_SITE_PLANT: '1'
+      - run: pnpm --filter @prismata/docs run check:site

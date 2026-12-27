@@ -79,7 +79,6 @@ export const AXIS_GROUPS: { id: 'main' | 'more'; axes: Axis[] }[] = [
     { key: 'ground', label: 'Behind the examples', kind: 'choice', options: ['plastic', 'canvas'] },
   ] },
 ];
-export const AXIS_COUNT = AXIS_GROUPS.reduce((n, g) => n + g.axes.length, 0);
 
 export const changedAxes = (env: Env) => (Object.keys(DEFAULT_ENV) as (keyof Env)[]).filter((k) => env[k] !== DEFAULT_ENV[k]);
 

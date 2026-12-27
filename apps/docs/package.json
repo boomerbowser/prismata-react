@@ -8,6 +8,7 @@
     "assets": "node scripts/build-assets.ts && node scripts/extract-props.ts && node scripts/play-index.ts && node scripts/site-index.ts && node scripts/public-files.ts && node scripts/docs-index.ts",
     "dev": "node scripts/build-assets.ts && node scripts/extract-props.ts && node scripts/play-index.ts && node scripts/site-index.ts && node scripts/public-files.ts && node scripts/docs-index.ts && next dev",
     "check": "node scripts/check-names.ts",
+    "check:site": "node scripts/check-site.ts",
     "check:shaders": "node scripts/check-shaders.ts",
     "build": "node scripts/build-assets.ts && node scripts/extract-props.ts && node scripts/play-index.ts && node scripts/site-index.ts && node scripts/public-files.ts && node scripts/docs-index.ts && node scripts/check-names.ts && next build && node scripts/check-parity.ts && node scripts/check-links.ts && node scripts/check-size.ts",
     "start": "next start"
