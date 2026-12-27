@@ -55,6 +55,9 @@
 
 .searchIcon { display: inline-flex; flex: none; color: var(--pr-muted); }
 
+/* Chromium and Safari add a clear button of their own. The board draws none here. */
+.input::-webkit-search-cancel-button { display: none; }
+
 .input {
   /* The query sits in a well of its own, not a `.pr-field-shell`, so the bare
      input is unpainted here and takes its text from the well. */

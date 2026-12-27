@@ -77,7 +77,7 @@
 .tile { transition: box-shadow var(--pr-press) var(--pr-ease-settle); }
 .tile:has(.tile-link:active) { box-shadow: var(--pr-shadow-dipped); }
 @media (hover: hover) { .tile:has(.tile-link:hover):not(:has(.tile-link:active)) { box-shadow: var(--pr-button-hover-shadow); } }
-.tile-link:focus-visible { outline: none; }
+.tile .tile-link:focus-visible { outline: none; box-shadow: none; }
 :where(:root:not([data-prismata-modality="pointer"])) .tile:has(.tile-link:focus-visible) {
   outline: var(--pr-focus-core-width) solid var(--pr-focus-core); outline-offset: var(--pr-focus-core-offset); box-shadow: var(--pr-focus-ring);
 }

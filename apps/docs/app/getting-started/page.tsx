@@ -21,7 +21,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 }
 
 // app/layout.tsx: <body><Providers>{children}</Providers></body>` },
-  { id: 'tanstack', label: 'TanStack', file: 'src/routes/__root.tsx', note: 'Wrap the root route’s outlet.', code: `import { Outlet, createRootRoute } from '@tanstack/react-router';
+  { id: 'tanstack', label: 'TanStack', file: 'src/routes/__root.tsx', note: 'Wrap the root route’s outlet, and import the styles in this file.', code: `import { Outlet, createRootRoute } from '@tanstack/react-router';
 import { PrismataProvider } from '@prismata/react';
 
 export const Route = createRootRoute({
@@ -29,18 +29,18 @@ export const Route = createRootRoute({
     <PrismataProvider palette="prism" mode="system"><Outlet /></PrismataProvider>
   ),
 });` },
-  { id: 'react-router', label: 'React Router', file: 'app/root.tsx', note: 'Framework mode. Wrap the root Outlet.', code: `import { Outlet } from 'react-router';
+  { id: 'react-router', label: 'React Router', file: 'app/root.tsx', note: 'In framework mode, wrap the root Outlet and import the styles in this file.', code: `import { Outlet } from 'react-router';
 import { PrismataProvider } from '@prismata/react';
 
 export default function App() {
   return <PrismataProvider palette="prism" mode="system"><Outlet /></PrismataProvider>;
 }` },
-  { id: 'gatsby', label: 'Gatsby', file: 'gatsby-browser.tsx and gatsby-ssr.tsx', note: 'Both files export the same wrapRootElement.', code: `import { PrismataProvider } from '@prismata/react';
+  { id: 'gatsby', label: 'Gatsby', file: 'gatsby-browser.tsx and gatsby-ssr.tsx', note: 'Both files export the same wrapRootElement. Import the styles in gatsby-browser.tsx.', code: `import { PrismataProvider } from '@prismata/react';
 
 export const wrapRootElement = ({ element }) => (
   <PrismataProvider palette="prism" mode="system">{element}</PrismataProvider>
 );` },
-  { id: 'redwood', label: 'Redwood', file: 'web/src/App.tsx', note: 'Inside RedwoodProvider, around the Routes.', code: `import { PrismataProvider } from '@prismata/react';
+  { id: 'redwood', label: 'Redwood', file: 'web/src/App.tsx', note: 'It goes inside RedwoodProvider, around the Routes. Import the styles in this file.', code: `import { PrismataProvider } from '@prismata/react';
 
 const App = ({ children }) => (
   <RedwoodProvider>

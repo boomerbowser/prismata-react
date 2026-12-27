@@ -128,8 +128,14 @@ Calls the boards leave open, or where the built page differs from its board:
   Old links such as `/components#actions` go there.
 - Typing in "Find a component" shows matches in that same table, in place of the tiles.
 - Between a phone and a wide window the tiles take two columns, and the last one takes both.
+- The States board draws a tile's hover and press on Resin. These tiles are Frost, and take the same two
+  shadows.
+- A tile counts components, as the boards do, so Inputs and forms says 52. The navigation counts pages,
+  so it says 51: one component shares its parent's page.
 - The parts in the tiles can't be pressed. Each tile is one link, and a link can't hold other controls.
 - The overlay tile is core's panel and fill, not `Menu`, because the library opens a menu over the page.
+- The Media tile's Play is core's primary button in plain markup, because `IconButton` has no primary
+  variant. The library needs one.
 - Each framework keeps one line of its own under the tabs.
 
 Gone with the old pages: the Plastic, Frost and Resin picture, the four reasons, the category counts,
