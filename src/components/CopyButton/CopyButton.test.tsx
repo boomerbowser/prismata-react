@@ -53,8 +53,22 @@ describe('CopyButton', () => {
     await screen.findByRole('button', { name: 'Copy' }, { timeout: 8000 });
   });
 
+  /* Meridian, 27 December 2026: the word that it failed stays the same 2 seconds. */
+  it('keeps "Couldn’t copy" for core’s two seconds, then goes back', async () => {
+    Object.assign(navigator, { clipboard: { writeText: vi.fn().mockRejectedValue(new Error('denied')) } });
+    renderWithPrismata(<CopyButton value="x" />);
+    await userEvent.click(screen.getByRole('button', { name: 'Copy' }));
+    await screen.findByRole('button', { name: 'Couldn’t copy' });
+    const from = performance.now();
+    await screen.findByRole('button', { name: 'Copy' }, { timeout: 4000 });
+    const stayed = performance.now() - from;
+    expect(stayed).toBeGreaterThan(1800);
+    expect(stayed).toBeLessThan(2600);
+  });
+
   it('reads how long to stay from core', () => {
     expect(prismataHolds['copy-button'].copied).toBe(2000);
+    expect(prismataHolds['copy-button'].error).toBe(2000);
     expect(prismataHolds['code-block'].copied).toBe(prismataHolds['copy-button'].copied);
   });
 });

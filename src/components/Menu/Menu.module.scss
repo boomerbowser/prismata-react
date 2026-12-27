@@ -10,8 +10,7 @@
    has none of its own. */
 .popover {
   @include overlay.surface;
-  min-inline-size: max(min-content, var(--trigger-width, 0px));
-  max-inline-size: min(92vw, #{$pr-overlay-max-width});
+  max-inline-size: min(#{overlay.window-room()}, #{$pr-overlay-max-width});
 }
 .menu {
   @include overlay.composite-focus;

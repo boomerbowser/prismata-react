@@ -1,9 +1,10 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/overlay';
 
 /* The board's inline confirm (build.js popconfirmCell): a Frost panel the nest
    floor in on every side, the question on a raised Haze pill of its own, and the
    two buttons under it in the frame. */
-.popconfirm { inline-size: 300px; max-inline-size: min(92vw, 300px); } /* prismata-allow-literal: the board's 300pt confirm */
+.popconfirm { inline-size: 300px; max-inline-size: min(#{overlay.window-room()}, 300px); } /* prismata-allow-literal: the board's 300pt confirm */
 
 .body {
   display: flex;

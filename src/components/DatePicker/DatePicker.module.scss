@@ -1,5 +1,6 @@
 @use '../../styles/field' as field;
 @use '../../styles/options' as options;
+@use '../../styles/overlay';
 @use '../../styles/tokens' as *;
 
 /* The date and time family.
@@ -46,7 +47,13 @@
 
 /* The popover is a Frost plane, and the calendar a Resin band inside it, so the
    Haze day cells sit on Resin (build.js cellsCell). */
-.popover { padding: var(--pr-floor-nest); border-radius: var(--pr-radius); }
+.popover {
+  padding: var(--pr-floor-nest);
+  border-radius: var(--pr-radius);
+  /* The month gives way to a narrow window, and scrolls in a short one (S-14). */
+  max-inline-size: overlay.window-room();
+}
+.popover[data-short] { overflow-y: auto; }
 .band { display: block; padding: var(--pr-floor-nest); border-radius: var(--pr-radius); }
 
 /* The month grid lives in `Calendar`, where the catalogue says it belongs:

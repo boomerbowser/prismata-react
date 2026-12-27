@@ -184,6 +184,11 @@ jobs:
           # densities, each core surface against its floor.
           pnpm run verify:spacing
 
+          # How near the window's edge a floating part comes (S-14): each opened from a
+          # corner of a small window at both densities. The planted run must catch every kind.
+          WINDOW_EDGE_PLANT=1 pnpm run verify:window-edge
+          pnpm run verify:window-edge
+
           # Every assertion in this one is a relationship, never a colour: the
           # focused control differs from itself at rest, the selected row is
           # heavier than its neighbour, and the disabled control differs from

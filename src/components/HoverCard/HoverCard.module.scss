@@ -9,7 +9,7 @@
 .card {
   @include overlay.surface;
   --pr-frost-reading-inset: var(--pr-floor-nest);
-  max-inline-size: $pr-layout-sidebar-width;
+  max-inline-size: min(#{overlay.window-room()}, #{$pr-layout-sidebar-width});
 }
 
 /* The avatar sits the edge floor inside the fill, the text a gap after it. */

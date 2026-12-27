@@ -94,6 +94,7 @@
   position: fixed;
   z-index: 5;
   min-inline-size: calc(#{$pr-action-min-target} * 5);
+  max-inline-size: calc(100vw - 2 * var(--pr-floor-window));
   max-block-size: min(calc(#{$pr-action-min-target} * 8), 50vh);
   overflow-y: auto;
   padding: $pr-spacing-2xs;

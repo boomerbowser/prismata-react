@@ -1,4 +1,5 @@
 @use 'tokens' as *;
+@use 'overlay';
 
 /* The option list of a select, a combobox, an autocomplete, a multi select, a
  * cascader and a mentions list, as the board draws it (build.js `popover`): a
@@ -7,7 +8,9 @@
  * pick, a check at the end of the selected one (core 5.1.0). */
 
 @mixin popover {
-  min-inline-size: var(--trigger-width);
+  /* As wide as its field, and never wider than the window lets it be. */
+  min-inline-size: min(var(--trigger-width), #{overlay.window-room()});
+  max-inline-size: overlay.window-room();
   padding: var(--pr-floor-nest);
   border-radius: var(--pr-radius);
 }

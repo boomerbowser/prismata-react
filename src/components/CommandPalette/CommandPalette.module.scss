@@ -15,11 +15,12 @@
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   align-content: start;
-  padding: var(--pr-space);
+  /* Never nearer the window's edge than S-14 lets a dialog come. */
+  padding: max(var(--pr-space), var(--pr-floor-window));
   /* Not vertically centred. A palette appears under the hand that summoned it,
      and a list that grows and shrinks as you type would walk up and down the
      screen if it were pinned to the middle. */
-  padding-block-start: 12vh;
+  padding-block-start: max(12vh, var(--pr-floor-window));
   /* The overlay holds layout only; its `OverlayWash` layer wears Prismata's `.pr-overlay`, with its opaque, reduced-transparency
      and no-backdrop routes. */
 }

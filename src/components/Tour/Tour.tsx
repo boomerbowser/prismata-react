@@ -50,6 +50,7 @@ import { Portal } from '../Portal/Portal.js';
 import { FocusTrap } from '../FocusTrap/FocusTrap.js';
 import { Button } from '../Button/Button.js';
 import { cx } from '../../styles/cx.js';
+import { useWindowFloor } from '../../overlays/useWindowFloor.js';
 import styles from './Tour.module.scss';
 
 export interface TourStep {
@@ -85,16 +86,16 @@ export interface TourProps {
   container?: Element | (() => Element | null) | null;
 }
 
-interface Box { top: number; left: number; width: number; height: number; radius: number; room: number; besideTop: number }
+interface Box { top: number; left: number; width: number; height: number; radius: number; room: number; besideTop: number; belowTop: number; belowLeft: number }
 
 /* How much room the cut-out leaves around the target, so the highlight reads as
    a margin instead of a tight crop. Prismata's smallest spacing step. */
 const HALO = 8;
+/* Between the lit target and a panel under or over it. */
+const UNDER = 12; // prismata-allow-literal: spacing.sm, read here because the panel is placed by arithmetic
 /* The width a panel needs beside its target before it sits there. Narrower, it
    goes under the target instead, as the board's scene would otherwise clip it. */
 const BESIDE_ROOM = 170;
-/* The least a beside panel keeps from the tour's edge: the nest floor. */
-const EDGE = 16;
 
 export function Tour({
   steps, isOpen, step = 0, onStepChange, onClose,
@@ -132,6 +133,9 @@ export function Tour({
   const current = steps[step];
   const last = step >= steps.length - 1;
 
+  /* The least the panel keeps from the window's edge, or the tour's own (S-14). */
+  const floor = useWindowFloor();
+
   const measure = useCallback(() => {
     const node = current?.target?.current;
     if (!node) { setBox(null); return; }
@@ -144,9 +148,17 @@ export function Tour({
     /* Beside the target, top-aligned with it, pulled up where the panel would
        run past the tour's lower edge, and never past the upper one. */
     const own = panel.current?.offsetHeight ?? 0;
-    const besideTop = Math.max(EDGE, Math.min(rect.top - oy - HALO, tall - own - EDGE));
+    const besideTop = Math.max(floor, Math.min(rect.top - oy - HALO, tall - own - floor));
+    /* Under the target, over it where only that side has the room, and pulled in from
+       the ends. */
+    const under = rect.bottom - oy + HALO + UNDER;
+    const over = rect.top - oy - HALO - UNDER - own;
+    const belowTop = Math.max(floor, under + own > tall - floor && over >= floor ? over : Math.min(under, tall - own - floor));
+    const belowLeft = Math.max(floor, Math.min(rect.left - ox - HALO, span - (panel.current?.offsetWidth ?? 0) - floor));
     setBox({
       besideTop,
+      belowTop,
+      belowLeft,
       top: rect.top - oy - HALO,
       left: rect.left - ox - HALO,
       room: span - (rect.right - ox + HALO),
@@ -161,7 +173,7 @@ export function Tour({
         (rect.height + HALO * 2) / 2,
       ),
     });
-  }, [current, tourEl]);
+  }, [current, tourEl, floor]);
 
   useLayoutEffect(() => {
     if (!isOpen) return undefined;
@@ -247,8 +259,8 @@ export function Tour({
               className={cx('pr-frost pane flat', styles['panel'])}
               data-anchored={box ? (box.room >= BESIDE_ROOM ? 'beside' : 'below') : undefined}
               style={box ? {
-                '--panel-top': `${box.top + box.height}px`,
-                '--panel-left': `${box.left}px`,
+                '--panel-top': `${box.belowTop}px`,
+                '--panel-left': `${box.belowLeft}px`,
                 '--panel-beside-top': `${box.besideTop}px`,
                 '--panel-beside-left': `${box.left + box.width}px`,
               } as React.CSSProperties : undefined}

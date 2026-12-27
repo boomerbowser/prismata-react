@@ -17,7 +17,8 @@
   inset: 0;
   display: grid;
   place-items: center;
-  padding: var(--pr-space);
+  /* Never nearer the window's edge than S-14 lets a dialog come. */
+  padding: max(var(--pr-space), var(--pr-floor-window));
 }
 
 /* React Aria's Modal sits between the scrim and the surface. As a grid item it

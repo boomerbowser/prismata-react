@@ -6,7 +6,9 @@
  * candle that rose is drawn hollow, one that fell is drawn filled, and the
  * colour is on top of that. Candlestick charts have used this convention since
  * long before screens had colour, so the second channel is already part of how
- * a candle is drawn and the chart needs no dash or hatch.
+ * a candle is drawn and the chart needs no dash or hatch. Core draws the rising
+ * body as an outline at the wick's weight, inside the body's width, and stops
+ * its wick at the body, so nothing shows through (5.14.0).
  *
  * "Wick and body share one x centre; body has no radius." A candle is a
  * measurement of four numbers at one instant, and a rounded body would make the
@@ -21,6 +23,9 @@ import { useMarkNavigation } from '../../charts/useMarkNavigation.js';
 import { scaleBand, scaleLinear } from '../../charts/scales.js';
 import { cx } from '../../styles/cx.js';
 import styles from './CandlestickChart.module.scss';
+
+/* The wick's weight, and the outline's: the board's 1.5. */
+const WEIGHT = 1.5; // prismata-allow-literal: 08 Charts, the candle's wick
 
 export interface Candle {
   period: string;
@@ -87,7 +92,11 @@ export function CandlestickChart({
                 const width = band.bandwidth();
                 const centre = x + width / 2;
                 const top = inner.y + value(Math.max(candle.open, candle.close));
-                const bottom = inner.y + value(Math.min(candle.open, candle.close));
+                /* Never under 2, so a period that opened and closed at the same
+                   price still draws a candle. */
+                const height = Math.max(2, inner.y + value(Math.min(candle.open, candle.close)) - top);
+                const high = inner.y + value(candle.high);
+                const low = inner.y + value(candle.low);
                 const rose = candle.close >= candle.open;
                 return (
                   <g
@@ -100,22 +109,32 @@ export function CandlestickChart({
                     data-datum="4 6"
                     data-direction={rose ? 'rose' : 'fell'}
                   >
-                    <line
-                      className={styles['wick']}
-                      x1={centre}
-                      x2={centre}
-                      y1={inner.y + value(candle.high)}
-                      y2={inner.y + value(candle.low)}
-                    />
-                    {/* A minimum of one pixel, so a period that opened and closed
-                        at the same price still draws a candle. */}
-                    <rect
-                      className={styles['body']}
-                      x={x}
-                      y={top}
-                      width={width}
-                      height={Math.max(1, bottom - top)}
-                    />
+                    {rose ? (
+                      <>
+                        {high < top
+                          ? <line data-part="upper-wick" className={styles['wick']} x1={centre} x2={centre} y1={high} y2={top} />
+                          : null}
+                        {low > top + height
+                          ? <line data-part="lower-wick" className={styles['wick']} x1={centre} x2={centre} y1={top + height} y2={low} />
+                          : null}
+                        {/* A stroke straddles its path, so the path runs half the
+                            weight in and the outline stays inside the body. */}
+                        <rect
+                          data-part="outline"
+                          className={styles['outline']}
+                          x={x + WEIGHT / 2}
+                          y={top + WEIGHT / 2}
+                          width={Math.max(0, width - WEIGHT)}
+                          height={Math.max(0, height - WEIGHT)}
+                          strokeWidth={WEIGHT}
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <line data-part="wick" className={styles['wick']} x1={centre} x2={centre} y1={high} y2={low} />
+                        <rect data-part="body" className={styles['body']} x={x} y={top} width={width} height={height} />
+                      </>
+                    )}
                   </g>
                 );
               })}

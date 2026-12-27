@@ -39,14 +39,15 @@ export interface CopyButtonProps extends Omit<ButtonProps, 'onPress' | 'children
   copiedLabel?: string;
   /** What it says when the clipboard refused. */
   errorLabel?: string;
-  /** How long the confirmation stays once its movement has settled. Core's 2 seconds by default. */
+  /** How long the confirmation, or the word that it failed, stays once its movement has
+   *  settled. Core's 2 seconds by default. */
   resetAfterMs?: number;
   /** The icon's size in px: 20, as the board draws the button. A code block's is 12, and one line of code's is 16. */
   iconSize?: number;
 }
 
 export function CopyButton({
-  value, label = 'Copy', subject, copiedLabel = 'Copied', errorLabel = 'Couldn’t copy', resetAfterMs = prismataHolds['copy-button'].copied, iconSize = 20, ...props
+  value, label = 'Copy', subject, copiedLabel = 'Copied', errorLabel = 'Couldn’t copy', resetAfterMs, iconSize = 20, ...props
 }: CopyButtonProps): React.JSX.Element {
   const [outcome, setOutcome] = useState<'copied' | 'failed' | null>(null);
   const copied = outcome === 'copied';
@@ -62,9 +63,10 @@ export function CopyButton({
 
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
-  const hold = useCallback((after = 0): void => {
+  /* Core gives each outcome its own hold: "Copied", and since 5.14.0 "Couldn't copy". */
+  const hold = useCallback((state: 'copied' | 'error', after = 0): void => {
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => { timer.current = null; setOutcome(null); }, after + resetAfterMs);
+    timer.current = setTimeout(() => { timer.current = null; setOutcome(null); }, after + (resetAfterMs ?? prismataHolds['copy-button'][state]));
   }, [resetAfterMs]);
 
   /* `copy-confirm` plays when the clipboard write has resolved, never on the press, and
@@ -73,8 +75,8 @@ export function CopyButton({
   useEffect(() => {
     if (!copied) return undefined;
     let current = true;
-    hold(resolveDuration(getRecipe('copy-confirm')?.duration ?? 0));
-    void play('copy-confirm').then(() => { if (current) hold(); });
+    hold('copied', resolveDuration(getRecipe('copy-confirm')?.duration ?? 0));
+    void play('copy-confirm').then(() => { if (current) hold('copied'); });
     return () => { current = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per confirmation, whatever else changes under it
   }, [copied]);
@@ -82,7 +84,7 @@ export function CopyButton({
   const copy = useCallback(async () => {
     const settle = (next: 'copied' | 'failed'): void => {
       setOutcome(next);
-      hold();
+      hold(next === 'copied' ? 'copied' : 'error');
     };
     try {
       await navigator.clipboard.writeText(value);
