@@ -1,7 +1,7 @@
 import type { DocModule } from '../types';
 
 const doc: DocModule = {
-  lead: 'Prismata’s Mirage layer, dimming and diffusing what is behind.',
+  lead: 'Prismata’s overlay, dimming and diffusing what is behind.',
   imports: ['Scrim'],
   choose: { prefer: 'Use a scrim only to build your own blocking layer; Dialog and Drawer already draw theirs.', instead: [{ id: 'dialog', when: 'you need a modal decision.' }, { id: 'loading-overlay', when: 'a region is loading.' }] },
   examples: [{ id: 'behind', title: 'A paused region', file: 'scrim/Behind.tsx', minHeight: 240, align: 'start',

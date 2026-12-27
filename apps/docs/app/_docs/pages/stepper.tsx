@@ -8,7 +8,7 @@ const doc: DocModule = {
     instead: [{ id: 'tabs', when: 'the sections can be visited in any order.' }, { id: 'progress', when: 'only the fraction done matters.' }],
   },
   examples: [
-    { id: 'checkout', title: 'Horizontal', file: 'stepper/Checkout.tsx' },
+    { id: 'checkout', title: 'Horizontal', file: 'stepper/Checkout.tsx', align: 'stretch' },
     { id: 'vertical', title: 'Vertical, navigable, with an error', file: 'stepper/Vertical.tsx', align: 'start',
       body: <>With <code className="inline">onNavigate</code> the steps become buttons. Without it they are not focusable, because there is nowhere to go.</> },
   ],

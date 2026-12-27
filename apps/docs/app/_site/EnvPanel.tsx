@@ -166,6 +166,18 @@ function Controls({ env, onChange }: { env: Env; onChange: (patch: Partial<Env>)
   );
 }
 
+/* The example nearest the middle of the window, for a reader who asks for "This
+   example" from the panel rather than from the example. */
+function exampleInView(): Extract<Target, { kind: 'demo' }> | null {
+  let best: { el: HTMLElement; off: number } | null = null;
+  for (const el of document.querySelectorAll<HTMLElement>('[data-example]')) {
+    const r = el.getBoundingClientRect();
+    const off = Math.abs((r.top + r.bottom) / 2 - innerHeight / 2);
+    if (r.height && (!best || off < best.off)) best = { el, off };
+  }
+  return best ? { kind: 'demo', id: best.el.dataset['example']!, label: best.el.dataset['exampleTitle']! } : null;
+}
+
 export function ThemePanel() {
   const { open, setOpen, target, openFor, demoEnv, setDemoEnv } = useEnvPanel();
   const site = useSiteEnv();
@@ -198,8 +210,8 @@ export function ThemePanel() {
       <div className="theme-control">
         <SegmentedControl
           label="Applies to" value={target.kind}
-          onChange={(v) => { if (v === 'site') openFor({ kind: 'site' }); }}
-          options={[{ value: 'site', label: 'Whole site' }, { value: 'demo', label: 'This example', isDisabled: !isDemo }]}
+          onChange={(v) => { const to = v === 'site' ? { kind: 'site' as const } : exampleInView(); if (to) openFor(to); }}
+          options={[{ value: 'site', label: 'Whole site' }, { value: 'demo', label: 'This example', isDisabled: !isDemo && !document.querySelector('[data-example]') }]}
         />
         {isDemo ? <p className="env-help">{own ? `${target.label} has its own theme.` : `${target.label} follows the site until you change something.`}</p> : null}
       </div>
