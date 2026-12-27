@@ -21,6 +21,12 @@
    reach them: the group of segments is the well, with the same dipped shape. */
 .segments {
   @include field.trigger;
+  /* One line while it fits. Where a date and a time don't, the time goes under the date and
+     the well grows with it (core: a component grows taller with its content and is never
+     clipped). `Segment` holds each of them together. */
+  flex-wrap: wrap;
+  align-content: center;
+  padding-block: 9px; /* prismata-allow-literal: what a line leaves in the 44 well, so two lines sit as far from its edges as one */
   cursor: text;
   padding-inline: var(--pr-floor-text-edge) calc(#{$pr-action-min-target} + var(--pr-floor-gap));
   font-variant-numeric: tabular-nums;
@@ -39,6 +45,8 @@
      is a question, and "01" is an answer nobody gave. */
   &[data-placeholder] { color: var(--pr-muted); }
 }
+
+.side { display: flex; align-items: center; flex: none; white-space: nowrap; }
 
 .segment[data-focused] { background: var(--pr-primary-soft); color: var(--pr-on-primary-soft); }
 
