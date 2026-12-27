@@ -66,7 +66,7 @@ function useToc(path: string, main: RefObject<HTMLElement | null>) {
     const scan = () => {
       clearTimeout(t);
       t = window.setTimeout(() => {
-        const hs = [...el.querySelectorAll<HTMLElement>('h2[id], h3[id]')].filter((h) => !h.closest('[data-toc-skip], .demo-stage, [hidden], [inert]'));
+        const hs = [...el.querySelectorAll<HTMLElement>('h2[id], h3[id]')].filter((h) => !h.closest('[data-toc-skip], .example-ground, .demo-stage, [hidden], [inert]'));
         setEntries(hs.map((h) => ({ id: h.id, label: h.dataset['tocLabel'] ?? h.textContent ?? '', level: h.tagName === 'H2' ? 1 : 2 })));
       }, 60);
     };

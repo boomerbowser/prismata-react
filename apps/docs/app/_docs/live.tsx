@@ -1,12 +1,10 @@
 'use client';
 
-/* The running parts the pages place by name: the home and block demos, the
- * props playgrounds and the motion card. Component demos are not here: each
+/* The running parts the pages place by name: the home demo and
+ * the motion card. Component demos are not here: each
  * page loads only its own, through app/_docs/demos.generated.ts. */
-import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
-import { Button, SegmentedControl, Select, Switch, TextInput } from '@prismata/react';
+import { useEffect, useMemo, useRef, type ComponentType, type ReactNode } from 'react';
 import motionRecipes from '@prismata/core/motion-recipes';
-import { DemoFrame } from '../_site/DemoFrame';
 import { EnvScope, useSiteEnv } from '../_site/env';
 
 import Workspace from '../_demos/home/Workspace';
@@ -20,47 +18,6 @@ export function Demo({ file }: { file: string }) {
   const D = DEMOS[file];
   if (!D) throw new Error(`No demo registered for app/_demos/${file}`);
   return <D />;
-}
-
-/* ------------------------------------------------------------ playgrounds */
-function ButtonPlayground() {
-  const [variant, setVariant] = useState('primary');
-  const [shape, setShape] = useState('pill');
-  const [disabled, setDisabled] = useState(false);
-  const [label, setLabel] = useState('Save changes');
-  const attrs = [
-    variant !== 'resin' ? `variant="${variant}"` : '',
-    shape !== 'pill' ? `shape="${shape}"` : '',
-    disabled ? 'isDisabled' : '',
-  ].filter(Boolean).join(' ');
-  return (
-    <DemoFrame
-      id="button-playground"
-      title="Playground"
-      code={`import { Button } from '@prismata/react';\n\n<Button${attrs ? ` ${attrs}` : ''}>${label}</Button>`}
-      minHeight={200}
-      codeLines={6}
-      configurator={(
-        <>
-          <Select label="variant" selectedKey={variant} onSelectionChange={(k) => setVariant(String(k))}
-            options={['resin', 'primary', 'secondary', 'quiet', 'danger'].map((v) => ({ value: v, label: v }))} />
-          <SegmentedControl label="shape" value={shape} onChange={setShape}
-            options={['pill', 'card'].map((v) => ({ value: v, label: v }))} />
-          <TextInput label="children" value={label} onChange={setLabel} />
-          <Switch isSelected={disabled} onChange={setDisabled}>isDisabled</Switch>
-        </>
-      )}
-    >
-      <Button variant={variant as never} shape={shape as never} isDisabled={disabled}>{label || ' '}</Button>
-    </DemoFrame>
-  );
-}
-
-const PLAYGROUNDS: Record<string, ComponentType> = { button: ButtonPlayground };
-
-export function Playground({ id }: { id: string }) {
-  const P = PLAYGROUNDS[id];
-  return P ? <P /> : null;
 }
 
 /* ---------------------------------------------------------------- motion */
@@ -105,26 +62,24 @@ export function MotionCard({ recipeId, marks, specimen }: { recipeId: string; ma
   const slow = useMemo(() => ({ ...env, motionSpeed: 0.25 }), [env]);
   if (!recipe) return null;
   return (
-    <div className="motion-card pr-haze">
-      <div className="motion-copy">
-        <strong>{recipe.label}</strong>
-        <code className="inline">{recipe.id}</code>
-        <p>{marks}</p>
-        <p className="muted motion-figures">
-          {recipe.duration} ms{recipe.spring ? `, damping ratio ${recipe.spring.dampingRatio}` : ''}, played by {recipe.engine}
-        </p>
-        <p className="muted motion-figures">With reduced motion: {recipe.reduced.replace(/\.$/, '').toLowerCase()}.</p>
-      </div>
+    <figure className="example motion-example pr-frost" aria-label={`${recipe.label}, played`}>
       <div className="motion-stages">
-        <figure>
-          <EnvScope env={env} className="motion-stage"><FitStage>{specimen}</FitStage></EnvScope>
-          <figcaption>At your speed ({env.motionSpeed}×)</figcaption>
-        </figure>
-        <figure>
-          <EnvScope env={slow} className="motion-stage"><FitStage>{specimen}</FitStage></EnvScope>
-          <figcaption>At 0.25×, to watch it</figcaption>
-        </figure>
+        <div>
+          <div className={`example-ground motion-stage ${env.ground === 'canvas' ? 'on-canvas' : 'pr-plastic'}`}><FitStage>{specimen}</FitStage></div>
+          <p className="motion-speed">At your speed ({env.motionSpeed}×)</p>
+        </div>
+        <div>
+          <EnvScope env={slow} className="example-ground motion-stage"><FitStage>{specimen}</FitStage></EnvScope>
+          <p className="motion-speed">At a quarter speed</p>
+        </div>
       </div>
-    </div>
+      <figcaption className="motion-plate pr-haze raised">
+        <p><strong>{recipe.label}</strong> <code className="inline">{recipe.id}</code></p>
+        <p>{marks}</p>
+        <p className="muted">
+          {recipe.duration} ms{recipe.spring ? `, damping ratio ${recipe.spring.dampingRatio}` : ''}. With reduced motion: {recipe.reduced.replace(/\.$/, '').toLowerCase()}.
+        </p>
+      </figcaption>
+    </figure>
   );
 }

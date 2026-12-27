@@ -11,10 +11,9 @@ const doc: DocModule = {
       { id: 'split-button', when: 'one main action has a few close variations.' },
     ],
   },
-  playground: true,
   examples: [
     { id: 'variants', title: 'Variants', file: 'button/Variants.tsx',
-      body: <><code className="inline">primary</code> and <code className="inline">secondary</code> are tinted, each with its palette’s tested pair. A view has one primary; secondary marks an action of the same kind and lower rank beside it, and is never more saturated than the primary. <code className="inline">resin</code> is the default.</> },
+      body: <><code className="inline">primary</code> and <code className="inline">secondary</code> are tinted, each with its palette’s tested pair. A view has one primary; secondary marks an action of the same kind and lower rank beside it, and is never more saturated than the primary. <code className="inline">neutral</code> is the default.</> },
     { id: 'card-shaped', title: 'Card-shaped', file: 'button/CardShape.tsx',
       body: <>The one exception to pills. It keeps the content radius, for a choice that reads as a surface rather than an action.</> },
     { id: 'toggle', title: 'Toggle', file: 'button/Toggle.tsx',

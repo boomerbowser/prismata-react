@@ -25,8 +25,6 @@ export interface DocModule {
   imports: string[];
   /** When to reach for it, and what to use instead. Short. */
   choose: { prefer: string; instead: { id: string; when: string }[] };
-  /** Whether app/_docs/live.tsx has a props playground for it. */
-  playground?: boolean;
   examples: Example[];
   /** props.generated.json key(s): the first is the component's own. */
   props: string | string[];

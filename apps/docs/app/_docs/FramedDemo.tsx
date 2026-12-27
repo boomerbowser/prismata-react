@@ -7,9 +7,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { SegmentedControl } from '@prismata/react';
 import type { Env } from '../_site/env';
-import { useDemoEnv, useEnvPanel } from '../_site/EnvPanel';
+import { useDemoEnv } from '../_site/EnvPanel';
+import { ExamplePanel, Ground, ThemeThis } from '../_site/DemoFrame';
 import { Icon } from '../_site/Icon';
-import { Code } from '../_site/Code';
+import { CodePlate } from '../_site/Code';
 
 /* Desktop renders at 1280px, so a shell's wide layout really applies, and is
    scaled down to fit the column; tablet and phone are drawn at their size. */
@@ -27,40 +28,37 @@ export function FramedDemo({ id, title, file, source, height = 520 }: { id: stri
   useEffect(() => {
     if (!chosen.current && window.matchMedia('(max-width: 640px)').matches) setVp('phone');
   }, []);
-  const { env, detached } = useDemoEnv(id);
-  const { openFor } = useEnvPanel();
+  const { env } = useDemoEnv(id);
   const src = demoFrameSrc(file, env);
   const stage = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState(0);
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setRoom(el.clientWidth - 32));
+    const ro = new ResizeObserver(() => setRoom(el.clientWidth));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
   const width = VIEWPORTS[vp];
   const scale = room > 0 && width > room ? room / width : 1;
   return (
-    <figure className="demo block-preview" aria-label={title}>
-      <figcaption className="demo-bar">
+    <ExamplePanel id={id} title={title}>
+      <div className="example-bar">
         <SegmentedControl label="Preview width" labelHidden value={vp} onChange={(v) => { chosen.current = true; setVp(v as keyof typeof VIEWPORTS); }}
           options={[{ value: 'desktop', label: 'Desktop' }, { value: 'tablet', label: 'Tablet' }, { value: 'phone', label: 'Phone' }]} />
-        {detached ? <span className="detached-tag">Own environment</span> : null}
-        <span className="demo-tools">
-          <button type="button" className="pr-bare tool-link" onClick={() => openFor({ kind: 'demo', id, label: title })}>
-            <Icon name="sliders-vertical" size={16} /> Environment
-          </button>
-          <a className="tool-link" href={src} target="_blank" rel="noreferrer"><Icon name="external" size={16} /> Open alone</a>
-        </span>
-      </figcaption>
-      <div className="block-stage pr-plastic" ref={stage}>
-        <div className="screen-frame" style={{ inlineSize: width * scale, blockSize: height }}>
-          <iframe key={src} title={`${title} preview, ${vp}`} src={src} loading="lazy"
-            style={{ inlineSize: width, blockSize: height / scale, transform: `scale(${scale})`, transformOrigin: '0 0' }} />
-        </div>
+        <a className="pr-button quiet" href={src} target="_blank" rel="noreferrer">
+          <span className="pr-button-face"><Icon name="external" size={16} /> Open alone</span>
+        </a>
       </div>
-      <Code source={source} filename={file.split('/')[1]} collapsedLines={8} />
-    </figure>
+      <Ground id={id} className="framed">
+        <div ref={stage} className="frame-room">
+          <div className="screen-frame" style={{ inlineSize: width * scale, blockSize: height }}>
+            <iframe key={src} title={`${title} preview, ${vp}`} src={src} loading="lazy"
+              style={{ inlineSize: width, blockSize: height / scale, transform: `scale(${scale})`, transformOrigin: '0 0' }} />
+          </div>
+        </div>
+      </Ground>
+      <CodePlate source={source} filename={file.split('/')[1]} collapsedLines={8} subject={`the ${title} code`} tools={<ThemeThis id={id} title={title} />} />
+    </ExamplePanel>
   );
 }
