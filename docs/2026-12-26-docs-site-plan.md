@@ -1,6 +1,6 @@
 # Building the docs site's redesign
 
-The design is in `design/docs-site/` and was approved on 26 December 2026 with code below each example. This plan says how it gets built. No site code changes until Meridian approves it.
+The design is in `design/docs-site/` and was approved on 26 December 2026 with code below each example. This plan says how it gets built. Meridian approved it, with the forty-two boards, on 26 December 2026.
 
 ## Rules for the work
 
@@ -33,7 +33,9 @@ The new site replaces the current one when `realign/core-4` merges into `main`. 
 
 The baseline doesn't draw a website's largest type, a header with section links, or a footer. The site carries them in its own stylesheet, as the design-system site does, and they stay listed as needs for Core & Baseline.
 
-## One question
+## The question, answered
+
+A, on 26 December 2026.
 
 **Q-1. Which component pages get live controls?** Only Button has them today.
 

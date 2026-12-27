@@ -1,6 +1,6 @@
 # The React docs site: design notes
 
-**Stage: draft**, in light and dark. The mockup was approved on 26 December 2026. Drawn in Sketch by
+**Stage: draft, approved** on 26 December 2026, in light and dark, with the build plan. Drawn in Sketch by
 `DocsSite.sketchplugin` from the baseline record, core 5.11.0. The look is the design-system site's
 approved direction A, "The prism" (16 December 2026). Meridian's words go in `REVIEW.md`.
 
