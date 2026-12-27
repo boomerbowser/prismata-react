@@ -2856,6 +2856,33 @@ for (const name of ['Comment', 'Message']) {
   }
 }
 
+/* A date and time field keeps one line while it fits, and puts the time under the date where
+ * it doesn't: a component grows taller with its content and is never clipped (core's sizing
+ * contract). The text ran under the calendar button before (27 December 2026). jsdom has no
+ * layout, so only a browser can see it. */
+for (const density of ['comfortable', 'compact'] as const) {
+  await page.goto(`${ORIGIN}/iframe.html?id=inputs-temporal-colour-and-files--temporal&viewMode=story&globals=density:${density}`, { waitUntil: 'networkidle' });
+  for (const [room, lines] of [[400, 1], [248, 2], [200, 2]] as const) {
+    const seen = await page.evaluate((width) => {
+      const well = [...document.querySelectorAll<HTMLElement>('.pr-field-shell [data-rac]')].find((one) => one.querySelector('[data-type=year]') && one.querySelector('[data-type=hour]'))!;
+      const shell = well.closest<HTMLElement>('.pr-field-shell')!;
+      shell.parentElement!.style.inlineSize = `${width}px`;
+      const parts = [...well.querySelectorAll('[role=spinbutton]')].map((one) => one.getBoundingClientRect());
+      const box = well.getBoundingClientRect();
+      return {
+        lines: new Set(parts.map((one) => Math.round(one.top))).size,
+        toButton: Math.round(shell.querySelector('svg')!.getBoundingClientRect().left - Math.max(...parts.map((one) => one.right))),
+        inside: parts.every((one) => one.top >= box.top && one.bottom <= box.bottom),
+      };
+    }, room);
+    record(
+      `a date and time field ${room}px wide (${density}) draws ${lines === 1 ? 'one line' : 'two lines'}, clear of its button`,
+      seen.lines === lines && seen.toButton >= 8 && seen.inside,
+      JSON.stringify(seen),
+    );
+  }
+}
+
 await browser.close();
 
 console.log(JSON.stringify({ suite: 'browser behaviour', checks: checks.length, ...(skipped.length ? { skipped } : {}), failures }, null, 2));

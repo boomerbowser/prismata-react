@@ -25,11 +25,11 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { CalendarDate, Time } from '@internationalized/date';
 import {
-  DateField, DateInput as AriaDateInput, DateSegment,
+  DateField, DateInput as AriaDateInput, DateSegment, DateFieldStateContext,
   TimeField,
   DatePicker as AriaDatePicker, DateRangePicker as AriaDateRangePicker,
   Calendar, RangeCalendar,
-  Label, Button,  Dialog, Text, useLocale, ListBox, ListBoxItem, DatePickerStateContext, type DateValue,
+  Label, Button,  Dialog, Text, useLocale, ListBox, ListBoxItem, DatePickerStateContext, type DateSegmentProps, type DateValue,
 } from 'react-aria-components';
 import { CalendarBody } from '../Calendar/CalendarBody.js';
 import { Glyph } from '../../icons/Glyph.js';
@@ -58,9 +58,44 @@ interface FieldExtras {
   state?: PrismataStateFamily;
 }
 
+const DATE_PARTS = ['era', 'year', 'month', 'day', 'weekday'];
+const TIME_PARTS = ['dayPeriod', 'hour', 'minute', 'second', 'timeZoneName'];
+
+/** The one place a date and a time may go onto two lines: after what the locale writes between
+ *  them. -1 where the field holds only one of the two. */
+export function lineBreakAfter(parts: readonly { type: string; text: string }[]): number {
+  const side = (type: string): string => (DATE_PARTS.includes(type) ? 'date' : TIME_PARTS.includes(type) ? 'time' : '');
+  let last = -1;
+  for (const [index, part] of parts.entries()) {
+    const at = side(part.type);
+    if (!at) continue;
+    /* The first part of the other side. What is between is one literal, or a mark of direction
+       beside it that draws nothing and belongs with the part it opens. */
+    if (last >= 0 && at !== side(parts[last]!.type)) return Math.min(last + 1, index - 1);
+    last = index;
+  }
+  return -1;
+}
+
+/* A date and a time are each held together in a box, and the two boxes may wrap. React Aria
+   asks for one part at a time, so the first of each side draws the whole of it. A break that
+   may only happen in one place is not something text can say: Firefox takes none inside a line
+   that does not wrap. */
+function Segment({ segment }: Pick<DateSegmentProps, 'segment'>): React.JSX.Element | null {
+  const parts = useContext(DateFieldStateContext)?.segments ?? [];
+  const one = (part: DateSegmentProps['segment'], key?: number): React.JSX.Element =>
+    <DateSegment key={key} segment={part} className={cx(styles['segment'])} />;
+  const end = lineBreakAfter(parts);
+  if (end < 0) return one(segment);
+  const index = parts.indexOf(segment);
+  if (index !== 0 && index !== end + 1) return null;
+  const side = index === 0 ? parts.slice(0, end + 1) : parts.slice(end + 1);
+  return <span className={styles['side']}>{side.map((part, at) => one(part, at))}</span>;
+}
+
 const segments = (
   <AriaDateInput className={cx(styles['segments'])}>
-    {(segment) => <DateSegment segment={segment} className={cx(styles['segment'])} />}
+    {(segment) => <Segment segment={segment} />}
   </AriaDateInput>
 );
 
