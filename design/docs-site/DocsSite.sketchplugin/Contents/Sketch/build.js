@@ -211,7 +211,7 @@ function codePlate(g, m, lines, x, y, w, more) {
   return h
 }
 
-const FOOT = 'Code is MIT. Documentation is CC BY 4.0.'
+const FOOT = 'Code and documentation are MIT.'
 function footer(f, m, y, phone) {
   const x = phone ? 12 : 24, w = (phone ? PW : W) - 2 * x, g = new Group({ name: 'Site footer (Frost)', parent: f })
   const tx = x + 24
