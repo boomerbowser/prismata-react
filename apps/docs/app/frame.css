@@ -1,9 +1,10 @@
 /* The site's frame: the header, the navigation, the contents, the theme panel,
  * the menu and the footer, as `design/docs-site` draws them.
  *
- * Layout only. Every surface, shadow, ring and colour is core's, by class or by
- * token. The header with its section links and the footer are stand-ins: the
- * baseline draws neither yet, and they are listed as needs in the design notes. */
+ * Every surface, shadow, ring and colour is core's, by class or by token. The
+ * rest is layout, with three stand-ins that the design notes list as needs:
+ * the header with its section links, the footer, and two things about a
+ * navigation entry (its pressed state, and quieter ink for a page at rest). */
 
 .site {
   --site-edge: 24px;

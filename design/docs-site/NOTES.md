@@ -21,8 +21,8 @@ approved direction A, "The prism" (16 December 2026). Meridian's words go in `RE
 - **The navigation folds.** Only the open category lists its pages, so 255 pages are thirteen rows.
 - **The components index is live parts,** one tile per category. The two largest categories take
   two columns, so thirteen tiles fill five rows.
-- **Theme controls** cover what core carries now: eight palettes, the five overlays and atmosphere,
-  with motion, type and direction behind one button.
+- **Theme controls** cover what core carries now. All eight palettes and five overlays are in view,
+  and the choices people change less often sit behind one button.
 
 ## Materials (R-9, R-10, c9ob)
 
@@ -41,6 +41,10 @@ in a Resin shell. Whatever opens something is Resin. The home page's
 
 The same as the design-system site listed on 16 December: website display sizes, a footer, and a
 header with section links.
+
+One more, found while building the frame: core's navigation entry has no pressed state, though the
+baseline draws one (05 Navigation, `navEntry`, dipped). The site paints it from core's tokens until
+core carries it.
 
 ## Our calls, open to change
 
@@ -68,3 +72,19 @@ keyboard only.
 - Block previews are the baseline's cells, so some show a note or a dashed bound from its boards. The
   built site shows the real blocks.
 - Library names and statuses come from core's registry. Prismata React's own page is the only link.
+
+## Built: the frame (step 1)
+
+No board draws these, so they are our calls, open to change:
+
+- On a tablet the menu is 400px wide, at the end of the window. A phone's follows its board.
+- Between 721 and 1279px the theme panel floats over the page's end. A phone gets the board's
+  sheet, and a wider window the board's column.
+- "More" opens inside the panel. It holds what its label says, and seven older choices that no board
+  places: your own colour, where the light falls, Frost tint, material effects, reduce transparency,
+  graphics, and what is behind the examples. A saved one still applies, so each needs a control.
+- Version numbers moved from the old header to the footer.
+- Counts are pages. A part with no page of its own is counted with its parent.
+- Search keeps the library's command palette: each description sits under its name, where the board has
+  it at the end of the row.
+- The index pages keep the section navigation until steps 3 and 4 give them the boards' wide layout.
