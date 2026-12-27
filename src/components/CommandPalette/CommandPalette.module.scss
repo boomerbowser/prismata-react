@@ -121,6 +121,9 @@
   @include overlay.row;
   @include overlay.row-forced-colors;
   min-block-size: 44px; /* prismata-allow-literal: build.js paletteCell's result, 44 */
+  /* A result with a description is taller than that, and its text keeps clear of
+     the capsule's edges. One line stays at 44. */
+  padding-block: $pr-spacing-xs;
 }
 
 .icon { display: inline-flex; flex: none; color: var(--pr-muted); }

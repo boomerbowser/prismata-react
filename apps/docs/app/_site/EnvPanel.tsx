@@ -1,16 +1,18 @@
 'use client';
 
-/* The environment sidebar.
+/* The theme panel.
  *
- * One collapsible, scrollable sidebar on the right edge holds every axis
- * (Meridian's answer to open question 1). It has a target: the whole site, or
- * one demo. A demo's "Environment" button retargets it, which is how every demo
- * offers all seventeen controls without showing any until asked. Below 1280px it
- * overlays the page. */
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
-import { Button, Collapse, IconButton, SegmentedControl, Select, Slider, Switch } from '@prismata/react';
-import { AXIS_COUNT, AXIS_GROUPS, DEFAULT_ENV, PALETTES, brandPalette, changedAxes, useSiteEnv, type Env } from './env';
+ * One Frost panel holds every choice core carries, for the whole site or for
+ * one example. An example's own button points the panel at it. Beside the page
+ * it takes the contents list's place; on a narrower window it floats at the
+ * page's end, and on a phone it is a sheet over the page, with Prismata's
+ * overlay between them. */
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { Button, Collapse, FocusTrap, IconButton, Scrim, SegmentedControl, Select, Slider, Switch } from '@prismata/react';
+import { AXIS_GROUPS, DEFAULT_ENV, PALETTES, brandPalette, changedAxes, useSiteEnv, type Axis, type Env } from './env';
 import { Icon } from './Icon';
+import { useMedia } from './useMedia';
+import { useSheet } from './useSheet';
 
 type Target = { kind: 'site' } | { kind: 'demo'; id: string; label: string };
 
@@ -52,21 +54,34 @@ export function useDemoEnv(id: string): { env: Env; detached: boolean } {
   return { env: own ?? env, detached: !!own };
 }
 
+const PALETTE_IDS = Object.keys(PALETTES);
+
+/* The palettes, each its own action colour in core's round Resin control. Core
+   dips the chosen one and rings it. One tab stop: the arrow keys move and choose,
+   as in any radio group. */
 function Swatches({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const at = PALETTE_IDS.indexOf(value);
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const inline = getComputedStyle(e.currentTarget).direction === 'rtl' ? -1 : 1;
+    const step = { ArrowRight: inline, ArrowLeft: -inline, ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const all = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('[role=radio]')];
+    const from = Math.max(0, all.indexOf(document.activeElement as HTMLButtonElement));
+    const next = (from + step + all.length) % all.length;
+    all[next]?.focus();
+    onChange(PALETTE_IDS[next]!);
+  };
   return (
-    <div className="swatches" role="radiogroup" aria-label="Product palette">
-      {Object.entries(PALETTES).map(([id, p]) => (
+    <div className="theme-palettes" role="radiogroup" aria-label="Palette" onKeyDown={onKeyDown}>
+      {Object.entries(PALETTES).map(([id, p], i) => (
         <button
-          key={id}
-          type="button"
-          title={`${p.name}: ${p.description}`}
-          role="radio"
-          aria-checked={value === id}
-          aria-label={p.name}
-          className="swatch pr-bare"
-          style={{ ['--a' as string]: p.seed, ['--b' as string]: p.companion, ['--c' as string]: p.glow }}
+          key={id} type="button" role="radio" data-swatch="" aria-checked={value === id} aria-label={p.name} title={p.description}
+          tabIndex={i === Math.max(0, at) ? 0 : -1}
+          className="theme-palette pr-button icon-only quiet"
+          style={{ ['--light' as string]: p.modes.light.primary, ['--dark' as string]: p.modes.dark.primary }}
           onClick={() => onChange(id)}
-        />
+        ><span className="theme-palette-colour" /></button>
       ))}
     </div>
   );
@@ -94,144 +109,111 @@ function BrandColour({ value, onChange, label, help }: { value: string; onChange
 
 const optionLabel = (o: string) => (o === 'ltr' ? 'LTR' : o === 'rtl' ? 'RTL' : o[0]!.toUpperCase() + o.slice(1));
 
-export function EnvControls({ env, onChange, compact = false, only }: {
-  env: Env; onChange: (patch: Partial<Env>) => void; compact?: boolean; only?: (keyof Env)[];
-}) {
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({ theme: true, material: true, layout: !compact, motion: !compact });
+function Control({ axis, env, onChange }: { axis: Axis; env: Env; onChange: (patch: Partial<Env>) => void }) {
+  const set = (v: string | number | boolean) => onChange({ [axis.key]: v } as Partial<Env>);
+  const options = axis.kind === 'choice' ? axis.options.map((o) => ({ value: o, label: optionLabel(o) })) : [];
+  const help = axis.help && axis.kind !== 'brand' ? <p className="env-help">{axis.help}</p> : null;
+  switch (axis.kind) {
+    case 'palette': return (
+      <div className="theme-control">
+        <div className="theme-label"><span>{axis.label}</span><span className="theme-value">{env.brand ? 'Your own' : PALETTES[env.palette]?.name}</span></div>
+        {/* A colour of the reader's own replaces the named palette, so none is chosen while one is set. */}
+        <Swatches value={env.brand ? '' : env.palette} onChange={(v) => onChange({ palette: v, brand: '' })} />
+      </div>
+    );
+    case 'brand': return <BrandColour value={env.brand} onChange={(v) => onChange({ brand: v })} help={axis.help} label={axis.label} />;
+    /* More than three options don't fit a segmented control at this width. */
+    case 'choice': return (
+      <div className="theme-control">
+        {options.length > 3
+          ? <Select label={axis.label} selectedKey={String(env[axis.key])} onSelectionChange={(k) => set(String(k))} options={options} />
+          : <SegmentedControl label={axis.label} value={String(env[axis.key])} onChange={set} options={options} />}
+        {help}
+      </div>
+    );
+    case 'range': return (
+      <div className="theme-control">
+        <Slider label={axis.label} minValue={axis.min} maxValue={axis.max} step={axis.step} value={Number(env[axis.key])} onChange={set}
+          {...(axis.format ? { formatOptions: axis.format } : {})} />
+        {help}
+      </div>
+    );
+    default: return (
+      <div className="theme-control">
+        <Switch isSelected={Boolean(env[axis.key])} onChange={set}>{axis.label}</Switch>
+        {help}
+      </div>
+    );
+  }
+}
+
+function Controls({ env, onChange }: { env: Env; onChange: (patch: Partial<Env>) => void }) {
+  const [main, more] = AXIS_GROUPS;
+  /* A choice behind the button that is already made is shown: nobody should
+     have to look for what changed the page. */
+  const hidden = more!.axes.some((a) => env[a.key] !== DEFAULT_ENV[a.key]);
+  const [open, setOpen] = useState(hidden);
   return (
-    <div className="env-controls">
-      {AXIS_GROUPS.map((g) => {
-        const axes = only ? g.axes.filter((a) => only.includes(a.key)) : g.axes;
-        if (!axes.length) return null;
-        const isOpen = only ? true : openGroups[g.id] ?? true;
-        const changed = axes.filter((a) => env[a.key] !== DEFAULT_ENV[a.key]).length;
-        return (
-          <section key={g.id} className="env-group">
-            {only ? null : (
-              <button
-                type="button"
-                className="env-group-head pr-bare"
-                aria-expanded={isOpen}
-                aria-controls={`env-${g.id}`}
-                onClick={() => setOpenGroups((o) => ({ ...o, [g.id]: !isOpen }))}
-              >
-                <span>{g.label}</span>
-                <span className="env-group-meta">
-                  {changed ? <span className="dot-count">{changed} changed</span> : <span className="muted">{axes.length}</span>}
-                  <Icon name="chevron-up" size={16} className={isOpen ? undefined : 'turned'} />
-                </span>
-              </button>
-            )}
-            <Collapse id={`env-${g.id}`} isExpanded={isOpen}>
-              <div className="env-axes">
-                {axes.map((a) => {
-                  if (a.kind === 'palette') return (
-                    <div key={a.key} className="env-axis">
-                      <span className="env-label">{a.label}</span>
-                      {/* A brand colour replaces the named palette, so no swatch is selected while one is set. */}
-                      <Swatches value={env.brand ? '' : String(env.palette)} onChange={(v) => onChange({ palette: v, brand: '' })} />
-                    </div>
-                  );
-                  if (a.kind === 'brand') return (
-                    <div key={a.key} className="env-axis">
-                      <BrandColour value={env.brand} onChange={(v) => onChange({ brand: v })} help={compact ? undefined : a.help} label={a.label} />
-                    </div>
-                  );
-                  /* More than three options do not fit a segmented control in a
-                     300px sidebar (measured: five ran 175px past its edge). */
-                  if (a.kind === 'choice' && a.options.length > 3) return (
-                    <div key={a.key} className="env-axis">
-                      <Select
-                        label={a.label}
-                        selectedKey={String(env[a.key])}
-                        onSelectionChange={(k) => onChange({ [a.key]: String(k) } as Partial<Env>)}
-                        options={a.options.map((o) => ({ value: o, label: optionLabel(o) }))}
-                      />
-                      {a.help && !compact ? <p className="env-help">{a.help}</p> : null}
-                    </div>
-                  );
-                  if (a.kind === 'choice') return (
-                    <div key={a.key} className="env-axis">
-                      <SegmentedControl
-                        label={a.label}
-                        value={String(env[a.key])}
-                        onChange={(v) => onChange({ [a.key]: v } as Partial<Env>)}
-                        options={a.options.map((o) => ({ value: o, label: optionLabel(o) }))}
-                        {...(a.help && !compact ? { description: a.help } : {})}
-                      />
-                    </div>
-                  );
-                  if (a.kind === 'range') return (
-                    <div key={a.key} className="env-axis">
-                      <Slider
-                        label={a.label}
-                        minValue={a.min}
-                        maxValue={a.max}
-                        step={a.step}
-                        value={Number(env[a.key])}
-                        onChange={(v) => onChange({ [a.key]: v } as Partial<Env>)}
-                        valueText={(v) => `${a.unit === '×' ? v.toFixed(2) : v}${a.unit ?? ''}`}
-                      />
-                      {a.help && !compact ? <p className="env-help">{a.help}</p> : null}
-                    </div>
-                  );
-                  return (
-                    <div key={a.key} className="env-axis">
-                      <Switch isSelected={Boolean(env[a.key])} onChange={(v) => onChange({ [a.key]: v } as Partial<Env>)}>{a.label}</Switch>
-                      {a.help && !compact ? <p className="env-help">{a.help}</p> : null}
-                    </div>
-                  );
-                })}
-              </div>
-            </Collapse>
-          </section>
-        );
-      })}
+    <div className="theme-controls">
+      {main!.axes.map((a) => <Control key={a.key} axis={a} env={env} onChange={onChange} />)}
+      <Button variant="quiet" className="theme-wide" aria-expanded={open} aria-controls="theme-more" onPress={() => setOpen(!open)}>
+        {open ? 'Fewer choices' : 'More: motion, type, direction'}
+      </Button>
+      <Collapse id="theme-more" isExpanded={open}>
+        <div className="theme-controls">{more!.axes.map((a) => <Control key={a.key} axis={a} env={env} onChange={onChange} />)}</div>
+      </Collapse>
     </div>
   );
 }
 
-export function EnvSidebar() {
+export function ThemePanel() {
   const { open, setOpen, target, openFor, demoEnv, setDemoEnv } = useEnvPanel();
   const site = useSiteEnv();
+  const phone = useMedia('(max-width: 720px)');
+  const { rendered, ref } = useSheet(open);
   const isDemo = target.kind === 'demo';
   const own = isDemo ? demoEnv(target.id) : null;
-  const env = isDemo ? own ?? site.env : site.env;
-  const change = (patch: Partial<Env>) => {
-    if (isDemo) setDemoEnv(target.id, { ...env, ...patch });
-    else site.set(patch);
-  };
-  const changed = changedAxes(env).length;
+  const env = own ?? site.env;
+  const change = (patch: Partial<Env>) => (isDemo ? setDemoEnv(target.id, { ...env, ...patch }) : site.set(patch));
 
-  return (
-    <aside id="env-sidebar" className="env-sidebar pr-frost pane" aria-label="Environment" data-open={open} hidden={!open || undefined}>
-      <div className="env-head">
-        <h2 className="env-title">{isDemo ? `${target.label} environment` : 'Site environment'}</h2>
-        <IconButton label="Close environment" icon={<Icon name="close" />} variant="bare" onPress={() => setOpen(false)} />
+  /* The page behind a sheet stays where it is. */
+  useEffect(() => {
+    if (!open || !phone) return undefined;
+    const { style } = document.documentElement;
+    style.overflow = 'hidden';
+    return () => { style.overflow = ''; };
+  }, [open, phone]);
+
+  if (!rendered) return null;
+  const panel = (
+    <aside
+      id="theme-panel" ref={ref as never} tabIndex={-1} className="theme-panel pr-frost pr-scroll-frost" aria-labelledby="theme-title"
+      {...(phone ? { role: 'dialog', 'aria-modal': true } : {})}
+      onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); } }}
+    >
+      <div className="theme-head">
+        <h2 id="theme-title" className="theme-title">Theme</h2>
+        <IconButton label="Close the theme" icon={<Icon name="close" size={24} />} variant="quiet" onPress={() => setOpen(false)} />
       </div>
-      <div className="env-target">
+      <div className="theme-control">
         <SegmentedControl
-          label="Applies to"
-          labelHidden
-          value={target.kind}
+          label="Applies to" value={target.kind}
           onChange={(v) => { if (v === 'site') openFor({ kind: 'site' }); }}
-          options={[{ value: 'site', label: 'Whole site' }, { value: 'demo', label: 'This demo', isDisabled: !isDemo }]}
+          options={[{ value: 'site', label: 'Whole site' }, { value: 'demo', label: 'This example', isDisabled: !isDemo }]}
         />
-        <p className="env-help">
-          {isDemo
-            ? own ? 'This demo has its own environment. The rest of the page is unaffected.' : 'Following the site. Change any control to give this demo its own.'
-            : 'Themes the site and every demo that follows it. Open a demo’s environment to change it alone.'}
-        </p>
+        {isDemo ? <p className="env-help">{own ? `${target.label} has its own theme.` : `${target.label} follows the site until you change something.`}</p> : null}
       </div>
-      <div className="env-scroll pr-scroll-frost">
-        <EnvControls env={env} onChange={change} />
-      </div>
-      <div className="env-foot">
-        <span className="muted">{changed ? `${changed} of ${AXIS_COUNT} changed` : 'Prismata defaults'}</span>
-        {isDemo && own
-          ? <Button variant="quiet" onPress={() => setDemoEnv(target.id, null)}>Follow site</Button>
-          : <Button variant="quiet" isDisabled={!changed} onPress={() => (isDemo ? setDemoEnv(target.id, null) : site.reset())}>Reset</Button>}
-      </div>
+      <Controls key={isDemo ? target.id : 'site'} env={env} onChange={change} />
+      <Button className="theme-wide" isDisabled={isDemo ? !own : !changedAxes(env).length} onPress={() => (isDemo ? setDemoEnv(target.id, null) : site.reset())}>
+        {isDemo ? 'Follow the site again' : 'Back to Prismata’s defaults'}
+      </Button>
     </aside>
+  );
+  if (!phone) return panel;
+  return (
+    <>
+      <div className="theme-over" onClick={() => setOpen(false)}><Scrim /></div>
+      <FocusTrap isActive={open} autoFocus={false} restoreFocus={false}>{panel}</FocusTrap>
+    </>
   );
 }

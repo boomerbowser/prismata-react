@@ -1,0 +1,90 @@
+# The React docs site: design notes
+
+**Stage: draft, approved** on 26 December 2026, in light and dark, with the build plan. Drawn in Sketch by
+`DocsSite.sketchplugin` from the baseline record, core 5.11.0. The look is the design-system site's
+approved direction A, "The prism" (16 December 2026). Meridian's words go in `REVIEW.md`.
+
+## What it keeps
+
+- From the design-system site: the floating Frost header, the Frost section navigation, the current
+  item on raised Haze, the footer, and the card whose depth says what each part is for.
+- From the ruled redesign of November 2026 (`archive/docs-site-redesign/HANDOFF.md`): the six
+  sections, Blocks beside Components, one theme panel that applies to the whole site or to one
+  example, a working screen high on the home page, and no comparison with other libraries.
+
+## What is new
+
+- **The card, read as code.** On the home page each line of JSX sits level with the part it draws.
+  On a phone the line moves above its part.
+- **One panel per example.** The example sits on its own Plastic, inside one Frost panel with its
+  controls and its code. Today's page stacks three panels.
+- **The navigation folds.** Only the open category lists its pages, so 255 pages are thirteen rows.
+- **The components index is live parts,** one tile per category. The two largest categories take
+  two columns, so thirteen tiles fill five rows.
+- **Theme controls** cover what core carries now. All eight palettes and five overlays are in view,
+  and the choices people change less often sit behind one button.
+
+## Materials (R-9, R-10, c9ob)
+
+Haze never sits on Plastic. Reading plates are raised Haze on Frost. Fields are a dipped Haze well
+in a Resin shell. Whatever opens something is Resin. The home page's
+"Plastic" chip, the known break (c29te), is not in this design.
+
+## Stand-ins
+
+- Display type above 32pt (40 to 72 here), in the record's display style.
+- The site header with its section links, and the footer. The record draws an app bar with a title
+  and icons only.
+- The working screen and its figures are sample content.
+
+## Baseline needs
+
+The same as the design-system site listed on 16 December: website display sizes, a footer, and a
+header with section links.
+
+One more, found while building the frame: core's navigation entry has no pressed state, though the
+baseline draws one (05 Navigation, `navEntry`, dipped). The site paints it from core's tokens until
+core carries it.
+
+## Our calls, open to change
+
+- Prism as the resting palette, because it is Prismata's default. The design-system site rests on
+  Graphite, so the two are easy to tell apart.
+- The headline, "React components with real depth."
+- GitHub moves from the header to the footer. Each component page keeps a Source button.
+- Category order: actions and inputs first.
+
+## Checked
+
+- By script: no text is closer than 8pt to its surface's edge. The script also reports two false
+  cases: the baseline's key caps and quantity box, whose text boxes span the whole part, and the
+  page title behind the phone's theme sheet.
+- By eye: all forty-two boards, light and dark.
+- The script's other reports are block previews, which are the baseline's own boards shrunk to a tile.
+
+## The draft stage
+
+It adds tablet width for the home and Button pages, the Props and Accessibility tabs, Installation, a
+guide, Surfaces, Blocks, Platforms, search, the phone menu, and a board of states for the parts the
+site adds. The states are the baseline's: convex on hover, dipped when pressed, and a ring for the
+keyboard only.
+
+- Block previews are the baseline's cells, so some show a note or a dashed bound from its boards. The
+  built site shows the real blocks.
+- Library names and statuses come from core's registry. Prismata React's own page is the only link.
+
+## Built: the frame (step 1)
+
+No board draws these, so they are our calls, open to change:
+
+- On a tablet the menu is 400px wide, at the end of the window. A phone's follows its board.
+- Between 721 and 1279px the theme panel floats over the page's end. A phone gets the board's
+  sheet, and a wider window the board's column.
+- "More" opens inside the panel. It holds what its label says, and seven older choices that no board
+  places: your own colour, where the light falls, Frost tint, material effects, reduce transparency,
+  graphics, and what is behind the examples. A saved one still applies, so each needs a control.
+- Version numbers moved from the old header to the footer.
+- Counts are pages. A part with no page of its own is counted with its parent.
+- Search keeps the library's command palette: each description sits under its name, where the board has
+  it at the end of the row.
+- The index pages keep the section navigation until steps 3 and 4 give them the boards' wide layout.

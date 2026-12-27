@@ -321,17 +321,25 @@ export function useMotion(
   /* A continuous recipe also needs a way to end it. It repeats until stopped,
      and the caller stops it when the work it reports has resolved. */
   const current = useRef<{ stop: () => void } | null>(null);
-  const { resolveDuration, reduceMotion } = usePrismataTheme();
+  const theme = usePrismataTheme();
   const running = useRef<string | null>(null);
   /* The material of the movement in flight, stopped with it. */
   const material = useRef<(() => void) | null>(null);
   const once = options.once ?? false;
   const mirrorInline = options.reorient?.mirrorInline ?? false;
   const toBlockAxis = options.reorient?.toBlockAxis ?? false;
+  /* How to play is read when something plays, so `play` is one function for the
+     component's life. An entrance is an effect that lists `play`, and a function
+     remade with each theme replayed every toast, row and panel on the page when a
+     reader changed the palette. A loop does follow the theme: `useContinuous`
+     lists what it depends on. */
+  const how = useRef({ theme, once, mirrorInline, toBlockAxis });
+  how.current = { theme, once, mirrorInline, toBlockAxis };
 
   const play = useCallback(async (name: PrismataRecipeName, position?: StaggerPosition): Promise<void> => {
     const element = scope.current as HTMLElement | null;
     if (!element) return;
+    const { theme: { resolveDuration, reduceMotion }, once, mirrorInline, toBlockAxis } = how.current;
 
     const authored = RECIPES.get(name);
     const recipe = authored && reorientRecipe(authored, { mirrorInline, toBlockAxis });
@@ -379,7 +387,7 @@ export function useMotion(
          unmounts mid-motion. */
       .catch(() => { /* cancelled */ })
       .finally(() => { if (running.current === name) running.current = null; });
-  }, [scope, animate, resolveDuration, reduceMotion, once, mirrorInline, toBlockAxis]);
+  }, [scope, animate]);
 
   const stop = useCallback((): void => {
     current.current?.stop();
