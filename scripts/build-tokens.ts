@@ -102,11 +102,11 @@ const entries = Object.entries(tokenMap).filter(([, value]) => value === null ||
 
 const model = createRequire(import.meta.url);
 
-/* The field rim at compact density. A long pin input takes it at comfortable density too,
-   once its row stops fitting (the model's `pin-box` exception, core 5.12.0), and a
-   stylesheet can only read the rim of the density in force. */
-const { floors } = model('@prismata/core/flat') as { floors: { fieldRim?: { compact?: number } } };
-if (floors.fieldRim?.compact === undefined) throw new Error('Core gives no compact field rim, which PinInput reads.');
+/* The field rim and the beside floor at compact density. A long pin input takes both at
+   comfortable density too, once its row stops fitting (the model's `pin-box` exception, core 5.12.0), and a
+   stylesheet can only read those of the density in force. */
+const { floors } = model('@prismata/core/flat') as { floors: { fieldRim?: { compact?: number }; compact?: { beside?: number } } };
+if (floors.fieldRim?.compact === undefined || floors.compact?.beside === undefined) throw new Error('Core gives no compact field rim or beside floor, which PinInput reads.');
 
 const scss = [
   "// Generated from Prismata's design tokens. Do not edit, and do not commit.",
@@ -117,6 +117,7 @@ const scss = [
   '',
   ...entries.map(([name, value]) => `$pr-${kebab(name)}: ${scssValue(value)};`),
   `$pr-field-rim-compact: ${floors.fieldRim.compact}px;`,
+  `$pr-floor-beside-compact: ${floors.compact.beside}px;`,
   '',
 ].join('\n');
 

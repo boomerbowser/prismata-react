@@ -3,7 +3,8 @@
 
 /* PinInput: a row of single-character wells. */
 
-.field { @include field.field; min-inline-size: 0; }
+/* Never wider than its parent, so one that aligns it to a side narrows it too. */
+.field { @include field.field; min-inline-size: 0; max-inline-size: 100%; }
 .label { @include field.label; }
 
 /* How the row takes the room it has (core `below: shrink`, 5.12.0). Every box keeps its
@@ -35,7 +36,7 @@
   justify-content: center;
 }
 
-.long .wells { gap: clamp(var(--pr-floor-small-beside), var(--pin-gap) + (100cqi - var(--pin-full)) * 9999, var(--pin-gap)); }
+.long .wells { gap: clamp(#{$pr-floor-beside-compact}, var(--pin-gap) + (100cqi - var(--pin-full)) * 9999, var(--pin-gap)); }
 .long .well { --pr-field-rim: clamp(#{$pr-field-rim-compact}, var(--pin-rim) + (100cqi - var(--pin-full)) * 9999, var(--pin-rim)); }
 
 .cell {

@@ -2817,33 +2817,39 @@ for (const name of ['Comment', 'Message']) {
  * Six digits at comfortable density take the compact rim and gap as soon as the full row
  * does not fit. The widths and boxes are the ones the More arrangements board draws. */
 {
-  const boxes = async (length: number, width: number | 'hug') => page.evaluate(([length, width]) => {
+  const boxes = async (length: number, width: number | 'hug', aligned: boolean) => page.evaluate(([length, width, aligned]) => {
     const row = [...document.querySelectorAll<HTMLElement>('#storybook-root [role=group]')]
       .find((one) => one.querySelectorAll('.pr-field-shell').length === length)!;
     const field = row.parentElement!.parentElement!;
     const parent = field.parentElement!;
+    if (aligned) Object.assign(parent.style, { display: 'grid', justifyItems: 'start' });
     if (width === 'hug') Object.assign(parent.style, { inlineSize: 'max-content', maxInlineSize: 'none' });
     else Object.assign(parent.style, { inlineSize: `${width}px`, minInlineSize: '0', maxInlineSize: 'none' });
     const all = [...row.children].map((one) => one.getBoundingClientRect());
-    return { width: Math.round(all[0]!.width * 10) / 10, height: all[0]!.height, gap: all[1]!.left - all[0]!.right, across: Math.round(all.at(-1)!.right - all[0]!.left), room: field.getBoundingClientRect().width };
-  }, [length, width] as const);
-  const DRAWN: [string, number, number | 'hug', number, number, number][] = [
-    /* story, digits, room, box, height, gap */
+    return { width: Math.round(all[0]!.width * 10) / 10, height: all[0]!.height, gap: all[1]!.left - all[0]!.right, across: Math.round(all.at(-1)!.right - all[0]!.left), room: width === 'hug' ? Infinity : width };
+  }, [length, width, aligned] as const);
+  const DRAWN: [string, number, number | 'hug', number, number, number, ('compact' | 'aligned')?][] = [
+    /* story, digits, room, box, height, gap, and compact density or a parent that aligns it to a side */
     ['inputs-text-and-choice--text-family', 6, 488, 68, 68, 16],
     ['inputs-text-and-choice--text-family', 6, 487, 52, 52, 8],
     ['inputs-text-and-choice--text-family', 6, 272, 38.7, 52, 8],
     ['inputs-text-and-choice--text-family', 6, 240, 33.3, 52, 8],
+    ['inputs-text-and-choice--text-family', 6, 272, 38.7, 52, 8, 'aligned'],
     ['inputs-text-and-choice--text-family', 6, 'hug', 68, 68, 16],
+    ['inputs-text-and-choice--text-family', 6, 352, 52, 52, 8, 'compact'],
+    ['inputs-text-and-choice--text-family', 6, 272, 38.7, 52, 8, 'compact'],
+    ['inputs-text-and-choice--text-family', 6, 240, 33.3, 52, 8, 'compact'],
     ['inputs-every-state-as-the-board--text-fields', 4, 320, 68, 68, 16],
     ['inputs-every-state-as-the-board--text-fields', 4, 272, 56, 68, 16],
     ['inputs-every-state-as-the-board--text-fields', 4, 240, 48, 68, 16],
   ];
   let at = '';
-  for (const [story, digits, room, width, height, gap] of DRAWN) {
-    if (story !== at) await page.goto(`${ORIGIN}/iframe.html?id=${at = story}&viewMode=story`, { waitUntil: 'networkidle' });
-    const seen = await boxes(digits, room);
+  for (const [story, digits, room, width, height, gap, how] of DRAWN) {
+    const url = `${ORIGIN}/iframe.html?id=${story}&viewMode=story${how === 'compact' ? '&globals=density:compact' : ''}`;
+    if (url !== at) await page.goto(at = url, { waitUntil: 'networkidle' });
+    const seen = await boxes(digits, room, how === 'aligned');
     record(
-      `a pin input of ${digits} digits in ${room === 'hug' ? 'a parent that hugs it' : `${room}px`} draws ${width} by ${height} boxes, ${gap} apart`,
+      `a pin input of ${digits} digits in ${room === 'hug' ? 'a parent that hugs it' : `${room}px`}${how ? ` (${how})` : ''} draws ${width} by ${height} boxes, ${gap} apart`,
       Math.abs(seen.width - width) < 0.2 && Math.abs(seen.height - height) < 0.2 && Math.abs(seen.gap - gap) < 0.2 && seen.across <= Math.ceil(seen.room),
       JSON.stringify(seen),
     );
