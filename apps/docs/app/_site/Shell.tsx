@@ -154,7 +154,7 @@ function Footer({ version }: { version: string }) {
     <footer className="site-footer pr-frost">
       <div>
         <p className="footer-name">Prismata React</p>
-        <p className="footer-line">Version <span className="ltr">{version}</span>. Code is MIT. Documentation is CC BY 4.0.</p>
+        <p className="footer-line">Version <span className="ltr">{version}</span>. Code and documentation are MIT.</p>
       </div>
       <nav className="footer-doors" aria-label="Elsewhere">
         {DOORS.map((d) => (
