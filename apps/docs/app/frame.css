@@ -1,0 +1,187 @@
+/* The site's frame: the header, the navigation, the contents, the theme panel,
+ * the menu and the footer, as `design/docs-site` draws them.
+ *
+ * Layout only. Every surface, shadow, ring and colour is core's, by class or by
+ * token. The header with its section links and the footer are stand-ins: the
+ * baseline draws neither yet, and they are listed as needs in the design notes. */
+
+.site {
+  --site-edge: 24px;
+  --site-top: 16px;
+  --site-header: 72px;
+  --site-below: calc(var(--site-top) + var(--site-header) + 16px);
+  --site-side: 232px;
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr) var(--site-side);
+  grid-template-rows: var(--site-header) 1fr auto;
+  grid-template-areas: "header header header" "nav main side" "footer footer footer";
+  gap: 16px 32px;
+  min-block-size: 100vh; min-block-size: 100dvh;
+  padding: var(--site-top) var(--site-edge) var(--site-edge);
+}
+.site[data-theme-open="true"] { --site-side: 328px; }
+.site[data-layout="wide"] { grid-template-columns: minmax(0, 1fr); grid-template-areas: "header" "main" "footer"; }
+.site[data-layout="wide"][data-theme-open="true"] { grid-template-columns: minmax(0, 1fr) var(--site-side); grid-template-areas: "header header" "main side" "footer footer"; }
+.site-root { min-block-size: 100vh; min-block-size: 100dvh; }
+
+/* ---------------------------------------------------------------- header */
+.site-header {
+  grid-area: header; position: sticky; inset-block-start: var(--site-top); z-index: 30;
+  display: flex; align-items: center; gap: 24px; padding-inline: 24px 16px;
+}
+.logo { display: inline-flex; align-items: center; gap: 12px; flex: none; min-block-size: 44px; color: var(--pr-text); font-size: var(--pr-text-heading-size); line-height: var(--pr-text-heading-leading); letter-spacing: var(--pr-text-heading-tracking); font-weight: 800; text-decoration: none; white-space: nowrap; }
+.logo-mark { color: var(--pr-primary); }
+.site-sections { display: flex; min-inline-size: 0; }
+.site-tools { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+.site-tools > span { display: inline-flex; }
+.tool-search { margin-inline-end: 8px; }
+.site-tools > :is(.tool-search-phone, .tool-menu) { display: none; }
+
+/* An entry that names where the reader is: raised Haze on the Frost it sits in.
+   The others are core's navigation entry, quieter at rest. */
+.entry-current { display: inline-flex; align-items: center; min-block-size: 44px; border-radius: 999px; color: var(--pr-text); font-size: 16px; line-height: 1.35; text-decoration: none; }
+:is(.section-link, .nav-page, .menu-entry) { box-sizing: border-box; }
+:is(.section-link, .nav-page).pr-nav-item:not(:hover, :active, :focus-visible) { color: var(--pr-muted); }
+:is(.section-link, .nav-page).pr-nav-item { font-weight: 500; }
+:is(.nav-page, .menu-entry).entry-current { font-weight: 800; }
+.section-link.entry-current { font-weight: 750; }
+.section-link:is(.pr-nav-item, .entry-current) { padding: 0 16px; white-space: nowrap; }
+/* Pressed, an entry is the same shell dipped (05 Navigation). Core draws hover,
+   current and focus for it, and leaves this one out. */
+.site .pr-nav-item:active { background: var(--pr-resin-fill); border-color: var(--pr-rim); box-shadow: var(--pr-shadow-dipped); }
+:where(:root:not([data-prismata-modality="pointer"])) .entry-current:focus-visible {
+  outline: var(--pr-focus-core-width) solid var(--pr-focus-core); outline-offset: var(--pr-focus-core-offset); box-shadow: var(--pr-focus-ring);
+}
+:is(.site-nav, .site-menu, .theme-panel, .site-main):focus { outline: none; }
+
+/* ------------------------------------------------------------ navigation */
+.site-nav-area { grid-area: nav; min-inline-size: 0; }
+.site-nav {
+  position: sticky; inset-block-start: var(--site-below);
+  max-block-size: calc(100vh - var(--site-below) - 16px); max-block-size: calc(100dvh - var(--site-below) - 16px);
+  overflow: hidden auto; overscroll-behavior: contain; scrollbar-gutter: auto; padding: 16px;
+}
+.nav-filter { margin-block-end: 12px; }
+/* The placeholder says it on the page; the label says it to a screen reader. */
+.nav-filter label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.nav-category.pr-nav-item { display: flex; gap: 8px; inline-size: calc(100% + 16px); margin-inline: -8px; padding: 0 20px; cursor: pointer; font-family: inherit; }
+.nav-category[aria-expanded="true"] { font-weight: 800; }
+.nav-category-name { flex: 1; min-inline-size: 0; }
+.nav-count { color: var(--pr-muted); font-size: var(--pr-text-caption-size); font-weight: 500; font-variant-numeric: tabular-nums; }
+.nav-chevron { color: var(--pr-muted); }
+/* To the side while closed, down once open, as core's accordion turns it. */
+.nav-category:not([aria-expanded="true"]) .nav-chevron { rotate: -90deg; }
+[dir="rtl"] .nav-category:not([aria-expanded="true"]) .nav-chevron { rotate: 90deg; }
+.nav-list { list-style: none; margin: 0; padding: 0; }
+.nav-category + * > .nav-list { padding-block-end: 8px; }
+/* A folding region clips what is outside it, and the current entry's raised
+   shadow is. The region reaches out as far as the shadow does and is padded back
+   in, so the entries don't move; the category above stays over that reach. */
+.nav-pages { margin: -16px -16px 0; padding: 16px 16px 0; }
+.nav-category { position: relative; z-index: 1; }
+.nav-page { inline-size: 100%; }
+.nav-page:is(.pr-nav-item, .entry-current) { padding: 4px 24px; }
+.nav-label { margin: 0; padding: 4px 8px 8px; color: var(--pr-muted); font-size: var(--pr-text-caption-size); line-height: var(--pr-text-caption-leading); font-weight: 700; }
+.nav-group:has(> .nav-label) + .nav-group { margin-block-start: 16px; }
+.nav-none { margin: 8px; color: var(--pr-muted); font-size: var(--pr-text-caption-size); overflow-wrap: anywhere; }
+
+/* ------------------------------------------------------------- page, side */
+.site-main { grid-area: main; min-inline-size: 0; padding-block: 12px 40px; }
+.site[data-layout="wide"] .site-main { padding-block: 0 40px; }
+.page { max-inline-size: var(--pr-layout-reading-max); }
+.page.full { max-inline-size: none; }
+.site-side { grid-area: side; min-inline-size: 0; }
+.site[data-layout="wide"]:not([data-theme-open="true"]) .site-side { display: contents; }
+.site-side > nav {
+  position: sticky; inset-block-start: var(--site-below);
+  max-block-size: calc(100vh - var(--site-below) - 16px); max-block-size: calc(100dvh - var(--site-below) - 16px); overflow: hidden auto;
+}
+
+/* ------------------------------------------------------------------ theme */
+.theme-panel {
+  position: sticky; inset-block-start: var(--site-below); z-index: 20;
+  max-block-size: calc(100vh - var(--site-below) - 16px); max-block-size: calc(100dvh - var(--site-below) - 16px);
+  overflow: hidden auto; overscroll-behavior: contain; scrollbar-gutter: auto;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 20px 24px 24px;
+}
+.theme-head { display: flex; align-items: center; justify-content: space-between; margin-inline-end: -8px; }
+.theme-title { margin: 0; font-size: var(--pr-text-title-size); line-height: var(--pr-text-title-leading); letter-spacing: var(--pr-text-title-tracking); font-weight: 700; }
+.theme-controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.theme-control { min-inline-size: 0; }
+.theme-control > .env-help { margin-block-start: 8px; }
+.theme-label { display: flex; justify-content: space-between; gap: 16px; margin-block-end: 12px; font-size: var(--pr-text-caption-size); line-height: var(--pr-text-caption-leading); font-weight: 600; }
+.theme-value { color: var(--pr-muted); font-weight: 500; }
+.theme-palettes { display: grid; grid-template-columns: repeat(4, 48px); justify-content: space-between; gap: 16px 8px; padding-inline: 4px; }
+/* A palette's own colour is the content here, so it is the literal core
+   publishes for the mode on the page, and keeps it under forced colours. */
+.theme-palette-colour { display: block; inline-size: 36px; block-size: 36px; border-radius: 50%; background: var(--light); forced-color-adjust: none; }
+[data-prismata-mode="dark"] .theme-palette-colour { background: var(--dark); }
+.theme-palette.pr-button { inline-size: 48px; block-size: 48px; padding: 0; display: grid; place-items: center; }
+.theme-wide { inline-size: 100%; }
+/* Room for the shadows of what unfolds, as in the navigation. */
+#theme-more { margin: -16px -24px 0; padding: 16px 24px 0; }
+#theme-more > .theme-controls { padding-block-end: 4px; }
+/* A choice fills the panel, as every other control in it does. */
+.theme-control [data-segments] { display: flex; inline-size: 100%; }
+.theme-control [data-segments] > label { flex: 1 1 auto; }
+
+/* ------------------------------------------------------------------- menu */
+.site-menu {
+  position: fixed; inset-block-start: var(--site-below); inset-inline-end: var(--site-edge); z-index: 29;
+  inline-size: 400px; max-block-size: calc(100vh - var(--site-below) - 12px); max-block-size: calc(100dvh - var(--site-below) - 12px);
+  overflow: hidden auto; overscroll-behavior: contain; scrollbar-gutter: auto; padding: 16px;
+}
+.menu-entry { inline-size: 100%; }
+.menu-entry:is(.pr-nav-item, .entry-current) { min-block-size: 48px; padding: 4px 24px; }
+.menu-section + .menu-section { margin-block-start: 4px; }
+.menu-pages { padding-block-start: 4px; padding-inline-start: 24px; }
+.menu-pages .nav-category.pr-nav-item { inline-size: 100%; margin-inline: 0; padding-inline: 24px; font-weight: 500; }
+.menu-pages .nav-category:not(:hover, [aria-expanded="true"]) { color: var(--pr-muted); }
+.menu-pages .nav-category[aria-expanded="true"] { font-weight: 800; }
+.menu-pages .nav-label { padding-inline-start: 24px; }
+.menu-tools { display: none; grid-template-columns: 1fr 1fr; gap: 16px; margin-block-start: 12px; }
+
+/* ----------------------------------------------------------------- footer */
+.site-footer { grid-area: footer; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 32px; min-block-size: 104px; padding: 16px 16px 16px 24px; }
+.site-footer p { margin: 0; }
+.footer-name { font-size: var(--pr-text-heading-size); line-height: var(--pr-text-heading-leading); letter-spacing: var(--pr-text-heading-tracking); font-weight: 800; }
+.footer-line { padding-block-start: 4px; color: var(--pr-muted); font-size: var(--pr-text-caption-size); line-height: var(--pr-text-caption-leading); }
+.footer-doors { display: flex; flex-wrap: wrap; gap: 16px; }
+.footer-doors a { text-decoration: none; }
+
+/* ------------------------------------------------------------- responsive */
+@media (max-width: 1279px) {
+  .site, .site[data-theme-open="true"] { grid-template-columns: 272px minmax(0, 1fr); grid-template-areas: "header header" "nav main" "footer footer"; }
+  .site[data-layout="wide"], .site[data-layout="wide"][data-theme-open="true"] { grid-template-columns: minmax(0, 1fr); grid-template-areas: "header" "main" "footer"; }
+  .site .site-side { display: contents; }
+  .site-side > nav { display: none; }
+  .theme-panel { position: fixed; inset-block: var(--site-below) auto; inset-inline-end: var(--site-edge); inline-size: 328px; }
+}
+@media (max-width: 1179px) {
+  .site, .site[data-theme-open="true"] { --site-edge: 16px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "header" "main" "footer"; }
+  .site-sections, .site-nav-area { display: none; }
+  .site-tools > .tool-menu { display: inline-flex; }
+  .site-header { padding-inline-end: 12px; }
+  .site[data-layout="page"] .site-main { padding: 32px 24px 48px; }
+}
+@media (max-width: 720px) {
+  .site, .site[data-theme-open="true"] { --site-edge: 12px; --site-top: 12px; }
+  .site-header { padding-inline-start: 20px; }
+  .logo { font-size: var(--pr-text-subheading-size); gap: 10px; }
+  .site-tools > :is(.tool-search, .tool-theme, .tool-mode) { display: none; }
+  .site-tools > .tool-search-phone { display: inline-flex; }
+  .site[data-layout="page"] .site-main { padding: 12px 4px 24px; }
+  .site-menu { inset-inline: var(--site-edge); inline-size: auto; }
+  .menu-tools { display: grid; }
+  .site-footer { display: grid; padding: 24px 24px 16px; }
+  .footer-doors { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  /* A sheet over the page, with the overlay between them (the Theme board). */
+  .theme-over { position: fixed; inset: 0; z-index: 40; }
+  .theme-panel { z-index: 41; inset-block-start: 96px; inset-inline: 12px; inline-size: auto; max-block-size: calc(100vh - 108px); max-block-size: calc(100dvh - 108px); }
+}
+@media (max-width: 359px) {
+  .logo > span:last-child { white-space: normal; line-height: 1.15; }
+}
+@media (forced-colors: active) {
+  .entry-current { outline: 2px solid Highlight; outline-offset: 2px; }
+}

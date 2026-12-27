@@ -64,7 +64,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
       className={cx(styles['field'], className)}
       {...(style ? { style } : {})}
     >
-      {({ isInvalid }) => (
+      {({ isInvalid, isEmpty }) => (
       <>
       <Label className={cx(styles['label'])}>{label}</Label>
       {/* The field shell plays Prismata's field motion: `field-focus` as focus
@@ -86,9 +86,10 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
           className={cx(styles['control'])}
           {...(placeholder ? { placeholder } : {})}
         />
-        {/* React Aria names this from the field's label and hides it when the
-            field is empty, so it is not a permanent control that does nothing. */}
-        <Button className={cx(styles['inlineAction'], 'pr-bare')}><Glyph name="close" /></Button>
+        {/* Only while there is something to clear: core draws it in `filled` and in
+            no other state. React Aria marks the field empty and leaves the button
+            in place, where it would be a control that does nothing. */}
+        {isEmpty ? null : <Button className={cx(styles['inlineAction'], 'pr-bare')}><Glyph name="close" /></Button>}
       </FieldGroupShell>
       {description ? (
         <Text slot="description" className={cx(styles['description'])}>{description}</Text>

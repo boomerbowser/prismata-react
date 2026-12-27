@@ -24,14 +24,16 @@ import { usePrismataTheme } from '../theme/PrismataProvider.js';
 export type ContinuousRecipe = 'activity-turn' | 'activity-travel' | 'skeleton-sweep';
 
 export function useContinuous(name: ContinuousRecipe, pending: boolean): ReturnType<typeof useMotion>[0] {
-  const { direction } = usePrismataTheme();
+  const { direction, reduceMotion, motionSpeed } = usePrismataTheme();
   const [scope, play, stop] = useMotion({ reorient: { mirrorInline: direction === 'rtl' } });
 
   useEffect(() => {
     if (!pending) { stop(); return undefined; }
     void play(name);
     return () => { stop(); };
-  }, [pending, name, play, stop]);
+    /* A loop is the one movement a change of theme restarts: it would otherwise run
+       on at the old speed, or past a reader's request for less motion. */
+  }, [pending, name, play, stop, direction, reduceMotion, motionSpeed]);
 
   return scope;
 }

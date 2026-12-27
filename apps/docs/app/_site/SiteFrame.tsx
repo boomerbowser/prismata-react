@@ -1,6 +1,6 @@
 'use client';
 
-/* The client root: the reader's environment, the environment sidebar's state,
+/* The client root: the reader's theme, the theme panel's state,
  * client-side routing for React Aria links, and the shell. Its props are
  * written into every exported page, so only small values belong here. */
 import type { ReactNode } from 'react';
@@ -11,7 +11,7 @@ import { EnvPanelProvider } from './EnvPanel';
 import { Shell, usePath } from './Shell';
 
 function Scoped({ children, bare, ...shell }: {
-  children: ReactNode; bare: boolean; version: string; componentPages: number;
+  children: ReactNode; bare: boolean; version: string;
 }) {
   const { env } = useSiteEnv();
   return (
@@ -21,7 +21,7 @@ function Scoped({ children, bare, ...shell }: {
   );
 }
 
-export function SiteFrame(props: { children: ReactNode; version: string; componentPages: number }) {
+export function SiteFrame(props: { children: ReactNode; version: string }) {
   const router = useRouter();
   const path = usePath();
   /* A block's preview frame (/frame/blocks/…) is the block alone. */

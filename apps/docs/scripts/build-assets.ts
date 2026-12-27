@@ -21,7 +21,8 @@ const SHADERS = dirname(require.resolve('@prismata/core/shaders/manifest.json'))
 
 /* Every icon the site names. Add a name here before using it. */
 export const NAMES = [
-  'search', 'sun', 'moon-star', 'sliders-vertical', 'git-branch', 'close', 'chevron-up',
+  'search', 'sun', 'sliders-vertical', 'close', 
+  'prismata', 'colour', 'moon', 'bars', 'chevron', 'chevron-right',
   'code', 'book-open', 'external', 'play-circle', 'layers-minus', 'accessibility', 'activity-square', 'monitor', 'arrow-up-right',
 ];
 /* Prismata's four shaders, plus the shared prelude they include. */

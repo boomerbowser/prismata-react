@@ -22,6 +22,7 @@
   align-items: center;
   min-block-size: 36px; /* prismata-allow-literal: the board's entry */
   /* Depth as indentation, from the same number the entry declares. */
+  padding-block: 6px; /* prismata-allow-literal: a wrapped entry keeps 12 between its words and the next one's; one line stays the board's 36 */
   padding-inline: calc(20px + var(--pr-toc-level, 0) * #{$pr-spacing-md}) 20px; /* prismata-allow-literal: the board's inset */
   border-radius: $pr-action-radius;
   color: var(--pr-text);

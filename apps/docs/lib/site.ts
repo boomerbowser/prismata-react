@@ -72,7 +72,7 @@ export const pageById = new Map(pages.map((p) => [p.id, p]));
 
 /* Component categories in the order a reader reaches for them. Blocks are not
    here: they are their own section beside Components. */
-const ORDER = ['layout', 'actions', 'inputs', 'navigation', 'data-display', 'feedback', 'overlays', 'typography', 'charts', 'media', 'commerce', 'screens', 'utility'];
+const ORDER = ['actions', 'inputs', 'layout', 'navigation', 'feedback', 'data-display', 'overlays', 'typography', 'charts', 'media', 'commerce', 'screens', 'utility'];
 const SHORT: Record<string, string> = {
   layout: 'Layout', actions: 'Actions', inputs: 'Inputs and forms', navigation: 'Navigation',
   'data-display': 'Data display', feedback: 'Feedback', overlays: 'Overlays', typography: 'Typography',
@@ -128,7 +128,6 @@ export const navModel: NavModel = {
   start: startNav,
   guides: startNav,
   components: [
-    { label: 'Overview', items: [{ label: 'All components', to: '/components' }] },
     ...componentCategories.map((c) => ({
       label: c.name,
       collapsible: true,
@@ -136,11 +135,9 @@ export const navModel: NavModel = {
     })),
   ],
   blocks: [
-    { label: 'Overview', items: [{ label: 'All blocks', to: '/blocks' }] },
     { label: 'Blocks', items: blocks.map((b) => ({ label: b.name, to: `/blocks/${b.id}` })) },
   ],
   surfaces: [
-    { label: 'Overview', items: [{ label: 'All surfaces', to: '/surfaces' }, { label: 'Materials guide', to: '/guides/materials' }] },
     { label: 'Surfaces', items: surfaces.map((s) => ({ label: s.name, to: `/surfaces/${s.id}` })) },
   ],
 };
@@ -148,11 +145,12 @@ export const navModel: NavModel = {
 export interface SearchEntry { id: string; label: string; section: string; to: string; description?: string }
 
 /* Everything the search palette can reach. Family members are searchable by
-   their own names and land on the parent's page. */
-export function searchIndex(): SearchEntry[] {
+   their own names and land on the parent's page. `leads` holds each component
+   page's own opening sentence, which says what the thing is for. */
+export function searchIndex(leads: ReadonlyMap<string, string>): SearchEntry[] {
   const out: SearchEntry[] = [];
   for (const p of pages) {
-    out.push({ id: p.id, label: p.name, section: p.section === 'blocks' ? 'Blocks' : p.categoryName, to: `/${p.section}/${p.id}`, description: p.anatomy });
+    out.push({ id: p.id, label: p.name, section: p.section === 'blocks' ? 'Blocks' : p.categoryName, to: `/${p.section}/${p.id}`, description: leads.get(p.id) ?? p.anatomy });
     for (const m of p.members) out.push({ id: m.id, label: m.name, section: p.categoryName, to: `/components/${p.id}`, description: `Documented on ${p.name}` });
   }
   for (const s of surfaces) out.push({ id: `surface-${s.id}`, label: s.name, section: 'Surfaces', to: `/surfaces/${s.id}`, ...(s.selector ? { description: s.selector } : {}) });
