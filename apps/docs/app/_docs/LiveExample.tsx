@@ -22,7 +22,7 @@ function Field({ control: c, value, onChange }: { control: Control; value: strin
     : <Select label={c.name} selectedKey={String(value) || 'unset'} onSelectionChange={(k) => set(String(k))} options={options} />;
 }
 
-export function LiveExample({ id, title, play, minHeight, align }: { id: string; title: string; play: Play; minHeight?: number | undefined; align?: 'center' | 'start' }) {
+export function LiveExample({ id, title, play, minHeight, align }: { id: string; title: string; play: Play; minHeight?: number | undefined; align?: 'center' | 'start' | 'stretch' }) {
   const [changed, setChanged] = useState<Overrides>({});
   const Example = PLAYS[id];
   /* An unset choice is left off the component, not passed as nothing. */

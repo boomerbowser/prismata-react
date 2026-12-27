@@ -56,6 +56,13 @@ export interface Page extends Entry {
   members: Entry[];
 }
 
+/* A category by the name the navigation gives it, everywhere on the site. */
+const SHORT: Record<string, string> = {
+  layout: 'Layout', actions: 'Actions', inputs: 'Inputs and forms', navigation: 'Navigation',
+  'data-display': 'Data display', feedback: 'Feedback', overlays: 'Overlays', typography: 'Typography',
+  charts: 'Charts', media: 'Media', commerce: 'Commerce', screens: 'Screens', utility: 'Utilities',
+};
+
 const all = categories.flatMap((c) => c.components);
 export const pages: Page[] = [];
 for (const cat of categories) {
@@ -65,7 +72,7 @@ for (const cat of categories) {
       .map((id) => all.find((c) => c.id === id))
       .filter((m): m is Entry & { parity?: unknown } => !!m)
       .map(strip);
-    pages.push({ ...strip(entry), category: cat.id, categoryName: cat.name, section: cat.id === 'blocks' ? 'blocks' : 'components', members });
+    pages.push({ ...strip(entry), category: cat.id, categoryName: SHORT[cat.id] ?? cat.name, section: cat.id === 'blocks' ? 'blocks' : 'components', members });
   }
 }
 export const pageById = new Map(pages.map((p) => [p.id, p]));
@@ -73,11 +80,6 @@ export const pageById = new Map(pages.map((p) => [p.id, p]));
 /* Component categories in the order a reader reaches for them. Blocks are not
    here: they are their own section beside Components. */
 const ORDER = ['actions', 'inputs', 'layout', 'navigation', 'feedback', 'data-display', 'overlays', 'typography', 'charts', 'media', 'commerce', 'screens', 'utility'];
-const SHORT: Record<string, string> = {
-  layout: 'Layout', actions: 'Actions', inputs: 'Inputs and forms', navigation: 'Navigation',
-  'data-display': 'Data display', feedback: 'Feedback', overlays: 'Overlays', typography: 'Typography',
-  charts: 'Charts', media: 'Media', commerce: 'Commerce', screens: 'Screens', utility: 'Utilities',
-};
 export const componentCategories = ORDER.map((id) => {
   const cat = categories.find((c) => c.id === id);
   if (!cat) throw new Error(`@prismata/core ${coreVersion} publishes no catalogue category "${id}"`);

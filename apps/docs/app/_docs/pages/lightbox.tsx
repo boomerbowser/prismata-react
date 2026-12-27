@@ -1,7 +1,7 @@
 import type { DocModule } from '../types';
 
 const doc: DocModule = {
-  lead: 'One image, large, over Mirage, with zoom.',
+  lead: 'One image, large, over the page, with zoom.',
   imports: ['Lightbox'],
   choose: { prefer: 'Use a lightbox to open an image or document page at full size.', instead: [{ id: 'gallery', when: 'there are several to step through; it includes one.' }] },
   examples: [{ id: 'open', title: 'One image', file: 'lightbox/Open.tsx' }],

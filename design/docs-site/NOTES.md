@@ -88,3 +88,23 @@ No board draws these, so they are our calls, open to change:
 - Search keeps the library's command palette: each description sits under its name, where the board has
   it at the end of the row.
 - The index pages keep the section navigation until steps 3 and 4 give them the boards' wide layout.
+
+## Built: component pages (step 2)
+
+Calls the boards leave open:
+
+- Each example has a round Theme button beside Copy. The board has no way to pick one example, and the
+  panel's "This example" needs one. Pressing that choice in the panel picks the example in view.
+- "When to use it" comes after the first example. Boards show no such section, and every page has the text.
+- Materials, states and included parts moved from the top of the page to the end of Props.
+- Accessibility ends with "Good to know", from each page's own notes. The board's "What you still test"
+  needs words nobody has written for 255 pages.
+- Related pages are links in one panel, and the previous and next pages are two buttons.
+- A page's tabs have no panel of their own. The library's do, because the baseline draws one, and
+  Frost inside Frost reads as neither.
+- An example too wide to sit beside its controls has the row to itself, with the controls below.
+- Long code shows eight lines, with a button under it for the rest.
+
+Live controls are on every page whose component has two or more simple choices that change something
+you can see. The plan counted 98 props entries, some of which share a page. `scripts/play-index.ts`
+says which props it leaves out, and why.

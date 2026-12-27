@@ -13,15 +13,18 @@
 /* One line of code on the canvas, with its copy button: the baseline's code block. */
 .command { display: flex; align-items: center; gap: 24px; min-inline-size: 0; max-inline-size: 100%; min-block-size: 76px; padding: 14px 14px 14px 24px; border: 1px solid var(--pr-edge); border-radius: var(--pr-radius); background: var(--pr-canvas); }
 .command code { flex: 1; min-inline-size: 0; overflow-x: auto; scrollbar-width: none; white-space: pre; font: 13px/24px ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+/* On the canvas a string in the secondary colour falls to 4.3 to 1 in light, so
+   here it takes the text colour. On Haze it clears 4.5 in every palette. */
+.command .tk-s { color: var(--pr-text); }
 .page-tabs { margin-block-start: 24px; }
 /* The baseline's tabs stand over a Frost panel. A page's tabs change the page:
    what they show has panels of its own, and Frost inside Frost reads as neither. */
-.component-page .page-tabs > [role="tabpanel"] { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.component-page .page-tabs > [role="tabpanel"]::before { content: none; }
+:is(.page-tabs, .tabs-scroll) > [role="tabpanel"] { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:is(.page-tabs, .tabs-scroll) > [role="tabpanel"]::before { content: none; }
 
 /* ------------------------------------------------------------- sections */
 .component-page .page-section { margin-block-start: 56px; }
-.component-page .page-tabs > [role="tabpanel"] > :first-child { margin-block-start: 12px; }
+.page-tabs > [role="tabpanel"] > :first-child { margin-block-start: 12px; }
 .page-section > h2 { margin: 0 0 12px; }
 .page-section > :is(p, ul) { max-inline-size: 680px; margin: 0; line-height: var(--pr-text-body-leading); }
 .page-section > ul:not(.related-list) { padding-inline-start: 20px; }
@@ -47,6 +50,7 @@
 .example-ground { position: relative; display: grid; min-inline-size: 0; padding: 40px 32px; border-radius: var(--inner); overflow: auto; contain: layout; }
 .example-ground.on-canvas { background: var(--pr-canvas); }
 .example-ground.align-center { place-items: center; }
+.example-ground.align-stretch { align-items: center; }
 .example-ground.align-start { align-items: start; justify-items: start; }
 .example-controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; padding: 8px 8px 8px 0; }
 .example-controls [data-segments] { display: flex; inline-size: 100%; }
@@ -126,7 +130,7 @@
   .page-actions, .page-tabs { margin-block-start: 20px; }
   .command { inline-size: 100%; }
   .component-page .page-section { margin-block-start: 40px; }
-  .component-page .page-tabs > [role="tabpanel"] > :first-child { margin-block-start: 8px; }
+  .page-tabs > [role="tabpanel"] > :first-child { margin-block-start: 8px; }
   .example-ground { padding: 32px 16px; }
   .motion-example .motion-stages { grid-template-columns: minmax(0, 1fr); }
   .component-page .facts { grid-template-columns: minmax(0, 1fr); gap: 4px; }

@@ -9,7 +9,7 @@
 import type { ReactNode } from 'react';
 
 export interface Example {
-  id: string; title: string; body?: ReactNode; /** Under app/_demos/. */ file: string; align?: 'center' | 'start';
+  id: string; title: string; body?: ReactNode; /** Under app/_demos/. */ file: string; align?: 'center' | 'start' | 'stretch';
   /** Stage height in px, for a demo whose parts float or open downwards; with
       frame, the iframe's height. */
   minHeight?: number;

@@ -3,5 +3,5 @@
 import { Chip } from '@prismata/react';
 
 export default function Play() {
-  return <Chip>Unread</Chip>;
+  return <Chip isSelectable>Unread</Chip>;
 }

@@ -37,7 +37,7 @@ const NOT_A_CHOICE = new Set([
   'iconOnly', 'openState', 'showZero', 'removal', 'isFiltered', 'isMuted', 'xChannel', 'yChannel', 'nativeCaptions', 'allowFullScreen', 'allowPictureInPicture', 'allowsMultiple', 'isDropTarget', 'isKeyboardDismissDisabled', 'shouldFocusWrap',
 ]);
 /* The same, on one component only. */
-const NOT_HERE: Record<string, string[]> = { SplitView: ['isDisabled'], FormField: ['isInvalid'] };
+const NOT_HERE: Record<string, string[]> = { SplitView: ['isDisabled'], FormField: ['isInvalid'], IconButton: ['circle'] };
 /* Of React Aria's own props, the four every reader asks about. */
 const INHERITED = new Set(['isDisabled', 'isReadOnly', 'isRequired', 'isInvalid']);
 /* More than this is a form to fill in, not a few things to try. */
