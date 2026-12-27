@@ -1,0 +1,117 @@
+/* Guides, surfaces, blocks and platforms, as `design/docs-site` draws them.
+ *
+ * Their index pages share the components index's head and tiles (home.css), and
+ * their pages share the component page's panels, tables and code (page.css). */
+
+/* ------------------------------------------------------- shared by them all */
+.index-section { padding-block: 48px 8px; }
+.index-section > h2 { margin: 0 0 16px; font-size: var(--pr-text-title-size); line-height: var(--pr-text-title-leading); letter-spacing: var(--pr-text-title-tracking); font-weight: 700; }
+.index-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 16px; }
+/* A material, or an overlay, at the size the board draws it. */
+.scene { position: relative; }
+.scene-plate { display: grid; place-items: center; inline-size: min(220px, 80%); block-size: 104px; }
+.scene-haze { inline-size: calc(100% - 32px); block-size: calc(100% - 32px); }
+.scene-stone { inline-size: min(128px, 70%); block-size: 36px; border-radius: 999px; }
+.scene-overlay { position: absolute; inset: 0; border-radius: inherit; }
+/* A run of links or names in a table's cell. */
+.link-run { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; }
+.link-run a { text-underline-offset: 3px; }
+.link-run code { font: 12.5px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.page-section .link-run li + li { margin-block-start: 0; }
+.read-table .css { overflow-wrap: anywhere; }
+.read-table:not(:has(thead)) tr:first-child { border-block-start: 0; }
+
+/* ------------------------------------------------------------------ guides */
+.guide > .page-section > * + p { margin-block-start: 12px; }
+.guide > .page-section > :is(.example, .code-panel, .table-panel) + :is(p, ul, ol) { margin-block-start: 20px; }
+.page-section > ol { max-inline-size: 680px; margin: 0; padding-inline-start: 24px; line-height: var(--pr-text-body-leading); }
+.page-section > * + ol { margin-block-start: 12px; }
+.theme-scenes { display: grid; gap: 16px; list-style: none; }
+.page-section > .theme-scenes:not(.related-list) { max-inline-size: none; margin-block-start: 20px; padding: 16px; }
+.page-section .theme-scenes li + li, .page-section .tiles li + li { margin-block-start: 0; }
+.palette-scenes { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.overlay-scenes { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.theme-scene { position: relative; display: grid; align-content: space-between; justify-items: start; min-inline-size: 0; min-block-size: 136px; padding: 20px; border-radius: calc(var(--pr-radius) - 10px); overflow: hidden; }
+.theme-scene-name { position: relative; padding-inline: 4px; font-weight: 700; }
+.page-section > .tiles:not(.related-list) { max-inline-size: none; margin-block-start: 20px; padding: 0; line-height: inherit; }
+.page-section > .guide-tiles { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.token-list { margin-block-start: 20px; }
+.tile h3 { margin: 0; padding-inline-start: 16px; font-size: var(--pr-text-heading-size); line-height: var(--pr-text-heading-leading); letter-spacing: var(--pr-text-heading-tracking); font-weight: 700; }
+
+/* ------------------------------------------------------------------ motion */
+.motion-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 16px 32px; margin-block-start: 32px; padding: 24px; }
+.motion-controls > p { grid-column: 1 / -1; margin: 0; color: var(--pr-muted); font-size: var(--pr-text-caption-size); }
+.page-section > .shader-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.shader-tile { align-items: center; padding-block-end: 16px; }
+.shader-tile > p { grid-column: 1; }
+.shader-tile > button { margin-inline-end: 8px; }
+.shader-surface { display: grid; place-items: center; inline-size: min(260px, 90%); block-size: 104px; padding: 16px; border-radius: 999px; cursor: pointer; user-select: none; text-align: center; }
+.shader-surface:is(.pr-frost, .pr-haze) { border-radius: calc(var(--pr-radius) - 2px); }
+.shader-frame { inline-size: min(292px, 100%); padding: 16px; }
+.shader-frame > .shader-surface { inline-size: 100%; border-radius: calc(var(--pr-radius) - 10px); }
+.recipe-pick { inline-size: 240px; max-inline-size: 100%; margin-block: 20px 16px; }
+.recipe-list { margin: 0; padding: 8px 24px; list-style: none; }
+.recipe-row { display: grid; grid-template-columns: 152px minmax(0, 1fr) 80px auto; align-items: center; gap: 24px; padding-block: 16px; }
+.recipe-row + .recipe-row { border-block-start: 1px solid var(--pr-edge); }
+.recipe-stage { display: grid; place-items: center; block-size: 88px; border-radius: calc(var(--pr-radius) - 12px); overflow: hidden; perspective: 600px; }
+.recipe-specimen { display: grid; place-items: center; padding: 8px 12px; border-radius: 999px; font-size: var(--pr-text-caption-size); font-weight: 700; }
+.recipe-frame { padding: 8px; border-radius: 999px; }
+.recipe-text { display: grid; gap: 2px; line-height: 1.5; }
+.recipe-text > .muted, .recipe-figs { font-size: var(--pr-text-caption-size); }
+.recipe-text code { font: 12px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--pr-muted); }
+.recipe-note { font-size: var(--pr-text-caption-size); font-weight: 600; }
+.recipe-figs { display: grid; text-align: end; font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- surfaces */
+.specimen-choices { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; min-inline-size: 0; }
+.example-bar > .specimen-choices, .specimen-choices > * { min-inline-size: 0; max-inline-size: 100%; }
+.specimen-ground { min-block-size: 264px; }
+.specimen-frame { display: grid; place-items: center; min-inline-size: min(340px, 100%); max-inline-size: 100%; padding: 24px; }
+.specimen { display: grid; place-items: center; min-inline-size: min(260px, 100%); max-inline-size: 100%; min-block-size: 140px; padding: 24px 28px; color: var(--pr-text); font: 13px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.specimen-note { margin: 0; max-inline-size: 36ch; text-align: center; }
+/* A surface made to sit over a page (a dialog, a sheet) holds its scrolling, so
+   the page behind it stays put. A picture of one gives the scroll back. */
+.specimen-ground .specimen { overscroll-behavior: auto; }
+
+/* ------------------------------------------------------------------ blocks */
+.tiles-blocks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tile-block > h2 { grid-column: 1 / -1; }
+.thumb { grid-column: 1 / -1; position: relative; block-size: 232px; margin-block-end: 12px; border-radius: calc(var(--pr-radius) - 2px); overflow: hidden; }
+.thumb iframe { position: absolute; inset: 0 auto auto 0; border: 0; transform-origin: 0 0; pointer-events: none; }
+.block-preview { margin-block-start: 32px; }
+.example-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.block-frame { min-block-size: 100vh; min-block-size: 100dvh; padding: 24px; display: grid; place-items: start center; }
+.block-frame-inner { inline-size: 100%; max-inline-size: 1100px; }
+.block-tile { block-size: 100vh; overflow: hidden; }
+.block-tile:has(> main) { padding-block: 0; }
+.block-tile > .block-frame-inner { transform-origin: 50% 0; }
+
+/* --------------------------------------------------------------- platforms */
+.platform { display: grid; grid-template-rows: 1fr auto; justify-items: start; gap: 24px; padding: 16px; }
+.platform-plate { inline-size: 100%; min-block-size: 128px; padding: 24px; border-radius: calc(var(--pr-radius) - 10px); }
+.platform-plate > :is(h2, p) { margin: 0; }
+.platform-plate > h2 { margin-block-end: 8px; font-size: var(--pr-text-heading-size); line-height: var(--pr-text-heading-leading); letter-spacing: var(--pr-text-heading-tracking); font-weight: 700; }
+.platform-status { margin-block-start: 8px !important; color: var(--pr-muted); font-size: var(--pr-text-caption-size); }
+.platform > a { text-decoration: none; }
+
+/* --------------------------------------------------------------- less room */
+@container (max-width: 1199px) { .tiles-blocks { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (max-width: 975px) {
+  .tiles-blocks, .index-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 623px) {
+  .tiles-blocks { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .index-list { gap: 4px 8px; padding: 12px; }
+  .theme-scenes { gap: 12px; }
+  .overlay-scenes > :last-child { grid-column: 1 / -1; }
+  .page-section > .tiles, .page-section > .shader-tiles { grid-template-columns: minmax(0, 1fr); }
+  .motion-controls { grid-template-columns: minmax(0, 1fr); }
+  .recipe-list { padding: 8px 16px; }
+  .recipe-row { grid-template-columns: minmax(0, 1fr) auto; gap: 12px 16px; }
+  .recipe-stage, .recipe-text { grid-column: 1 / -1; }
+  .recipe-figs { display: flex; gap: 8px; text-align: start; }
+  .specimen-frame { padding: 16px; }
+}
+@media (forced-colors: active) { .platform { border: 1px solid CanvasText; } }

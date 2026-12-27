@@ -10,7 +10,7 @@
  * Prismata moves at rest. Loops (the three continuous indicators) stop
  * themselves after one period here, since nothing is pending. */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, SegmentedControl, Slider, useMotion } from '@prismata/react';
+import { Button, SegmentedControl, Select, Slider, useMotion } from '@prismata/react';
 import motionRecipes from '@prismata/core/motion-recipes';
 import { useSiteEnv, RANGES } from '../_site/env';
 import { play, warm, permitted, contactOf, type ShaderId } from '../_site/shaders';
@@ -22,7 +22,9 @@ interface MotionRecipe {
 }
 const motion = (motionRecipes as unknown as { recipes: MotionRecipe[] }).recipes;
 
-const MATERIAL_CLASS: Record<string, string> = { resin: 'pr-resin', frost: 'pr-frost', haze: 'pr-haze', stone: 'pr-stone', plastic: 'pr-plastic', mirage: 'pr-haze' };
+const MATERIAL_CLASS: Record<string, string> = { resin: 'pr-resin', frost: 'pr-frost', haze: 'pr-haze raised', stone: 'pr-stone raised', plastic: 'pr-plastic' };
+/* Haze and Stone never sit straight on Plastic. */
+const FRAMED = new Set(['haze', 'stone']);
 
 /* Played by the library's own useMotion hook: the recipe's keyframes, easing
    and fitted duration, resolved through the provider's speed and reduced
@@ -39,19 +41,22 @@ function RecipeRow({ r }: { r: MotionRecipe }) {
        here, so it plays one period and stops. */
     if (r.loop) setTimeout(stop, Math.min(5000, r.duration / env.motionSpeed));
   };
+  const material = r.material ?? 'resin';
+  const specimen = <span ref={scope as never} className={`recipe-specimen ${MATERIAL_CLASS[material] ?? 'pr-resin'}`}>{r.label.split(' ')[0]}</span>;
   return (
     <li className="recipe-row">
-      <span className="recipe-stage pr-plastic">
-        <span ref={scope as never} className={`recipe-specimen ${MATERIAL_CLASS[r.material ?? 'resin'] ?? 'pr-resin'}`}>{r.label.split(' ')[0]}</span>
+      <span className="recipe-stage pr-plastic" aria-hidden="true">
+        {FRAMED.has(material) ? <span className="recipe-frame pr-frost">{specimen}</span> : specimen}
       </span>
       <span className="recipe-text">
-        <strong>{r.label}</strong> <code className="inline">{r.id}</code>
+        <strong>{r.label}</strong>
         <span className="muted">{r.use}</span>
-        {note ? <span className="recipe-note" role="status">Reduced motion: {note}</span> : null}
+        <code>{r.id}</code>
+        {note ? <span className="recipe-note" role="status">With reduced motion: {note}</span> : null}
       </span>
       <span className="recipe-figs">
         <span>{Math.round(Math.min(5000, r.duration / env.motionSpeed))} ms</span>
-        <span className="muted">{r.spring ? `ζ ${r.spring.dampingRatio}` : r.engine}{r.loop ? ', while pending' : ''}</span>
+        {r.loop ? <span className="muted">while pending</span> : null}
       </span>
       <Button variant="quiet" onPress={run} aria-label={`Play ${r.label}`}><Icon name="play-circle" size={16} /> Play</Button>
     </li>
@@ -59,10 +64,10 @@ function RecipeRow({ r }: { r: MotionRecipe }) {
 }
 
 const SHADERS: { id: ShaderId; title: string; recipe: string; surface: string; claim: string }[] = [
-  { id: 'resin-refraction', title: 'Resin refraction', recipe: 'resin-confluence', surface: 'pr-resin', claim: 'A specular band tracks the direction of travel along the rim; the interior stays clear.' },
-  { id: 'resin-caustics', title: 'Resin caustics', recipe: 'resin-confluence', surface: 'pr-resin', claim: 'Light focused by the curved rim falls as sparse bright arcs. Press anywhere on the surface.' },
-  { id: 'frost-displacement', title: 'Frost displacement', recipe: 'frost-unfold', surface: 'pr-frost', claim: 'Colour, not shape, refracts through 40px of diffusion: a slow warm-to-cool wander.' },
-  { id: 'mirage-flow', title: 'Mirage flow', recipe: 'page-in', surface: 'pr-haze', claim: 'A curved front washes across the scene, advected so its edge is organic.' },
+  { id: 'resin-refraction', title: 'Resin refraction', recipe: 'resin-confluence', surface: 'pr-resin', claim: 'A band of light runs along the rim the way the part is going. The middle stays clear.' },
+  { id: 'resin-caustics', title: 'Resin caustics', recipe: 'resin-confluence', surface: 'pr-resin', claim: 'The curved rim focuses light into a few bright arcs. Press anywhere on it.' },
+  { id: 'frost-displacement', title: 'Frost displacement', recipe: 'frost-unfold', surface: 'pr-frost', claim: 'Colour drifts slowly from warm to cool under the blur. Shapes stay where they are.' },
+  { id: 'mirage-flow', title: 'Overlay flow', recipe: 'page-in', surface: 'pr-haze raised', claim: 'A curved edge washes across the page, as an overlay arrives.' },
 ];
 
 function ShaderTile({ s }: { s: (typeof SHADERS)[number] }) {
@@ -72,19 +77,17 @@ function ShaderTile({ s }: { s: (typeof SHADERS)[number] }) {
     recipe: s.recipe, contact, pressure: 1, motionSpeed: env.motionSpeed, reduceMotion: env.reduceMotion,
     intensity: env.effects === 'opaque' || env.reduceTransparency ? 0 : 1,
   });
+  const surface = (
+    <div ref={ref} className={`shader-surface ${s.surface}`} onPointerDown={(e) => go(contactOf(e.currentTarget, e))}><strong>{s.title}</strong></div>
+  );
   return (
-    <article className="shader-tile pr-haze">
-      <div className="shader-stage pr-plastic">
-        <span className="specimen-band" aria-hidden="true" />
-        <div ref={ref} className={`shader-surface ${s.surface}`} onPointerDown={(e) => go(contactOf(e.currentTarget, e))}>
-          <strong>{s.title}</strong>
-        </div>
+    <li className="tile shader-tile pr-frost">
+      <div className="tile-ground pr-plastic">
+        {s.surface.startsWith('pr-haze') ? <div className="shader-frame pr-frost">{surface}</div> : surface}
       </div>
-      <div className="shader-text">
-        <p>{s.claim}</p>
-        <Button variant="quiet" onPress={() => go()}><Icon name="play-circle" size={16} /> Play once</Button>
-      </div>
-    </article>
+      <p>{s.claim}</p>
+      <Button variant="quiet" onPress={() => go()} aria-label={`Play ${s.title}`}><Icon name="play-circle" size={16} /> Play</Button>
+    </li>
   );
 }
 
@@ -105,32 +108,40 @@ export function MotionGuide() {
   }, [env.reduceMotion, env.effects, env.reduceTransparency]);
 
   return (
-    <article className="page">
+    <article className="page guide">
       <h1 className="page-title">Motion</h1>
       <p className="lead">
-        {motion.length} recipes, each a fitted spring and a duration, played by the components themselves. Press Play on any of them.
-        Nothing moves at rest, and with reduced motion every state change still happens, without the movement.
+        {motion.length} movements, played by the components themselves. Nothing moves until you do something, and with reduced motion
+        every change still happens, without the movement.
       </p>
-      <div className="motion-controls pr-haze">
+      <div className="motion-controls pr-frost">
         <Slider label="Animation speed" minValue={RANGES.motionSpeed[0]} maxValue={RANGES.motionSpeed[1]} step={0.05}
           value={env.motionSpeed} onChange={(v) => set({ motionSpeed: v })} valueText={(v) => `${v.toFixed(2)}×`} />
         <SegmentedControl label="Reduce motion" value={env.reduceMotion ? 'on' : 'off'} onChange={(v) => set({ reduceMotion: v === 'on' })}
           options={[{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }]} />
-        <p className="env-help">Both are site-wide environment settings, the same ones the sidebar holds.</p>
+        <p>These change the whole site. They are in the Theme panel too.</p>
       </div>
 
-      <h2 id="optical-layer">The optical layer</h2>
-      <p className="section-intro">
-        Prismata’s four WebGL 2 shaders, from <code className="inline">@prismata/core</code>, driven by the spring of the recipe they accompany.
-        A canvas exists only while the motion runs; the surface at rest is exactly what the stylesheet draws.
-        {canShade ? '' : ' They are off here: WebGL 2 is unavailable, motion is reduced, or effects are opaque. That is the correct result.'}
-      </p>
-      <div className="shader-grid">{SHADERS.map((s) => <ShaderTile key={s.id} s={s} />)}</div>
+      <section className="page-section step" aria-labelledby="optical-layer">
+        <h2 id="optical-layer">Light</h2>
+        <p>
+          Four effects drawn with WebGL 2 as a part moves, and only then.
+          {canShade ? '' : ' They are off here, because WebGL 2 is missing, motion is reduced or materials are opaque. The movement plays without them.'}
+        </p>
+        <ul className="tiles shader-tiles">{SHADERS.map((s) => <ShaderTile key={s.id} s={s} />)}</ul>
+      </section>
 
-      <h2 id="recipes">Recipes</h2>
-      <div className="scroll-x"><SegmentedControl label="Category" labelHidden value={cat} onChange={setCat}
-        options={[{ value: 'all', label: 'All' }, ...cats.map((c) => ({ value: c, label: c.replace('Material compositions', 'Materials') }))]} /></div>
-      <ul className="recipe-list">{shown.map((r) => <RecipeRow key={r.id} r={r} />)}</ul>
+      <section className="page-section step" aria-labelledby="recipes">
+        <h2 id="recipes">Every movement</h2>
+        <p>Each has one length and one spring, which every component that plays it shares.</p>
+        <div className="recipe-pick">
+          <Select label="Show" selectedKey={cat} onSelectionChange={(k) => setCat(String(k))}
+            options={[{ value: 'all', label: `All ${motion.length}` }, ...cats.map((c) => ({ value: c, label: c.replace('Material compositions', 'Materials') }))]} />
+        </div>
+        <div className="table-panel pr-frost">
+          <ul className="recipe-list table-plate pr-haze raised">{shown.map((r) => <RecipeRow key={r.id} r={r} />)}</ul>
+        </div>
+      </section>
     </article>
   );
 }

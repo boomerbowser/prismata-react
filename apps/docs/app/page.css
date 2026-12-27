@@ -30,7 +30,7 @@
 .page-section > ul:not(.related-list) { padding-inline-start: 20px; }
 .page-section > p + ul { margin-block-start: 12px; }
 .page-section li + li { margin-block-start: 8px; }
-.page-section > * + :is(.example, .table-panel, .related-list) { margin-block-start: 20px; }
+.page-section > * + :is(.example, .code-panel, .table-panel, .related-list) { margin-block-start: 20px; }
 .page-section > .visually-hidden + .example { margin-block-start: 0; }
 .page-section > .example + .example { margin-block-start: 16px; }
 

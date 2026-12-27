@@ -3,7 +3,8 @@
 import type { ReactNode } from 'react';
 import NextLink from 'next/link';
 import type { PropsEntry } from './props';
-import { surfaceName } from './site';
+import { surfaceName, type Page } from './site';
+import { Icon } from '../app/_site/Icon';
 import { TablePanel } from '../app/_site/TablePanel';
 
 /* Source JSDoc uses backticks for code; render them as code. A doc that opens
@@ -22,6 +23,19 @@ export function Breadcrumb({ items }: { items: [string, string?][] }) {
           {to ? <NextLink href={to}>{label}</NextLink> : <span aria-current="page">{label}</span>}
         </span>
       ))}
+    </nav>
+  );
+}
+
+/* The pages before and after this one, in its section's order. */
+export function Pager({ pages, id, what }: { pages: Page[]; id: string; what: string }) {
+  const at = pages.findIndex((p) => p.id === id);
+  const prev = pages[at - 1];
+  const next = pages[at + 1];
+  return (
+    <nav className="pager" aria-label={`Previous and next ${what}`}>
+      {prev ? <NextLink href={`/${prev.section}/${prev.id}`} className="pr-button quiet" rel="prev"><span className="pr-button-face"><span className="visually-hidden">Previous: </span><Icon name="chevron-right" size={16} className="pager-back" /> {prev.name}</span></NextLink> : <span />}
+      {next ? <NextLink href={`/${next.section}/${next.id}`} className="pr-button quiet" rel="next"><span className="pr-button-face"><span className="visually-hidden">Next: </span>{next.name} <Icon name="chevron-right" size={16} className="pager-on" /></span></NextLink> : null}
     </nav>
   );
 }

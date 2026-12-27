@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 import NextLink from 'next/link';
 import { componentCategories, counts } from '../../lib/site';
 import { Specimen } from './Specimen';
-import { FindComponent } from './FindComponent';
+import { Find } from '../_site/Find';
 
 export const metadata: Metadata = { title: 'Components', description: `${counts.components} React components, by category.` };
 
@@ -15,8 +15,9 @@ const NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 
 
 export default function ComponentsIndex() {
   return (
-    <FindComponent
-      groups={componentCategories.map(({ id, name }) => ({ id, name }))}
+    <Find
+      title="Components" one="component" section="components"
+      groups={componentCategories.map((c) => c.id)}
       lead={`${counts.components} components in ${NUMBERS[counts.categories] ?? counts.categories} groups. Open a group, or type a name.`}
     >
       <ul className="tiles">
@@ -30,6 +31,6 @@ export default function ComponentsIndex() {
           </li>
         ))}
       </ul>
-    </FindComponent>
+    </Find>
   );
 }

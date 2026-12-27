@@ -136,7 +136,7 @@
   .index-head { grid-template-columns: minmax(340px, 1fr) minmax(240px, 300px); column-gap: 24px; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tile-wide { grid-column: auto; }
-  .tile:last-child { grid-column: 1 / -1; }
+  .tiles > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   .part-more { display: none; }
   .part-inputs { inline-size: 264px; }
   .part-screens { zoom: .85; }
@@ -162,7 +162,7 @@
   .index-head > .lead { display: none; }
   .index-find { grid-area: auto; }
   .tiles { grid-template-columns: minmax(0, 1fr); }
-  .tile:last-child { grid-column: auto; }
+  .tiles > :last-child:nth-child(odd) { grid-column: auto; }
 }
 @media (max-width: 1179px) { .home, .index { padding-inline: 24px; } }
 @media (max-width: 720px) {

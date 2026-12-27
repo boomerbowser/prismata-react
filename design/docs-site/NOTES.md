@@ -142,3 +142,30 @@ Gone with the old pages: the Plastic, Frost and Resin picture, the four reasons,
 "View the code for this screen", the alpha notice, and the table of entry points. The Blocks page and
 the rich text page say how to import from the other two entry points. The colour wash over the screen
 when its palette changes stays.
+
+## Built: guides, surfaces, blocks and platforms (step 4)
+
+Four boards cover this step: Theming, Surfaces, Blocks and Platforms, on a desktop. These are our calls
+for the rest, or where a page differs from its board:
+
+- No board draws the other five guides, a surface's page or a block's page. They use the
+  component page's template.
+- Tablet and phone widths follow the components index: two columns, then one.
+- Theming has one section the board doesn't list, "Part of a page", for a theme inside a theme. Its
+  table holds all fifteen choices, where the board shows five.
+- Tokens fold into groups. Open, the 312 names ran to about 5,000 pixels.
+- Live tiles replace the table of palettes and their hex values.
+- Core still publishes `mirage`, the overlay's old name. Its page keeps its address and is listed nowhere.
+- A surface's specimen stands in a Frost frame when it is Haze or Stone, as the board draws both. No
+  board has the stripe of colour that was behind each specimen, so it is gone.
+- A block's tile is the real block, drawn smaller. Two that start closed are shown
+  open, and the search has results, as on the board. A block too tall for its tile runs off the end.
+- Blocks lose the word "block" from their names, as on the board: "Auth block" is now "Auth".
+- A block's page keeps everything it had. "Built from" moved to the end.
+- Motion's list picks its group from a menu. Ten choices in a row didn't fit a phone.
+- Core's registry has no name for the SwiftUI and Compose libraries, and doesn't say where any library
+  runs. Those words are the board's, in `apps/docs/lib/platforms.ts`. Core needs both.
+- Forms has a working form. It checks what you type and sends nothing.
+
+Also fixed on the way: the icon button's live controls still offered `resin`, the neutral button's old
+name, because the script that reads props stopped at a comment inside a list of choices.

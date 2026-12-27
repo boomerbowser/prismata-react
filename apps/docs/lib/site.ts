@@ -14,7 +14,7 @@
  * exported site contains it. */
 import catalogue from '@prismata/core/catalogue' with { type: 'json' };
 import surfaceRecipes from '@prismata/core/surface-recipes' with { type: 'json' };
-import libraryRegistry from '@prismata/core/libraries' with { type: 'json' };
+import { platforms } from './platforms.ts';
 import families from './families.json' with { type: 'json' };
 
 export interface Entry {
@@ -72,7 +72,10 @@ for (const cat of categories) {
       .map((id) => all.find((c) => c.id === id))
       .filter((m): m is Entry & { parity?: unknown } => !!m)
       .map(strip);
-    pages.push({ ...strip(entry), category: cat.id, categoryName: SHORT[cat.id] ?? cat.name, section: cat.id === 'blocks' ? 'blocks' : 'components', members });
+    const own = strip(entry);
+    /* In a section called Blocks, "Auth block" says it twice. */
+    if (cat.id === 'blocks') own.name = own.name.replace(/ block$/, '');
+    pages.push({ ...own, category: cat.id, categoryName: SHORT[cat.id] ?? cat.name, section: cat.id === 'blocks' ? 'blocks' : 'components', members });
   }
 }
 export const pageById = new Map(pages.map((p) => [p.id, p]));
@@ -96,7 +99,6 @@ export const componentCategories = ORDER.map((id) => {
   return { id, name: SHORT[id] ?? cat.name, line: LINES[id] ?? cat.description, pages: own, parts: own.reduce((n, p) => n + 1 + p.members.length, 0) };
 });
 export const blocks = pages.filter((p) => p.section === 'blocks');
-export const blockCategoryDescription = categories.find((c) => c.id === 'blocks')?.description ?? '';
 
 export const counts = {
   components: pages.filter((p) => p.section === 'components').reduce((n, p) => n + 1 + p.members.length, 0),
@@ -105,25 +107,24 @@ export const counts = {
   categories: componentCategories.length,
 };
 
+/* `mirage` is core's old name for the overlay. Its page keeps its address and is
+   listed nowhere. */
 export const surfaces = (surfaceRecipes as unknown as { surfaces: { id: string; name: string; selector: string | null }[] }).surfaces
-  .filter((s) => s.id !== 'none');
+  .filter((s) => s.id !== 'none' && s.id !== 'mirage');
 
-export const platformLibraries = (libraryRegistry as unknown as { libraries: { platform: string; framework: string; status: string }[] }).libraries;
-
-/* The guides, all written. `holds` stays for a guide added later as planned. */
-export const GUIDES: { id: string; label: string; built: boolean; holds: string[] }[] = [
-  { id: 'motion', label: 'Motion', built: true, holds: [] },
-  { id: 'theming', label: 'Theming and tokens', built: true, holds: ['PrismataProvider and its scope', 'The six palettes, light, dark and system', 'Token reference, generated from @prismata/core'] },
-  { id: 'materials', label: 'Materials', built: true, holds: ['Plastic → Frost → Resin, and Haze, Stone, Mirage', 'Choosing a surface for a new component', 'Reduced transparency and forced colours'] },
-  { id: 'accessibility', label: 'Accessibility', built: true, holds: ['Keyboard focus rings only, never on click', 'What React Aria provides, and what Prismata adds', 'Announcements: say only what a non-visual reader would miss'] },
-  { id: 'forms', label: 'Forms', built: true, holds: ['Fields, labels and help text', 'Validation on the client and from the server', 'Submission states'] },
-  { id: 'ssr', label: 'Server rendering', built: true, holds: ['SSRProvider and NoSsr', 'Streaming in the App Router', 'Stylesheet order'] },
+export const GUIDES = [
+  { id: 'motion', label: 'Motion' },
+  { id: 'theming', label: 'Theming and tokens' },
+  { id: 'materials', label: 'Materials' },
+  { id: 'accessibility', label: 'Accessibility' },
+  { id: 'forms', label: 'Forms' },
+  { id: 'ssr', label: 'Server rendering' },
 ];
 
 /* ------------------------------------------------------------ client models
    Plain data, safe to hand to client components. */
 
-export interface NavItem { label: string; to: string; planned?: boolean; keywords?: string[] }
+export interface NavItem { label: string; to: string; keywords?: string[] }
 export interface NavGroup { label: string; items: NavItem[]; collapsible?: boolean; /** Its own page, for a group that has one. */ to?: string }
 export type SectionId = 'start' | 'components' | 'blocks' | 'surfaces' | 'guides' | 'platforms';
 export type NavModel = Partial<Record<SectionId, NavGroup[]>>;
@@ -133,7 +134,7 @@ const startNav: NavGroup[] = [
     { label: 'Installation', to: '/getting-started' },
     { label: 'Platforms', to: '/platforms' },
   ] },
-  { label: 'Guides', items: GUIDES.map((g) => ({ label: g.label, to: `/guides/${g.id}`, planned: !g.built })) },
+  { label: 'Guides', items: GUIDES.map((g) => ({ label: g.label, to: `/guides/${g.id}` })) },
 ];
 
 export const navModel: NavModel = {
@@ -169,7 +170,7 @@ export function searchIndex(leads: ReadonlyMap<string, string>): SearchEntry[] {
   for (const s of surfaces) out.push({ id: `surface-${s.id}`, label: s.name, section: 'Surfaces', to: `/surfaces/${s.id}`, ...(s.selector ? { description: s.selector } : {}) });
   for (const g of GUIDES) out.push({ id: `guide-${g.id}`, label: g.label, section: 'Guides', to: `/guides/${g.id}` });
   out.push({ id: 'install', label: 'Installation', section: 'Get started', to: '/getting-started' });
-  out.push({ id: 'platforms', label: 'Platforms', section: 'Get started', to: '/platforms', description: platformLibraries.map((l) => l.framework).join(', ') });
+  out.push({ id: 'platforms', label: 'Platforms', section: 'Get started', to: '/platforms', description: platforms.map((l) => l.name).join(', ') });
   return out;
 }
 

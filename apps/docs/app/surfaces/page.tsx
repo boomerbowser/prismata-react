@@ -1,44 +1,37 @@
-/* Surfaces: Prismata's closed set of material compositions. Each card shows
-   the class on Plastic, so the thumbnails re-theme with the environment. */
+/* Surfaces (design/docs-site, the Surfaces board): the five materials and the
+ * overlay, each drawn live, then every surface core makes from them. */
 import type { Metadata } from 'next';
 import NextLink from 'next/link';
-import { surfaces } from '../../lib/prismata';
-import { wornBy } from '../../lib/site';
+import { surfaces } from '../../lib/site';
+import { MATERIALS, MaterialScene } from '../_surfaces/MaterialScene';
 
-export const metadata: Metadata = { title: 'Surfaces' };
+export const metadata: Metadata = { title: 'Surfaces', description: 'The materials every Prismata component is made of, and the surfaces made from them.' };
 
-const classesOf = (selector: string | null) => (selector && /^(\.[\w-]+)+$/.test(selector) ? selector.split('.').filter(Boolean).join(' ') : null);
+/* The three whose tile already says all of it. */
+const DRAWN = new Set(['plastic', 'frost', 'overlay']);
 
 export default function SurfacesIndex() {
-  const shown = surfaces.filter((s) => s.id !== 'none');
   return (
-    <article className="page wide-page">
-      <h1 className="page-title">Surfaces</h1>
-      <p className="lead">
-        Every component is made of one or more of these {shown.length} surfaces, Prismata’s closed set of material compositions.
-        Each is one class in <code className="inline">@prismata/core</code>, with fallbacks for opaque effects, reduced transparency and forced colours.
-      </p>
-      <div className="surface-grid">
-        {shown.map((s) => {
-          const cls = classesOf(s.selector);
-          const n = wornBy(s.id).length;
-          return (
-            <NextLink key={s.id} href={`/surfaces/${s.id}`} className="surface-card pr-haze">
-              <span className="surface-thumb pr-plastic" aria-hidden="true">
-                <span className="specimen-band" />
-                {/* Core coats a Resin control on its element; inside a link the
-                    thumbnail cannot be a button, so it wears .pr-control,
-                    which coats any element. */}
-                {cls ? <span className={`mini ${cls}${/\bpr-button\b/.test(cls) ? ' pr-control' : ''}`} /> : <span className="mini-text">{s.selector}</span>}
-              </span>
-              <span className="surface-text">
-                <strong>{s.name}</strong>
-                <span className="muted">{s.materials.join(', ') || 'No material'}, in {n} {n === 1 ? 'component' : 'components'}</span>
-              </span>
-            </NextLink>
-          );
-        })}
-      </div>
-    </article>
+    <div className="index">
+      <header className="index-head">
+        <h1 className="page-title">Surfaces</h1>
+        <p className="lead">What every component is made of, and which one to choose for your own.</p>
+      </header>
+      <ul className="tiles">
+        {MATERIALS.map((m) => (
+          <li key={m.id} className="tile pr-frost">
+            <MaterialScene id={m.id} />
+            <h2><NextLink href={`/surfaces/${m.id}`} className="tile-link">{m.name}</NextLink></h2>
+            <p>{m.line}</p>
+          </li>
+        ))}
+      </ul>
+      <section className="index-section" aria-labelledby="made-from-them">
+        <h2 id="made-from-them">Made from them</h2>
+        <ul className="related-list index-list pr-frost">
+          {surfaces.filter((s) => !DRAWN.has(s.id)).map((s) => <li key={s.id}><NextLink href={`/surfaces/${s.id}`} className="pr-nav-item">{s.name}</NextLink></li>)}
+        </ul>
+      </section>
+    </div>
   );
 }
