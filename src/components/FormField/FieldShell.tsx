@@ -18,6 +18,7 @@ import { Button, Group } from 'react-aria-components';
 import { cx } from '../../styles/cx.js';
 import { useFieldMotion, useInvalidMotion } from './useInvalidMotion.js';
 import { prismataStateProps, type PrismataStateFamily } from '../../theme/state.js';
+import { useHoverBend } from '../../theme/useHoverBend.js';
 
 export interface FieldShellProps {
   isInvalid: boolean;
@@ -26,6 +27,8 @@ export interface FieldShellProps {
   className?: string | undefined;
   /** Draws a state family on purpose, where no DOM state says it (R4-2). */
   state?: PrismataStateFamily | undefined;
+  /** The shell takes the convex face under the pointer. On where the baseline draws it. */
+  bends?: boolean | undefined;
   /** Core draws the loading ring where the leading glyph stands (`[aria-busy]`). */
   isBusy?: boolean | undefined;
   children: ReactNode;
@@ -33,19 +36,21 @@ export interface FieldShellProps {
 }
 
 export function FieldShell({
-  isInvalid, playsFocus = true, className, state, children,
+  isInvalid, playsFocus = true, className, state, bends = false, children,
 }: FieldShellProps): React.JSX.Element {
   const [scope, play] = useFieldMotion(isInvalid);
+  const { bend, bendProps } = useHoverBend({ isDisabled: !bends });
   return (
     <div
       ref={scope as never}
       className={cx(className)}
-      {...prismataStateProps(state)}
+      {...prismataStateProps(state ?? bend)}
       {...(isInvalid ? { 'data-invalid': true, 'data-prismata-signal': 'danger' } : {})}
+      {...bendProps}
       /* React's onFocus is focusin, so it arrives here from the control inside.
          One handler on the shell rather than one on every control that might
          live in it. */
-      {...(playsFocus ? { onFocus: () => play('field-focus') } : {})}
+      onFocus={(event) => { bendProps.onFocus?.(event); if (playsFocus) void play('field-focus'); }}
     >
       {children}
     </div>
@@ -64,17 +69,19 @@ export interface FieldGroupShellProps extends FieldShellProps {
 }
 
 export function FieldGroupShell({
-  isInvalid, playsFocus = true, className, state, isBusy, signal, children,
+  isInvalid, playsFocus = true, className, state, bends = false, isBusy, signal, children,
 }: FieldGroupShellProps): React.JSX.Element {
   const [scope, play] = useFieldMotion(isInvalid);
+  const { bend, bendProps } = useHoverBend({ isDisabled: !bends });
   return (
     <Group
       ref={scope as never}
       className={cx(className)}
-      {...prismataStateProps(state)}
+      {...prismataStateProps(state ?? bend)}
+      {...bendProps}
       {...(isBusy ? { 'aria-busy': true } : {})}
       {...(isInvalid ? { 'data-invalid': true, 'data-prismata-signal': 'danger' } : signal ? { 'data-prismata-signal': signal } : {})}
-      {...(playsFocus ? { onFocus: () => play('field-focus') } : {})}
+      onFocus={(event) => { bendProps.onFocus?.(event); if (playsFocus) void play('field-focus'); }}
     >
       {children}
     </Group>
@@ -102,11 +109,14 @@ export function FieldButtonShell({
   isInvalid, className, triggerClassName, state, children,
 }: FieldButtonShellProps): React.JSX.Element {
   const scope = useInvalidMotion(isInvalid);
+  /* Every trigger that wears this is a select's, and the baseline bends them all. */
+  const { bend, bendProps } = useHoverBend();
   return (
     <div
       ref={scope as never}
       className={cx(className)}
-      {...prismataStateProps(state)}
+      {...prismataStateProps(state ?? bend)}
+      {...bendProps}
       {...(isInvalid ? { 'data-invalid': true, 'data-prismata-signal': 'danger' } : {})}
     >
       <Button className={cx(triggerClassName)} {...(isInvalid ? { 'data-invalid': true } : {})}>

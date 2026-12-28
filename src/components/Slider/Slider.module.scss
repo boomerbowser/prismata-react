@@ -1,3 +1,4 @@
+@use '../../styles/hover' as hover;
 @use '../../styles/field' as field;
 @use '../../styles/tokens' as *;
 
@@ -93,6 +94,7 @@
 
 /* What is grabbed stays raised and dips while it is dragged (R-28), as the
    board's thumb does; it does not turn primary. */
+.thumb[data-hovered]:not([data-dragging], [data-focus-visible]) { @include hover.convex; }
 .thumb[data-dragging] { box-shadow: var(--pr-shadow-dipped); }
 
 .thumb[data-focus-visible] {

@@ -71,7 +71,7 @@ export const Checkbox = forwardRef<HTMLLabelElement, CheckboxProps>(function Che
   const [scope, play] = useMotion();
   return (
     <AriaCheckbox {...props} ref={ref} className={cx(styles['choice'], className)}>
-      {({ isIndeterminate, isSelected, isInvalid }) => (
+      {({ isIndeterminate, isSelected, isInvalid, isHovered }) => (
         <>
           {/* Prismata's own checkbox: core's Resin box, its dipped Haze well, the
               selected tint and the mark over it. Driven by React Aria's state and
@@ -83,6 +83,7 @@ export const Checkbox = forwardRef<HTMLLabelElement, CheckboxProps>(function Che
             isSelected={isSelected}
             isIndeterminate={isIndeterminate}
             isInvalid={isInvalid}
+            state={isHovered ? 'convex' : undefined}
           />
           <span>{children}</span>
           <ChoiceMotion isSelected={isSelected} play={play} />
@@ -104,9 +105,9 @@ export const Radio = forwardRef<HTMLLabelElement, RadioProps>(function Radio(
   const [scope, play] = useMotion();
   return (
     <AriaRadio {...props} ref={ref} className={cx(styles['choice'], className)}>
-      {({ isSelected, isInvalid }) => (
+      {({ isSelected, isInvalid, isHovered }) => (
         <>
-          <ChoiceBox ref={scope as never} kind="radio" isSelected={isSelected} isInvalid={isInvalid} />
+          <ChoiceBox ref={scope as never} kind="radio" isSelected={isSelected} isInvalid={isInvalid} state={isHovered ? 'convex' : undefined} />
           <span>{children}</span>
           <ChoiceMotion isSelected={isSelected} play={play} />
         </>

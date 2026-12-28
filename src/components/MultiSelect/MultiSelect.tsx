@@ -35,6 +35,8 @@ import {
   SearchField, Input,
 } from 'react-aria-components';
 import { reachable } from '../../utils/reachable.js';
+import { useHoverBend } from '../../theme/useHoverBend.js';
+import { prismataStateProps } from '../../theme/state.js';
 import { cx } from '../../styles/cx.js';
 import { ListPresence } from '../../motion/ListPresence.js';
 import { PresentChip } from '../Chip/PresentChip.js';
@@ -153,6 +155,8 @@ export function MultiSelect({
     valueId,
   ].filter(Boolean).join(' ');
 
+  const { bend, bendProps } = useHoverBend({ isDisabled });
+
   return (
     <div className={cx(styles['field'], className)} {...(isDisabled ? { 'data-disabled': true } : {})}>
       <span id={labelId} className={cx(styles['label'])}>{label}</span>
@@ -165,6 +169,8 @@ export function MultiSelect({
             shellRef.current = node;
           }}
           className={cx(styles['shell'], 'pr-field-shell block')}
+          {...prismataStateProps(bend)}
+          {...bendProps}
           {...(invalid ? { 'data-invalid': true, 'data-prismata-signal': 'danger' } : {})}
         >
           <div className={cx(styles['row'])}>

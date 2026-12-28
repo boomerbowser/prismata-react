@@ -85,7 +85,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
           declared, so a server's rejection moves the field exactly as a local
           rule would. Over the limit is this component's own judgement and is
           added to it. */}
-      <FieldShell isInvalid={isInvalid || over} {...(state ? { state } : {})} className={cx(styles['shell'], 'pr-field-shell block')}>
+      <FieldShell bends isInvalid={isInvalid || over} {...(state ? { state } : {})} className={cx(styles['shell'], 'pr-field-shell block')}>
         <AriaTextArea
           ref={forwardedRef}
           rows={rows}

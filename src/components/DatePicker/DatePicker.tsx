@@ -230,7 +230,7 @@ export function DatePicker({
       <Label className={cx(styles['label'])}>{label}</Label>
       {/* The validity React Aria resolved, not the one the caller declared, so a
           server's rejection moves the field exactly as a local rule would. */}
-      <FieldGroupShell isInvalid={isInvalid} {...(state ? { state } : {})} className={cx(styles['shell'], 'pr-field-shell block')}>
+      <FieldGroupShell bends={withTimes} isInvalid={isInvalid} {...(state ? { state } : {})} className={cx(styles['shell'], 'pr-field-shell block')}>
         {segments}
         <Button className={cx(styles['trigger'], 'pr-bare')}><Glyph name="calendar" /></Button>
       </FieldGroupShell>

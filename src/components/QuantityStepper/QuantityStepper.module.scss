@@ -1,3 +1,4 @@
+@use '../../styles/hover' as hover;
 @use '../../styles/tokens' as *;
 @use '../../styles/field' as field;
 
@@ -75,6 +76,7 @@ $control: 44px; /* prismata-allow-literal: the component model's control.minTarg
   color: var(--pr-text);
   cursor: pointer;
 }
+.step[data-hovered]:not(:disabled) { @include hover.face; }
 .step:disabled { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
 
 .field[data-disabled] { opacity: $pr-action-disabled-opacity; }

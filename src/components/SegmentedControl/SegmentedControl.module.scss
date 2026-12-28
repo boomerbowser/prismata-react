@@ -1,3 +1,4 @@
+@use '../../styles/hover' as hover;
 @use '../../styles/field' as field;
 @use '../../styles/strip' as strip;
 @use '../../styles/tokens' as *;
@@ -56,6 +57,20 @@
   border-radius: 0;
   background: var(--pr-edge);
   filter: none;
+}
+/* The face lies 2 inside the segment, under its words (build.js segmentedCell). */
+.segment[data-hovered]:not([data-selected]) {
+  position: relative;
+  isolation: isolate;
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 2px; /* prismata-allow-literal: as above */
+    border-radius: inherit;
+    pointer-events: none;
+    @include hover.face;
+  }
 }
 .segment[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
 

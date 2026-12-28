@@ -101,7 +101,7 @@ function Field({
       <Label className={cx(styles['label'])}>{label}</Label>
       {/* The validity React Aria resolved, not the one the caller declared, so a
           server's rejection moves the field exactly as a local rule would. */}
-      <FieldGroupShell isBusy={isLoading} isInvalid={isInvalid} {...(state ? { state } : {})} className={cx(styles['shell'], 'pr-field-shell block')}>
+      <FieldGroupShell bends isBusy={isLoading} isInvalid={isInvalid} {...(state ? { state } : {})} className={cx(styles['shell'], 'pr-field-shell block')}>
         {/* Focus never leaves this input. The highlighted row is named through
             `aria-activedescendant`, which React Aria maintains. */}
         {isLoading ? <span className={cx(styles['leading'])} aria-hidden="true"><span className="pr-loading-ring" /></span> : null}

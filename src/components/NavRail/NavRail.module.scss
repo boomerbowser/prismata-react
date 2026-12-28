@@ -1,3 +1,4 @@
+@use '../../styles/hover' as hover;
 @use '../../styles/tokens' as *;
 
 /* A Frost panel, Prismata's `.pr-frost`. The rail belongs to the page's structure,
@@ -53,6 +54,29 @@
      shrink the hit area. Prismata's entry is 44px tall already. */
   min-inline-size: 44px; /* prismata-allow-literal: core's navigation entry */
 }
+
+/* In a rail an entry under the pointer raises no pill of its own: it would sit under the
+   floor beside the current one's. A face lies 4 inside the row, and a dip when it is held
+   (HP-1, the baseline's `pointerStates.rail`). */
+.rail .item:is(:hover, :active, [data-prismata-state='convex'], [data-prismata-state='dipped']):not([aria-current], [aria-disabled='true']) {
+  position: relative;
+  isolation: isolate;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  &::after {
+    content: '';
+    display: block; /* core puts an entry's layers away until it is the current one */
+    position: absolute;
+    z-index: -1;
+    inset: 3px; /* prismata-allow-literal: the baseline's 4 (`pointerStates.rail.inset`), less core's rim */
+    border-radius: $pr-action-radius;
+    pointer-events: none;
+    @include hover.face;
+  }
+}
+.rail[data-narrow] .item:not([aria-current])::after { border-radius: 14px; } /* prismata-allow-literal: core's stacked entry, 3 in from its rim */
+.rail .item:is(:active, [data-prismata-state='dipped']):not([aria-current], [aria-disabled='true'])::after { background: none; box-shadow: var(--pr-shadow-dipped); }
 
 /* The board draws the location dot beside a label only. With no room for one, the
    dipped, tinted entry says where you are. */

@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@internationalized/date": "^3.12.4",
-    "@prismata/core": "5.24.0",
+    "@prismata/core": "5.25.0",
     "@prismata/react": "workspace:*",
     "next": "16.4.6",
     "react": "^19.3.0",

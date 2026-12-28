@@ -28,6 +28,8 @@ import {
 import type { PrismataStateFamily } from '../../theme/state.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import { reachable, useGuardedKey } from '../../utils/reachable.js';
+import { useHoverBend } from '../../theme/useHoverBend.js';
+import { prismataStateProps } from '../../theme/state.js';
 import { cx } from '../../styles/cx.js';
 import { ArrivingPopover } from '../../overlays/ArrivingPopover.js';
 import { DrawnScroll } from '../ScrollArea/DrawnScroll.js';
@@ -140,6 +142,7 @@ export const NativeSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(fun
   ref,
 ) {
   const invalid = Boolean(errorMessage);
+  const { bend, bendProps } = useHoverBend({ isDisabled: props.disabled ?? false });
   /* The label, the description and the error are bound by id whether or not
      the caller passes one. Without this a select with no `id` had a label
      pointing at nothing and messages joined to nothing. */
@@ -156,7 +159,7 @@ export const NativeSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(fun
   return (
     <div className={cx(styles['field'], className)} {...(props.disabled ? { 'data-disabled': true } : {})}>
       <label htmlFor={fieldId} className={cx(styles['label'])}>{label}</label>
-      <div className={cx(styles['shell'], 'pr-field-shell block')} {...(invalid ? { 'data-invalid': true, 'data-prismata-signal': 'danger' } : {})}>
+      <div className={cx(styles['shell'], 'pr-field-shell block')} {...prismataStateProps(bend)} {...bendProps} {...(invalid ? { 'data-invalid': true, 'data-prismata-signal': 'danger' } : {})}>
         <select
           {...props}
           id={fieldId}
