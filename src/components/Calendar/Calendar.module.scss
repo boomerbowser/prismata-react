@@ -1,3 +1,4 @@
+@use '../../styles/hover' as hover;
 @use '../../styles/tokens' as *;
 
 /* Calendar: a Frost panel with Haze day cells.
@@ -98,7 +99,7 @@
   box-shadow: inset 0 0 0 99px var(--pr-selected-tint), var(--pr-shadow-dipped); /* prismata-allow-literal: core's selected tint over the dip */
 }
 .cell[data-selected] { color: var(--pr-on-primary-soft); }
-.cell[data-hovered]:not([data-selected]) { transform: translateY(-1px); }
+.cell[data-hovered]:not([data-selected])::before { @include hover.raised; }
 .cell[data-outside-month] { opacity: $pr-action-disabled-opacity; }
 .cell[data-unavailable] { color: var(--pr-muted); text-decoration: line-through; cursor: not-allowed; }
 .cell[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }

@@ -24,6 +24,8 @@ import {
   DialogTrigger, Button,  Dialog, ListBox, ListBoxItem, type Selection,
 } from 'react-aria-components';
 import { reachable } from '../../utils/reachable.js';
+import { useHoverBend } from '../../theme/useHoverBend.js';
+import { prismataStateProps } from '../../theme/state.js';
 import { cx } from '../../styles/cx.js';
 import { ArrivingPopover } from '../../overlays/ArrivingPopover.js';
 import { useFieldMotion } from '../FormField/useInvalidMotion.js';
@@ -169,13 +171,17 @@ export function Cascader({
       ? (typeof label === 'string' ? label : 'Options')
       : chosen[depth - 1] ?? `Level ${depth + 1}`);
 
+  const { bend, bendProps } = useHoverBend({ isDisabled });
+
   return (
     <div className={cx(styles['field'], className)} {...(isDisabled ? { 'data-disabled': true } : {})}>
       <span id={labelId} className={cx(styles['label'])}>{label}</span>
       <DialogTrigger>
         <div
           ref={shellScope as never}
-          onFocus={() => { void playShell('field-focus'); }}
+          {...prismataStateProps(bend)}
+          {...bendProps}
+          onFocus={(event) => { bendProps.onFocus?.(event); void playShell('field-focus'); }}
           {...(isInvalid ? { 'data-invalid': true, 'data-prismata-signal': 'danger' } : {})}
           className={cx(styles['shell'], 'pr-field-shell block')}
         >

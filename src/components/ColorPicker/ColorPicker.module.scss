@@ -1,3 +1,4 @@
+@use '../../styles/hover' as hover;
 @use '../../styles/field' as field;
 @use '../../styles/tokens' as *;
 
@@ -96,6 +97,8 @@
   block-size: 22px; /* prismata-allow-literal: as above */
   border-radius: 50%;
 }
+.thumb[data-hovered]:not([data-dragging], [data-focus-visible]) { @include hover.convex; }
+.thumb[data-dragging] { box-shadow: var(--pr-shadow-dipped); }
 .track .thumb { inline-size: $pr-slider-thumb-size; block-size: $pr-slider-thumb-size; }
 
 /* Only for forced colours, which take the Resin away: a disc of the picked colour. */
@@ -120,6 +123,10 @@
   border-radius: 14px; /* prismata-allow-literal: the board's swatch radius (build.js swatchAt) */
   cursor: pointer;
 }
+
+/* A swatch is raised by its shadow alone, its colour left uncovered (HP-1). */
+.swatchOption[data-hovered]:not([data-selected]) { @include hover.raised; }
+@media (hover: hover) { .standalone:hover { @include hover.raised; } }
 
 /* The option's colour fills it. */
 .optionFill {

@@ -1,3 +1,4 @@
+@use '../../styles/hover' as hover;
 @use '../../styles/field' as field;
 @use '../../styles/tokens' as *;
 
@@ -66,6 +67,8 @@
   text-align: center;
 }
 .well svg { margin: 0; }
+
+.zone[data-hovered]:not([data-drop-target], [data-focus-visible]) { @include hover.convex; }
 
 /* Accepting a drop: the well takes the primary-soft fill (the board's convex). */
 .zone[data-drop-target] .well { background: var(--pr-primary-soft); color: var(--pr-on-primary-soft); }

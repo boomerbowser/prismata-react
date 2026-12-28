@@ -1,0 +1,22 @@
+/* What a part does under the pointer, for the parts core has no selector for (HP-1).
+ *
+ * The baseline has four, one to a family: a shell takes the convex face, an entry lies
+ * under a face, a Haze row or cell is raised, and a link's underline thickens. A shell that
+ * is one of core's own classes needs none of this: `useHoverBend` says `convex` and core
+ * paints it.
+ */
+
+/* A Resin part of its own: a slider's thumb, a drop zone. */
+@mixin convex {
+  background-image: var(--pr-button-hover-convex);
+  box-shadow: var(--pr-button-hover-shadow);
+}
+
+/* An entry on a plane that has the material: light over it, and no shell. */
+@mixin face {
+  background: var(--pr-button-hover-face);
+  box-shadow: var(--pr-button-hover-face-shadow);
+}
+
+/* A Haze row or cell, on the layer that is its Haze. */
+@mixin raised { box-shadow: var(--pr-shadow-raised); }

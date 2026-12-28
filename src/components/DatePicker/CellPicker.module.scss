@@ -1,3 +1,4 @@
+@use '../../styles/hover' as hover;
 @use '../../styles/tokens' as *;
 @use '../../styles/field' as field;
 
@@ -57,6 +58,8 @@
   cursor: pointer;
   outline: none;
 }
+.cell[data-hovered]:not([data-selected])::before { @include hover.raised; }
+
 /* A chosen cell dips under the selected tint, as a calendar's day does. */
 .cell[data-selected]::after {
   content: '';

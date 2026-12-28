@@ -1208,6 +1208,74 @@ for (const [id, selector, what] of DISABLED) {
   );
 }
 
+/* ------------------------------------------ what the pointer does (HP-1)
+ *
+ * The baseline draws a hover for every part that is pressed or chosen. The board stories
+ * hold one by asking for it, so they pass with nothing wired to a pointer, which is how a
+ * text field, a slider and a chip went without one. Here a real pointer goes over each.
+ */
+{
+  const board = 'inputs-every-state-as-the-board--';
+  const PARTS: [string, string, string, string][] = [
+    /* what, story, where the pointer goes, the part that bends (inside it, or itself) */
+    ['a text field', `${board}text-fields`, '.pr-field-shell:has(input[type=text]:enabled)', ''],
+    ['a text area', `${board}text-fields`, '.pr-field-shell:has(textarea:enabled)', ''],
+    ['a select', `${board}selects`, '.pr-field-shell:has(> button[aria-haspopup=listbox]:enabled)', ''],
+    ['a native select', `${board}selects`, '.pr-field-shell:has(> select:enabled)', ''],
+    ['a combobox', `${board}selects`, '.pr-field-shell:has(input[role=combobox]:enabled)', ''],
+    ['a multi select', `${board}selects`, '.pr-field-shell:has(> [class*="_row_"] button:enabled)', ''],
+    ['a checkbox', `${board}choices`, 'label:has(input[type=checkbox]:enabled:not([role=switch]))', '.pr-choice'],
+    ['a radio', `${board}choices`, 'label:has(.pr-choice.radio):not([data-disabled])', '.pr-choice'],
+    ['a switch', `${board}choices`, 'label:has(input[role=switch]:enabled)', '.pr-choice'],
+    ['a segment', `${board}choices`, '[data-segments] > label:not([data-selected], [data-disabled])', '::after'],
+    ['a star', `${board}choices`, '[class*="_symbols_"] > label:not([data-disabled])', '::before'],
+    ['a swatch', `${board}choices`, '.pr-swatch[role=option]:not([data-selected])', ''],
+    ['a slider', `${board}sliders-and-dials`, '[class*="_thumb_"].pr-resin.flat', ''],
+    ['a colour area', `${board}sliders-and-dials`, '[class*="_area_"] .pr-resin', ''],
+    ['a knob', `${board}sliders-and-dials`, '[class*="_dial_"]:has([class*="_body_"])', '[class*="_body_"]'],
+    ['a month', `${board}pickers`, '[class*="_cells_"] label:not([data-selected], [data-disabled])', '::before'],
+    ['a drop zone', `${board}files-and-forms`, '[class*="_zone_"]:not([data-disabled])', ''],
+    ['a transfer row', `${board}selects`, '[role=option][class*="_item_"]:not([data-disabled])', '::before'],
+    ['a rail entry', 'navigation-the-board--every-state', '[class*="_rail_"]:not([data-narrow], [data-collapsed]) a:not([aria-current])', '::after'],
+    ['a contents entry', 'navigation-the-board--every-state', '[class*="_entry_"]:not([aria-current])', ''],
+    ['a bottom destination', 'navigation-the-board--every-state', '[class*="_slot_"] a:not([aria-current])', '::before'],
+    ['a drag handle', 'utility-the-board--every-state', '.pr-drag-handle:not([aria-disabled=true])', '::before'],
+    ['a quantity button', 'commerce-the-board--every-state', 'button[slot=increment]:enabled', ''],
+  ];
+  const look = (where: string, part: string) => page.locator(where).first().evaluate((node, within) => {
+    const pseudo = within.startsWith('::');
+    const style = getComputedStyle(pseudo || within === '' ? node : node.querySelector(within)!, pseudo ? within : undefined);
+    return `${style.backgroundImage} ${style.boxShadow}`;
+  }, part);
+  const still: string[] = [];
+  let at = '';
+  for (const [what, story, where, part] of PARTS) {
+    if (story !== at) { await open(story, where); at = story; }
+    await page.mouse.move(1, 1);
+    await page.locator(where).first().scrollIntoViewIfNeeded();
+    await page.waitForTimeout(60);
+    const rest = await look(where, part);
+    const box = (await page.locator(where).first().boundingBox())!;
+    await page.mouse.move(box.x + Math.min(box.width / 2, 40), box.y + Math.min(box.height / 2, 60), { steps: 2 });
+    const bent = await page.waitForFunction(([selector, within, before]) => {
+      const node = document.querySelector(selector!)!, pseudo = within!.startsWith('::');
+      const style = getComputedStyle(pseudo || within === '' ? node : node.querySelector(within!)!, pseudo ? within! : undefined);
+      return `${style.backgroundImage} ${style.boxShadow}` !== before;
+    }, [where, part, rest] as const, { timeout: 1500 }).then(() => true, () => false);
+    if (!bent) still.push(what);
+  }
+  record('every part that is pressed or chosen bends under a pointer', still.length === 0, `nothing changes on ${still.join(', ')}`);
+
+  /* The ring and the convex face are shadows of one shell, and typing keeps the ring. */
+  await open(`${board}text-fields`, '.pr-field-shell input[type=text]');
+  const shell = page.locator('.pr-field-shell:has(input[type=text]:enabled)').first();
+  await shell.locator('input').focus();
+  await shell.hover();
+  await page.waitForTimeout(200);
+  const typing = await shell.getAttribute('data-prismata-state');
+  record('a field with focus keeps its ring under the pointer', typing === null, `the shell says ${typing}`);
+}
+
 /* ------------------------------------------ a fill follows the frame it is in
  *
  * The board draws every fill at its frame's radius less the distance between them, so the
@@ -1307,6 +1375,9 @@ for (const [id, selector, what] of DISABLED) {
   await page.locator('#storybook-root [class*="track"]').first().click();
   const moving = await watching;
   record('a switch moves its thumb, and its track and label stay still', moving.still.length === 1 && moving.shapes > 4, JSON.stringify(moving).slice(0, 300));
+  /* Off the switch, which bends under a pointer. */
+  await page.mouse.move(1, 1);
+  await page.waitForTimeout(400);
   const second = await compare();
   for (const seen of [first, second]) {
     record(

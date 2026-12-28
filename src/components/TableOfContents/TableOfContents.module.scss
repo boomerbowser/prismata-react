@@ -1,3 +1,4 @@
+@use '../../styles/hover' as hover;
 @use '../../styles/tokens' as *;
 
 /* TableOfContents: a Haze reading fill held in a Resin frame, as the board draws
@@ -54,7 +55,7 @@
   }
 }
 
-.entry:hover:not([aria-current='location']) { color: var(--pr-text); }
+@media (hover: hover) { .entry:hover:not([aria-current='location']) { @include hover.face; } }
 
 .entry:focus-visible {
   outline: $pr-focus-core-width solid var(--pr-focus-core);

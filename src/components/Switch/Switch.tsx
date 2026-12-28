@@ -20,6 +20,7 @@
 import { forwardRef, useEffect, useRef, type ReactNode } from 'react';
 import { Switch as AriaSwitch, useLocale, type SwitchProps as AriaSwitchProps } from 'react-aria-components';
 import { useMotion } from '../../motion/useMotion.js';
+import { prismataStateProps } from '../../theme/state.js';
 import { cx } from '../../styles/cx.js';
 import styles from './Switch.module.scss';
 
@@ -39,10 +40,10 @@ export const Switch = forwardRef<HTMLLabelElement, SwitchProps>(function Switch(
 
   return (
     <AriaSwitch {...props} ref={ref} className={cx(styles['switch'], className)}>
-      {({ isSelected }) => (
+      {({ isSelected, isHovered }) => (
         <>
           <SwitchMotion isSelected={isSelected} play={play} />
-          <span className={cx('pr-choice', styles['track'])} aria-hidden="true" aria-checked={isSelected}>
+          <span {...prismataStateProps(isHovered ? 'convex' : undefined)} className={cx('pr-choice', styles['track'])} aria-hidden="true" aria-checked={isSelected}>
             <span ref={thumb as never} className={cx(styles['thumb'])} />
           </span>
           <span>{children}</span>

@@ -46,6 +46,11 @@
   cursor: pointer;
 }
 
+/* The face lies on the tile, which is the Haze layer. Core's own lies behind it. */
+@media (hover: hover) {
+  .item:hover:not([aria-current], :active) { background: none; box-shadow: none; }
+  .item:hover:not([aria-current], :active)::before { background: var(--pr-button-hover-face), var(--pr-haze-fill); box-shadow: var(--pr-button-hover-face-shadow); }
+}
 .item:is(:active, [data-prismata-state='dipped'])::before { box-shadow: var(--pr-shadow-dipped); }
 
 /* The current destination is core's: dipped under the selected tint, with its

@@ -29,11 +29,13 @@
  * Selection is label weight here as everywhere in Prismata. The selected tint is
  * the second signal, never the only one.
  */
-import { forwardRef, type ReactNode } from 'react';
+import { forwardRef, useState, type ReactNode } from 'react';
 import { ToggleButton, Button, type ToggleButtonProps } from 'react-aria-components';
 import { useToggleState } from 'react-stately';
 import { Glyph } from '../../icons/Glyph.js';
 import { cx } from '../../styles/cx.js';
+import { prismataStateProps } from '../../theme/state.js';
+import { useHoverBend } from '../../theme/useHoverBend.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { usePlayOnChange, entered } from '../../motion/useChangeMotion.js';
 import styles from './Chip.module.scss';
@@ -59,6 +61,7 @@ export const Chip = forwardRef<HTMLDivElement, ChipProps>(function Chip(
   { children, isSelectable = false, onRemove, removeLabel, removal = 'button', className, ...props },
   ref,
 ) {
+  const { bend, bendProps } = useHoverBend({ isDisabled: !isSelectable || !onRemove || (props.isDisabled ?? false) });
   const remove = onRemove && removal === 'pointer' ? (
     <span aria-hidden="true" className={cx(styles['remove'], 'pr-bare')} onClick={(event) => { event.stopPropagation(); onRemove(); }}>
       <Glyph name="close" size={14} />
@@ -92,7 +95,7 @@ export const Chip = forwardRef<HTMLDivElement, ChipProps>(function Chip(
 
   if (!onRemove) {
     return (
-      <MovingToggle {...props} className={cx('pr-resin-haze pr-tag', styles['chip'], styles['pressable'], className)}>
+      <MovingToggle {...props} bends className={cx('pr-resin-haze pr-tag', styles['chip'], styles['pressable'], className)}>
         <span>{children}</span>
       </MovingToggle>
     );
@@ -105,7 +108,8 @@ export const Chip = forwardRef<HTMLDivElement, ChipProps>(function Chip(
     <div
       ref={ref}
       className={cx('pr-resin-haze pr-tag', styles['chip'], styles['removable'], className)}
-      {...(props.isSelected ? { 'data-selected': true } : {})}
+      {...(props.isSelected ? { 'data-selected': true } : prismataStateProps(bend))}
+      {...bendProps}
     >
       <MovingToggle {...props} className={cx(styles['chipLabel'], styles['pressable'], 'pr-bare')}>
         {children}
@@ -120,16 +124,21 @@ export const Chip = forwardRef<HTMLDivElement, ChipProps>(function Chip(
    outside, makes it selected. The state is React Stately's toggle, held here
    instead of inside React Aria's button so the chip animates on the value it
    actually has. Controlled and uncontrolled values both pass through it. */
-function MovingToggle({ children, className, ...props }: Omit<ToggleButtonProps, 'className' | 'children'> & {
+function MovingToggle({ children, className, bends = false, ...props }: Omit<ToggleButtonProps, 'className' | 'children'> & {
   className?: string | undefined;
+  /** The chip itself takes the convex face. In a removable one the pill around it does. */
+  bends?: boolean;
   children?: ReactNode;
 }): React.JSX.Element {
   const state = useToggleState(props);
   const [scope, play] = useMotion();
   usePlayOnChange(state.isSelected, entered('selection'), play);
+  const [over, setOver] = useState(false);
   return (
     <ToggleButton
       {...props}
+      {...prismataStateProps(bends && over && !state.isSelected ? 'convex' : undefined)}
+      onHoverChange={(is) => { setOver(is); props.onHoverChange?.(is); }}
       ref={scope as never}
       isSelected={state.isSelected}
       onChange={state.setSelected}

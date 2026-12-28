@@ -1,3 +1,4 @@
+@use '../../styles/hover' as hover;
 @use '../../styles/tokens' as *;
 
 /* DragHandle: a row that can be picked up, by the grip at its start.
@@ -31,6 +32,23 @@
   padding: var(--pr-floor-small-edge);
   border-radius: 50%;
   background-image: none; /* the recipe's dot grid, which the icon replaces */
+}
+
+/* The grip under the pointer lies under a face 36 across (build.js dragHandleCell). */
+@media (hover: hover) {
+  .draggable:not(.dragging) > .handle:hover:not([aria-disabled='true']) {
+    isolation: isolate;
+    position: relative;
+    &::before {
+      content: '';
+      display: block; /* core gives a grip no layers */
+      position: absolute;
+      z-index: -1;
+      inset: 4px; /* prismata-allow-literal: the board's 36 in the 44 target */
+      border-radius: 50%;
+      @include hover.face;
+    }
+  }
 }
 
 .draggable.dragging {

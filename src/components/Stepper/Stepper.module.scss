@@ -210,7 +210,8 @@ $line: 1.5px; /* prismata-allow-literal: the board's connector between pills */
   .marker svg { inline-size: auto; block-size: auto; }
   .label { font-weight: 700; }
   .step[data-state='upcoming'] .label { color: var(--pr-text); }
-  .step[data-state='complete'] .control { color: var(--pr-primary); }
+  /* In light mode core darkens it by 4%, so it reads at 4.5:1 on the pill (HP-1). */
+  .step[data-state='complete'] .control { color: var(--pr-step-done-ink, var(--pr-primary)); }
 
   .step[data-state='current'] .control { color: var(--pr-on-primary-soft); }
   .step[data-state='current'] .label { font-weight: 800; }
