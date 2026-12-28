@@ -46,7 +46,7 @@ export interface AxesProps {
 const LETTER = 7;
 
 /** How many labels to step over so that the widest never reaches the next one. */
-function fitting(ticks: readonly AxisTick[]): number {
+export function fitting(ticks: readonly AxisTick[]): number {
   if (ticks.length < 2) return 1;
   const step = Math.abs(ticks[1]!.offset - ticks[0]!.offset);
   const widest = Math.max(...ticks.map((tick) => tick.label.length)) * LETTER + 8;

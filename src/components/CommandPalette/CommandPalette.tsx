@@ -35,6 +35,8 @@ import {
   ModalOverlay,
   Dialog as AriaDialog,
   Autocomplete,
+  SelectableCollectionContext,
+  useSlottedContext,
   SearchField,
   Input,
   Label,
@@ -45,6 +47,7 @@ import {
   Keyboard,
   Text,
   useFilter,
+  type ListBoxProps,
   type ModalOverlayProps,
   type Key,
 } from 'react-aria-components';
@@ -191,10 +194,7 @@ export function CommandPalette({
                      active row. Core's viewport takes a tab stop, so a scrolling
                      region can be reached by keyboard (axe: scrollable-region-focusable). */
                   <div className={cx(viewport.className, 'pr-scroll-contain')} tabIndex={0}>
-                  <ListBox
-                    /* The first result is the active one as the palette opens, as the
-                       board draws it (build.js paletteCell: Result / highlighted). */
-                    autoFocus="first"
+                  <Results
                     className={cx(styles['results'])}
                     aria-label={label}
                     /* Each row runs its command. Nothing stays selected, because
@@ -241,7 +241,7 @@ export function CommandPalette({
                         ))}
                       </ListBoxSection>
                     ))}
-                  </ListBox>
+                  </Results>
                   </div>
                   )}
                   </DrawnScroll>
@@ -257,6 +257,17 @@ export function CommandPalette({
       ) : null}
     </AnimatePresence>
   );
+}
+
+/** The list, with its first result active as the palette opens, as the board draws it
+ *  (build.js paletteCell: Result / highlighted).
+ *
+ *  Not with a phone's screen reader. React Aria gives it a list that takes real focus,
+ *  because TalkBack and VoiceOver do not follow `aria-activedescendant`, and there making
+ *  the first result active would take focus out of the field while the person is typing. */
+function Results(props: ListBoxProps<object>): React.JSX.Element {
+  const inField = useSlottedContext(SelectableCollectionContext)?.shouldUseVirtualFocus === true;
+  return <ListBox {...props} {...(inField ? { autoFocus: 'first' as const } : {})} />;
 }
 
 /** Plays `menu-in` once, on the mount that is the arrival. */

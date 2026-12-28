@@ -53,6 +53,18 @@ describe('Heatmap', () => {
     expect(missing.hasAttribute('data-missing')).toBe(true);
   });
 
+  /* A cell is narrower than a long name, and names drawn over each other cannot be read.
+     Every column is still named by its cells and by the table. */
+  it('leaves out the column names that would run into each other', () => {
+    const { container } = renderWithPrismata(
+      <Heatmap label="Sign-ins" rows={['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map(() => [1, 2, 3, 4])} rowLabels={['Mon', 'Tue', 'Wed', 'Thu', 'Fri']} columnLabels={['Morning', 'Midday', 'Afternoon', 'Evening']} />,
+    );
+    const drawn = Array.from(container.querySelectorAll('svg text')).map((text) => text.textContent);
+    expect(drawn).toContain('Morning');
+    expect(drawn).not.toContain('Midday');
+    expect(screen.getByLabelText('Mon, Midday, 2')).toBeInTheDocument();
+  });
+
   it('has no accessibility violations', async () => {
     const { container } = renderWithPrismata(
       <Heatmap label="Incidents by day" rows={rows} rowLabels={rowLabels} columnLabels={columnLabels} />,
