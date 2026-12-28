@@ -24,7 +24,7 @@
 import { prismataTokens } from './tokens.generated.js';
 
 /* Every one of these is published as a dimension or a bare number. `parseFloat`
-   takes the leading number and ignores a unit, so `2px` and `0.32` are both
+   takes the leading number and ignores a unit, so `2px` and `0.4` are both
    readable here, and a malformed value becomes `NaN` instead of silently
    becoming zero. */
 const value = (name: keyof typeof prismataTokens): number => {
@@ -37,6 +37,8 @@ const value = (name: keyof typeof prismataTokens): number => {
 
 export const chartGeometry = {
   stroke: value('chart.stroke'),
+  lineStroke: value('chart.lineStroke'),
+  fineStroke: value('chart.fineStroke'),
   hairline: value('chart.hairline'),
   pointMin: value('chart.pointMin'),
   pointMax: value('chart.pointMax'),
@@ -47,6 +49,8 @@ export const chartGeometry = {
   fillOpacity: value('chart.fillOpacity'),
   linkOpacity: value('chart.linkOpacity'),
   intensitySteps: value('chart.intensitySteps'),
+  intensitySpan: value('chart.intensitySpan'),
+  regionFloor: value('chart.regionFloor'),
   gaugeSweep: value('chart.gaugeSweep'),
 } as const;
 

@@ -21,11 +21,12 @@ import { ChartSurface, type ChartSurfaceProps } from '../ChartSurface/ChartSurfa
 import { Axes, type AxisTick } from '../../charts/Axes.js';
 import { useMarkNavigation } from '../../charts/useMarkNavigation.js';
 import { scaleBand, scaleLinear } from '../../charts/scales.js';
+import { chartGeometry } from '../../theme/chartGeometry.js';
 import { cx } from '../../styles/cx.js';
 import styles from './CandlestickChart.module.scss';
 
 /* The wick's weight, and the outline's: the board's 1.5. */
-const WEIGHT = 1.5; // prismata-allow-literal: 08 Charts, the candle's wick
+const WEIGHT = chartGeometry.fineStroke;
 
 export interface Candle {
   period: string;

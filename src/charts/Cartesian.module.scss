@@ -2,7 +2,7 @@
 
 /* Lines, points and their hit areas.
  *
- * The stroke is Prismata's chart stroke and the colour arrives as a custom
+ * The stroke is Prismata's line stroke and the colour arrives as a custom
  * property, never as a `fill` or `stroke` attribute. An inline presentation
  * attribute is beaten by any rule, but an inline style beats every rule,
  * including the forced-colours rules at the bottom of this file, which have to
@@ -12,7 +12,7 @@
 .line {
   fill: none;
   stroke: var(--series-colour);
-  stroke-width: 2.5px; /* prismata-allow-literal: the board's line (build.js lineCell); core's chart.stroke is 2 */
+  stroke-width: var(--pr-chart-line-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
 }

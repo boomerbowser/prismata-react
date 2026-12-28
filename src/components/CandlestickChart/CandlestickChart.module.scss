@@ -13,7 +13,7 @@
 
 .wick {
   stroke: var(--_ink);
-  stroke-width: 1.5px; /* prismata-allow-literal: the board's wick */
+  stroke-width: var(--pr-chart-fine-stroke);
 }
 
 /* Hollow, with the plot showing through. The inside still answers the pointer. */

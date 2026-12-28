@@ -51,7 +51,7 @@ export function Gauge({
   const span = max - min;
   const fraction = span === 0 || value === null ? 0 : Math.min(1, Math.max(0, (value - min) / span));
   const text = value === null ? '—' : valueLabel ?? String(value);
-  const sweep = Math.PI;
+  const sweep = (chartGeometry.gaugeSweep * Math.PI) / 180;
   /* The board's gauge is the upper half of a circle, from nine o'clock to three (build.js
      gaugeCell), with the reading standing in it and the two ends named beneath. */
   const from = -sweep / 2;

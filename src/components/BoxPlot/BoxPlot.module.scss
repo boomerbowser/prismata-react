@@ -12,13 +12,13 @@
   fill: var(--series-colour);
   fill-opacity: 0.3; /* prismata-allow-literal: the board's (build.js boxPlotCell) */
   stroke: var(--series-colour);
-  stroke-width: 1.5px; /* prismata-allow-literal: as above */
+  stroke-width: var(--pr-chart-fine-stroke);
 }
 
 .whisker,
 .cap {
   stroke: var(--pr-chart-axis);
-  stroke-width: 1.5px; /* prismata-allow-literal: as above */
+  stroke-width: var(--pr-chart-fine-stroke);
 }
 
 .median {
@@ -29,7 +29,7 @@
 .outlier {
   fill: none;
   stroke: var(--series-colour);
-  stroke-width: 1.5px; /* prismata-allow-literal: as above */
+  stroke-width: var(--pr-chart-fine-stroke);
 }
 
 @media (forced-colors: active) {
