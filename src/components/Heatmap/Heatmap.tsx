@@ -21,6 +21,7 @@ import { useMarkNavigation } from '../../charts/useMarkNavigation.js';
 import {
   INTENSITY_STEPS, intensityFill, intensityInk, intensityStep,
 } from '../../charts/intensity.js';
+import { fitting } from '../../charts/Axes.js';
 import { chartGeometry } from '../../theme/chartGeometry.js';
 import { cx } from '../../styles/cx.js';
 import styles from './Heatmap.module.scss';
@@ -79,10 +80,13 @@ export function Heatmap({
           (inner.height - gap * (rowLabels.length - 1)) / rowLabels.length,
         ));
 
+        /* As the axes do: a cell is often narrower than its column's name. */
+        const every = fitting(columnLabels.map((label, c) => ({ label, offset: c * (side + gap) })));
+
         return (
           <>
             <g aria-hidden="true">
-              {columnLabels.map((label, c) => (
+              {columnLabels.map((label, c) => (c % every !== 0 ? null : (
                 <text
                   key={label}
                   className={styles['axisLabel']}
@@ -92,7 +96,7 @@ export function Heatmap({
                 >
                   {label}
                 </text>
-              ))}
+              )))}
               {rowLabels.map((label, r) => (
                 <text
                   key={label}

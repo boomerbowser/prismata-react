@@ -71,8 +71,9 @@
 }
 
 /* The layer draws the ring. Where it has not landed on a mark (no script yet, no layout),
-   the mark draws its own: a focused mark is never left with nothing. */
-.canvas :focus-visible { outline: none; }
+   the mark draws its own: a focused mark is never left with nothing. `:focus` and not
+   `:focus-visible`, because a browser rings a focused `<g>` after a tap or a click too. */
+.canvas :focus { outline: none; }
 .plot:not(:has(> .datum[data-state='focus'])) .canvas :focus-visible {
   outline: $pr-focus-core-width solid var(--pr-focus-core);
   outline-offset: $pr-focus-core-offset;

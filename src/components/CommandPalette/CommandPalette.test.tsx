@@ -46,6 +46,22 @@ describe('CommandPalette', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  /* TalkBack and VoiceOver on a phone get a list that takes real focus. Making its first
+     result active then took focus out of the field at the first letter. */
+  it('keeps the field while a phone\'s screen reader user types', async () => {
+    const agent = vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Linux; Android 16)');
+    try {
+      renderWithPrismata(<Harness />);
+      /* A click with no pointer behind it is how a screen reader presses. */
+      screen.getByRole('button', { name: 'Open the palette' }).click();
+      const field = await screen.findByRole('searchbox');
+      await waitFor(() => { expect(field).toHaveFocus(); });
+      await userEvent.setup().keyboard('save');
+      expect(field).toHaveFocus();
+      expect(field).toHaveValue('save');
+    } finally { agent.mockRestore(); }
+  });
+
   it('is a named dialog holding a search field and a list', () => {
     renderWithPrismata(<CommandPalette commands={commands} isOpen onAction={() => {}} />);
     const dialog = screen.getByRole('dialog', { name: 'Run a command' });

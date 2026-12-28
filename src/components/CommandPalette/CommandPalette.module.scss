@@ -35,7 +35,9 @@
   flex-direction: column;
   inline-size: 100%;
   max-inline-size: var(--pr-overlay-max-width);
-  max-block-size: 60vh;
+  /* And above a phone's keyboard, which covers the page without shortening it. React Aria
+     gives the height that can be seen; the palette stands 12vh down it (`.scrim`). */
+  max-block-size: min(60vh, calc(var(--visual-viewport-height, 100vh) - max(12vh, var(--pr-floor-window)) - var(--pr-floor-window)));
   overflow: visible;
   outline: none;
   transform-origin: top center;

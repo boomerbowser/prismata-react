@@ -51,7 +51,7 @@ const failures: string[] = [];
 const kinds = new Map<string, number>();
 const caught = new Set<string>();
 
-interface Box { top: number; right: number; bottom: number; left: number; kind: string }
+interface Box { top: number; right: number; bottom: number; left: number; kind: string; spill: number }
 
 /** Distances from each edge of the window, once the part has stopped moving. */
 async function boxes(page: Page, selector: string): Promise<Box[]> {
@@ -63,7 +63,11 @@ async function boxes(page: Page, selector: string): Promise<Box[]> {
         const { clientWidth, clientHeight } = document.documentElement;
         /* A popover holding a menu is itself a dialog, so what it holds names it. */
         const role = node.querySelector('[role=menu], [role=listbox], [role=grid]')?.getAttribute('role') ?? node.getAttribute('role') ?? 'popover';
-        return { top: box.top, right: clientWidth - box.right, bottom: clientHeight - box.bottom, left: box.left, kind: role };
+        return { top: box.top, right: clientWidth - box.right, bottom: clientHeight - box.bottom, left: box.left, kind: role,
+          /* What it holds past its own bottom edge, when it is at its cap and does not
+             scroll. Below its cap, what stands outside it is an arrow. */
+          spill: getComputedStyle(node).overflowY === 'visible' && box.height >= Number.parseFloat(getComputedStyle(node).maxHeight) - 1
+            ? node.scrollHeight - node.clientHeight : 0 };
       });
     let last = '';
     for (let n = 0, same = 0; n < 45 && same < 4; n += 1) {
@@ -81,6 +85,7 @@ function judge(where: string, density: Density, found: Box[], attached: Edge[] =
   for (const box of found) {
     const kind = as ?? box.kind;
     kinds.set(kind, (kinds.get(kind) ?? 0) + 1);
+    if (box.spill > 1) failures.push(`${where}: ${kind} holds ${box.spill}px more than it has room for, and does not scroll`);
     for (const edge of ['top', 'right', 'bottom', 'left'] as const) {
       if (attached.includes(edge)) {
         if (Math.abs(box[edge]) > 0.5) failures.push(`${where}: ${kind} is ${box[edge].toFixed(1)}px from the ${edge} edge it is attached to`);
