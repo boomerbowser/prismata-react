@@ -44,4 +44,14 @@ describe('AngleSlider and Knob', () => {
     await userEvent.keyboard('{Home}');
     expect(dial.getAttribute('aria-valuenow')).toBe('0');
   });
+
+  /* The board's ring is closed: the arc fills all of it at the maximum, and the pointer
+     stands at the arc's end. */
+  it('runs its value arc round the whole ring', () => {
+    const { container } = renderWithPrismata(<Knob label="Gain" value={100} maxValue={100} />);
+    const read = (name: string): string | undefined => [...container.querySelectorAll<HTMLElement>('[style]')]
+      .map((el) => el.style.getPropertyValue(name)).find(Boolean);
+    expect(read('--pr-sweep')).toBe('360deg');
+    expect(read('--pr-angle')).toBe('340deg');
+  });
 });

@@ -50,7 +50,7 @@
 
 /* The list is a Frost plane. */
 .popover { @include options.popover; }
-.list { @include options.list; }
+.list { @include options.list; @include options.reach; }
 .option { @include options.option; }
 .check { @include options.check; }
 

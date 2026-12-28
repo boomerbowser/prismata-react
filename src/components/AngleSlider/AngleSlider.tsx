@@ -39,6 +39,11 @@ interface DialProps {
 export type AngleSliderProps = Omit<DialProps, 'minValue' | 'maxValue'>;
 export type KnobProps = DialProps;
 
+/* Where the knob's value arc starts, in degrees from the top: the board turns it -110 from
+   three o'clock (build.js dialCell). The arc runs clockwise and closes the ring at the
+   maximum, and the pointer stands at its end. */
+const ARC_START = -20;
+
 function Dial({
   label, value, defaultValue = 0, onChange, minValue = 0, maxValue = 360,
   step = 1, isDisabled = false, formatValue, className, wraps,
@@ -125,9 +130,9 @@ function Dial({
               </span>
             ) : (
               <>
-                <span className={cx(styles['arc'])} style={{ '--pr-sweep': `${fraction * 270}deg` } as CSSProperties} />
+                <span className={cx(styles['arc'])} style={{ '--pr-sweep': `${angle}deg` } as CSSProperties} />
                 <span className={cx('pr-resin flat', styles['body'])}>
-                  <span className={cx(styles['orbit'])} style={{ '--pr-angle': `${-135 + fraction * 270}deg` } as CSSProperties}>
+                  <span className={cx(styles['orbit'])} style={{ '--pr-angle': `${ARC_START + angle}deg` } as CSSProperties}>
                     <span className={cx(styles['pointer'])} />
                   </span>
                 </span>

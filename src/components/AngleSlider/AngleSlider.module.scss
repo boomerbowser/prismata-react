@@ -64,16 +64,16 @@ $dial: 124px; /* prismata-allow-literal: the board's dial (build.js dialCell D) 
   box-shadow: var(--pr-shadow-content);
 }
 
-/* The knob's value arc: 5 wide, 9 inside the well, 270 degrees from the lower left. */
+/* The knob's track is a closed ring, 5 wide and 9 inside the well, and the value arc runs
+   round it from 20 degrees before the top (ARC_START in the component). */
 .arc {
   position: absolute;
   inset: 9px; /* prismata-allow-literal: the board's arc, 4pt inside the well plus its stroke (build.js dialCell) */
   border-radius: 50%;
   background: conic-gradient(
-    from -135deg,
+    from -20deg,
     var(--pr-primary) var(--pr-sweep, 0deg),
-    var(--pr-primary-soft) var(--pr-sweep, 0deg) 270deg,
-    transparent 270deg
+    var(--pr-primary-soft) var(--pr-sweep, 0deg)
   );
   mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 0); /* prismata-allow-literal: mask coverage; the board's 5pt stroke */
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 0); /* prismata-allow-literal: mask coverage; the board's 5pt stroke */

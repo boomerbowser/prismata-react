@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
 import { expectNoAxeViolations } from '../../test/axe.js';
 import { renderWithPrismata, screen } from '../../test/render.js';
 import prismataFlat from '@prismata/core/flat' with { type: 'json' };
@@ -39,6 +40,46 @@ describe('ColorInput', () => {
   it('shows its colour in the swatch', () => {
     const { container } = renderWithPrismata(<ColorInput label="Brand" defaultValue={PRISM} />);
     expect(swatchColours(container)).toEqual([css(PRISM)]);
+  });
+
+  /* A chevron that opened nothing would be a promise the field does not keep. */
+  it('has no list to open without colours', () => {
+    renderWithPrismata(<ColorInput label="Brand" defaultValue={PRISM} />);
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('opens its colours, marks its own, and takes the one picked', async () => {
+    const onChange = vi.fn();
+    const { container } = renderWithPrismata(
+      <ColorInput label="Brand" defaultValue={PRISM} colors={[{ value: PRISM }, { value: HARBOR }]} onChange={onChange} />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Show colours' }));
+    expect(screen.getByRole('option', { name: PRISM })).toHaveAttribute('aria-selected', 'true');
+    expect(container.querySelector('.pr-field-shell')).toHaveAttribute('data-prismata-state', 'dipped');
+    await userEvent.click(screen.getByRole('option', { name: HARBOR }));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange.mock.calls[0]![0].toString('hex')).toBe(parseColor(HARBOR).toString('hex'));
+    expect(screen.getByLabelText<HTMLInputElement>('Brand').value).toBe(parseColor(HARBOR).toString('hex'));
+    expect(swatchColours(container)).toEqual([css(HARBOR)]);
+  });
+
+  it('still takes a colour the list does not have', async () => {
+    const onChange = vi.fn();
+    renderWithPrismata(<ColorInput label="Brand" colors={[{ value: PRISM }]} onChange={onChange} />);
+    await userEvent.type(screen.getByLabelText('Brand'), '00A3A3{Tab}'); // prismata-allow-literal: a colour a person typed
+    expect(onChange.mock.calls.at(-1)![0].toString('hex')).toBe('#00A3A3'); // prismata-allow-literal: as above
+    await userEvent.click(screen.getByRole('button', { name: 'Show colours' }));
+    expect(screen.queryByRole('option', { selected: true })).toBeNull();
+  });
+
+  /* Controlled, the field shows what it is given and only reports the pick. */
+  it('leaves a controlled value to its owner', async () => {
+    const onChange = vi.fn();
+    renderWithPrismata(<ColorInput label="Brand" value={PRISM} colors={[{ value: HARBOR }]} onChange={onChange} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Show colours' }));
+    await userEvent.click(screen.getByRole('option', { name: HARBOR }));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText<HTMLInputElement>('Brand').value).toBe(parseColor(PRISM).toString('hex'));
   });
 });
 

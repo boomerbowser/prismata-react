@@ -48,6 +48,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+const COLOURS = ['#6E5BFF', '#00A3A3', '#F25F5C'].map((value) => ({ value })); // prismata-allow-literal: colours a person picks from, not design values
+
 /* The specimens vary by component, so the board's rows take any props. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = ComponentType<any>;
@@ -114,7 +116,7 @@ export const TextFields: Story = {
         { name: 'PIN input', component: PinInput, columns: [{ name: 'idle · rest', props: { label: 'Code', length: 4 } }, { name: 'filled · content', props: { label: 'Code', length: 4, defaultValue: '1234' } }, { name: 'invalid · signal', props: { label: 'Code', length: 4, defaultValue: '1234', isInvalid: true, errorMessage: SIGNAL } }, { name: 'disabled · quiet', props: { label: 'Code', length: 4, isDisabled: true } }] },
         { name: 'Tags input', component: TagsInput, columns: [{ name: 'idle · rest', props: { label: 'Labels', placeholder: 'Add a label' } }, { name: 'filled · content', props: { label: 'Labels', defaultValue: ['Design', 'Web'] } }, { name: 'invalid · signal', props: { label: 'Labels', defaultValue: ['Design', 'Web'], isInvalid: true, errorMessage: SIGNAL } }, { name: 'disabled · quiet', props: { label: 'Labels', defaultValue: ['Design'], isDisabled: true } }] },
         { name: 'Token field', component: TokenField, columns: [{ name: 'idle · rest', props: { label: 'Recipients', placeholder: 'Add a recipient' } }, { name: 'filled · content', props: { label: 'Recipients', defaultValue: ['Ana', 'Luis'] } }, { name: 'disabled · quiet', props: { label: 'Recipients', defaultValue: ['Ana'], isDisabled: true } }] },
-        { name: 'Colour input', component: ColorInput, columns: [{ name: 'idle · rest', props: { label: 'Colour' } }, { name: 'filled · content', props: { label: 'Colour', defaultValue: '#6E5BFF' } }, { name: 'invalid · signal', props: { label: 'Colour', defaultValue: '#6E5BFF', errorMessage: SIGNAL, isInvalid: true } }, { name: 'disabled · quiet', props: { label: 'Colour', isDisabled: true } }] }, // prismata-allow-literal: a colour a person picked, not a design value
+        { name: 'Colour input', component: ColorInput, columns: [{ name: 'idle · rest', props: { label: 'Colour', placeholder: 'Pick a colour', colors: COLOURS } }, { name: 'filled · content', props: { label: 'Colour', defaultValue: '#6E5BFF', colors: COLOURS } }, { name: 'invalid · signal', props: { label: 'Colour', defaultValue: '#6E5BFF', colors: COLOURS, errorMessage: SIGNAL, isInvalid: true } }, { name: 'disabled · quiet', props: { label: 'Colour', placeholder: 'Pick a colour', colors: COLOURS, isDisabled: true } }] }, // prismata-allow-literal: a colour a person picked, not a design value
         { name: 'Date input', component: DateInput, columns: fieldStates({}).map((c) => ({ ...c, props: { label: 'Date', ...c.props } })).filter((c) => !/read-only|filled/.test(c.name)) },
         { name: 'Time input', component: TimeInput, columns: fieldStates({}).map((c) => ({ ...c, props: { label: 'Time', ...c.props } })).filter((c) => !/read-only|filled/.test(c.name)) },
       ]}
