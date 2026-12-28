@@ -18,13 +18,14 @@
  * caller knows.
  */
 import { type ReactNode } from 'react';
+import { chartGeometry } from '../../theme/chartGeometry.js';
 import { PieChart, type PieChartProps } from '../PieChart/PieChart.js';
 
-/** build.js pieCell. Core's chart.ringThickness makes it 0.68. */
-const HOLE = 0.6;
+/** What the ring leaves of the radius. */
+const HOLE = 1 - chartGeometry.ringThickness;
 
 export interface DonutChartProps extends Omit<PieChartProps, 'hole'> {
-  /** As a proportion of the radius: the board's six tenths by default. */
+  /** As a proportion of the radius: what Prismata's ring leaves, six tenths, by default. */
   hole?: number;
 }
 

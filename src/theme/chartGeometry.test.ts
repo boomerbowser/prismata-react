@@ -16,6 +16,8 @@ describe('chart geometry', () => {
   it('reads every value from a token Prismata publishes', () => {
     const expected: Record<keyof typeof chartGeometry, keyof typeof prismataTokens> = {
       stroke: 'chart.stroke',
+  lineStroke: 'chart.lineStroke',
+  fineStroke: 'chart.fineStroke',
       hairline: 'chart.hairline',
       pointMin: 'chart.pointMin',
       pointMax: 'chart.pointMax',
@@ -28,7 +30,9 @@ describe('chart geometry', () => {
       fillOpacity: 'chart.fillOpacity',
       linkOpacity: 'chart.linkOpacity',
       intensitySteps: 'chart.intensitySteps',
-      gaugeSweep: 'chart.gaugeSweep',
+      intensitySpan: 'chart.intensitySpan',
+  regionFloor: 'chart.regionFloor',
+  gaugeSweep: 'chart.gaugeSweep',
     };
 
     for (const [key, token] of Object.entries(expected)) {

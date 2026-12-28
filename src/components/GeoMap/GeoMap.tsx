@@ -14,15 +14,14 @@
  * GeoJSON the product chose, and `values` is keyed by whatever property of it
  * the product joins on.
  *
- * The intensity is Prismata's ramp, the same five steps the heatmap uses, with
- * the ink measured for each, because a choropleth is a heatmap with an
- * irregular grid.
+ * A region is the first series as a tint, stronger as its value rises, with no
+ * steps: a region prints no number, so there is no ink to measure against one.
  */
-import { useMemo, type CSSProperties, type ReactNode } from 'react';
+import { useId, useMemo, type CSSProperties, type ReactNode } from 'react';
 import { geoMercator, geoNaturalEarth1, geoArea, geoPath, type GeoProjection } from 'd3-geo';
 import { ChartSurface, type ChartSurfaceProps } from '../ChartSurface/ChartSurface.js';
 import { useMarkNavigation } from '../../charts/useMarkNavigation.js';
-import { intensityFill, intensityStep, INTENSITY_STEPS } from '../../charts/intensity.js';
+import { intensityShare, regionStrength } from '../../charts/intensity.js';
 import { cx } from '../../styles/cx.js';
 import styles from './GeoMap.module.scss';
 
@@ -78,6 +77,7 @@ export function GeoMap({
   table, className, height = 320, ...surface
 }: GeoMapProps): ReactNode {
   const marks = useMarkNavigation(features.length);
+  const ramp = useId();
   const numbers = Object.values(values);
   const [low, high] = domain ?? [Math.min(0, ...numbers), Math.max(1, ...numbers)];
 
@@ -117,7 +117,9 @@ export function GeoMap({
             {drawn.map((feature, index) => {
               const value = values[keyOf(feature)];
               const missing = value === undefined;
-              const step = missing ? 0 : intensityStep(value, low, high);
+              /* Nought is nothing happening here, and not the least of what happened. */
+              const empty = missing || value <= 0;
+              const share = empty ? 0 : intensityShare(value, low, high);
               return (
                 <g
                   key={keyOf(feature) || nameOf(feature)}
@@ -125,11 +127,11 @@ export function GeoMap({
                   role="graphics-symbol"
                   aria-label={`${nameOf(feature)}, ${value === undefined ? 'no value' : format(value)}`}
                   className={styles['region']}
-                  data-empty={step === 0 ? '' : undefined}
+                  data-empty={empty ? '' : undefined}
                   data-missing={missing ? '' : undefined}
                   style={{
-                    '--cell-fill': intensityFill(step),
-                    '--cell-strength': String(step / INTENSITY_STEPS),
+                    '--region-strength': String(regionStrength(share)),
+                    '--cell-strength': String(share),
                   } as CSSProperties}
                 >
                   <path className={styles['shape']} d={path(feature as never) ?? ''} />
@@ -139,9 +141,13 @@ export function GeoMap({
             {/* The scale the regions are read against, low to high (build.js geoCell). */}
             <g aria-hidden="true" transform={`translate(${inner.width - 48},${inner.height + 16})`}>
               <text className={styles['scale']} x={-8} y={4} textAnchor="end" dominantBaseline="middle">{lowLabel}</text>
-              {Array.from({ length: INTENSITY_STEPS }, (_, step) => (
-                <rect key={step} className={styles['step']} style={{ '--cell-fill': intensityFill(step + 1) } as CSSProperties} x={step * (48 / INTENSITY_STEPS)} y={0} width={48 / INTENSITY_STEPS} height={8} />
-              ))}
+              <defs>
+                <linearGradient id={ramp}>
+                  <stop className={styles['stop']} offset="0" stopOpacity={regionStrength(0)} />
+                  <stop className={styles['stop']} offset="1" stopOpacity={regionStrength(1)} />
+                </linearGradient>
+              </defs>
+              <rect fill={`url(#${ramp})`} x={0} y={0} width={48} height={8} rx={4} />
             </g>
           </g>
         );

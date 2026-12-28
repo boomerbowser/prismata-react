@@ -15,7 +15,7 @@
 .flow {
   fill: none;
   stroke: var(--series-colour);
-  stroke-opacity: 0.35; /* prismata-allow-literal: the board's (build.js sankeyCell); core's chart.linkOpacity is 0.45 */
+  stroke-opacity: var(--pr-chart-link-opacity);
 }
 
 .node { fill: var(--series-colour); }

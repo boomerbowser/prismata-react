@@ -1,7 +1,7 @@
 @use '../../styles/tokens' as *;
 
 /* "Region borders are hairlines in the rim colour." Two neighbouring regions
- * are often painted at the same step in a real choropleth, and then the rim is
+ * are often painted at the same strength in a real choropleth, and then the rim is
  * the only thing that shows there are two regions.
  *
  * A region with no value is the plot showing through with its border intact.
@@ -10,10 +10,11 @@
  */
 
 .shape {
-  fill: var(--cell-fill);
+  fill: var(--pr-chart-series-1);
+  fill-opacity: var(--region-strength);
   stroke: var(--pr-rim);
   stroke-width: var(--pr-chart-hairline);
-  transition: fill var(--pr-state) var(--pr-ease-settle);
+  transition: fill-opacity var(--pr-state) var(--pr-ease-settle);
 }
 
 .region[data-empty] .shape { fill: none; }
@@ -29,13 +30,14 @@
    region is not a square that can be scaled about its centre, so the ramp
    becomes a stroke weight, the one channel an irregular outline has. */
 .scale { fill: var(--pr-muted); font-size: var(--pr-text-caption-size); font-family: var(--pr-font); }
-.step { fill: var(--cell-fill); }
+.stop { stop-color: var(--pr-chart-series-1); }
 
 @media (forced-colors: active) {
   .shape {
     fill: Canvas;
+    fill-opacity: 1;
     stroke: CanvasText;
-    /* From a hairline at the lowest step to Prismata's chart stroke and a half
+    /* From a hairline at the lowest value to Prismata's chart stroke and a half
        at the highest. A wider border would cover the region it is drawn
        around. */
     stroke-width: calc(var(--pr-chart-hairline) + var(--cell-strength) * var(--pr-chart-stroke) * 1.5);
