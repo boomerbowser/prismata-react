@@ -126,7 +126,7 @@ export function Transfer({
         <span id={headingId}>{heading}</span>
         <span className={cx(styles['panelCount'])}>{pool.length}</span>
       </div>
-      <DrawnScroll maxBlockSize="40vh">
+      <DrawnScroll maxBlockSize="40vh" className={cx(styles['scroll'])}>
       {(viewport) => (
       <ListBox
         aria-labelledby={headingId}
@@ -149,7 +149,7 @@ export function Transfer({
   );
 
   return (
-    <div className={cx(styles['transfer'], className)}>
+    <div className={cx(styles['transfer'], className)} {...(isDisabled ? { 'data-disabled': true } : {})}>
       {panel(sourceLabel, sourceId, available, sourceSelection, setSourceSelection)}
       {/* Named controls instead of a drag, so every input method reaches them. */}
       <div className={cx(styles['controls'])}>

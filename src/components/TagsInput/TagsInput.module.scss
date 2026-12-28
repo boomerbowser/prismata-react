@@ -6,24 +6,18 @@
 .field { @include field.field; }
 .label { @include field.label; }
 
-.well { @include field.chip-well; }
+.shell { @include field.chip-shell; }
+.row { @include field.chip-row; }
 
 .tags { display: contents; }
 
 /* The entry field sits on the same line as the last chip and takes the rest of
    it, so typing continues where the value ends rather than below it. */
 .entry {
-  flex: 1;
+  @include field.chip-entry;
+  inline-size: auto;
   min-inline-size: calc(#{$pr-action-min-target} * 2);
-  /* The well is the wrapper's: this input is bare inside it, so core's well
-     rule for an input in a shell does not draw a second one. */
-  min-block-size: 32px; /* prismata-allow-literal: one chip row; the well supplies the floor */
-  padding-inline: var(--pr-floor-small-text-edge) 0; /* the placeholder and the first letters keep off the well's edge */
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  font: inherit;
-  color: inherit;
+  padding-inline: var(--pr-floor-text-edge);
 }
 
 .entry:focus { outline: none; }

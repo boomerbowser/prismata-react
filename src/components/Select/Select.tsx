@@ -154,11 +154,9 @@ export const NativeSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(fun
   ].filter(Boolean).join(' ') || undefined;
 
   return (
-    <div className={cx(styles['field'], className)}>
+    <div className={cx(styles['field'], className)} {...(props.disabled ? { 'data-disabled': true } : {})}>
       <label htmlFor={fieldId} className={cx(styles['label'])}>{label}</label>
       <div className={cx(styles['shell'], 'pr-field-shell block')} {...(invalid ? { 'data-invalid': true, 'data-prismata-signal': 'danger' } : {})}>
-        {/* `appearance: auto` keeps the platform's own disclosure, and the
-            trailing padding leaves room for it so nothing is drawn over it. */}
         <select
           {...props}
           id={fieldId}
@@ -169,6 +167,7 @@ export const NativeSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(fun
         >
           {children}
         </select>
+        <span className={cx(styles['disclosure'], styles['nativeDisclosure'])} aria-hidden="true"><Glyph name="chevron" /></span>
       </div>
       {description ? <span id={descriptionId} className={cx(styles['description'])}>{description}</span> : null}
       {errorMessage ? <ErrorText id={errorId} role="alert">{errorMessage}</ErrorText> : null}

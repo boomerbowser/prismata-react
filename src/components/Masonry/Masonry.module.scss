@@ -2,22 +2,22 @@
 
 /* Masonry: columns that pack items of unequal height without stretching them.
  *
- * CSS multi-column, with no JavaScript packing pass. Columns fill top to bottom
- * before moving across, so the visual order runs down each column instead of
- * across the rows. A reader expects that in a gallery. An ordered set is
- * different, so the component documents it and offers a list role only when the
- * items are a set.
- *
- * Measuring every item and placing it absolutely would reflow on every resize,
- * work against the browser's layout, and give a screen reader a different order
- * from the one a sighted reader sees.
+ * Until script runs, and on paper, this is CSS multi-column, whose columns fill top to
+ * bottom. Script then puts each tile in the shortest column (`usePlacement`, which says
+ * why): it writes the tile's column and its distance down, and the grid here does the
+ * rest. The tiles stay in document order, so the keyboard and a screen reader meet them
+ * in the order they were given.
  */
 
 .masonry {
-  column-count: var(--pr-masonry-columns, 3);
+  --_columns: var(--pr-masonry-columns, 3);
+  column-count: var(--_columns);
   column-gap: var(--pr-masonry-gap, #{$pr-spacing-md});
   min-width: 0;
 }
+
+/* `as="ul"` says the tiles are a set. The tiles are what shows it, without bullets. */
+.masonry:where(ul, ol) { margin: 0; padding: 0; list-style: none; }
 
 .masonry > * {
   /* Without this an item can be split across a column boundary, which for a card
@@ -26,10 +26,26 @@
   margin-block-end: var(--pr-masonry-gap, #{$pr-spacing-md});
 }
 
+@media screen {
+  .masonry[data-placed] {
+    display: grid;
+    grid-template-columns: repeat(var(--_columns), minmax(0, 1fr));
+    align-items: start;
+  }
+
+  /* `min()`: in the moment a window narrows, a tile's column may no longer exist, and a
+     column made for it would change every tile's width while it is measured. */
+  .masonry[data-placed] > * {
+    grid-row: 1;
+    grid-column: min(var(--_column, 1), var(--_columns));
+    margin-block-start: var(--_down, 0px);
+  }
+}
+
 @media (max-width: $pr-breakpoint-md) {
-  .masonry { column-count: var(--pr-masonry-columns-md, 2); }
+  .masonry { --_columns: var(--pr-masonry-columns-md, 2); }
 }
 
 @media (max-width: $pr-breakpoint-sm) {
-  .masonry { column-count: 1; }
+  .masonry { --_columns: 1; }
 }

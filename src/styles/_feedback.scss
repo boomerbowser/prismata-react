@@ -30,7 +30,8 @@
        core's own raised shadow list on the fill core paints here. */
     box-shadow: var(--pr-shadow-raised);
     inset-inline-end: calc(var(--pr-floor-nest) + var(--_end));
-    @if $pill { border-radius: $pr-action-radius; }
+    /* The frame's radius less the nest floor. Core's fill inherits the frame's own. */
+    @if $pill { border-radius: $pr-action-radius; } @else { border-radius: $pr-overlay-tooltip-radius; }
   }
 }
 

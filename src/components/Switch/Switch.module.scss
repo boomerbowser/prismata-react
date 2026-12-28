@@ -25,13 +25,13 @@
    input visually hidden and the recipe is keyed on that input. The track wears
    the same box as a class, `.pr-choice` (2.8.0); the thumb restates the native
    thumb, which is opaque paint rather than material, and `verify:appearance`
-   holds both to a native switch planted beside them, in both states.
+   holds the track to a `.pr-choice` planted beside it and the thumb to the board.
 
    On, Prismata's switch takes primary-soft for the track and keeps the rim. The
    thumb stays the opaque surface with its contact shadow and only moves (R-31):
    on is the track's tint. The track's colour changes as the thumb travels, so
    position is never the only signal. */
-$switch-thumb-inset: 4px; /* prismata-allow-literal: the board's switch thumb inset (build.js switchCell) */
+$switch-thumb-inset: 3px; /* prismata-allow-literal: the board's 4 from the track's edge (build.js switchCell), less the rim it is measured inside */
 $switch-thumb-gap: 8px;   /* prismata-allow-literal: the board's switch, thumb = track height - 8px (build.js switchCell) */
 
 .track {
@@ -54,10 +54,11 @@ $switch-thumb-gap: 8px;   /* prismata-allow-literal: the board's switch, thumb =
   z-index: 1;
   background: var(--pr-surface);
   border: 1px solid var(--pr-rim);
-  box-shadow: 0 2px 4px var(--pr-control-edge), 0 4px 8px var(--pr-shadow-contact); /* prismata-allow-literal: core's native switch thumb shadow, published only as a rule */
-  transition: translate var(--pr-state) var(--pr-ease-settle);
+  box-shadow: var(--pr-shadow-content);
 }
 
+/* No transition: the movement is `switch-on` and `switch-off`, whose frames start at the
+   end the thumb has left. */
 .switch[data-selected] .thumb {
   translate: calc(#{$pr-switch-track-width} - #{$pr-switch-track-height}) 0; /* the board's travel: track width less height */
 }
@@ -76,12 +77,6 @@ $switch-thumb-gap: 8px;   /* prismata-allow-literal: the board's switch, thumb =
 }
 
 .switch[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
-
-/* Reduced motion removes the travel and keeps the state change: the thumb is
-   where it belongs the instant the value changes. */
-@media (prefers-reduced-motion: reduce) {
-  .track, .thumb { transition: none; }
-}
 
 @media (forced-colors: active) {
   .thumb { background: FieldText; }

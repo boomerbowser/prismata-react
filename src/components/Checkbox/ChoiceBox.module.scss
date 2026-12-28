@@ -6,6 +6,11 @@
 
 .box { /* the mark sits in the box's one grid cell, over the well */ }
 
+/* An invalid box keeps its light rim, and its well takes the danger edge (build.js choiceBox,
+   inWell). Core's own rule dips the whole box, which loses the rim. */
+.box.box[data-invalid]::before { box-shadow: inset 0 0 0 1.5px var(--pr-danger-ink), var(--pr-shadow-dipped); } /* prismata-allow-literal: core's signal edge (R-30) */
+.box.box[data-invalid]:is([aria-checked='true'], [aria-checked='mixed'])::before { box-shadow: inset 0 0 0 1.5px var(--pr-danger-ink), inset 0 0 0 99px var(--pr-selected-tint), var(--pr-shadow-dipped); } /* prismata-allow-literal: as above, over core's selected tint */
+
 /* Keyboard focus, on the box: React Aria marks the label it is in. */
 :global([data-focus-visible]) > .box {
   outline: $pr-focus-core-width solid var(--pr-focus-core);

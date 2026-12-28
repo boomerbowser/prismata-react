@@ -27,7 +27,7 @@
   outline: $pr-focus-core-width solid var(--pr-focus-core);
   outline-offset: $pr-focus-core-offset;
 }
-.browse[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
+.browse[data-disabled] { opacity: 1; cursor: not-allowed; } /* the field dims once, with everything in it */
 .rejected { color: var(--pr-danger-ink); font-size: var(--pr-text-caption-size); font-weight: 600; }
 
 /* Rejected and accepting zones and their rows take the signal's surface and ink

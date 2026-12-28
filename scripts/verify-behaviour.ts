@@ -2767,7 +2767,8 @@ for (const name of ['Comment', 'Message']) {
   await page.waitForTimeout(400);
   const slide = (again: boolean) => page.evaluate(async (again) => {
     const press = (name: string): void => { [...document.querySelectorAll<HTMLElement>('#storybook-root button')].find((one) => one.textContent === name)!.click(); };
-    const tile = document.querySelector<HTMLElement>('#storybook-root [aria-label="Tile 200"]')!;
+    /* At the top of the shortest column, where the new tile goes. */
+    const tile = document.querySelector<HTMLElement>('#storybook-root [aria-label="Tile 80"]')!;
     const middle = (): { x: number; y: number } => { const r = tile.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
     const seen = [middle()];
     const start = performance.now();
@@ -2809,6 +2810,45 @@ for (const name of ['Comment', 'Message']) {
   const still = await slide(false);
   record('under reduced motion a tile is at its new place at once', still.places === 2 && still.state === 'instant', JSON.stringify(still));
   await page.emulateMedia({ reducedMotion: null });
+
+  /* The shortest column, and a change of column only when their number changes
+     (Meridian, 28 December 2026). The columns are read from where the tiles are drawn. */
+  const wall = () => page.evaluate(() => {
+    const tiles = [...document.querySelectorAll<HTMLElement>('#storybook-root [aria-label^="Tile"]')];
+    const lefts = [...new Set(tiles.map((one) => Math.round(one.getBoundingClientRect().left)))].sort((a, b) => a - b);
+    return { columns: lefts.length, sliding: tiles.filter((one) => one.dataset['prMotionState'] === 'running').length,
+      tiles: tiles.map((one) => { const box = one.getBoundingClientRect(); return { name: one.ariaLabel!, column: lefts.indexOf(Math.round(box.left)), top: box.top, bottom: box.bottom }; }) };
+  });
+  type Wall = Awaited<ReturnType<typeof wall>>;
+  const settled = async (): Promise<Wall> => { await page.waitForTimeout(150); await page.waitForFunction(() => !document.querySelector('[data-pr-motion-state="running"]')); return wall(); };
+  const columnsOf = (one: Wall) => Object.fromEntries(one.tiles.map((tile) => [tile.name, tile.column]));
+  const packed = (one: Wall): boolean => {
+    const top = Math.min(...one.tiles.map((tile) => tile.top));
+    const ends = Array.from({ length: one.columns }, () => top);
+    return one.tiles.every((tile) => {
+      const right = ends[tile.column]! <= Math.min(...ends) + 1 && Math.abs(tile.top - ends[tile.column]!) < 1.5;
+      ends[tile.column] = tile.bottom + 16;
+      return right;
+    });
+  };
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`${ORIGIN}/iframe.html?id=utility-marks-and-lists--coming-and-going&viewMode=story`, { waitUntil: 'networkidle' });
+  const wide = await settled();
+  record('each masonry tile is in the column that was shortest', wide.columns === 3 && packed(wide), JSON.stringify(wide.tiles));
+  await page.setViewportSize({ width: 1000, height: 900 });
+  await page.waitForTimeout(120);
+  const narrower = await wall();
+  record('a narrower wall with as many columns keeps every tile in its column, with no slide',
+    narrower.sliding === 0 && JSON.stringify(columnsOf(narrower)) === JSON.stringify(columnsOf(wide)), JSON.stringify(narrower));
+  await page.getByRole('button', { name: 'Add a tile' }).click();
+  const added = columnsOf(await settled());
+  record('a new masonry tile leaves the others in their columns', Object.entries(columnsOf(wide)).every(([name, column]) => added[name] === column), JSON.stringify(added));
+  await page.setViewportSize({ width: 700, height: 900 });
+  await page.waitForTimeout(80);
+  const crossing = await wall();
+  const two = await settled();
+  record('when the number of columns changes the tiles are packed again, and slide there', crossing.sliding > 0 && two.columns === 2 && packed(two), JSON.stringify({ sliding: crossing.sliding, two }));
+  await page.setViewportSize({ width: 1280, height: 900 });
 }
 
 /* ---------------------------------------------------- the pin input's boxes narrow

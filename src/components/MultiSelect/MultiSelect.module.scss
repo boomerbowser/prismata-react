@@ -13,36 +13,26 @@
 .field { @include field.field; }
 .label { @include field.label; }
 
-.well { @include field.chip-well; }
+.shell { @include field.chip-shell; }
+.row { @include field.chip-row; }
 
 /* The opener fills what the chips leave, so the whole empty part of the shell
    opens the list, not only the chevron. It is a sibling of the chips, not their
    container: chips carry remove buttons, and a browser cannot render a button
    inside a button. */
 .opener {
-
-  flex: 1;
-  display: flex;
-  align-items: center;
+  @include field.chip-entry;
+  inline-size: auto;
   gap: $pr-spacing-2xs;
   min-inline-size: $pr-spacing-xl;
-  /* Not a native control, so Prismata's floor does not reach it. It takes the
-     floor by name, which keeps an empty MultiSelect as tall as a text field. */
-  min-block-size: 32px; /* prismata-allow-literal: one chip row; the well supplies the floor */
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: start;
   cursor: pointer;
 }
 .opener:focus-visible { outline: none; }
 
-.placeholder { flex: 1; color: var(--pr-muted); padding-inline: var(--pr-floor-small-text-edge) $pr-spacing-2xs; }
+.placeholder { flex: 1; color: var(--pr-muted); padding-inline: var(--pr-floor-text-edge) $pr-spacing-2xs; }
 .spacer { flex: 1; min-inline-size: $pr-spacing-lg; }
 
-.disclosure { @include field.glyph-box; display: flex; align-items: center; padding-inline-end: calc(var(--pr-floor-edge) - var(--pr-floor-corner)); color: var(--pr-text); }
+.disclosure { @include field.glyph-box; display: flex; align-items: center; padding-inline-end: var(--pr-floor-edge); color: var(--pr-text); }
 
 .popover { @include options.popover; }
 
@@ -85,3 +75,5 @@
 .description { color: var(--pr-muted); }
 
 .field[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
+/* The field dims once, with everything in it. */
+.field[data-disabled] .opener { opacity: 1; }
