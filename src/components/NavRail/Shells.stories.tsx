@@ -17,13 +17,26 @@ const destinations = [
   { id: 'settings', label: 'Settings', href: '#settings' },
 ];
 
+/* A rail and a bottom bar lead with icons, and a collapsed rail has nothing else. */
+const icon = (d: string): React.JSX.Element => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+);
+const ICONS: Record<string, React.JSX.Element> = {
+  home: icon('M3 11l9-8 9 8v9h-6v-6H9v6H3z'),
+  library: icon('M3 6h7l2 3h9v10H3z'),
+  shared: icon('M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6'),
+  settings: icon('M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4'),
+};
+const withIcons = destinations.map((item) => ({ ...item, icon: ICONS[item.id] }));
+
 const meta = {
   title: 'Navigation/Rails and bars',
   component: NavRail,
   args: {
-    items: destinations,
+    items: withIcons,
     currentId: 'library',
     isCollapsed: false,
+    isNarrow: false,
     'aria-label': 'Sections',
   },
   argTypes: {
@@ -34,6 +47,10 @@ const meta = {
       description: 'The destination this page *is*. Carried by `aria-current`, never `aria-selected`.',
       control: 'inline-radio', options: destinations.map((d) => d.id),
       table: { category: 'Rail' },
+    },
+    isNarrow: {
+      description: 'Each label under its icon, for a slim column that keeps its words.',
+      control: 'boolean', table: { category: 'Rail' },
     },
     isCollapsed: {
       description: 'Icons only. The labels stay in the accessibility tree, so the name never changes with the width.',
@@ -106,7 +123,7 @@ export const DockBar: Story = {
 export const BottomBar: Story = {
   name: 'Bottom navigation',
   render: (args) => (
-    <BottomNavigation items={destinations} currentId={args.currentId ?? 'library'} aria-label="Sections" />
+    <BottomNavigation items={withIcons} currentId={args.currentId ?? 'library'} aria-label="Sections" />
   ),
 };
 

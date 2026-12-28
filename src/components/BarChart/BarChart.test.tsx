@@ -61,7 +61,7 @@ describe('BarChart', () => {
 
   it('is empty when it has no categories', () => {
     renderWithPrismata(<BarChart label="Revenue" series={[]} categories={[]} />);
-    expect(screen.getByText('No data to show')).toBeInTheDocument();
+    expect(screen.getByText('No data for this range')).toBeInTheDocument();
   });
 
   it('has no accessibility violations', async () => {

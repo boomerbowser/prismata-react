@@ -13,7 +13,7 @@ const notes = [
 
 export default function Notes() {
   return (
-    <Masonry columns={2} columnsMd={3} gap="sm" as="ul">
+    <Masonry columns={3} columnsMd={2} gap="sm" as="ul">
       {notes.map((n) => (
         <li key={n}><Card><Text>{n}</Text></Card></li>
       ))}

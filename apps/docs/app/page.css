@@ -1,0 +1,140 @@
+/* The component pages, as `design/docs-site` draws them (the Button, Props and
+ * Accessibility boards). The code plate and the tables serve other pages too.
+ *
+ * Surfaces and colours are core's, by class or by token. The largest type is a
+ * stand-in: the baseline's display style stops at 32. */
+
+/* ----------------------------------------------------------------- head */
+.page-title { margin: 0; font-size: 56px; line-height: var(--pr-text-display-leading); letter-spacing: var(--pr-text-display-tracking); font-weight: 800; text-wrap: balance; overflow-wrap: anywhere; }
+.lead { margin: 8px 0 0; max-inline-size: 68ch; color: var(--pr-muted); font-size: var(--pr-text-subheading-size); line-height: var(--pr-text-subheading-leading); }
+.breadcrumb { margin-block-end: 8px; font-weight: 600; }
+.page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-block-start: 24px; }
+.page-actions a { text-decoration: none; }
+/* One line of code on the canvas, with its copy button: the baseline's code block. */
+.command { display: flex; align-items: center; gap: 24px; min-inline-size: 0; max-inline-size: 100%; min-block-size: 76px; padding: 14px 14px 14px 24px; border: 1px solid var(--pr-edge); border-radius: var(--pr-radius); background: var(--pr-canvas); }
+.command code { flex: 1; min-inline-size: 0; overflow-x: auto; scrollbar-width: none; white-space: pre; font: 13px/24px ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+/* On the canvas a string in the secondary colour falls to 4.3 to 1 in light, so
+   here it takes the text colour. On Haze it clears 4.5 in every palette. */
+.command .tk-s { color: var(--pr-text); }
+.page-tabs { margin-block-start: 24px; }
+/* The baseline's tabs stand over a Frost panel. A page's tabs change the page:
+   what they show has panels of its own, and Frost inside Frost reads as neither. */
+.bare-tabs > [role="tabpanel"] { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.bare-tabs > [role="tabpanel"]::before { content: none; }
+
+/* ------------------------------------------------------------- sections */
+.component-page .page-section { margin-block-start: 56px; }
+.page-tabs > [role="tabpanel"] > :first-child { margin-block-start: 12px; }
+.page-section > h2 { margin: 0 0 12px; }
+.page-section > :is(p, ul) { max-inline-size: 680px; margin: 0; line-height: var(--pr-text-body-leading); }
+.page-section > ul:not(.related-list) { padding-inline-start: 20px; }
+.page-section > p + ul { margin-block-start: 12px; }
+.page-section li + li { margin-block-start: 8px; }
+.page-section > * + :is(.example, .code-panel, .table-panel, .related-list) { margin-block-start: 20px; }
+.page-section > .visually-hidden + .example { margin-block-start: 0; }
+.page-section > .example + .example { margin-block-start: 16px; }
+
+/* ------------------------------------------------------------- examples */
+/* The panel's radius less the 16 its contents stand in from it. */
+.example, .code-panel, .table-panel { --inner: calc(var(--pr-radius) + 6px - 16px); min-inline-size: 0; padding: 16px; }
+.example { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0; }
+/* The example the theme panel is changing. */
+.example[data-editing] { outline: 2px solid var(--pr-primary); outline-offset: 3px; }
+.example-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.example-top.has-controls { grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; }
+/* An example too wide to share the row has it to itself, its controls below. */
+.example-top.has-controls[data-wide] { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.example-top.has-controls[data-wide] .example-controls { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); align-items: end; padding: 0 8px 8px; }
+/* Its own piece of ground. `contain` keeps a part fixed to the window (a
+   floating action, a toast) inside the example. */
+.example-ground { position: relative; display: grid; min-inline-size: 0; padding: 40px 32px; border-radius: var(--inner); overflow: auto; contain: layout; }
+.example-ground.on-canvas { background: var(--pr-canvas); }
+.example-ground.align-center { place-items: center; }
+.example-ground.align-stretch { align-items: center; }
+.example-ground.align-start { align-items: start; justify-items: start; }
+.example-controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; padding: 8px 8px 8px 0; }
+.example-controls [data-segments] { display: flex; inline-size: 100%; }
+.example-controls [data-segments] > label { flex: 1 1 auto; }
+.example-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.example-bar a { text-decoration: none; }
+.example-ground.framed { padding: 16px; }
+.frame-room { display: grid; justify-items: center; min-inline-size: 0; inline-size: 100%; }
+.frame-room iframe { border: 0; border-radius: 12px; }
+
+/* ----------------------------------------------------------------- code
+   The boards' inks: a tag in primary, a string in secondary, an import's words
+   muted, and everything else the text colour. */
+.code-plate { min-inline-size: 0; border-radius: var(--inner); padding: 16px 0 0; }
+.code-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 0 16px 0 24px; color: var(--pr-muted); font-size: var(--pr-text-caption-size); font-weight: 600; }
+.code-file { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.code-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
+.code-pre { margin: 0; padding: 8px 24px 24px; border-radius: 0 0 var(--inner) var(--inner); overflow: auto; tab-size: 2; color: var(--pr-text); font: 13px/24px ui-monospace, "SF Mono", Menlo, Consolas, monospace; scrollbar-width: thin; }
+.code-pre code { font: inherit; }
+.code-more { padding: 0 16px 16px; }
+.code-pre:has(+ .code-more) { padding-block-end: 12px; border-radius: 0; }
+.code-pre[data-collapsed="true"] { max-block-size: calc(var(--rows) * 24px + 12px); overflow: hidden; mask-image: linear-gradient(to bottom, currentColor 60%, transparent); }
+.tk-c, .tk-p, .tk-k { color: var(--pr-muted); }
+.tk-c { font-style: italic; }
+.tk-t, .tk-h { color: var(--pr-primary); }
+.tk-s { color: var(--pr-secondary); }
+.tk-n, .tk-a { color: var(--pr-text); }
+
+/* --------------------------------------------------------------- tables */
+.table-plate { border-radius: var(--inner); }
+.table-scroll { overflow-x: auto; border-radius: var(--inner); padding: 8px 24px; }
+.read-table { inline-size: 100%; border-collapse: collapse; font-size: var(--pr-text-caption-size); line-height: 1.6; }
+.read-table :is(th, td) { padding: 14px 16px 14px 0; text-align: start; vertical-align: top; }
+.read-table tbody tr { border-block-start: 1px solid var(--pr-edge); }
+.read-table thead th { padding-block: 8px; color: var(--pr-muted); font-weight: 700; }
+.read-table code:not(.inline) { font: inherit; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px; }
+.read-table tbody th { color: var(--pr-primary); font-weight: 500; white-space: nowrap; }
+.read-table .type { color: var(--pr-secondary); }
+.read-table .type-part { white-space: nowrap; }
+.read-table .type:nth-child(2) { min-inline-size: 200px; max-inline-size: 260px; }
+.read-table .type:nth-child(2) .type-part { white-space: normal; overflow-wrap: anywhere; }
+.read-table td:nth-child(4) { min-inline-size: 260px; }
+.required { display: block; color: var(--pr-danger-ink); font-size: 12px; font-weight: 700; }
+.read-table tr:has(.keys) :is(th, td) { vertical-align: middle; }
+.keys { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+
+/* --------------------------------------------------------------- motion */
+.motion-example .motion-stages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.motion-example .motion-stage { place-items: center; min-block-size: 152px; padding: 24px; overflow: hidden; }
+.motion-speed { margin: 8px 0 0; color: var(--pr-muted); font-size: var(--pr-text-caption-size); text-align: center; }
+.motion-plate { display: grid; gap: 4px; padding: 20px 24px; border-radius: var(--inner); }
+.motion-plate p { margin: 0; }
+.motion-plate .muted { font-size: var(--pr-text-caption-size); }
+
+/* ----------------------------------------------------------------- foot */
+.component-page .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 12px 24px; margin: 0; max-inline-size: 680px; font-size: inherit; align-items: baseline; }
+.related-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin: 0; padding: 16px; list-style: none; }
+.page-section > .related-list { max-inline-size: none; }
+.related-list li + li { margin: 0; }
+.related-list a { inline-size: 100%; }
+.pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-block-start: 32px; }
+.pager a { text-decoration: none; }
+.pager-back { rotate: 180deg; }
+[dir="rtl"] .pager-back { rotate: 0deg; }
+[dir="rtl"] .pager-on { rotate: 180deg; }
+
+:where(:root:not([data-prismata-modality="pointer"])) :is(.table-scroll, .command code):focus-visible {
+  outline: var(--pr-focus-core-width) solid var(--pr-focus-core); outline-offset: var(--pr-focus-core-offset); border-radius: 8px;
+}
+
+@media (max-width: 900px) {
+  .example-top.has-controls { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .example-controls { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); align-items: end; padding: 0 8px 8px; }
+}
+@media (max-width: 720px) {
+  .page-title { font-size: 44px; }
+  .page-actions, .page-tabs { margin-block-start: 20px; }
+  .command { inline-size: 100%; }
+  .component-page .page-section { margin-block-start: 40px; }
+  .page-tabs > [role="tabpanel"] > :first-child { margin-block-start: 8px; }
+  .example-ground { padding: 32px 16px; }
+  .motion-example .motion-stages { grid-template-columns: minmax(0, 1fr); }
+  .component-page .facts { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .component-page .facts dd { margin-block-end: 8px; }
+  /* Room for the columns to be read, scrolled inside the plate. */
+  .read-table:has(:is(th, td):nth-child(3)) { min-inline-size: 620px; }
+}

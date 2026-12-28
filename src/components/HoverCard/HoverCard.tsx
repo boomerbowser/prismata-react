@@ -36,6 +36,8 @@ import { cx } from '../../styles/cx.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { Arrival } from '../../motion/Arrival.js';
 import { Departure } from '../../motion/Departure.js';
+import { Follow } from '../../overlays/Follow.js';
+import { useWindowFloor } from '../../overlays/useWindowFloor.js';
 import { SurfaceProvider, useOverlayMaterial, overlayMaterialProps, overlayMaterialClass } from '../../overlays/surface.js';
 import styles from './HoverCard.module.scss';
 
@@ -49,17 +51,22 @@ export interface HoverCardProps {
   openDelay?: number;
   /** How long it waits after the pointer leaves both trigger and card. */
   closeDelay?: number;
+  /** Holds the card open, for a page or a specimen that draws it. A card opens
+   *  and closes on intent otherwise. */
+  isOpen?: boolean;
   className?: string;
 }
 
 export function HoverCard({
-  trigger, label, children, openDelay = 500, closeDelay = 300, className,
+  trigger, label, children, openDelay = 500, closeDelay = 300, isOpen: held, className,
 }: HoverCardProps): React.JSX.Element {
   const material = useOverlayMaterial();
   /* A hover card is a popover that opens on intent: `popover-in`, as the
      catalogue assigns it, on the mount that is the opening. */
   const [scope, play] = useMotion();
-  const [isOpen, setOpen] = useState(false);
+  const room = useWindowFloor();
+  const [intentOpen, setOpen] = useState(false);
+  const isOpen = held ?? intentOpen;
   /* How many of {trigger, card} the pointer or focus is currently within.
      A boolean would close the card the instant the pointer crossed the gap
      between them. */
@@ -95,13 +102,15 @@ export function HoverCard({
       <span className={cx(styles['trigger'])} {...intent}>{trigger}</span>
       <AriaPopover
         {...overlayMaterialProps(material)}
+        containerPadding={room}
         ref={scope as never}
-        className={cx(styles['card'], overlayMaterialClass(material), className)}
+        className={cx(styles['card'], overlayMaterialClass(material), material === 'frost' && 'reading', className)}
       >
         {({ isExiting }) => (
           <>
             <Arrival play={play} recipe="popover-in" />
             <Departure isExiting={isExiting} play={play} recipe="popover-out" scope={scope} />
+            <Follow part={scope as never} />
             <SurfaceProvider surface={material}>
               {/* The card is hoverable. The counter keeps the pointer travelling
                   into it from closing it. */}

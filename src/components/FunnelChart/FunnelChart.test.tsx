@@ -27,13 +27,15 @@ describe('FunnelChart', () => {
     expect(screen.getByLabelText('Visited, 1200, 100% of the first stage')).toBeInTheDocument();
   });
 
-  /* A label that will not fit inside its band goes outside it, as the
-     catalogue requires. */
-  it('puts a label outside the band when the band is narrow', () => {
+  /* Every label stands beside its band, so a narrow stage reads as well as a
+     wide one and none is written on a colour. */
+  it('puts every label beside its band, in one column', () => {
     const { container } = renderWithPrismata(<FunnelChart label="Signup funnel" stages={stages} />);
-    const outside = container.querySelectorAll('text[data-outside]');
-    expect(outside.length).toBe(1);
-    expect(outside[0]?.textContent).toMatch(/^Paid/);
+    const labels = [...container.querySelectorAll('svg text')];
+    expect(labels.map((one) => one.textContent)).toEqual(
+      ['Visited', 'Signed up', 'Activated', 'Paid'].map((name) => expect.stringContaining(name)),
+    );
+    expect(new Set(labels.map((one) => one.getAttribute('x'))).size).toBe(1);
   });
 
   it('has no accessibility violations', async () => {

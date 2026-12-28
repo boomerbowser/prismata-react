@@ -26,6 +26,26 @@ describe('CandlestickChart', () => {
     expect(screen.getByRole('cell', { name: 'fell' })).toBeInTheDocument();
   });
 
+  /* Core 5.14.0: a rising body is an outline at the wick's weight, inside the body's width,
+     and its wick stops at the body. A falling one is filled, on a whole wick. */
+  it('draws a rising candle hollow, with its wick in two pieces that stop at the body', () => {
+    const { container } = renderWithPrismata(<CandlestickChart label="Price" candles={candles} />);
+    const [rose, fell] = Array.from(container.querySelectorAll('[data-direction]'));
+    const at = (root: Element | undefined, part: string, name: string): number =>
+      Number(root?.querySelector(`[data-part="${part}"]`)?.getAttribute(name));
+
+    const weight = at(rose, 'outline', 'stroke-width');
+    const top = at(rose, 'outline', 'y') - weight / 2;
+    const foot = at(rose, 'outline', 'y') + at(rose, 'outline', 'height') + weight / 2;
+    expect(weight).toBe(1.5);
+    expect(at(rose, 'upper-wick', 'y2')).toBeCloseTo(top, 3);
+    expect(at(rose, 'lower-wick', 'y1')).toBeCloseTo(foot, 3);
+    expect(at(rose, 'outline', 'width') + weight).toBeCloseTo(at(fell, 'body', 'width'), 3);
+    expect(rose?.querySelector('[data-part="body"], [data-part="wick"]')).toBeNull();
+    expect(fell?.querySelectorAll('[data-part="wick"]')).toHaveLength(1);
+    expect(fell?.querySelector('[data-part="outline"]')).toBeNull();
+  });
+
   /* A period that opened and closed at the same price is still a candle. */
   it('draws a body for an unchanged period rather than nothing', () => {
     const { container } = renderWithPrismata(

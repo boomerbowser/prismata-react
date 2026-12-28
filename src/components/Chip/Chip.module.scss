@@ -7,7 +7,7 @@
  * pair: `.pr-resin-haze` carries the coat (the Resin shell, the Haze pad inset
  * by `--pr-haze-inset`, the sheen and the float shadow) and `.pr-tag` the
  * geometry (the pill, the 48px floor and the label type). The chip wears both.
- * This file keeps only what a tag does not have: the gap, the remove control,
+ * This file keeps only what a tag does not have: the remove control,
  * the two-control layout and selection on a chip that is not itself a button.
  *
  * At 48px the chip is its own target, so it needs no hit-target box around it.
@@ -19,20 +19,22 @@
  */
 
 .chip {
-  gap: $pr-spacing-2xs;
   white-space: nowrap;
+  /* The board's chip is one pill 32 high: the Haze face 3 inside the rim, the
+     label 16 from the face's sides (build.js chipCell, inputGeometry.chip.h).
+     Core's tag is the 48px floor, which the baseline does not draw for a chip. */
+  min-block-size: 32px; /* prismata-allow-literal: the board's chip (inputGeometry.chip.h) */
+  padding-block: 0;
+  padding-inline: $pr-spacing-md;
+  --pr-haze-inset: 3px; /* prismata-allow-literal: the board's face inset (build.js chipCell k) */
 }
 
 .pressable { cursor: pointer; }
 
-/* Selection is label weight, here as everywhere; the selected tint over the pad
-   is the second signal (R-31). A selectable chip is a button and core paints it.
+/* Selection is the selected tint over the pad and core's own label weight (R-31). A selectable chip is a button and core paints it.
    One that is also removable is a container around two buttons, which core's
    selected rule does not reach, so its pad takes the same tint here. */
-.chip[data-selected] {
-  font-weight: 800;
-  color: var(--pr-text);
-}
+.chip[data-selected] { color: var(--pr-text); }
 
 .chip[data-selected]::before {
   background: linear-gradient(var(--pr-selected-tint), var(--pr-selected-tint)), var(--pr-haze-fill);
@@ -47,7 +49,7 @@
 
 .chip[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
 
-.removable { padding-inline-end: $pr-spacing-sm; }
+.removable { padding-inline-end: $pr-spacing-xs; }
 
 /* A chip that is both: the label half fills the pill up to the remove control,
    so the whole of it presses. The pill gives up its start and block padding,
@@ -76,8 +78,6 @@
 @media (max-width: 600px) { /* prismata-allow-literal: Prismata's own tag breakpoint */
   .chipLabel { padding-inline-start: 15px; } /* prismata-allow-literal: Prismata's tag padding on a phone */
 }
-
-.chipLabel[data-selected] { font-weight: 800; }
 
 .chipLabel[data-focus-visible] {
   outline: $pr-focus-core-width solid var(--pr-focus-core);
@@ -131,8 +131,14 @@
   block-size: $pr-action-min-target;
 }
 
+/* The chips of a field, as one list. They wrap with the input that follows them. */
+.list { display: contents; }
+.option { display: inline-flex; min-inline-size: 0; border-radius: $pr-action-radius; cursor: default; }
+.option:focus { outline: none; }
+.option:focus-visible { outline: $pr-focus-core-width solid var(--pr-focus-core); outline-offset: $pr-focus-core-offset; box-shadow: var(--pr-focus-ring); }
+.option .remove { cursor: pointer; }
+
 .remove:hover { background: var(--pr-surface); }
-.remove svg { inline-size: $pr-icon-size; block-size: $pr-icon-size; }
 
 @media (forced-colors: active) {
   .chip { background: ButtonFace; border-color: ButtonText; color: ButtonText; }
@@ -152,12 +158,9 @@
   isolation: isolate;
 }
 
-/* A field is 62px, Prismata's field shell, and its 8px padding and rim leave
-   44px inside, the floor Prismata gives a control in a field. A tag's 48px
-   floor would make every field that holds a chip taller than its neighbours,
-   so in a field the chip is the tag at that floor instead: the same coat and
-   type, 44px tall, as an input beside it is. */
+/* In a field the chip is the board's 32 high pill (build.js chipCell), 6 inside
+   the 44 well that holds it, so one row of chips is as tall as an input. */
 :global(.pr-field-shell) .chip {
-  min-block-size: field.$field-control-floor;
+  min-block-size: 32px; /* prismata-allow-literal: the board's chip height */
   padding-block: 0;
 }

@@ -1,23 +1,25 @@
 @use '../../styles/tokens' as *;
 
-/* AuthoredBubble: Prismata's `.pr-bubble`, worn by the component, with `.own` for
- * the reader's own messages.
- *
- * The class supplies the Haze fill on its own paint layer, the content shadow,
- * the 6px cut, the content-own pair, Prismata's 14/18 padding and 1px edge, and
- * the opaque, reduced-transparency and forced-colours routes. Do not restate any
- * of them here; a copy drifts from the recipe. The own pair is the one place in
- * Prismata where a Haze fill carries a palette colour and stays soft. A
- * conversation is a wall of these, and the solid action colour behind every
- * second message would make the thread unreadable.
+/* AuthoredBubble: core's `.pr-bubble`, with `.own` for the reader's own message, at the
+ * board's corners and insets (build.js bubble). The corner by its author is the cut one.
  */
 
-/* In a run, the cut marks where the run starts, so the rest of the run is
-   rounded all round. Prismata has no run. This is layout the thread decides. */
-.grouped,
-.grouped.own {
-  border-radius: var(--pr-radius);
+$round: 22px; /* prismata-allow-literal: the board's bubble corner */
+$cut: 6px; /* prismata-allow-literal: the board's bubble corner, on its author's side */
+
+.message { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; } /* prismata-allow-literal: the board's status row, 62 below a 56 bubble */
+.message[data-own] { align-items: flex-end; }
+
+.bubble {
+  max-inline-size: 100%;
+  padding: 15px 23px; /* prismata-allow-literal: the board's 16 and 24, less the border */
+  border-radius: $cut $round $round $round;
 }
+.own { border-radius: $round $cut $round $round; }
+
+/* The message before one of the same run is cut at the foot too. */
+.message:has(+ [data-grouped]) .bubble { border-end-start-radius: $cut; }
+.message:has(+ [data-grouped]) .own { border-end-start-radius: $round; border-end-end-radius: $cut; }
 
 .meta {
   display: flex;
@@ -35,18 +37,19 @@
 .body { margin: 0; }
 
 .delivery {
-  margin: $pr-spacing-2xs 0 0;
+  display: flex;
+  align-items: center;
+  gap: var(--pr-floor-corner);
+  margin: 0;
   font-size: var(--pr-text-caption-size);
   line-height: var(--pr-text-caption-leading);
   color: var(--pr-muted);
 }
+.ring { --pr-loading-ring-size: 12px; } /* prismata-allow-literal: the board's status ring */
 
-/* A failed message is said in words and given the danger boundary
-   `components.md` asks destructive and error surfaces to carry. It is never shown
-   with opacity, because a faded message over a coloured atmosphere is hard to
-   read and does not say what happened. */
-.bubble[data-delivery='failed'] { border: 1px solid var(--pr-danger-ink); }
-.bubble[data-delivery='failed'] .delivery { color: var(--pr-danger-ink); }
+/* Said in words and in the danger ink, never by fading the message, which over a coloured
+   atmosphere is hard to read and does not say what happened. */
+.message[data-delivery='failed'] .delivery { color: var(--pr-danger-ink); font-weight: 700; }
 
 @media (forced-colors: active) {
   .time, .delivery { color: CanvasText; }

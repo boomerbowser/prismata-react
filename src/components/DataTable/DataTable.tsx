@@ -35,10 +35,12 @@ import {
   Checkbox, ResizableTableContainer, ColumnResizer,
   type SortDescriptor, type Selection,
 } from 'react-aria-components';
+import { FramePlace } from '../../surfaces/framePlace.js';
 import { cx } from '../../styles/cx.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { Arrival } from '../../motion/Arrival.js';
 import { ChangeHighlight } from '../../feedback/ChangeHighlight.js';
+import { ChoiceBox } from '../Checkbox/ChoiceBox.js';
 import styles from './DataTable.module.scss';
 
 export interface DataTableColumn {
@@ -91,20 +93,6 @@ export interface DataTableProps {
   className?: string;
 }
 
-const CheckIcon = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
-    <path d="m5 13 4 4 10-10" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
-/* Some, not all. A select-all box drawn with a check mark while one row of four
-   is selected reads as "all of them", so the indeterminate state draws a dash. */
-const DashIcon = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
-    <path d="M6 12h12" strokeLinecap="round" />
-  </svg>
-);
-
 export const DataTable = forwardRef<HTMLDivElement, DataTableProps>(function DataTable(
   { columns, rows, label, selectionMode = 'none', selectedKeys, defaultSelectedKeys,
     onSelectionChange, sortDescriptor, onSortChange, resizable = false,
@@ -124,10 +112,37 @@ export const DataTable = forwardRef<HTMLDivElement, DataTableProps>(function Dat
   useEffect(() => { seen.current = new Set(rows.map((row) => row.id)); });
   const resizing = useRef<HTMLElement | null>(null);
 
+  /* The line core runs down the rows while a grip is held stands at that column's end,
+     measured from the table's start. It is measured whenever the header changes width,
+     because the width is React Aria's and arrives after `onResize` has been called. */
+  const watching = useRef<ResizeObserver | null>(null);
+  const release = (): void => {
+    watching.current?.disconnect();
+    watching.current = null;
+  };
+  useEffect(() => release, []);
+  const hold = (): void => {
+    const header = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>('[role=columnheader]');
+    const held = header?.closest<HTMLElement>('table');
+    if (!header || !held) return;
+    resizing.current = header.querySelector<HTMLElement>('[data-column-label]') ?? resizing.current;
+    if (watching.current || typeof ResizeObserver === 'undefined') return;
+    const place = (): void => {
+      const column = header.getBoundingClientRect();
+      const whole = held.getBoundingClientRect();
+      const rtl = getComputedStyle(held).direction === 'rtl';
+      held.style.setProperty('--pr-table-resize', `${rtl ? whole.right - column.left : column.right - whole.left}px`);
+    };
+    place();
+    held.setAttribute('data-resizing', '');
+    watching.current = new ResizeObserver(place);
+    watching.current.observe(header);
+  };
+
   const table = (
     <AriaTable
       aria-label={label}
-      className={cx(styles['table'])}
+      className={cx('pr-table', styles['table'])}
       selectionMode={selectionMode}
       {...(selectedKeys === undefined ? {} : { selectedKeys })}
       {...(defaultSelectedKeys === undefined ? {} : { defaultSelectedKeys })}
@@ -164,7 +179,7 @@ export const DataTable = forwardRef<HTMLDivElement, DataTableProps>(function Dat
                 header with its own padding. It sits inside the header's own
                 box, so it does not shift the column it borders. */}
             {resizable && (column.isResizable ?? false) ? (
-              <ColumnResizer aria-label={resizerLabel ?? 'Resize'} className={cx(styles['resizer'])} />
+              <ColumnResizer aria-label={resizerLabel ?? 'Resize'} className={cx('pr-table-resizer', styles['resizer'])} />
             ) : null}
           </Column>
         ))}
@@ -173,7 +188,7 @@ export const DataTable = forwardRef<HTMLDivElement, DataTableProps>(function Dat
       <TableBody
         items={rows}
         className={cx(styles['body'])}
-        {...(empty === undefined ? {} : { renderEmptyState: () => <div className={styles['empty']}>{empty}</div> })}
+        {...(empty === undefined ? {} : { renderEmptyState: () => <FramePlace.Provider value="fill"><div className={styles['empty']}>{empty}</div></FramePlace.Provider> })}
       >
         {/* `textValue` is what React Aria appends to the selection checkbox's
             name, so a row whose first cell is an avatar still announces as
@@ -207,17 +222,22 @@ export const DataTable = forwardRef<HTMLDivElement, DataTableProps>(function Dat
           container, because a resized column can make the table wider than its
           frame. */}
       {resizable ? (
+        /* React Aria shares out the width of its own container, so that container stands
+           inside core's frame. On the frame itself it would share out the padding too. */
+        <div className="pr-table-scroll">
         <ResizableTableContainer
-          className={cx(styles['scroller'], 'pr-table-scroll')}
+          className={cx(styles['resizable'])}
           /* `resize-settle` plays on the column that was resized, once the
              resize ends: "after measured layout size changes". The resizer holds
              focus while it resizes, by pointer or by key, so its header is noted
              then. By the time a keyboard resize ends, focus has moved on. */
-          onResize={() => {
-            resizing.current = (document.activeElement as HTMLElement | null)
-              ?.closest('[role=columnheader]')?.querySelector<HTMLElement>('[data-column-label]') ?? resizing.current;
-          }}
+          onResizeStart={hold}
+          onResize={hold}
           onResizeEnd={() => {
+            release();
+            const held = resizing.current?.closest('table');
+            held?.removeAttribute('data-resizing');
+            held?.style.removeProperty('--pr-table-resize');
             const label = resizing.current;
             resizing.current = null;
             if (label) void settlers.current.get(label)?.('resize-settle');
@@ -225,6 +245,7 @@ export const DataTable = forwardRef<HTMLDivElement, DataTableProps>(function Dat
         >
           {table}
         </ResizableTableContainer>
+        </div>
       ) : (
         <div tabIndex={0} role="region" aria-label={label} className={cx(styles['scroller'], 'pr-table-scroll')}>
           {table}
@@ -241,10 +262,8 @@ export const DataTable = forwardRef<HTMLDivElement, DataTableProps>(function Dat
 function SelectionBox({ slot, label }: { slot: 'selection'; label: string }): ReactNode {
   return (
     <Checkbox slot={slot} aria-label={label} className={cx(styles['checkbox'])}>
-      {({ isIndeterminate }) => (
-        <span aria-hidden="true" className={cx('pr-choice', styles['box'])}>
-          <span className={styles['well']}>{isIndeterminate ? DashIcon : CheckIcon}</span>
-        </span>
+      {({ isIndeterminate, isSelected, isInvalid }) => (
+        <ChoiceBox kind="checkbox" isSelected={isSelected} isIndeterminate={isIndeterminate} isInvalid={isInvalid} />
       )}
     </Checkbox>
   );

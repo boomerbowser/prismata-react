@@ -29,12 +29,14 @@
  */
 import { forwardRef, type ReactNode } from 'react';
 import {
-  NumberField, Label, Input, Button, Text, FieldError,
-  type NumberFieldProps,
+  NumberField, Label, Input, Button, Text, type NumberFieldProps,
 } from 'react-aria-components';
+import type { PrismataStateFamily } from '../../theme/state.js';
 import { cx } from '../../styles/cx.js';
 import { declaredInvalid } from '../FormField/useInvalidMotion.js';
 import { FieldGroupShell } from '../FormField/FieldShell.js';
+import { ErrorMessage } from '../FormField/Message.js';
+import { Glyph } from '../../icons/Glyph.js';
 import styles from './NumberInput.module.scss';
 
 export interface NumberInputProps extends Omit<NumberFieldProps, 'className' | 'style' | 'children'> {
@@ -43,17 +45,13 @@ export interface NumberInputProps extends Omit<NumberFieldProps, 'className' | '
   errorMessage?: ReactNode;
   placeholder?: string;
   className?: string;
+  /** Draws a state family on purpose, where no DOM state says it (R4-2). */
+  state?: PrismataStateFamily;
   style?: React.CSSProperties;
 }
 
-const Chevron = ({ up }: { up: boolean }) => (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d={up ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />
-  </svg>
-);
-
 export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(function NumberInput(
-  { label, description, errorMessage, placeholder, className, style, ...props },
+  { label, description, errorMessage, placeholder, className, style, state, ...props },
   forwardedRef,
 ) {
 
@@ -70,24 +68,26 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
       {/* The validity React Aria resolved, which can differ from the one the
           caller declared, so a server's rejection moves the field exactly as a
           local rule would. */}
-      <FieldGroupShell isInvalid={isInvalid} className={cx(styles['shell'], 'pr-field-shell block')}>
+      <FieldGroupShell isInvalid={isInvalid} {...(state ? { state } : {})} className={cx(styles['shell'], 'pr-field-shell block')}>
         <Input
           ref={forwardedRef}
           className={cx(styles['control'])}
           {...(placeholder ? { placeholder } : {})}
         />
+        {/* A hairline, then minus and plus side by side: the board's stepper.
+            React Aria names the buttons from the field's own label, so a form
+            with three number fields does not have several buttons all called
+            "Increase". Reaching a bound dims the one that can no longer move. */}
         <div className={cx(styles['steppers'])}>
-          {/* React Aria names these from the field's own label, so a form with
-              three number fields does not have several buttons all called
-              "Increase". */}
-          <Button slot="increment" className={cx(styles['stepper'], 'pr-bare')}><Chevron up /></Button>
-          <Button slot="decrement" className={cx(styles['stepper'], 'pr-bare')}><Chevron up={false} /></Button>
+          <span className={cx(styles['divider'])} aria-hidden="true" />
+          <Button slot="decrement" className={cx(styles['stepper'], 'pr-bare')}><Glyph name="minus" /></Button>
+          <Button slot="increment" className={cx(styles['stepper'], 'pr-bare')}><Glyph name="plus" /></Button>
         </div>
       </FieldGroupShell>
       {description ? (
         <Text slot="description" className={cx(styles['description'])}>{description}</Text>
       ) : null}
-      <FieldError className={cx(styles['error'])}>{errorMessage}</FieldError>
+      <ErrorMessage>{errorMessage}</ErrorMessage>
       </>
       )}
     </NumberField>

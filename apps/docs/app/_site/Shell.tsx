@@ -1,21 +1,25 @@
 'use client';
 
-/* The site frame: header, section navigation, content and the right rail.
+/* The site frame (design/docs-site, the frame of every board): a Frost header
+ * that floats over the page, the section navigation, the page, its contents or
+ * the theme panel beside it, and the footer.
  *
- * Sized from the benchmark study (docs-site-redesign/research): a 60px header
- * that carries the section tabs, a section nav at core's sidebar width,
- * content at core's reading width, and a rail that holds "On this page" and
- * swaps to the environment sidebar when that opens. */
-import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+ * Under 1180px the sections and their navigation fold into a menu. On a phone
+ * the theme and the light switch move into it too. */
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import NextLink from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import {
-  Burger, CommandPalette, Drawer, IconButton, Kbd, NavLink, SkipLink, TableOfContents, TextInput, useHeadingInView,
-} from '@prismata/react';
+import { Button, CommandPalette, IconButton, SkipLink, TableOfContents, useHeadingInView } from '@prismata/react';
 import { Icon } from './Icon';
-import { EnvSidebar, useEnvPanel } from './EnvPanel';
-import { changedAxes, useSiteEnv } from './env';
+import { Entry, SectionNav } from './Nav';
+import { ThemePanel, useEnvPanel } from './EnvPanel';
+import { useSiteEnv } from './env';
+import { useMedia } from './useMedia';
+import { useSheet } from './useSheet';
+import navigation from '../../lib/nav.generated.json';
 import type { NavGroup, NavModel, SearchEntry, SectionId } from '../../lib/site';
+
+const NAV: NavModel = navigation;
 
 export const SECTIONS: { id: SectionId; label: string; to: string; match: string[] }[] = [
   { id: 'start', label: 'Get started', to: '/getting-started', match: ['/getting-started'] },
@@ -42,88 +46,15 @@ export const usePath = () => {
 };
 
 /* Pages laid out without side columns, centred. */
-const WIDE = (path: string) => path === '/' || path === '/platforms' || path === '/libraries';
+const WIDE_PAGES = new Set(['/', '/components', '/blocks', '/surfaces', '/platforms', '/libraries']);
+const WIDE = (path: string) => WIDE_PAGES.has(path);
 
 export function Logo() {
   return (
-    <NextLink href="/" className="logo" aria-label="Prismata React home">
-      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
-        <defs>
-          <linearGradient id="logo-fill" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="var(--pr-primary)" />
-            <stop offset="1" stopColor="var(--pr-companion, var(--pr-primary))" />
-          </linearGradient>
-        </defs>
-        <path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z" fill="url(#logo-fill)" opacity=".9" />
-        <path d="M16 2v28M3 9.5l26 13M29 9.5 3 22.5" stroke="var(--pr-on-primary)" strokeOpacity=".55" strokeWidth="1.2" fill="none" />
-      </svg>
-      <span className="logo-word">Prismata <b>React</b></span>
+    <NextLink href="/" className="logo" aria-label="Prismata React, home">
+      <Icon name="prismata" size={24} className="logo-mark" />
+      <span>Prismata React</span>
     </NextLink>
-  );
-}
-
-function SideNav({ groups, path, onNavigate }: { groups: NavGroup[]; path: string; onNavigate?: () => void }) {
-  const [closed, setClosed] = useState<Record<string, boolean>>({});
-  return (
-    <>
-      {groups.map((g) => {
-        const isClosed = g.collapsible && closed[g.label] && !g.items.some((i) => i.to === path);
-        const id = `nav-${g.label.replace(/\W+/g, '-').toLowerCase()}`;
-        return (
-          <div key={g.label} className="nav-group">
-            {g.collapsible ? (
-              <button type="button" className="nav-label as-button pr-bare" aria-expanded={!isClosed} aria-controls={id}
-                onClick={() => setClosed((c) => ({ ...c, [g.label]: !isClosed }))}>
-                <span>{g.label}</span>
-                <span className="nav-count">{g.items.length}</span>
-              </button>
-            ) : <p className="nav-label">{g.label}</p>}
-            {isClosed ? null : (
-              <ul id={id} className="nav-list">
-                {g.items.map((i) => (
-                  <li key={i.to}>
-                    <NavLink href={i.to} isCurrent={i.to === path} {...(onNavigate ? { onPress: onNavigate } : {})}
-                      {...(i.planned ? { trailing: <span className="planned-tag">Planned</span> } : {})}>
-                      {i.label}
-                    </NavLink>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        );
-      })}
-    </>
-  );
-}
-
-function NavPanel({ section, groups, path, componentPages, onNavigate }: {
-  section: SectionId; groups: NavGroup[]; path: string; componentPages: number; onNavigate?: () => void;
-}) {
-  const [filter, setFilter] = useState('');
-  useEffect(() => setFilter(''), [section]);
-  const filtered = useMemo(() => {
-    const f = filter.trim().toLowerCase();
-    if (!f) return groups;
-    return groups
-      .map((g) => ({ ...g, items: g.items.filter((i) => i.label.toLowerCase().includes(f) || (i.keywords ?? []).some((k) => k.includes(f))) }))
-      .filter((g) => g.items.length);
-  }, [groups, filter]);
-  const filterable = section === 'components' || section === 'blocks' || section === 'surfaces';
-  return (
-    <>
-      {filterable ? (
-        <div className="nav-filter">
-          <TextInput
-            label={`Filter ${section}`}
-            placeholder={section === 'components' ? `Filter ${componentPages} pages` : `Filter ${section}`}
-            value={filter}
-            onChange={setFilter}
-          />
-        </div>
-      ) : null}
-      <SideNav groups={filtered} path={path} {...(onNavigate ? { onNavigate } : {})} />
-    </>
   );
 }
 
@@ -136,7 +67,7 @@ function useToc(path: string, main: RefObject<HTMLElement | null>) {
     const scan = () => {
       clearTimeout(t);
       t = window.setTimeout(() => {
-        const hs = [...el.querySelectorAll<HTMLElement>('h2[id], h3[id]')].filter((h) => !h.closest('[data-toc-skip], .demo-stage, [hidden], [inert]'));
+        const hs = [...el.querySelectorAll<HTMLElement>('h2[id], h3[id]')].filter((h) => !h.closest('[data-toc-skip], .example-ground, [hidden], [inert]'));
         setEntries(hs.map((h) => ({ id: h.id, label: h.dataset['tocLabel'] ?? h.textContent ?? '', level: h.tagName === 'H2' ? 1 : 2 })));
       }, 60);
     };
@@ -162,156 +93,191 @@ function OnThisPage({ entries }: { entries: { id: string; label: string; level: 
   );
 }
 
-/* Dark when asked for, or when following a system that is dark. */
-function useIsDark(mode: string) {
-  const [systemDark, setSystemDark] = useState(false);
-  useEffect(() => {
-    const q = matchMedia('(prefers-color-scheme: dark)');
-    setSystemDark(q.matches);
-    const on = () => setSystemDark(q.matches);
-    q.addEventListener('change', on);
-    return () => q.removeEventListener('change', on);
+/* The search index is its own chunk, fetched when the reader reaches for
+   search rather than with every page. */
+function useSearchIndex() {
+  const [entries, setEntries] = useState<SearchEntry[] | null>(null);
+  const load = useCallback(() => {
+    import('../../lib/search.generated.json').then((m) => setEntries(m.default), () => { /* offline: the next try loads it */ });
   }, []);
-  return mode === 'dark' || (mode === 'system' && systemDark);
+  return { entries, load };
 }
 
-export function Shell({ children, nav, search, version, componentPages }: {
-  children: ReactNode; nav: NavModel; search: SearchEntry[]; version: string; componentPages: number;
+/* The menu: a Frost sheet under the header. Every section, with the pages of the
+   one being read under it. */
+function Menu({ open, onClose, section, groups, path, children }: {
+  open: boolean; onClose: () => void; section: SectionId | null; groups: NavGroup[]; path: string; children: ReactNode;
 }) {
+  const { rendered, ref } = useSheet(open);
+  useEffect(() => {
+    if (!open) return undefined;
+    const away = (e: PointerEvent) => {
+      const at = e.target as Element;
+      if (!ref.current?.contains(at) && !at.closest('#menu-button')) onClose();
+    };
+    addEventListener('pointerdown', away);
+    return () => removeEventListener('pointerdown', away);
+  }, [open, onClose, ref]);
+  if (!rendered) return null;
+  return (
+    <div
+      id="site-menu" ref={ref as never} tabIndex={-1} className="site-menu pr-frost pr-scroll-frost"
+      onKeyDown={(e) => { if (e.key === 'Escape') onClose(); }}
+    >
+      <nav aria-label="Sections">
+        {SECTIONS.map((s) => (
+          <div key={s.id} className="menu-section">
+            <Entry href={s.to} current={section === s.id} className="menu-entry" onNavigate={onClose}>{s.label}</Entry>
+            {section === s.id && groups.length ? (
+              <div className="menu-pages">
+                <SectionNav section={s.id} groups={groups} path={path} idPrefix="menu" filterable={false} onNavigate={onClose} />
+              </div>
+            ) : null}
+          </div>
+        ))}
+      </nav>
+      {children}
+    </div>
+  );
+}
+
+const GITHUB = 'https://github.com/boomerbowser';
+const DOORS = [
+  { label: 'GitHub', href: `${GITHUB}/prismata-react` },
+  { label: 'npm', href: 'https://www.npmjs.com/package/@prismata/react' },
+  { label: 'llms.txt', href: '/llms.txt' },
+  { label: 'Prismata', href: `${GITHUB}/prismata-preview` },
+];
+
+function Footer({ version }: { version: string }) {
+  return (
+    <footer className="site-footer pr-frost">
+      <div>
+        <p className="footer-name">Prismata React</p>
+        <p className="footer-line">Version <span className="ltr">{version}</span>. Code and documentation are MIT.</p>
+      </div>
+      <nav className="footer-doors" aria-label="Elsewhere">
+        {DOORS.map((d) => (
+          <a key={d.label} href={d.href} className="pr-button quiet" {...(d.href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>
+            <span className="pr-button-face">{d.label}{d.href.startsWith('http') ? <span className="visually-hidden"> (opens in a new tab)</span> : null}</span>
+          </a>
+        ))}
+      </nav>
+    </footer>
+  );
+}
+
+export function Shell({ children, version }: { children: ReactNode; version: string }) {
   const path = usePath();
   const router = useRouter();
   const section = sectionOf(path);
-  const groups = section ? nav[section] ?? [] : [];
-  const hasNav = groups.length > 0;
-  const wide = WIDE(path);
+  const groups = section ? NAV[section] ?? [] : [];
+  const wide = WIDE(path) || !groups.length;
   const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
   const [searchOpen, setSearchOpen] = useState(false);
-  const { open: envOpen, setOpen: setEnvOpen, target, openFor } = useEnvPanel();
+  const { entries: searchEntries, load: loadSearch } = useSearchIndex();
+  const openSearch = useCallback(() => { loadSearch(); setSearchOpen(true); }, [loadSearch]);
+  const { open: themeOpen, setOpen: setThemeOpen, target, openFor } = useEnvPanel();
   const { env, set } = useSiteEnv();
   const mainRef = useRef<HTMLElement>(null);
   const toc = useToc(path, mainRef);
-  const dark = useIsDark(env.mode);
+  const systemDark = useMedia('(prefers-color-scheme: dark)');
+  const folds = useMedia('(max-width: 1179px)');
+  const dark = env.mode === 'dark' || (env.mode === 'system' && systemDark);
+  const forSite = themeOpen && target.kind === 'site';
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSearchOpen(true); }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
-  }, []);
+  }, [openSearch]);
 
-  /* A new page has none of the old page's demos, so a sidebar aimed at one
-     goes back to the site; on narrow screens, where it covers the page, it
-     closes. The current entry is kept in view in a long section nav. */
+  /* A window made wide enough for the sections has no menu button to close it. */
+  useEffect(() => { if (!folds) setMenuOpen(false); }, [folds]);
+
+  /* A new page has none of the old page's examples, so a panel aimed at one
+     goes back to the site; where it covers the page, it closes. The entry being
+     read is brought into a long list's view, without moving the page. */
   useEffect(() => {
     setMenuOpen(false);
-    setTimeout(() => document.querySelector('.site-nav [aria-current="page"]')?.scrollIntoView({ block: 'nearest' }), 0);
+    setTimeout(() => {
+      const nav = document.querySelector<HTMLElement>('.site-nav');
+      const at = nav?.querySelector('[aria-current="page"]')?.getBoundingClientRect();
+      const box = nav?.getBoundingClientRect();
+      if (nav && at && box && (at.top < box.top + 24 || at.bottom > box.bottom - 24)) nav.scrollTop += at.top - box.top - box.height / 3;
+    }, 0);
     if (target.kind === 'demo') openFor({ kind: 'site' });
-    if (target.kind === 'demo' || matchMedia('(max-width: 1280px)').matches) setEnvOpen(false);
+    if (target.kind === 'demo' || matchMedia('(max-width: 1279px)').matches) setThemeOpen(false);
   }, [path]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const siteChanged = changedAxes(env).length;
-  const sectionLabel = SECTIONS.find((s) => s.id === section)?.label ?? '';
+  const toggleMode = () => set({ mode: dark ? 'light' : 'dark' });
+  const toggleTheme = () => (forSite ? setThemeOpen(false) : openFor({ kind: 'site' }));
 
   return (
-    <div className="site" data-has-nav={hasNav} data-env-open={envOpen} data-wide={wide}>
+    <div className="site" data-layout={wide ? 'wide' : 'page'} data-theme-open={themeOpen}>
       <SkipLink targetId="main">Skip to content</SkipLink>
-      <header className="site-header pr-frost docked">
-        <div className="header-start">
-          <span className="burger-slot">
-            <Burger isOpen={menuOpen} onOpenChange={setMenuOpen} label="Site navigation" controls="mobile-nav" />
-          </span>
-          <Logo />
-          <NextLink className="version-chip" href="/getting-started" title="Prismata React is in alpha. Its API can change between alphas.">
-            {version}
-          </NextLink>
-        </div>
-        <nav className="section-tabs" aria-label="Sections">
-          {SECTIONS.map((s) => (
-            <NextLink key={s.id} href={s.to} className="section-tab" aria-current={section === s.id ? 'page' : undefined}>{s.label}</NextLink>
-          ))}
+      <header className="site-header pr-frost">
+        <Logo />
+        <nav className="site-sections" aria-label="Sections">
+          {SECTIONS.map((s) => <Entry key={s.id} href={s.to} current={section === s.id} className="section-link">{s.label}</Entry>)}
         </nav>
-        <div className="header-end">
-          <button type="button" className="search-button pr-bare" onClick={() => setSearchOpen(true)} aria-label="Search the documentation" aria-keyshortcuts="Meta+K Control+K">
-            <Icon name="search" size={16} />
-            <span className="search-text">Search</span>
-            <span className="search-keys"><Kbd>⌘</Kbd><Kbd>K</Kbd></span>
-          </button>
-          <IconButton
-            label={dark ? 'Use light appearance' : 'Use dark appearance'}
-            icon={<Icon name={dark ? 'sun' : 'moon-star'} />}
-            variant="quiet"
-            onPress={() => set({ mode: dark ? 'light' : 'dark' })}
-          />
-          <span className="env-toggle">
-            <IconButton
-              label={envOpen && target.kind === 'site' ? 'Close the environment' : 'Open the environment for the whole site'}
-              icon={<Icon name="sliders-vertical" />}
-              variant="quiet"
-              isSelected={envOpen}
-              aria-controls="env-sidebar"
-              aria-expanded={envOpen}
-              onPress={() => (envOpen && target.kind === 'site' ? setEnvOpen(false) : openFor({ kind: 'site' }))}
-            />
-            {siteChanged ? <span className="env-badge" aria-hidden="true">{siteChanged}</span> : null}
+        <div className="site-tools">
+          {/* A span carries the two hover and focus listeners: the index starts loading before the press. */}
+          <span className="tool-search" onPointerEnter={loadSearch} onFocus={loadSearch}>
+            <Button onPress={openSearch} aria-label="Search the documentation" aria-keyshortcuts="Meta+K Control+K"><Icon name="search" size={16} /> Search</Button>
           </span>
-          <a className="icon-link" href="https://github.com/boomerbowser/prismata-react" target="_blank" rel="noreferrer" aria-label="Prismata React on GitHub (opens in a new tab)">
-            <Icon name="git-branch" />
-          </a>
+          <span className="tool-search-phone" onPointerEnter={loadSearch} onFocus={loadSearch}>
+            <IconButton label="Search the documentation" icon={<Icon name="search" size={24} />} variant="quiet" onPress={openSearch} />
+          </span>
+          <span className="tool-theme">
+            <IconButton label="Theme" icon={<Icon name="colour" size={24} />} variant="quiet" aria-controls="theme-panel" aria-expanded={forSite} onPress={toggleTheme} />
+          </span>
+          <span className="tool-mode">
+            <IconButton label={dark ? 'Use light' : 'Use dark'} icon={<Icon name={dark ? 'sun' : 'moon'} size={24} />} variant="quiet" onPress={toggleMode} />
+          </span>
+          <span className="tool-menu">
+            <IconButton id="menu-button" label="Menu" icon={<Icon name={menuOpen ? 'close' : 'bars'} size={24} />} variant="quiet" aria-controls="site-menu" aria-expanded={menuOpen} onPress={() => setMenuOpen(!menuOpen)} />
+          </span>
         </div>
       </header>
 
-      <Drawer title="Prismata React" placement="start" isOpen={menuOpen} onOpenChange={setMenuOpen} className="mobile-nav">
-        <nav aria-label="Sections" className="mobile-sections">
-          {SECTIONS.map((s) => (
-            <NavLink key={s.id} href={s.to} isCurrent={section === s.id} onPress={() => setMenuOpen(false)}>{s.label}</NavLink>
-          ))}
-        </nav>
-        {hasNav && section ? <NavPanel section={section} groups={groups} path={path} componentPages={componentPages} onNavigate={() => setMenuOpen(false)} /> : null}
-      </Drawer>
+      <Menu open={menuOpen} onClose={closeMenu} section={section} groups={groups} path={path}>
+        <div className="menu-tools">
+          <Button onPress={() => { closeMenu(); openFor({ kind: 'site' }); }}><Icon name="colour" /> Theme</Button>
+          <Button onPress={toggleMode}><Icon name={dark ? 'sun' : 'moon'} /> {dark ? 'Light' : 'Dark'}</Button>
+        </div>
+      </Menu>
 
-      {hasNav && section ? (
-        <nav className="site-nav pr-scroll" aria-label={`${sectionLabel} navigation`}>
-          <NavPanel section={section} groups={groups} path={path} componentPages={componentPages} />
-        </nav>
+      {!wide && section ? (
+        /* The area is a box of its own: a sticky grid item is held by the whole
+           grid, so the panel would slide under the footer. */
+        <div className="site-nav-area">
+          <nav className="site-nav pr-frost pr-scroll-frost" aria-label={SECTIONS.find((s) => s.id === section)!.label}>
+            <SectionNav section={section} groups={groups} path={path} idPrefix="nav" />
+          </nav>
+        </div>
       ) : null}
 
-      <main id="main" ref={mainRef} className="site-main" tabIndex={-1}>
-        {children}
-        <footer className="site-footer">
-          <div>
-            <Logo />
-            <p className="muted">The React library for Prismata, Meridian’s design system. Alpha: the API can change between releases.</p>
-          </div>
-          <ul>
-            <li><NextLink href="/getting-started">Installation</NextLink></li>
-            <li><NextLink href="/components">Components</NextLink></li>
-            <li><NextLink href="/blocks">Blocks</NextLink></li>
-            <li><NextLink href="/platforms">Platforms</NextLink></li>
-          </ul>
-          <ul>
-            <li><a href="https://github.com/boomerbowser/prismata-react" target="_blank" rel="noreferrer">GitHub</a></li>
-            <li><a href="https://www.npmjs.com/package/@prismata/react" target="_blank" rel="noreferrer">npm</a></li>
-            <li><a href="/llms.txt">llms.txt</a></li>
-            <li><a href="https://github.com/boomerbowser/prismata-preview" target="_blank" rel="noreferrer">Prismata design system</a></li>
-          </ul>
-        </footer>
-      </main>
+      <main id="main" ref={mainRef} className="site-main" tabIndex={-1}>{children}</main>
 
-      <aside className="site-rail" aria-label="Page tools" hidden={envOpen || undefined}>
-        <OnThisPage entries={toc} />
-      </aside>
+      <div className="site-side">
+        {themeOpen || wide ? null : <OnThisPage entries={toc} />}
+        <ThemePanel />
+      </div>
 
-      <EnvSidebar />
+      <Footer version={version} />
 
       <CommandPalette
-        isOpen={searchOpen}
+        isOpen={searchOpen && searchEntries !== null}
         onOpenChange={setSearchOpen}
         label="Search the documentation"
         placeholder="Components, blocks, surfaces, guides"
-        commands={search.map((e) => ({ id: e.id, label: e.label, section: e.section, ...(e.description ? { description: e.description } : {}) }))}
+        commands={(searchEntries ?? []).map((e) => ({ id: e.id, label: e.label, section: e.section, ...(e.description ? { description: e.description } : {}) }))}
         onAction={(id) => {
-          const hit = search.find((e) => e.id === id);
+          const hit = searchEntries?.find((e) => e.id === id);
           if (hit) router.push(hit.to);
           setSearchOpen(false);
         }}

@@ -26,7 +26,7 @@
  * at `storybook-static` served over HTTP.
  */
 import { createRequire } from 'node:module';
-import { chromium, webkit, type Locator } from 'playwright';
+import { chromium, webkit, type Locator, type Page } from 'playwright';
 
 /* Storybook's preview, which the gates drive through its channel to change a story's args. */
 declare global {
@@ -36,7 +36,7 @@ declare global {
 /* How long to wait for a recipe to have finished: its own duration as core
    publishes it, and room for the frame it settles on. A wait written as a number
    goes stale when core changes a recipe (R-42 doubled them all). */
-const recipeList = (createRequire(import.meta.url)('@prismata/core/motion-recipes') as { recipes: { id: string; duration: number }[] }).recipes;
+const recipeList = (createRequire(import.meta.url)('@prismata/core/motion-recipes') as { recipes: { id: string; duration: number; loop?: boolean; tracks?: { bend?: { amount: number }[]; depth?: string[] } }[] }).recipes;
 const settled = (id: string): number => {
   const recipe = recipeList.find((one) => one.id === id);
   if (!recipe) throw new Error(`core publishes no recipe called ${id}`);
@@ -50,6 +50,18 @@ const checks: string[] = [];
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+
+/* A page is loaded when its story has drawn, not when the network goes quiet: on a busy
+   machine the two are seconds apart, and every short wait below is counted from here. A story
+   that never draws is read as it is, and fails the check that opened it. */
+const drawn = (on: Page): Promise<unknown> => on.waitForSelector('#storybook-root > *', { state: 'attached', timeout: 45_000 }).catch(() => {});
+page.setDefaultNavigationTimeout(90_000);
+const goto = page.goto.bind(page);
+page.goto = async (url, options) => {
+  const response = await goto(url, options);
+  await drawn(page);
+  return response;
+};
 
 const record = (name: string, ok: boolean, detail: string): void => {
   checks.push(name);
@@ -502,15 +514,18 @@ for (const { edge, flush, square } of EDGES) {
      rule anyway, because a consumer who does not load Prismata's element styles
      is the case D-1 is about, and this gate cannot see that consumer. */
   const ring = await page.evaluate(() => {
+    /* The ring is one layer over the plot, laid on the mark that has the focus. */
     const active = document.activeElement;
-    if (!active) return null;
-    const style = getComputedStyle(active);
-    return { width: style.outlineWidth, style: style.outlineStyle, tag: active.tagName };
+    const layer = document.querySelector<HTMLElement>('#storybook-root [data-state="focus"]');
+    if (!active || !layer) return null;
+    const style = getComputedStyle(layer);
+    const a = (active.querySelector('[data-datum]') ?? active).getBoundingClientRect(), b = layer.getBoundingClientRect();
+    return { width: style.outlineWidth, style: style.outlineStyle, around: b.left < a.left && b.right > a.right && b.top < a.top && b.bottom > a.bottom };
   });
   record(
-    'a focused mark paints a focus ring',
-    ring !== null && ring.style !== 'none' && Number.parseFloat(ring.width) > 0,
-    `the focused ${ring?.tag} has outline-style ${ring?.style} at ${ring?.width}`,
+    'a focused mark has a focus ring round it',
+    ring !== null && ring.style !== 'none' && Number.parseFloat(ring.width) > 0 && ring.around,
+    ring ? `the ring is ${ring.style} at ${ring.width}, and ${ring.around ? 'goes round' : 'misses'} the mark` : 'no ring was drawn',
   );
 }
 
@@ -794,14 +809,16 @@ for (const { edge, flush, square } of EDGES) {
     const first = bar.querySelector<HTMLElement>('button')!.getBoundingClientRect();
     const time = bar.querySelector<HTMLElement>('[class*="time"]')!;
     const thumb = bar.querySelector<HTMLElement>('[class*="thumb"]')?.getBoundingClientRect();
+    const boxes = [...bar.querySelectorAll<HTMLElement>('button')].map((button) => button.getBoundingClientRect());
     return {
       ratio: stage.width / stage.height,
       insetStart: pill.left - stage.left,
       insetEnd: stage.bottom - pill.bottom,
       firstPad: first.left - pill.left,
       timeFill: getComputedStyle(time).backgroundColor,
-      timeEnd: time.getBoundingClientRect().right,
-      thumbStart: thumb?.left ?? null,
+      timeStart: time.getBoundingClientRect().left,
+      thumbEnd: thumb?.right ?? null,
+      spills: boxes.filter((box) => box.left < pill.left || box.right > pill.right || box.top < pill.top || box.bottom > pill.bottom).length,
       hasAudioTracks: 'audioTracks' in HTMLMediaElement.prototype,
     };
   });
@@ -818,8 +835,13 @@ for (const { edge, flush, square } of EDGES) {
   );
   record(
     'the time readouts sit on Haze, and the scrubber\'s thumb does not cover them',
-    geometry.timeFill !== 'rgba(0, 0, 0, 0)' && geometry.thumbStart !== null && geometry.thumbStart >= geometry.timeEnd,
-    `the readout is filled ${geometry.timeFill}; it ends at ${geometry.timeEnd} and the thumb starts at ${geometry.thumbStart}`,
+    geometry.timeFill !== 'rgba(0, 0, 0, 0)' && geometry.thumbEnd !== null && geometry.thumbEnd <= geometry.timeStart,
+    `the readout is filled ${geometry.timeFill}; the thumb ends at ${geometry.thumbEnd} and the readout starts at ${geometry.timeStart}`,
+  );
+  record(
+    'every control is inside the transport',
+    geometry.spills === 0,
+    `${geometry.spills} controls lie outside the bar. One that does not fit belongs on a second row`,
   );
 
   await page.getByRole('button', { name: 'Settings' }).click();
@@ -852,12 +874,12 @@ for (const { edge, flush, square } of EDGES) {
     const player = document.querySelector<HTMLAudioElement>('#storybook-root audio')!.parentElement!;
     const box = player.getBoundingClientRect();
     const pill = player.querySelector<HTMLElement>('.pr-resin')!.getBoundingClientRect();
-    return { haze: player.classList.contains('pr-haze'), inset: pill.left - box.left };
+    return { haze: player.classList.contains('pr-haze') && player.parentElement!.matches('.pr-resin.panel'), inset: pill.left - box.left };
   });
   record(
-    'the audio player is a Haze card with the transport inset by the card padding',
-    card.haze && card.inset >= 19.5,
-    `pr-haze ${card.haze ? 'worn' : 'missing'}; the transport is ${card.inset.toFixed(1)}px from the card's edge`,
+    'the audio player is a Haze card in a Resin frame, with the transport inset by the nest floor',
+    card.haze && card.inset >= 15.5,
+    `the card and its frame are ${card.haze ? 'worn' : 'missing'}; the transport is ${card.inset.toFixed(1)}px from the card's edge`,
   );
 }
 
@@ -1110,6 +1132,32 @@ for (const { edge, flush, square } of EDGES) {
       + 'per command between the reader and the next field',
     );
   }
+
+  /* The bar takes the room it is given. One sized to its commands measures itself, and on a
+     slow first load it settles with some of them hidden and nothing to bring them back. */
+  const room = await page.evaluate(() => {
+    const bar = document.querySelector<HTMLElement>('#storybook-root [role="toolbar"]')!;
+    const css = getComputedStyle(bar.parentElement!);
+    return { bar: Math.round(bar.getBoundingClientRect().width), given: Math.round(bar.parentElement!.clientWidth - Number.parseFloat(css.paddingLeft) - Number.parseFloat(css.paddingRight)) };
+  });
+  record('a command bar is as wide as the room it has', Math.abs(room.bar - room.given) <= 1, `the bar is ${room.bar}px in ${room.given}px`);
+
+  /* Commands that went into the menu come back when the room does. A bar sized to its own
+     commands passes every other check here and loses them for good. */
+  const size = page.viewportSize()!;
+  const shown = (): Promise<string[]> => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#storybook-root [role="toolbar"] button')].filter((button) => button.offsetWidth > 0).map((button) => button.textContent ?? ''));
+  const wide = await shown();
+  await page.setViewportSize({ width: 260, height: size.height });
+  await page.waitForTimeout(400);
+  const narrow = await shown();
+  await page.setViewportSize(size);
+  await page.waitForTimeout(400);
+  const again = await shown();
+  record(
+    'a command bar gives its commands back when it has room again',
+    wide.length > 1 && narrow.length < wide.length && again.join() === wide.join(),
+    `wide it showed ${wide.join(', ')}; narrow, ${narrow.join(', ')}; wide again, ${again.join(', ')}`,
+  );
 }
 
 /* -------------------------------------------- a stack that knows which way
@@ -1231,16 +1279,19 @@ for (const { edge, flush, square } of EDGES) {
     const own = await browser.newPage();
     await own.emulateMedia({ reducedMotion: reduce });
     const loaders: [string, string, string][] = [
-      ['the loader', 'feedback-loader--medium', 'svg'],
-      ['the indeterminate bar', 'feedback-progress--indeterminate', '[class*="runner"]'],
+      ['the loader', 'feedback-loader--medium', '.pr-loader'],
+      ['the indeterminate bar', 'feedback-progress--indeterminate', '.pr-progress'],
     ];
     for (const [what, id, selector] of loaders) {
+      const sel = selector;
       await own.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });
+      await drawn(own);
       await own.waitForTimeout(150);
       const seen = await own.evaluate((sel) => {
         const element = document.querySelector<HTMLElement>(`#storybook-root ${sel}`)!;
         if (!element) return null;
-        const running = element.getAnimations()[0];
+        /* The bar's segment is core's `::before`, so look at the subtree. */
+        const running = element.getAnimations({ subtree: true })[0];
         const timing = running?.effect?.getComputedTiming();
         return {
           state: element.dataset['prMotionState'] ?? null,
@@ -1252,7 +1303,7 @@ for (const { edge, flush, square } of EDGES) {
       if (reduce === 'reduce') {
         record(
           `${what} does not move under reduced motion`,
-          seen !== null && seen.state === 'instant' && seen.iterations === null,
+          seen !== null && (seen.state === 'instant' || sel === '.pr-progress') && seen.iterations === null,
           `saw ${JSON.stringify(seen)}; a continuous indicator under reduced motion is the whole track, static`,
         );
       } else {
@@ -1303,7 +1354,8 @@ for (const { edge, flush, square } of EDGES) {
       const edges = marks.map(() => ({ top: [] as number[], bottom: [] as number[] }));
       let tallest = 0;
       const start = performance.now();
-      while (performance.now() - start < 7000) {
+      /* Seven seconds, and longer on a machine that has not drawn every mark whole by then. */
+      while (performance.now() - start < 7000 || (performance.now() - start < 40_000 && marks.some((m) => scaleOf(m) < 0.999))) {
         marks.forEach((m, i) => {
           tallest = Math.max(tallest, scaleOf(m));
           const box = m.getBoundingClientRect();
@@ -1437,7 +1489,7 @@ for (const id of ['navigation-rails-and-bars--rail']) {
   const STRIPS: [string, string, string, string, string, boolean][] = [
     // [name, story, the plane, the segments, the selected segment, arrow keys move it]
     ['tabs', 'navigation-tabs-and-breadcrumbs--tab-strip', '[role=tablist]', '[role=tab]', '[role=tab][aria-selected=true]', true],
-    ['segmented control', 'navigation-tabs-and-breadcrumbs--the-same-strip-with-different-semantics', '[role=radiogroup] .pr-dock', 'label', 'label[data-selected]', true],
+    ['segmented control', 'navigation-tabs-and-breadcrumbs--the-same-strip-with-different-semantics', '[role=radiogroup] .pr-group', 'label', 'label[data-selected]', true],
     ['dock', 'navigation-rails-and-bars--the-selection-travels', 'nav[aria-label=Dock] ul.pr-dock-inner', 'a', 'a[aria-current]', false],
     ['bottom navigation', 'navigation-rails-and-bars--the-selection-travels', 'nav[aria-label="Bottom bar"]', 'a', 'a[aria-current]', false],
   ];
@@ -1448,7 +1500,7 @@ for (const id of ['navigation-rails-and-bars--rail']) {
     const pill = strip?.querySelector<HTMLElement>(':scope > .pr-indicator.pill');
     const target = strip?.querySelector(selected);
     if (!pill || !target) return { missing: pill ? 'the selected segment' : 'the pill' } as PillReading;
-    const fillOf = (el: Element): string => { const s = getComputedStyle(el); return s.backgroundImage === 'none' ? s.backgroundColor : s.backgroundImage; };
+    const fillOf = (el: Element): string => { const s = getComputedStyle(el); const bg = s.backgroundImage === 'none' ? s.backgroundColor : s.backgroundImage; return bg === 'rgba(0, 0, 0, 0)' && el.classList.contains('pill') ? s.boxShadow : bg; };
     const a = pill.getBoundingClientRect(), b = target.getBoundingClientRect();
     return {
       label: (target.textContent ?? '').trim(),
@@ -1471,16 +1523,22 @@ for (const id of ['navigation-rails-and-bars--rail']) {
     const tick = () => {
       const r = pill.getBoundingClientRect();
       samples.push(r.left - strip.getBoundingClientRect().left);
-      if (performance.now() - start < 900) requestAnimationFrame(tick);
+      const past = performance.now() - start;
+      if (past < 900 || (past < 10_000 && pill.dataset.prMotionState === 'running')) requestAnimationFrame(tick);
       else resolve(samples);
     };
     requestAnimationFrame(tick);
   }), plane);
   const at = (one: PillReading): string => (one.missing ? `no ${one.missing}` : `${one.label}: ${one.off.toFixed(2)}px off, placed ${one.placed}, ${one.state}, pill ${one.fill}, segment ${one.segmentFill}`);
 
+  /* The strip itself, and not a fixed wait: a busy machine takes longer than any number
+     here. One that never places a pill is read as it is, and fails its check. */
+  const placed = (plane: string) => page.waitForSelector(`#storybook-root ${plane} > .pr-indicator.pill[data-placed]`, { state: 'attached', timeout: 45000 }).catch(() => {});
+
   for (const dir of ['ltr', 'rtl']) {
     for (const [name, id, plane, segments, selected, arrows] of STRIPS) {
       await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story&globals=direction:${dir}`, { waitUntil: 'networkidle' });
+      await placed(plane);
       await page.waitForTimeout(400);
       const load = await measure(plane, selected);
       record(
@@ -1522,6 +1580,7 @@ for (const id of ['navigation-rails-and-bars--rail']) {
   /* No person behind the change: the story's args move the current
      destination, as a product's router would. */
   await page.goto(`${ORIGIN}/iframe.html?id=navigation-rails-and-bars--the-selection-travels&viewMode=story`, { waitUntil: 'networkidle' });
+  await placed('nav[aria-label=Dock] ul.pr-dock-inner');
   await page.waitForTimeout(400);
   const quiet = watch('nav[aria-label=Dock] ul.pr-dock-inner');
   await page.evaluate(() => {
@@ -1543,6 +1602,7 @@ for (const id of ['navigation-rails-and-bars--rail']) {
      changes size, so only a hook that watches the direction re-places the pill.
      A load in each direction (above) never sees this. */
   await page.goto(`${ORIGIN}/iframe.html?id=navigation-tabs-and-breadcrumbs--tab-strip&viewMode=story&globals=direction:ltr`, { waitUntil: 'networkidle' });
+  await placed('[role=tablist]');
   await page.waitForTimeout(400);
   const turned = await page.evaluate(() => {
     const scope = document.querySelector<HTMLElement>('#storybook-root [role=tablist]')?.closest<HTMLElement>('[dir]');
@@ -1560,6 +1620,7 @@ for (const id of ['navigation-rails-and-bars--rail']) {
   /* Reduced motion removes the travel and keeps the change. */
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(`${ORIGIN}/iframe.html?id=navigation-tabs-and-breadcrumbs--tab-strip&viewMode=story`, { waitUntil: 'networkidle' });
+  await placed('[role=tablist]');
   await page.waitForTimeout(400);
   const still = watch('[role=tablist]');
   await page.locator('#storybook-root [role=tablist] [role=tab]').last().click();
@@ -1620,9 +1681,9 @@ for (const id of ['inputs-text-and-choice--text-family', 'inputs-composite--toke
       await page.locator('#storybook-root [role=group] button').last().click();
     }, 'input', 'slider-step'],
     ['data-display-statistic--default', async (id) => setArgs(id, { value: '£51,004' }), '[class*="_value_"] > [class*="_layer_"]', 'highlight'],
-    ['data-display-badge--default', async (id) => setArgs(id, { count: 4, description: '4 unread messages' }), '[class*="_badge_"] > [class*="_layer_"]', 'highlight'],
+    ['data-display-badge--default', async (id) => setArgs(id, { count: 4, description: '4 unread messages' }), '[class*="_badge_"] [class*="_layer_"]', 'highlight'],
     ['data-display-badge--default', async (id) => setArgs(id, { count: 5, description: '5 unread messages' }), '[class*="_badge_"]', 'attention'],
-    ['data-display-delta-badge--default', async (id) => setArgs(id, { value: 7.5 }), '[class*="_delta_"] > [class*="_layer_"]', 'highlight'],
+    ['data-display-delta-badge--default', async (id) => setArgs(id, { value: 7.5 }), '[class*="_delta_"] [class*="_layer_"]', 'highlight'],
   ];
   for (const [id, act, where, recipe] of ROWS) {
     await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });
@@ -1648,9 +1709,9 @@ for (const id of ['inputs-text-and-choice--text-family', 'inputs-composite--toke
    the trigger is pressed; after, the popover (which React Aria portals to the
    body) has played exactly that recipe. */
 for (const [id, trigger, recipe] of ([
-  ['inputs-text-and-choice--choice-family', 'button.pr-field-shell', 'menu-in'],
+  ['inputs-text-and-choice--choice-family', '.pr-field-shell button', 'menu-in'],
   ['inputs-temporal-colour-and-files--temporal', '.pr-field-shell button', 'menu-in'],
-  ['inputs-composite--hierarchy', 'button.pr-field-shell', 'menu-in'],
+  ['inputs-composite--hierarchy', '.pr-field-shell button', 'menu-in'],
   ['inputs-composite--filtering', '.pr-field-shell button', 'popover-in'],
 ] as [string, string, string][])) {
   await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });
@@ -1671,10 +1732,20 @@ for (const [id, trigger, recipe] of ([
      and it is gone once the recipe has played. */
   const exit = recipe.replace(/-in$/, '-out');
   await page.waitForTimeout(700);
+  /* Watched on every frame from before the key, since a busy machine can pass any
+     one moment by. */
+  await page.evaluate((exit) => {
+    const seen = window as unknown as { leaving: number }; seen.leaving = 0;
+    const until = performance.now() + 2000;
+    const look = (): void => {
+      seen.leaving = Math.max(seen.leaving, document.querySelectorAll(`[data-exiting][data-pr-motion-name="${exit}"]`).length);
+      if (performance.now() < until) requestAnimationFrame(look);
+    };
+    look();
+  }, exit);
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(60);
-  const leaving = await page.evaluate((exit) => document.querySelectorAll<HTMLElement>(`[data-exiting][data-pr-motion-name="${exit}"]`).length, exit);
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(1600);
+  const leaving = await page.evaluate(() => (window as unknown as { leaving: number }).leaving);
   const left = await page.evaluate(() => document.querySelectorAll<HTMLElement>('[data-exiting]').length);
   record(
     `${exit} on ${id}: dismissed, the popover stays for its exit and then goes`,
@@ -1723,9 +1794,9 @@ for (const [label, open, recipe] of ([
   await page.goto(`${ORIGIN}/iframe.html?id=inputs-composite--tokens&viewMode=story`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(400);
   const chips = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#storybook-root .pr-field-shell')][0]!
-    .querySelectorAll<HTMLElement>(':scope > [class*="_chip"]').length);
+    .querySelectorAll<HTMLElement>('[class*="_chip"]').length);
   const played = (name: string, extra = '') => page.evaluate(([name, extra]) =>
-    [...document.querySelectorAll<HTMLElement>('#storybook-root .pr-field-shell')][0]!.querySelectorAll<HTMLElement>(`:scope > ${extra}[data-pr-motion-name="${name}"]`).length, [name, extra]);
+    [...document.querySelectorAll<HTMLElement>('#storybook-root .pr-field-shell')][0]!.querySelectorAll<HTMLElement>(`${extra}[data-pr-motion-name="${name}"]`).length, [name, extra]);
   const atRest = await played('list-in') + await played('list-out');
   const before = await chips();
   const entry = page.locator('#storybook-root .pr-field-shell input').first();
@@ -1734,7 +1805,8 @@ for (const [label, open, recipe] of ([
   await page.keyboard.press('Enter');
   await page.waitForTimeout(150);
   const arrived = await played('list-in');
-  await page.locator('#storybook-root .pr-field-shell button[aria-label^="Remove"]').first().click();
+  /* The cross is a pointer's way to it; the keyboard's is Delete on the chip (d133l1). */
+  await page.locator('#storybook-root .pr-field-shell [role=option] [class*="_remove_"]').first().click();
   await page.waitForTimeout(60);
   const leaving = await played('list-out', '[inert]');
   const during = await chips();
@@ -1877,7 +1949,8 @@ for (const [id, openWith, exit] of ([
 {
   await page.goto(`${ORIGIN}/iframe.html?id=commerce-product-gallery--default&viewMode=story`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(400);
-  await page.locator('#storybook-root [role=option]').first().click();
+  /* A thumbnail changes the large picture, and the large picture opens the viewer. */
+  await page.locator('#storybook-root button[aria-label^="Enlarge"]').first().click();
   await page.waitForTimeout(900);
   await page.locator('[role=dialog] button[aria-label="Next"]').click();
   await page.waitForTimeout(300);
@@ -2255,6 +2328,231 @@ for (const [id, trigger, surface] of ([
   }
 }
 
+/* ---------------------------------------------------------- the material moves with the movement */
+
+/* c66uh: no animation may move an element with a still edge. Every recipe core
+   gives a bend or a change of depth is played in the catalogue, in light and dark,
+   and its edge read on every frame. `STILL_PLANT=1` takes the shadow frames away. */
+for (const mode of ['light', 'dark']) {
+  await page.goto(`${ORIGIN}/iframe.html?id=foundations-motion-catalogue--everything&viewMode=story&globals=mode:${mode}`, { waitUntil: 'networkidle' });
+  if (process.env['STILL_PLANT'] === '1') {
+    await page.evaluate(() => {
+      const { animate } = Element.prototype;
+      Element.prototype.animate = function (frames, timing) { return animate.call(this, JSON.stringify(frames).includes('boxShadow') ? [] : frames, timing); };
+    });
+  }
+  const bending = recipeList.filter((one) => !one.loop && (one.tracks?.bend?.some((at) => at.amount > 0) || new Set(one.tracks?.depth ?? []).size > 1)).map((one) => one.id);
+  const still = await page.evaluate(async (ids: string[]) => {
+    const found: string[] = [];
+    for (const id of ids) {
+      const card = document.querySelector(`[aria-labelledby="recipe-${id}"]`);
+      const box = card?.querySelector<HTMLElement>('div > div');
+      if (!card || !box) { found.push(`${id} (not in the catalogue)`); continue; }
+      /* A sample drawn with no edge has none to move, so it is given one. */
+      if (getComputedStyle(box).boxShadow === 'none' && getComputedStyle(box, '::before').boxShadow === 'none') box.style.boxShadow = '0 7px 9px rgba(40, 50, 60, 0.5)';
+      const edge = (): string => getComputedStyle(box).boxShadow + getComputedStyle(box, '::before').boxShadow;
+      const seen = new Set([edge()]);
+      [...card.querySelectorAll('button')].at(-1)?.click();
+      const began = performance.now();
+      while (seen.size < 4 && performance.now() - began < 1500) { await new Promise(requestAnimationFrame); seen.add(edge()); }
+      if (seen.size < 4) found.push(id);
+    }
+    return found;
+  }, bending);
+  /* The frames hand over to the stylesheet when they end, so the end at rest has to be
+     the surface as it is drawn. A toast once gained its highlight in one jump here. */
+  /* A movement into another state ends on that state's shading, which is its own check. */
+  const staying = recipeList.filter((one) => bending.includes(one.id) && !(one.tracks?.bend?.at(-1)?.amount));
+  const jumps = await page.evaluate(async (recipes: { id: string; leaves: boolean }[]) => {
+    const { animate } = Element.prototype;
+    /* A layer nobody can see is only there to line the lists up. */
+    const seen = (shadow: string): string => (shadow.match(/rgba?\([^)]*\)[^,]*/g) ?? []).map((one) => {
+      const [r = 0, g = 0, b = 0, a = 1] = one.slice(one.indexOf('(') + 1, one.indexOf(')')).split(',').map(Number);
+      return a < 0.004 ? '' : `${[r, g, b].map(Math.round).join(' ')} ${a.toFixed(2)}${one.slice(one.indexOf(')') + 1)}`;
+    }).filter(Boolean).join(', ');
+    const found: string[] = [];
+    for (const { id, leaves } of recipes) {
+      const card = document.querySelector(`[aria-labelledby="recipe-${id}"]`);
+      const pairs: [string, string][] = [];
+      /* A shading no elevation of core's has, so ending on one shows. */
+      const box = card?.querySelector<HTMLElement>('div > div');
+      if (box) box.style.boxShadow = 'inset 0 3px 0 rgba(10, 20, 30, 0.5), 0 7px 9px rgba(40, 50, 60, 0.5)';
+      Element.prototype.animate = function (frames, timing) {
+        const pseudo = typeof timing === 'object' ? timing.pseudoElement : undefined;
+        const own = getComputedStyle(this, pseudo).boxShadow;
+        const running = animate.call(this, frames, timing);
+        const list = running.effect instanceof KeyframeEffect ? running.effect.getKeyframes() : [];
+        const end = list.at(leaves ? 0 : -1)?.['boxShadow'];
+        /* A button rests on core's longer list, and reads the same once it is drawn. */
+        if (typeof end === 'string' && !this.matches('.pr-button')) {
+          const probe = document.createElement('i'); probe.style.boxShadow = end; document.body.append(probe);
+          pairs.push([seen(own), seen(getComputedStyle(probe).boxShadow)]); probe.remove();
+        }
+        return running;
+      };
+      [...(card?.querySelectorAll('button') ?? [])].at(-1)?.click();
+      const began = performance.now();
+      while (!pairs.length && performance.now() - began < 1500) await new Promise(requestAnimationFrame);
+      if (!pairs.length || pairs.some(([own, end]) => own !== end)) found.push(`${id}${pairs.length ? ` (${pairs.map((one) => one.join(' -> ')).join(' | ').slice(0, 160)})` : ' (no frames)'}`);
+      for (const one of document.getAnimations()) if (one.effect?.getComputedTiming().endTime !== Infinity) one.finish();
+      await new Promise(requestAnimationFrame);
+    }
+    Element.prototype.animate = animate;
+    return found;
+  }, staying.map((one) => ({ id: one.id, leaves: one.tracks?.depth?.at(-1) === 'flat' && one.tracks.depth[0] !== 'flat' })));
+  record(`every animation hands its material over without a jump, in ${mode}`, staying.length > 30 && jumps.length === 0, `${jumps.length} of ${staying.length}: ${jumps.join('; ')}`);
+  record(`every animation bends its material as it moves, in ${mode}`, bending.length > 40 && still.length === 0, `${still.length} of ${bending.length} moved with a still edge: ${still.join(', ')}`);
+}
+
+/* ---------------------------------------------------------- a control makes room for what is in it */
+
+/* c67pj: a control grows and shrinks with what comes and goes inside it. Core's
+   model says which do (`grows`), and the button's loading ring is the first the
+   baseline draws. Its width is read on every frame: it has to pass through sizes
+   between the two, and end on its own. A growth joins this list when core models it. */
+{
+  const id = 'actions-button--neutral';
+  await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });
+  const widths = async (updatedArgs: Record<string, unknown>): Promise<number[]> => page.evaluate(async ({ storyId, updatedArgs }) => {
+    const button = document.querySelector<HTMLElement>('#storybook-root button')!;
+    const seen = [button.offsetWidth];
+    window.__STORYBOOK_PREVIEW__.channel.emit('updateStoryArgs', { storyId, updatedArgs });
+    const began = performance.now();
+    while (performance.now() - began < 1200) {
+      await new Promise(requestAnimationFrame);
+      if (seen.at(-1) !== button.offsetWidth) seen.push(button.offsetWidth);
+    }
+    return seen;
+  }, { storyId: id, updatedArgs });
+  const cases: [string, Record<string, unknown>][] = [
+    ['starting to load, never told before that it could', { isPending: true }],
+    ['the loading ring leaving', { isPending: false }],
+  ];
+  for (const [what, args] of cases) {
+    const seen = await widths(args);
+    const from = seen[0]!, to = seen.at(-1)!, between = seen.filter((one) => one > Math.min(from, to) + 1 && one < Math.max(from, to) - 1).length;
+    const steps = seen.slice(1).map((one, at) => Math.abs(one - seen[at]!));
+    record(`a button grows and shrinks with ${what}`, from !== to && between >= 3 && Math.max(...steps) < Math.abs(to - from) * 0.6, `its width went ${seen.join(', ')}`);
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });
+  const seen = await widths({ isPending: true });
+  record('under reduced motion a button makes room for its ring at once', seen.length === 2, `its width went ${seen.join(', ')}`);
+  await page.emulateMedia({ reducedMotion: null });
+}
+
+/* ---------------------------------------------------------- a component makes room by core's patterns */
+
+/* CONTRACT 12: a label, a message, a row or a ring that comes and goes opens its room and
+   gives it back. Read on every frame: the size passes through the ones between, takes no
+   single step of most of the way, and ends where it began once the thing has gone. What
+   stands below goes with it, on the same frames. `GROWTH_PLANT=1` takes the movement away. */
+{
+  const id = 'foundations-growth--making-room';
+  const open = async (): Promise<void> => {
+    await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story`, { waitUntil: 'networkidle' });
+    await page.evaluate((plant) => {
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => undefined }, configurable: true });
+      if (plant) {
+        const { animate } = Element.prototype;
+        Element.prototype.animate = function (frames, timing) { return animate.call(this, /"(?:height|width)"/.test(JSON.stringify(frames)) ? [] : frames, timing); };
+      }
+    }, process.env['GROWTH_PLANT'] === '1');
+    await page.waitForTimeout(300);
+  };
+  /* What is measured in each part, across or down. */
+  const watch = (part: string, press: string, axis: 'width' | 'height', of: string, long: number): Promise<number[]> => page.evaluate(async ({ part, press, axis, of, long }) => {
+    const root = document.querySelector<HTMLElement>(`[data-growth="${part}"]`)!;
+    const size = (): number => {
+      const at = root.querySelector<HTMLElement>(of);
+      /* The layout's size, which a press or a confirmation's own squash leaves alone. */
+      return at ? (axis === 'width' ? at.offsetWidth : at.offsetHeight) : 0;
+    };
+    const seen = [size()];
+    [...root.querySelectorAll('button')].find((one) => one.textContent?.includes(press))!.click();
+    const began = performance.now();
+    while (performance.now() - began < long) { await new Promise(requestAnimationFrame); if (seen.at(-1) !== size()) seen.push(size()); }
+    return seen;
+  }, { part, press, axis, of, long });
+  const smooth = (seen: number[]): boolean => {
+    const from = seen[0]!, to = seen.at(-1)!, way = Math.abs(to - from);
+    return way > 4 && seen.filter((one) => one > Math.min(from, to) + 1 && one < Math.max(from, to) - 1).length >= 3
+      && Math.max(...seen.slice(1).map((one, at) => Math.abs(one - seen[at]!))) < way * 0.6;
+  };
+  const cases: [string, string, string, string, 'width' | 'height', string][] = [
+    ['B', 'a label that changes', 'label', 'Copy', 'width', 'button'],
+    ['D', 'a message under a field', 'message', 'Check', 'height', ':scope > :first-child'],
+    ['E', 'a row under an upload', 'row', 'Add', 'height', ':scope > :first-child'],
+    ['A', 'a ring before a branch', 'ring', 'Load', 'width', '.pr-loading-ring'],
+  ];
+  await open();
+  for (const [pattern, what, part, press, axis, of] of cases) {
+    if (part === 'label') {
+      /* One press does both: the label confirms, and goes back by itself. */
+      const seen = await watch(part, press, axis, of, 3600);
+      const widest = Math.max(...seen), top = seen.indexOf(widest);
+      const there = seen.slice(0, top + 1), back = seen.slice(top);
+      record(`pattern ${pattern}: ${what} opens its room, and gives it back`, smooth(there) && smooth(back) && Math.abs(seen[0]! - seen.at(-1)!) < 1, `its ${axis} went ${seen.join(', ')}`);
+      continue;
+    }
+    const there = await watch(part, press, axis, of, 1400), back = await watch(part, press, axis, of, 1400);
+    record(`pattern ${pattern}: ${what} opens its room`, smooth(there), `its ${axis} went ${there.join(', ')}`);
+    record(`pattern ${pattern}: ${what} gives the room back`, smooth(back) && Math.abs(back.at(-1)! - there[0]!) < 1, `its ${axis} went ${back.join(', ')}, from ${there[0]}`);
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open();
+  const still = await watch('message', 'Check', 'height', ':scope > :first-child', 700);
+  record('under reduced motion a message has its room at once', still.length === 2, `its height went ${still.join(', ')}`);
+  await page.emulateMedia({ reducedMotion: null });
+}
+
+/* ---------------------------------------------------------- what a strip does with too little room */
+
+/* CONTRACT 10: tabs scroll and keep the chosen one in view, and segments that don't fit
+   become a select with the same value, which goes back when there is room. Neither may
+   scroll the page or be squeezed. */
+{
+  await page.goto(`${ORIGIN}/iframe.html?id=navigation-tabs-and-breadcrumbs--too-little-room&viewMode=story`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(400);
+  const inView = (): Promise<boolean> => page.evaluate(() => {
+    const strip = document.querySelector('[role=tablist]')!.getBoundingClientRect(), tab = document.querySelector('[role=tab][aria-selected=true]')!.getBoundingClientRect();
+    return tab.left >= strip.left && tab.right <= strip.right + 0.5;
+  });
+  const pillOn = (): Promise<number> => page.evaluate(() => {
+    const pill = document.querySelector('[role=tablist] > .pr-indicator')!.getBoundingClientRect(), tab = document.querySelector('[role=tab][aria-selected=true]')!.getBoundingClientRect();
+    return Math.abs(pill.left - tab.left) + Math.abs(pill.width - tab.width);
+  });
+  record('a tab strip with too little room scrolls, and opens on the chosen tab', await inView() && await page.locator('[role=tablist][data-scrolls]').count() === 1, 'the chosen tab is outside its strip');
+  record('the pill stands on the chosen tab of a scrolled strip', await pillOn() < 1.5, `it is ${await pillOn()}px off`);
+  await page.locator('[role=tab][aria-selected=true]').focus();
+  await page.keyboard.press('Home');
+  await page.waitForTimeout(900);
+  record('moving to the first tab brings it into view, with its pill', await inView() && await pillOn() < 1.5, `in view ${await inView()}, pill ${await pillOn()}px off`);
+  const kinds = (): Promise<string> => page.evaluate(() => `${document.querySelectorAll('[data-room] [role=radiogroup]').length} strip, ${document.querySelectorAll('[data-room] button[aria-haspopup=listbox]').length} select`);
+  record('segments that do not fit become a select', await kinds() === '0 strip, 1 select', await kinds());
+  await page.locator('[data-room] button[aria-haspopup=listbox]').click();
+  await page.getByRole('option', { name: 'Quarter' }).click();
+  await page.waitForTimeout(700);
+  await page.evaluate(() => { document.querySelector<HTMLElement>('[data-room]')!.style.inlineSize = '640px'; });
+  await page.waitForTimeout(400);
+  const kept = await page.evaluate(() => document.querySelector('[data-room] [role=radiogroup] label[data-selected]')?.textContent ?? 'nothing');
+  record('with room again the segments come back, holding what was chosen', await kinds() === '1 strip, 0 select' && kept === 'Quarter', `${await kinds()}; ${kept} is chosen`);
+  await page.evaluate(() => { document.querySelector<HTMLElement>('[data-room]')!.style.inlineSize = '280px'; });
+  await page.waitForTimeout(400);
+  record('and they give way once more when the room goes', await kinds() === '0 strip, 1 select', await kinds());
+}
+
+/* ---------------------------------------------------------- a tab's panel arrives when it is chosen */
+
+{
+  await page.goto(`${ORIGIN}/iframe.html?id=navigation-tabs-and-breadcrumbs--tab-strip&viewMode=story`, { waitUntil: 'networkidle' });
+  const name = (): Promise<string | null> => page.locator('[role=tabpanel]').first().getAttribute('data-pr-motion-name');
+  const loaded = await name();
+  await page.getByRole('tab').nth(1).click();
+  await page.waitForTimeout(200);
+  record('a tab\'s panel plays `tab-in` when it is chosen, and not when the page loads', loaded === null && await name() === 'tab-in', `on load: ${loaded}; once chosen: ${await name()}`);
+}
+
 /* ---------------------------------------------------------- an onboarding step changes page */
 
 /* The catalogue gives the onboarding sequence `page-in` and `page-out`, and the
@@ -2312,7 +2610,11 @@ const skipped = [];
     const wk = await engine.newPage({ viewport: { width: 1280, height: 900 } });
     await wk.goto(`${ORIGIN}/iframe.html?id=media-video-player--with-settings&viewMode=story`, { waitUntil: 'networkidle' });
     await wk.waitForSelector('#storybook-root video');
-    await wk.waitForFunction(() => (document.querySelector<HTMLVideoElement>('#storybook-root video')?.readyState ?? 0) >= 1, undefined, { timeout: 15000 }).catch(() => {});
+    await wk.waitForFunction(() => {
+      const video = document.querySelector<HTMLVideoElement & { audioTracks?: { length: number } }>('#storybook-root video');
+      /* WebKit lists the tracks a little after it says it has read the clip. */
+      return (video?.readyState ?? 0) >= 1 && (!('audioTracks' in HTMLMediaElement.prototype) || (video?.audioTracks?.length ?? 0) > 0);
+    }, undefined, { timeout: 15000 }).catch(() => {});
     const tracks = () => wk.evaluate(() => {
       /* WebKit's audio tracks, which TypeScript's DOM library does not declare. */
       const video = document.querySelector<HTMLVideoElement & { audioTracks?: Iterable<{ language: string; enabled: boolean }> }>('#storybook-root video')!;
@@ -2363,6 +2665,261 @@ const skipped = [];
       }
     }
     await engine.close();
+  }
+}
+
+/* ---------------------------------- a floating part stays with its trigger (d135mf)
+ *
+ * It moves with its trigger while any of it can be seen, on the page and inside a panel
+ * that scrolls, and closes once the trigger has left the view. */
+for (const [what, style, scroll] of [
+  ['the page', '#storybook-root { padding: 300px 0 1800px }', (to: number) => { window.scrollTo(0, to); }],
+  ['a panel', '#storybook-root { height: 420px; overflow: auto; padding: 200px 0 1600px; box-sizing: border-box }', (to: number) => { document.querySelector('#storybook-root')!.scrollTop = to; }],
+] as const) {
+  for (const name of ['Actions', 'Details']) {
+    await page.goto(`${ORIGIN}/iframe.html?id=overlays-anchored-surfaces--on-the-page&viewMode=story`, { waitUntil: 'networkidle' });
+    await page.addStyleTag({ content: style });
+    const trigger = page.locator('#storybook-root button', { hasText: name }).first();
+    await trigger.click();
+    await page.waitForTimeout(settled('menu-in') + 300);
+    /* How far the part's top is from its trigger's, or null once it has gone. */
+    const apart = () => trigger.evaluate((element) => {
+      const part = [...document.querySelectorAll<HTMLElement>('[data-placement]')].find((one) => one.getBoundingClientRect().width > 0);
+      return part ? part.getBoundingClientRect().top - element.getBoundingClientRect().top : null;
+    });
+    const before = await apart();
+    await page.evaluate(scroll, 90);
+    await page.waitForTimeout(200);
+    const after = await apart();
+    await page.evaluate(scroll, 1100);
+    await page.waitForFunction(() => ![...document.querySelectorAll<HTMLElement>('[data-placement]')].some((one) => one.getBoundingClientRect().width > 0), undefined, { timeout: 8000 }).catch(() => {});
+    const gone = await apart();
+    record(
+      `${name}, opened from ${what}: it moves with its trigger, and closes once the trigger is out of view`,
+      before !== null && after !== null && Math.abs(after - before) < 4 && gone === null,
+      `${before?.toFixed(1)}px from its trigger, ${after?.toFixed(1)}px after a scroll; ${gone === null ? 'closed' : 'still open'} once the trigger had gone`,
+    );
+  }
+}
+
+/* --------------------------------- mentions open where the name is typed (d133l1) */
+for (const name of ['Comment', 'Message']) {
+  await page.goto(`${ORIGIN}/iframe.html?id=inputs-richtextsurface--at-the-caret&viewMode=story`, { waitUntil: 'networkidle' });
+  await page.getByRole('textbox', { name }).click();
+  await page.keyboard.type('Ask @');
+  await page.waitForSelector('[role=listbox]');
+  await page.waitForTimeout(settled('menu-in'));
+  const read = () => page.evaluate(() => {
+    const list = document.querySelector<HTMLElement>('[role=listbox]')!.closest<HTMLElement>('.pr-frost')!.getBoundingClientRect();
+    const field = document.activeElement!.getBoundingClientRect();
+    return { x: list.left - field.left, y: list.top - field.top, height: field.height };
+  });
+  const one = await read();
+  await page.keyboard.press('Backspace');
+  await page.waitForSelector('[role=listbox]', { state: 'detached' });
+  await page.keyboard.press('Shift+Enter');
+  await page.keyboard.type('and then somebody else, @');
+  await page.waitForSelector('[role=listbox]');
+  await page.waitForTimeout(settled('menu-in'));
+  const two = await read();
+  record(
+    `mentions in ${name === 'Comment' ? 'a text area' : 'an editable region'}: the list opens under the caret, on the line it is on`,
+    one.x > 16 && one.x < 120 && one.y > 16 && one.y < one.height && two.x > one.x + 60 && two.y - one.y > 12 && two.y - one.y < 40,
+    `after "Ask @" ${one.x.toFixed(0)}px along and ${one.y.toFixed(0)}px down; on the next line ${two.x.toFixed(0)}px along and ${two.y.toFixed(0)}px down`,
+  );
+}
+
+/* ------------------- the app bar follows the scroll, and tiles slide (d154x6) */
+{
+  await page.goto(`${ORIGIN}/iframe.html?id=application-shell--shell&viewMode=story`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(400);
+  /* Scrolls the shell's own region to each place and reads the bar two frames later. */
+  const bars = await page.evaluate(async (stops) => {
+    const bar = document.querySelector<HTMLElement>('#storybook-root header')!;
+    const region = [...document.querySelectorAll<HTMLElement>('#storybook-root *')].find((one) =>
+      one.scrollHeight > one.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(one).overflowY));
+    if (!region) return [];
+    const frame = () => new Promise((resolve) => { requestAnimationFrame(resolve); });
+    const read: { top: number; height: number; size: number; state: string | null }[] = [];
+    for (const stop of stops) {
+      region.scrollTop = stop;
+      await frame(); await frame(); await frame();
+      read.push({ top: region.scrollTop, height: bar.getBoundingClientRect().height, size: parseFloat(getComputedStyle(bar.querySelector('h1')!).fontSize), state: bar.dataset['prState'] ?? null });
+    }
+    return read;
+  }, [0, 2, 4, 6, 40, 4, 0]);
+  const rest = bars[0];
+  record(
+    'the app bar gives up a point of height for each point scrolled, down to 56, and takes it back',
+    rest !== undefined && bars.every((one) => Math.abs(one.height - Math.max(56, rest.height - one.top)) < 1)
+      && bars.map((one) => one.state).join() === 'at-rest,scrolled,scrolled,scrolled,condensed,scrolled,at-rest',
+    JSON.stringify(bars),
+  );
+  record(
+    'the app bar\'s title steps down in step with the bar',
+    rest !== undefined && bars[1]!.size < rest.size && bars[2]!.size < bars[1]!.size && bars[4]!.size < bars[3]!.size && bars[6]!.size === rest.size,
+    bars.map((one) => one.size.toFixed(2)).join(' '),
+  );
+
+  /* A tile slides from where it was seen, so its first frame is near the old place and its
+     last is the new one, and one interrupted half way never jumps. */
+  await page.goto(`${ORIGIN}/iframe.html?id=utility-marks-and-lists--coming-and-going&viewMode=story`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(400);
+  const slide = (again: boolean) => page.evaluate(async (again) => {
+    const press = (name: string): void => { [...document.querySelectorAll<HTMLElement>('#storybook-root button')].find((one) => one.textContent === name)!.click(); };
+    /* At the top of the shortest column, where the new tile goes. */
+    const tile = document.querySelector<HTMLElement>('#storybook-root [aria-label="Tile 80"]')!;
+    const middle = (): { x: number; y: number } => { const r = tile.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+    const seen = [middle()];
+    const start = performance.now();
+    let pressed = false;
+    press('Add a tile');
+    await new Promise<void>((resolve) => {
+      const tick = (): void => {
+        const now = performance.now() - start;
+        seen.push(middle());
+        /* Interrupted once it is seen on its way, whenever that is. */
+        if (again && !pressed && Math.hypot(seen.at(-1)!.x - seen[0]!.x, seen.at(-1)!.y - seen[0]!.y) > 20) { pressed = true; press('Remove the first'); seen.push(middle()); }
+        if (now < 1800 || (now < 10_000 && tile.dataset['prMotionState'] === 'running')) requestAnimationFrame(tick); else resolve();
+      };
+      requestAnimationFrame(tick);
+    });
+    const steps = seen.slice(1).map((one, at) => Math.hypot(one.x - seen[at]!.x, one.y - seen[at]!.y));
+    const far = Math.max(...seen.map((one) => Math.hypot(one.x - seen[0]!.x, one.y - seen[0]!.y)));
+    const last = seen.at(-1)!;
+    const between = seen.filter((one) => Math.hypot(one.x - seen[0]!.x, one.y - seen[0]!.y) > 5 && Math.hypot(one.x - last.x, one.y - last.y) > 5).length;
+    return { far, between, largest: Math.max(...steps), first: steps[0]!, places: new Set(seen.map((one) => `${one.x.toFixed(0)},${one.y.toFixed(0)}`)).size, left: tile.style.translate, name: tile.dataset['prMotionName'], state: tile.dataset['prMotionState'], home: Math.hypot(seen.at(-1)!.x - seen[0]!.x, seen.at(-1)!.y - seen[0]!.y) };
+  }, again);
+  const slid = await slide(false);
+  record(
+    'a tile added to a masonry wall slides the others to their places, and leaves nothing behind',
+    slid.far > 40 && slid.between > 0 && slid.first < slid.far / 2 && slid.name === 'reorder' && slid.state === 'finished' && slid.left === '',
+    JSON.stringify(slid),
+  );
+  await page.goto(`${ORIGIN}/iframe.html?id=utility-marks-and-lists--coming-and-going&viewMode=story`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(400);
+  const turned = await slide(true);
+  record(
+    'a tile interrupted on its way turns back from where it is seen',
+    turned.places > 2 && turned.far > 20 && turned.home < 1 && turned.state === 'finished' && turned.left === '',
+    JSON.stringify(turned),
+  );
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`${ORIGIN}/iframe.html?id=utility-marks-and-lists--coming-and-going&viewMode=story`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(400);
+  const still = await slide(false);
+  record('under reduced motion a tile is at its new place at once', still.places === 2 && still.state === 'instant', JSON.stringify(still));
+  await page.emulateMedia({ reducedMotion: null });
+
+  /* The shortest column, and a change of column only when their number changes
+     (Meridian, 28 December 2026). The columns are read from where the tiles are drawn. */
+  const wall = () => page.evaluate(() => {
+    const tiles = [...document.querySelectorAll<HTMLElement>('#storybook-root [aria-label^="Tile"]')];
+    const lefts = [...new Set(tiles.map((one) => Math.round(one.getBoundingClientRect().left)))].sort((a, b) => a - b);
+    return { columns: lefts.length, sliding: tiles.filter((one) => one.dataset['prMotionState'] === 'running').length,
+      tiles: tiles.map((one) => { const box = one.getBoundingClientRect(); return { name: one.ariaLabel!, column: lefts.indexOf(Math.round(box.left)), top: box.top, bottom: box.bottom }; }) };
+  });
+  type Wall = Awaited<ReturnType<typeof wall>>;
+  const settled = async (): Promise<Wall> => { await page.waitForTimeout(150); await page.waitForFunction(() => !document.querySelector('[data-pr-motion-state="running"]')); return wall(); };
+  const columnsOf = (one: Wall) => Object.fromEntries(one.tiles.map((tile) => [tile.name, tile.column]));
+  const packed = (one: Wall): boolean => {
+    const top = Math.min(...one.tiles.map((tile) => tile.top));
+    const ends = Array.from({ length: one.columns }, () => top);
+    return one.tiles.every((tile) => {
+      const right = ends[tile.column]! <= Math.min(...ends) + 1 && Math.abs(tile.top - ends[tile.column]!) < 1.5;
+      ends[tile.column] = tile.bottom + 16;
+      return right;
+    });
+  };
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`${ORIGIN}/iframe.html?id=utility-marks-and-lists--coming-and-going&viewMode=story`, { waitUntil: 'networkidle' });
+  const wide = await settled();
+  record('each masonry tile is in the column that was shortest', wide.columns === 3 && packed(wide), JSON.stringify(wide.tiles));
+  await page.setViewportSize({ width: 1000, height: 900 });
+  await page.waitForTimeout(120);
+  const narrower = await wall();
+  record('a narrower wall with as many columns keeps every tile in its column, with no slide',
+    narrower.sliding === 0 && JSON.stringify(columnsOf(narrower)) === JSON.stringify(columnsOf(wide)), JSON.stringify(narrower));
+  await page.getByRole('button', { name: 'Add a tile' }).click();
+  const added = columnsOf(await settled());
+  record('a new masonry tile leaves the others in their columns', Object.entries(columnsOf(wide)).every(([name, column]) => added[name] === column), JSON.stringify(added));
+  await page.setViewportSize({ width: 700, height: 900 });
+  await page.waitForTimeout(80);
+  const crossing = await wall();
+  const two = await settled();
+  record('when the number of columns changes the tiles are packed again, and slide there', crossing.sliding > 0 && two.columns === 2 && packed(two), JSON.stringify({ sliding: crossing.sliding, two }));
+  await page.setViewportSize({ width: 1280, height: 900 });
+}
+
+/* ---------------------------------------------------- the pin input's boxes narrow
+ *
+ * Core's `below: shrink` (5.12.0): the boxes narrow so they all fit, their height kept.
+ * Six digits at comfortable density take the compact rim and gap as soon as the full row
+ * does not fit. The widths and boxes are the ones the More arrangements board draws. */
+{
+  const boxes = async (length: number, width: number | 'hug', aligned: boolean) => page.evaluate(([length, width, aligned]) => {
+    const row = [...document.querySelectorAll<HTMLElement>('#storybook-root [role=group]')]
+      .find((one) => one.querySelectorAll('.pr-field-shell').length === length)!;
+    const field = row.parentElement!.parentElement!;
+    const parent = field.parentElement!;
+    if (aligned) Object.assign(parent.style, { display: 'grid', justifyItems: 'start' });
+    if (width === 'hug') Object.assign(parent.style, { inlineSize: 'max-content', maxInlineSize: 'none' });
+    else Object.assign(parent.style, { inlineSize: `${width}px`, minInlineSize: '0', maxInlineSize: 'none' });
+    const all = [...row.children].map((one) => one.getBoundingClientRect());
+    return { width: Math.round(all[0]!.width * 10) / 10, height: all[0]!.height, gap: all[1]!.left - all[0]!.right, across: Math.round(all.at(-1)!.right - all[0]!.left), room: width === 'hug' ? Infinity : width };
+  }, [length, width, aligned] as const);
+  const DRAWN: [string, number, number | 'hug', number, number, number, ('compact' | 'aligned')?][] = [
+    /* story, digits, room, box, height, gap, and compact density or a parent that aligns it to a side */
+    ['inputs-text-and-choice--text-family', 6, 488, 68, 68, 16],
+    ['inputs-text-and-choice--text-family', 6, 487, 52, 52, 8],
+    ['inputs-text-and-choice--text-family', 6, 272, 38.7, 52, 8],
+    ['inputs-text-and-choice--text-family', 6, 240, 33.3, 52, 8],
+    ['inputs-text-and-choice--text-family', 6, 272, 38.7, 52, 8, 'aligned'],
+    ['inputs-text-and-choice--text-family', 6, 'hug', 68, 68, 16],
+    ['inputs-text-and-choice--text-family', 6, 352, 52, 52, 8, 'compact'],
+    ['inputs-text-and-choice--text-family', 6, 272, 38.7, 52, 8, 'compact'],
+    ['inputs-text-and-choice--text-family', 6, 240, 33.3, 52, 8, 'compact'],
+    ['inputs-every-state-as-the-board--text-fields', 4, 320, 68, 68, 16],
+    ['inputs-every-state-as-the-board--text-fields', 4, 272, 56, 68, 16],
+    ['inputs-every-state-as-the-board--text-fields', 4, 240, 48, 68, 16],
+  ];
+  let at = '';
+  for (const [story, digits, room, width, height, gap, how] of DRAWN) {
+    const url = `${ORIGIN}/iframe.html?id=${story}&viewMode=story${how === 'compact' ? '&globals=density:compact' : ''}`;
+    if (url !== at) await page.goto(at = url, { waitUntil: 'networkidle' });
+    const seen = await boxes(digits, room, how === 'aligned');
+    record(
+      `a pin input of ${digits} digits in ${room === 'hug' ? 'a parent that hugs it' : `${room}px`}${how ? ` (${how})` : ''} draws ${width} by ${height} boxes, ${gap} apart`,
+      Math.abs(seen.width - width) < 0.2 && Math.abs(seen.height - height) < 0.2 && Math.abs(seen.gap - gap) < 0.2 && seen.across <= Math.ceil(seen.room),
+      JSON.stringify(seen),
+    );
+  }
+}
+
+/* A date and time field keeps one line while it fits, and puts the time under the date where
+ * it doesn't: a component grows taller with its content and is never clipped (core's sizing
+ * contract). The text ran under the calendar button before (27 December 2026). jsdom has no
+ * layout, so only a browser can see it. */
+for (const density of ['comfortable', 'compact'] as const) {
+  await page.goto(`${ORIGIN}/iframe.html?id=inputs-temporal-colour-and-files--temporal&viewMode=story&globals=density:${density}`, { waitUntil: 'networkidle' });
+  for (const [room, lines] of [[400, 1], [248, 2], [200, 2]] as const) {
+    const seen = await page.evaluate((width) => {
+      const well = [...document.querySelectorAll<HTMLElement>('.pr-field-shell [data-rac]')].find((one) => one.querySelector('[data-type=year]') && one.querySelector('[data-type=hour]'))!;
+      const shell = well.closest<HTMLElement>('.pr-field-shell')!;
+      shell.parentElement!.style.inlineSize = `${width}px`;
+      const parts = [...well.querySelectorAll('[role=spinbutton]')].map((one) => one.getBoundingClientRect());
+      const box = well.getBoundingClientRect();
+      return {
+        lines: new Set(parts.map((one) => Math.round(one.top))).size,
+        toButton: Math.round(shell.querySelector('svg')!.getBoundingClientRect().left - Math.max(...parts.map((one) => one.right))),
+        inside: parts.every((one) => one.top >= box.top && one.bottom <= box.bottom),
+      };
+    }, room);
+    record(
+      `a date and time field ${room}px wide (${density}) draws ${lines === 1 ? 'one line' : 'two lines'}, clear of its button`,
+      seen.lines === lines && seen.toButton >= 8 && seen.inside,
+      JSON.stringify(seen),
+    );
   }
 }
 

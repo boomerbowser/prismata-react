@@ -1,4 +1,5 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/trigger' as trigger;
 
 /* The bar inherits. The catalogue's material line is "bar inherits; menus are
    Frost", so this is a layout and a keyboard model with no surface. A bar
@@ -8,12 +9,12 @@
 .items {
   display: inline-flex;
   align-items: center;
-  gap: $pr-spacing-2xs;
+  gap: $pr-spacing-xs;
 }
 
-.menubar :global(button:focus-visible) {
-  outline: $pr-focus-core-width solid var(--pr-focus-core);
-  outline-offset: $pr-focus-core-offset;
-  border-radius: $pr-action-radius;
-  box-shadow: var(--pr-focus-ring);
+.items :global([data-menubar-item]) { padding-inline: $pr-spacing-lg; }
+.items :global([data-menubar-item][aria-expanded='true']) { @include trigger.open; }
+
+@media (forced-colors: active) {
+  .items :global([data-menubar-item][aria-expanded='true']) { outline: 2px solid Highlight; }
 }

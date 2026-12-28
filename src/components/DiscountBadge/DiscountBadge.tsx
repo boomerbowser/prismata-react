@@ -70,14 +70,14 @@ export const DiscountBadge = forwardRef<HTMLSpanElement, DiscountBadgeProps>(
     };
     const brief = show === 'amount'
       ? `${money.format(from.amount - to.amount)} off`
-      : `${percentage}% off`;
+      : `\u2212${percentage}%`;
     const whole = (statement ?? (({ to: now, from: was, percentage: cut }) => (
       `${now}, reduced from ${was}, ${cut} off`
     )))(formatted);
 
     return (
-      <span {...props} ref={merged as never} className={cx(styles['discount'], 'pr-haze', className)}>
-        <span aria-hidden="true">{brief}</span>
+      <span {...props} ref={merged as never} className={cx('pr-frost', styles['discount'], className)}>
+        <span aria-hidden="true" className={cx('pr-haze raised', styles['fill'])}>{brief}</span>
         <VisuallyHidden>{whole}</VisuallyHidden>
       </span>
     );

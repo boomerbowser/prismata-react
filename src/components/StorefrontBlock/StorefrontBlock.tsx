@@ -29,9 +29,11 @@ import { FilterPanel, type AppliedFilter } from '../FilterPanel/FilterPanel.js';
 import { SortSelect, type SortSelectProps } from '../SortSelect/SortSelect.js';
 import { ProductCard, type ProductCardProps } from '../ProductCard/ProductCard.js';
 import { Pagination } from '../Pagination/Pagination.js';
-import { Loader } from '../Loader/Loader.js';
+import { Bones } from '../Skeleton/Bones.js';
+import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import { EmptyState } from '../EmptyState/EmptyState.js';
 import { Button } from '../Button/Button.js';
+import { StatusLine } from '../../feedback/StatusLine.js';
 import { cx } from '../../styles/cx.js';
 import styles from './StorefrontBlock.module.scss';
 
@@ -91,14 +93,21 @@ export function StorefrontBlock({
 
         <div className={cx(styles['results'])} aria-busy={state === 'loading' || filtering || undefined}>
           <div className={cx(styles['bar'])}>
-            <p className={cx(styles['count'])} {...(filtering ? { 'aria-busy': true } : {})}>
-              {filtering ? <span className="pr-loading-ring" aria-hidden="true" /> : null}
-              {state === 'loading' ? '' : countLabel(resultCount)}</p>
+            <p className={cx(styles['count'])}>
+              {filtering ? <StatusLine isPending>{countLabel(resultCount)}</StatusLine> : state === 'loading' ? '' : countLabel(resultCount)}
+            </p>
             <SortSelect {...sort} className={cx(styles['sort'])} />
           </div>
 
           {state === 'loading' ? (
-            <Loader label="Loading products" />
+            <div className={cx(styles['grid'])}>
+              <VisuallyHidden role="status">Loading products</VisuallyHidden>
+              {[0, 1, 2].map((one) => (
+                <div key={one} className={cx('pr-resin panel', styles['card'])}>
+                  <div className={cx('pr-haze', styles['waiting'])}><Bones rows={[[96, 1], [16, 0.7], [16, 0.4]]} /></div>
+                </div>
+              ))}
+            </div>
           ) : state === 'empty' ? (
             <EmptyState
               state="no-results"

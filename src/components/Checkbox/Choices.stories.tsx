@@ -86,6 +86,8 @@ export const Choices: Story = {
           ]}
         />
         <Group gap="xs">
+          {/* With nothing to press it is a label, on Frost. */}
+          <Chip>Cities</Chip>
           {['london', 'berlin', 'lisbon'].map((city) => (
             <Chip
               key={city}

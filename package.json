@@ -44,7 +44,7 @@
     "./llms.txt": "./dist/llms.txt"
   },
   "scripts": {
-    "tokens": "node scripts/build-tokens.ts",
+    "tokens": "node scripts/build-tokens.ts && node scripts/build-glyphs.ts",
     "build": "pnpm run tokens && vite build && tsc -p tsconfig.build.json --emitDeclarationOnly && node scripts/check-bundle.ts && pnpm run manifest",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.config.json && tsc -p scripts && tsc -p apps/docs/scripts",
     "test:scripts": "node --test scripts/core-checkout.test.ts",
@@ -62,8 +62,11 @@
     "verify:bundled": "node scripts/verify-bundled-consumer.ts",
     "verify:theme": "node scripts/verify-theme.ts",
     "verify:spacing": "node scripts/verify-spacing.ts",
+    "verify:window-edge": "node scripts/verify-window-edge.ts",
     "verify:contrast": "node scripts/verify-contrast.ts",
     "verify:materials": "node scripts/verify-materials.ts",
+    "verify:conformance": "node scripts/verify-conformance.ts",
+    "verify:overrides": "node scripts/verify-overrides.ts",
     "verify:appearance": "node scripts/verify-appearance.ts",
     "test:jest": "jest",
     "sync:slice-r": "node scripts/sync-slice-r.ts"
@@ -121,7 +124,7 @@
   "dependencies": {
     "@internationalized/date": "^3.12.4",
     "@internationalized/number": "^3.6.8",
-    "@prismata/core": "^5.3.0",
+    "@prismata/core": "5.24.0",
     "d3-geo": "^3.1.1",
     "d3-hierarchy": "^3.1.2",
     "d3-sankey": "^0.12.3",

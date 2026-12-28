@@ -24,6 +24,7 @@ import { forwardRef } from 'react';
 import { Button, type ButtonProps } from 'react-aria-components';
 import { useMotion } from '../../motion/useMotion.js';
 import { cx } from '../../styles/cx.js';
+import { prismataStateProps, type PrismataStateFamily } from '../../theme/state.js';
 import styles from './Burger.module.scss';
 
 export interface BurgerProps extends Omit<ButtonProps, 'className' | 'style' | 'children'> {
@@ -39,11 +40,13 @@ export interface BurgerProps extends Omit<ButtonProps, 'className' | 'style' | '
   label?: string;
   /** The `id` of the element this discloses. */
   controls?: string;
+  /** A state family to draw, as `data-prismata-state` (R4-2). */
+  state?: PrismataStateFamily;
   className?: string;
 }
 
 export const Burger = forwardRef<HTMLButtonElement, BurgerProps>(function Burger(
-  { isOpen, onOpenChange, label = 'Navigation', controls, className, ...props },
+  { isOpen, onOpenChange, label = 'Navigation', controls, state, className, ...props },
   ref,
 ) {
   const [scope, play] = useMotion();
@@ -61,13 +64,15 @@ export const Burger = forwardRef<HTMLButtonElement, BurgerProps>(function Burger
         props.onPress?.(event);
       }}
       data-open={isOpen || undefined}
-      className={cx(styles['burger'], className)}
+      /* Core draws no `aria-expanded`, so the open control's dip is named (R4-2). */
+      {...prismataStateProps(state ?? (isOpen ? 'dipped' : undefined))}
+      className={cx('pr-button icon-only', styles['burger'], className)}
     >
       {/* One element, three bars drawn on it. The middle bar is the element's
           own background and the outer two are its pseudo-elements, so the
           cross is a single transform on a single node. Three separate
           animations could desynchronise. */}
-      <span ref={scope as never} className={cx(styles['bars'])} aria-hidden="true" />
+      <span className="pr-button-face"><span ref={scope as never} className={cx(styles['bars'])} aria-hidden="true" /></span>
     </Button>
   );
 });

@@ -19,7 +19,7 @@ describe('Statistic', () => {
       <Statistic label="Revenue" value="£48,210" trend={{ direction: 'up', label: '4.2% up on last month' }} />,
     );
     expect(screen.getByText('4.2% up on last month')).toBeInTheDocument();
-    expect(screen.getByText('↑')).toHaveAttribute('aria-hidden', 'true');
+    expect(document.querySelector('[data-pr-glyph="upload"]')).toHaveAttribute('aria-hidden', 'true');
   });
 
   /* A box that empties while it loads is a box that changes height, and a row of

@@ -34,7 +34,7 @@ for (const path of [...files(join(ROOT, 'app')), ...files(join(ROOT, 'lib'))]) {
   for (const [, name] of code.matchAll(/["'`\s](pr-[a-z0-9-]+)(?=["'`\s.])/g)) {
     if (!published.has(name)) failures.push(`${relative(ROOT, path)}: class "${name}" is not in @prismata/core's stylesheet`);
   }
-  for (const [, id] of code.matchAll(/\b(?:surface|madeOf)\(\s*'([a-z-]+)'\s*\)/g)) {
+  for (const [, id] of code.matchAll(/\bsurface\(\s*'([a-z-]+)'\s*\)/g)) {
     if (id && !surfaceIds.has(id)) failures.push(`${relative(ROOT, path)}: surface "${id}" is not in @prismata/core's vocabulary`);
   }
 }

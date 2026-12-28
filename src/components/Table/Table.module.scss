@@ -1,114 +1,41 @@
 @use '../../styles/tokens' as *;
 
-/* Table. Prismata's own recipe, value for value.
+/* Table: core's `.pr-table-scroll` and `.pr-table`, worn in the markup.
  *
- * `prismata.css` already carries a complete `.pr-table` treatment, and this file
- * follows it: a Resin shell with the content shadow, a Haze fill inset 6px,
- * hairline `--pr-edge` separators, 14px/18px cells, and a primary-soft header
- * band whose top corners are inset 8px from the shell's radius. The Haze inset
- * is 6px rather than the usual 8 because the shell's own rule says so. Do not
- * "correct" it to the Haze default. The header inset is the catalogue's "header
- * corners inset 8px", and `calc(var(--pr-radius) - 8px)` keeps it right when the
- * radius slider moves.
- *
- * The header band is the one place in this library where `--pr-primary-soft` is
- * a surface rather than a ring, and it is paired with `--pr-on-primary-soft`,
- * which is the ink tested against it. Both come from Prismata's rule.
- *
- * The scrollbar comes from `.pr-table-scroll` in the library stylesheet, which
- * the shell also carries: a compact horizontal scroller is a control plane, so
- * the thumb is Resin.
+ * Core draws all of it as the board does: the Resin frame, the Haze fill, the header
+ * band, the hairlines, and a row's raised and dipped pills, with every fallback. Do not
+ * restate any of it here, where a copy could drift. A row's last cell carries its pill
+ * and its hairline, so no cell takes a `position`: what needs one goes inside.
  */
 
-$table-header-inset: 8px; /* prismata-allow-literal: the catalogue's stated header corner inset */
-$table-cell-block: 14px; /* prismata-allow-literal: core `.pr-table :is(th,td)` */
-$table-cell-inline: 18px; /* prismata-allow-literal: core `.pr-table :is(th,td)` */
-$table-cell-block-narrow: 11px; /* prismata-allow-literal: core's narrow-viewport cells */
-$table-cell-inline-narrow: 13px; /* prismata-allow-literal: core's narrow-viewport cells */
-
-/* The frame is Prismata's `.pr-table-scroll`: the Resin frame, the rim, the
-   content shadow, the 6px-inset Haze fill under the rows, the Resin scrollbar,
-   contained overscroll, and both fallbacks. Do not restate them here, where a
-   copy could drift. Its focus ring is Prismata's too, which reaches any element
-   with a tab index. This file sets only the gutter, which Prismata does not set
-   and which a table whose rows arrive after it renders needs. */
-.shell {
-  display: block;
-  scrollbar-gutter: stable;
-}
-
-.table {
-  inline-size: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  background: transparent;
-  box-shadow: none;
-  border: 0;
-}
-
-.table :is(th, td) {
-  border: 0;
-  border-block-end: 1px solid var(--pr-edge);
-  padding: $table-cell-block $table-cell-inline;
-  text-align: start;
-  vertical-align: top;
-  background: transparent;
-}
+/* Core sets no gutter, and a table whose rows arrive after it renders needs one. */
+.shell { display: block; scrollbar-gutter: stable; }
 
 .table :is(th, td)[data-align='end'] { text-align: end; font-variant-numeric: tabular-nums; }
 
-.table thead th {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 1;
-  background: var(--pr-primary-soft);
-  color: var(--pr-on-primary-soft);
-  font-weight: 800;
-  border-block-end: 0;
-}
+/* Holds the `highlight` layer that washes under a changed value. */
+.cell { display: block; position: relative; isolation: isolate; }
 
-.table thead th:first-child { border-start-start-radius: calc(var(--pr-radius) - #{$table-header-inset}); }
-.table thead th:last-child { border-start-end-radius: calc(var(--pr-radius) - #{$table-header-inset}); }
-
-.table tbody tr:last-child :is(th, td) { border-block-end: 0; }
-
-.table tbody tr:hover :is(th, td) { background: var(--pr-label-fill); }
-
-/* Selection is label weight, here as everywhere. The fill is the second signal
-   and never the only one. */
-.table tbody tr[data-selected] :is(th, td) {
-  font-weight: 800;
-  background: var(--pr-primary-soft);
-  color: var(--pr-on-primary-soft);
-}
-
-.caption {
-  caption-side: top;
-  text-align: start;
-  padding: $table-cell-block $table-cell-inline $pr-spacing-2xs;
-  font-size: var(--pr-text-caption-size);
-  color: var(--pr-muted);
-}
+.caption { text-align: start; }
 
 /* The sort control is a button in the header, and `aria-sort` on the header is
-   what carries the order. The button reaches the target floor through the
-   header cell's own padding, which it fills. */
+   what carries the order. It fills the band, which is its target. */
 .sort {
-
   display: inline-flex;
   align-items: center;
-  gap: $pr-spacing-2xs;
-  margin: calc(#{$table-cell-block} * -1) calc(#{$table-cell-inline} * -1);
-  padding: $table-cell-block $table-cell-inline;
-  inline-size: calc(100% + #{$table-cell-inline} * 2);
+  justify-content: flex-start; /* core centres a bare button's words */
+  gap: var(--pr-floor-corner);
+  margin-inline: calc(-1 * var(--pr-floor-corner));
+  padding: 0 var(--pr-floor-corner);
+  inline-size: calc(100% + 2 * var(--pr-floor-corner));
   border: 0;
   background: transparent;
   color: inherit;
   font: inherit;
-  font-weight: 800;
-  text-align: start;
+  text-align: inherit;
   cursor: pointer;
 }
+th[data-align='end'] > .sort { justify-content: flex-end; }
 
 .sort:focus-visible {
   outline: $pr-focus-core-width solid var(--pr-focus-core);
@@ -116,42 +43,20 @@ $table-cell-inline-narrow: 13px; /* prismata-allow-literal: core's narrow-viewpo
   box-shadow: var(--pr-focus-ring);
 }
 
-/* Muted until the column is the sorted one, so the header does not read as six
-   columns all claiming an order. */
-.arrow { color: var(--pr-muted); }
-.arrow[data-sorted] { color: inherit; }
+/* Seen on the sorted column alone, so the header does not read as six columns all
+   claiming an order. A column about to be sorted shows it faintly. */
+.arrow { display: inline-flex; opacity: 0; }
+.arrow[data-sorted] { opacity: 1; }
+.arrow[data-sorted='ascending'] { rotate: 180deg; }
+.sort:is(:hover, :focus-visible) .arrow:not([data-sorted]) { opacity: $pr-action-disabled-opacity; }
+
+/* A row that says something about the table is not a row to point at. */
+.still > :last-child::before { display: none; }
 
 .notice {
-  padding: var(--pr-space);
+  padding-block: var(--pr-floor-text-edge);
   text-align: center;
   color: var(--pr-muted);
 }
 
-.placeholder {
-  display: inline-block;
-  inline-size: 40%;
-  block-size: 1em; /* prismata-allow-literal: one line box, relative to the text */
-  border-radius: var(--pr-radius);
-  /* Prismata's `.pr-haze.flat.sunken` (2.7.0): the fill on the element, and the
-     alternate surface where translucency gives way, so the placeholder stays
-     visible on the surface it waits on. */
-}
-
-@media (max-width: $pr-breakpoint-sm) {
-  .table :is(th, td) { padding: $table-cell-block-narrow $table-cell-inline-narrow; }
-}
-
-@media (forced-colors: active) {
-  .shell { background: Canvas; border: 1px solid CanvasText; box-shadow: none; backdrop-filter: none; }
-  .shell::before { display: none; }
-  .table :is(th, td) { border-block-end: 1px solid CanvasText; }
-  .table thead th { background: Canvas; color: CanvasText; border-block-end: 1px solid CanvasText; }
-  /* Selection is a Highlight ring, never a fill: Chromium paints a text
-     backplate over a filled row and erases the words. */
-  .table tbody tr[data-selected] :is(th, td) { background: Canvas; color: CanvasText; outline: 2px solid Highlight; }
-}
-
-/* Body cells hold the `highlight` layer that washes under a changed value, so
-   they are positioned and isolated. Only the header row is sticky, and it holds
-   no layer. */
-.table tbody :is(th, td) { position: relative; isolation: isolate; }
+.bone { block-size: 14px; inline-size: calc(100% - var(--pr-floor-edge)); } /* prismata-allow-literal: the board's bone (build.js tableCell) */

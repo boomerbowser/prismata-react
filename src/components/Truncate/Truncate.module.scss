@@ -20,3 +20,12 @@
   display: block;
   overflow: visible;
 }
+
+/* A line of text that acts, in the primary ink, as the board writes it. `.pr-bare`
+   keeps its target; the margin takes back what the target adds above the words. */
+.toggle {
+  margin-block-start: calc(#{$pr-spacing-xs} - (44px - 1lh) / 2); /* prismata-allow-literal: core's `.pr-bare` floor */
+  padding-inline: 0;
+  color: var(--pr-primary);
+  font-weight: 700;
+}

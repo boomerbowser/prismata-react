@@ -16,7 +16,7 @@
  *   node scripts/verify-spacing.ts                 # Storybook on 6006
  *   STORYBOOK_ORIGIN=… node scripts/verify-spacing.ts
  *   SPACING_STORIES=inputs- node scripts/verify-spacing.ts   # only stories whose id starts so
- *   SPACING_PLANT=1 node scripts/verify-spacing.ts            # must fail: proves the gate catches a fault
+ *   SPACING_PLANT=1 node scripts/verify-spacing.ts            # must catch it: proves the gate sees a fault
  */
 import { createRequire } from 'node:module';
 import { chromium, type Page } from 'playwright';
@@ -48,6 +48,8 @@ interface Measure {
   right?: FloorName;
   small?: boolean;
   rim?: boolean;
+  /* A boundary of its own that the floor is measured from the outside of, as core's check has it. */
+  edge?: number;
   exempt?: string;
 }
 const MEASURE: Record<string, Measure> = {
@@ -59,6 +61,7 @@ const MEASURE: Record<string, Measure> = {
   status: { inline: 'textEdge', small: true },
   dialog: { all: 'nest' },
   dock: { all: 'nest' },
+  table: { all: 'nest', edge: 1 },
   'drag-handle': { all: 'edge', small: true },
   field: { rim: true },
   bare: { exempt: 'no surface: a bare control has no coat for its text to sit on' },
@@ -85,6 +88,14 @@ interface Drawn {
   coreDifference: string | null;
   /* The density in force on the element: a story can pin its own. */
   density: Density | null;
+  /* A pin input past four digits, whose boxes take the compact rim once the full row does
+     not fit (core's `pin-box` exception). verify-behaviour holds when they take it. */
+  narrowed: boolean;
+  /* A tab strip, which wears the dock's material at its own measure. */
+  strip: boolean;
+  /* A figure's pill, which the board draws closer than the small text floor: its words are
+     this far from the edge, and no closer. */
+  pill: number | null;
   selector: string; id: string; label: string; height: number;
   top: number; right: number; bottom: number; left: number; border: number; iconOnly: boolean;
   /* How far the outermost ink sits from the surface's outer edge, and whether it is
@@ -147,6 +158,10 @@ async function measure(page: Page, checks: { id: string; selector: string }[]): 
         out.push({
           coreDifference: samePadding ? 'bare core has the same padding' : null,
           density: pinned === 'compact' || pinned === 'comfortable' ? pinned : null,
+          narrowed: element.closest('[class*="_long_"]') !== null && parseFloat(getComputedStyle(element.parentElement!).columnGap) < 16,
+          strip: element.matches('.pr-dock[role=tablist]'),
+          /* build.js badgePill has 8 either side of a count, and deltaBadgeCell 12 after a change. */
+          pill: element.matches('.count') ? 8 : element.matches('[class*="_delta_"]') ? 12 : null,
           selector, id, label: name || element.className.toString().slice(0, 40),
           height: box.height,
           top: px(style.paddingTop), right: px(style.paddingRight), bottom: px(style.paddingBottom), left: px(style.paddingLeft),
@@ -176,7 +191,7 @@ function judge(drawn: Drawn, density: Density): string[] {
   const found: string[] = [];
   const sides = { top: drawn.top, right: drawn.right, bottom: drawn.bottom, left: drawn.left };
   if (m.rim) {
-    const want = floors.fieldRim[density];
+    const want = floors.fieldRim[drawn.narrowed ? 'compact' : density];
     for (const [side, value] of Object.entries(sides)) {
       const rim = value + drawn.border;
       if (Math.abs(rim - want) > 0.5) found.push(`${side} rim ${rim}px, R-50 rules ${want}px`);
@@ -189,8 +204,16 @@ function judge(drawn: Drawn, density: Density): string[] {
   const label = small ? 'small ' : '';
   /* A surface that holds another (S-6): its padding, every side. */
   if (m.all) {
+    /* The board draws a tab strip slimmer than the dock: exactly 6px around the
+       tabs' faces, its rim included (05 Navigation, Tabs). */
+    if (drawn.strip) {
+      for (const [side, value] of Object.entries(sides)) {
+        if (Math.abs(value + drawn.border - 6) > 0.5) found.push(`${side} rim ${value + drawn.border}px around a tab strip, where the board draws 6px`);
+      }
+      return found;
+    }
     for (const [side, value] of Object.entries(sides)) {
-      if (value < table[m.all] - 0.5) found.push(`${side} padding ${value}px, under the ${label}${m.all} floor ${table[m.all]}px`);
+      if (value + (m.edge ?? 0) < table[m.all] - 0.5) found.push(`${side} padding ${value}px, under the ${label}${m.all} floor ${table[m.all]}px`);
     }
     return found;
   }
@@ -203,8 +226,9 @@ function judge(drawn: Drawn, density: Density): string[] {
     const at = ink[side];
     if (!named || !at) continue;
     const floor: FloorName = at.glyph ? 'edge' : named;
-    if (at.distance < table[floor] - 0.5) {
-      (at.glyph ? notes : found).push(`${at.glyph ? 'glyph' : 'text'} ${Math.round(at.distance * 10) / 10}px from the ${side} edge, under the ${label}${floor} floor ${table[floor]}px`);
+    const least = !at.glyph && drawn.pill !== null ? drawn.pill : table[floor];
+    if (at.distance < least - 0.5) {
+      (at.glyph ? notes : found).push(`${at.glyph ? 'glyph' : 'text'} ${Math.round(at.distance * 10) / 10}px from the ${side} edge, under the ${least === table[floor] ? `${label}${floor} floor` : 'board\'s measure'} ${least}px`);
     }
   }
   return found;
@@ -226,7 +250,7 @@ async function worker(): Promise<void> {
     const [id, density] = job;
     try {
       await page.goto(`${ORIGIN}/iframe.html?id=${id}&viewMode=story&globals=density:${density}`, { waitUntil: 'networkidle' });
-      await page.waitForSelector('#storybook-root > *', { timeout: 10_000 });
+      await page.waitForSelector('#storybook-root > *', { timeout: 45_000 });
       if (PLANT) await page.addStyleTag({ content: '.pr-button:not(.icon-only, [data-core-twin]) { padding-inline: 4px !important; }' });
       const seen = new Set<string>();
       for (const drawn of await measure(page, checks)) {

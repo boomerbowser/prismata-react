@@ -1,29 +1,13 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/panel';
 
-.wrap {
-  display: grid;
-  min-block-size: 0;
-  grid-template-columns: minmax(0, $pr-layout-sidebar-width) minmax(0, 1fr);
-  gap: $pr-spacing-md;
-}
-
-/* "Frost list pane; Haze detail surface." The list is an intermediate surface
-   beside the content. The detail is the content, so it takes the protective
-   fill a reading surface gives its text, with no material of its own. */
-.list {
-  /* The element wears Prismata's `.pr-frost.pane.flat` (2.7.0): the Frost panel at the content radius, without grain, with Prismata's fallbacks. */
-  min-inline-size: 0;
-}
-
-.detail {
-  /* The element wears Prismata's `.pr-haze.inset` (2.7.0): the Haze fill inset by `--pr-haze-inset`, with Prismata's fallbacks. */
-  min-inline-size: 0;
-  padding: $pr-spacing-lg;
-  border-radius: $pr-shape-content-radius;
-}
-
-/* "Collapses to a stack below the layout breakpoint." One column, with one pane
-   in it. A stack showing both would be the list and the detail in sequence,
-   which is a page. */
+/* MasterDetail: the list on a Frost pane and the chosen thing on a Haze fill in a Resin
+ * frame, 8 apart (build.js masterDetailCell). Below the layout breakpoint it is one column
+ * with one of them in it.
+ */
+.wrap { display: grid; min-block-size: 0; grid-template-columns: minmax(0, $pr-layout-sidebar-width) minmax(0, 1fr); gap: var(--pr-floor-corner); }
+.list { @include panel.frame; box-sizing: border-box; min-inline-size: 0; }
+.detail { @include panel.frame; display: grid; box-sizing: border-box; min-inline-size: 0; }
+.fill { @include panel.fill; min-inline-size: 0; border: 0; }
 .stacked { grid-template-columns: minmax(0, 1fr); }
-
+@media (forced-colors: active) { .fill { border: 1px solid CanvasText; } }

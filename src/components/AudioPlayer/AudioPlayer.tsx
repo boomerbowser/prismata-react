@@ -15,11 +15,8 @@
  * The transport is `MediaControls`, shared with the video player. "The scrubber
  * is a slider announcing time, not a progress bar" is enforced there.
  *
- * The player is a Haze card holding the title and the transport, as the
- * catalogue specifies ("Haze card holding a Resin transport"). Before 2 October
- * 2026 it drew no surface at all: the transport floated on whatever was behind
- * it, the title had no ground, and the pill sat flush with the edge of the
- * page. The card gives both the card padding every other Haze card has.
+ * The player is a Haze card in a Resin frame, holding the cover, the title and the
+ * transport (R-10; build.js audioCell).
  *
  * Speed is in a settings menu, as on the video player. Audio is where speed is
  * used most (a lecture, a podcast), so it is offered by default.
@@ -47,12 +44,16 @@ export interface AudioPlayerProps
   title?: ReactNode;
   /** A second line under the title: the artist, the show, the chapter. */
   subtitle?: ReactNode;
+  /** The cover, beside the title: an `img`, usually, drawn 64 square. */
+  cover?: ReactNode;
+  /** What the second line says once it has played to the end. */
+  finishedLabel?: ReactNode;
   /** The speeds the settings menu offers. Pass `[]` to leave speed out. */
   playbackRates?: readonly number[];
   /** Words for the settings menu, so a product can translate them. */
   words?: Partial<MediaSettingsWords> & { settings?: string };
   /**
-   * Draw the Haze card. On by default. Off when the player sits inside a
+   * Draw the Haze card in its Resin frame. On by default. Off when the player sits inside a
    * surface that is already a reading surface, such as `PlayerShell`'s stage,
    * where a second card would be Haze on Haze.
    */
@@ -67,7 +68,7 @@ export interface AudioPlayerProps
 }
 
 export const AudioPlayer = forwardRef<HTMLAudioElement, AudioPlayerProps>(function AudioPlayer({
-  label, title, subtitle, children, skipBy, mediaRef, playbackRates = DEFAULT_PLAYBACK_RATES,
+  label, title, subtitle, cover, finishedLabel = 'Finished · play again', children, skipBy, mediaRef, playbackRates = DEFAULT_PLAYBACK_RATES,
   words, surface = true, className, ...props
 }, ref): ReactNode {
   const own = useRef<HTMLAudioElement>(null);
@@ -77,12 +78,19 @@ export const AudioPlayer = forwardRef<HTMLAudioElement, AudioPlayerProps>(functi
   const arrival = useMediaArrival(own);
   const [said, setSaid] = useState('');
 
-  return (
-    <div ref={arrival as never} className={cx(styles['player'], surface ? 'pr-haze' : undefined, 'pr-media', 'audio', surface ? undefined : styles['bare'], className)}>
-      {title || subtitle ? (
+  /* Paused partway and finished both quiet the cover (build.js audioCell). */
+  const isQuiet = !media.isPlaying && !media.isBuffering && media.currentTime > 0;
+  const second = media.isEnded && subtitle ? finishedLabel : subtitle;
+
+  const player = (
+    <div {...(surface ? {} : { ref: arrival as never })} className={cx(styles['player'], surface ? 'pr-haze' : undefined, 'pr-media', 'audio', surface ? undefined : styles['bare'], surface ? undefined : className)}>
+      {title || subtitle || cover ? (
         <div className={styles['heading']}>
-          {title ? <p className={styles['title']}>{title}</p> : null}
-          {subtitle ? <p className={styles['subtitle']}>{subtitle}</p> : null}
+          {cover ? <div className={styles['cover']} data-quiet={isQuiet ? '' : undefined}>{cover}</div> : null}
+          <div className={styles['words']}>
+            {title ? <p className={styles['title']}>{title}</p> : null}
+            {second ? <p className={styles['subtitle']}>{second}</p> : null}
+          </div>
         </div>
       ) : null}
       {/* No `controls`. The transport below is the control surface. Two sets of
@@ -106,6 +114,8 @@ export const AudioPlayer = forwardRef<HTMLAudioElement, AudioPlayerProps>(functi
         duration={media.duration}
         onSeek={media.seek}
         isBuffering={media.isBuffering}
+        bufferedTo={media.bufferedTo}
+        isEnded={media.isEnded}
         isMuted={media.isMuted}
         onMuteToggle={() => media.setMuted(!media.isMuted)}
         volume={media.volume}
@@ -126,4 +136,6 @@ export const AudioPlayer = forwardRef<HTMLAudioElement, AudioPlayerProps>(functi
       <span role="status" className={styles['announcement']}>{said}</span>
     </div>
   );
+
+  return surface ? <div ref={arrival as never} className={cx('pr-resin panel', styles['frame'], className)}>{player}</div> : player;
 });

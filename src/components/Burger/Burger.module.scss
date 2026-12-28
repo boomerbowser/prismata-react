@@ -1,17 +1,12 @@
 @use '../../styles/tokens' as *;
 
+/* The control is core's round button, `.pr-button.icon-only`, at the 44 the board
+   draws a burger. This file draws the bars. */
 .burger {
-  /* A burger is a `<button>`, and Prismata paints every `<button>` as a Resin
-     control by element selector, so the material is not restated here. The
-     shape is square instead of a pill, so it keeps its own geometry. */
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: $pr-action-min-target;
-  block-size: $pr-action-min-target;
-  border-radius: $pr-action-radius;
-  color: var(--pr-text);
-  cursor: pointer;
+  min-inline-size: 44px; /* prismata-allow-literal: 05 Navigation, Burger */
+  min-block-size: 44px; /* prismata-allow-literal: as above */
+  inline-size: 44px; /* prismata-allow-literal: as above */
+  block-size: 44px; /* prismata-allow-literal: as above */
 }
 
 /* Three bars on one node: the middle is the background, the outer two are
@@ -21,9 +16,9 @@
 .bars::before,
 .bars::after {
   display: block;
-  inline-size: $pr-icon-size;
-  block-size: $pr-indicator-line-width;
-  border-radius: $pr-overlay-arrow-radius;
+  inline-size: $pr-spacing-md;
+  block-size: 2px; /* prismata-allow-literal: core's 2px glyph stroke */
+  border-radius: 1px; /* prismata-allow-literal: its round cap */
   background: currentcolor;
 }
 
@@ -36,8 +31,8 @@
   inset-inline-start: 0;
 }
 
-.bars::before { inset-block-start: calc(#{$pr-icon-size} / -3); }
-.bars::after { inset-block-start: calc(#{$pr-icon-size} / 3); }
+.bars::before { inset-block-start: -5px; } /* prismata-allow-literal: a third of the glyph */
+.bars::after { inset-block-start: 5px; } /* prismata-allow-literal: as above */
 
 /* The cross. Prismata's `icon-turn` plays the movement. These are the end
    states, so the control is correct at rest whether or not it animated. That
@@ -47,21 +42,7 @@
 .burger[data-open] .bars::before { inset-block-start: 0; transform: rotate(45deg); }
 .burger[data-open] .bars::after { inset-block-start: 0; transform: rotate(-45deg); }
 
-.burger[data-hovered] { background: var(--pr-surface-alt); }
-
-.burger[data-focus-visible] {
-  outline: $pr-focus-core-width solid var(--pr-focus-core);
-  outline-offset: $pr-focus-core-offset;
-  box-shadow: var(--pr-focus-ring);
-}
-
-.burger[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
-
-/* Opaque and reduced transparency are Prismata's routes for a `<button>`. */
-
 @media (forced-colors: active) {
-  .burger { background: Canvas; border-color: CanvasText; backdrop-filter: none; }
-  .burger::before { content: none; }
   .bars, .bars::before, .bars::after { background: CanvasText; }
   .burger[data-open] .bars { background: transparent; }
 }

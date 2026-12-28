@@ -21,7 +21,8 @@
 
 .digits { display: inline-flex; }
 
-.fixed { display: inline-block; }
+/* The same line box as a digit's window, so a separator shares its baseline. */
+.fixed { display: inline-block; block-size: 1em; line-height: 1; } /* prismata-allow-literal: matches the window */
 
 /* One digit's worth of window. The height is the line box, so the strip steps by
    exactly one glyph. */

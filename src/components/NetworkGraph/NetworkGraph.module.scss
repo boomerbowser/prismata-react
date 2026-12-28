@@ -8,26 +8,18 @@
  */
 
 .edge {
-  stroke: var(--pr-chart-grid);
+  stroke: var(--pr-chart-axis);
   stroke-width: var(--pr-chart-hairline);
 }
 
 .dot {
-  fill: var(--series-colour);
-  stroke: var(--pr-surface);
-  stroke-width: var(--pr-chart-hairline);
-  transition: opacity var(--pr-state) var(--pr-ease-settle);
+  /* On the opaque surface, so an edge never shows through the Haze of the node it joins. */
+  fill: var(--pr-surface);
+  stroke: var(--series-colour);
+  stroke-width: 1.5px; /* prismata-allow-literal: the board's node rim */
 }
 
 .target { fill: transparent; }
-
-.node:focus-visible { outline: none; }
-
-.node[data-active] .dot,
-.node:hover .dot { stroke: var(--pr-text); stroke-width: var(--pr-chart-stroke); }
-
-.chart :global(svg) > g:hover .node:not(:hover) .dot,
-.chart :global(svg) > g:focus-within .node:not([data-active]) .dot { opacity: 0.55; }
 
 @media (prefers-reduced-motion: reduce) {
   .dot { transition: none; }
@@ -36,7 +28,4 @@
 @media (forced-colors: active) {
   .edge { stroke: CanvasText; }
   .dot { fill: Canvas; stroke: CanvasText; }
-  .node[data-active] .dot { fill: Highlight; }
-  .chart :global(svg) > g:hover .node:not(:hover) .dot,
-  .chart :global(svg) > g:focus-within .node:not([data-active]) .dot { opacity: 1; }
 }

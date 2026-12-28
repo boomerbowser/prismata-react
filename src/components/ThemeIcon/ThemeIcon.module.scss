@@ -15,9 +15,9 @@
   display: inline-grid;
   place-items: center;
   box-sizing: border-box;
-  inline-size: $pr-icon-action + $pr-spacing-sm;
-  block-size: $pr-icon-action + $pr-spacing-sm;
-  border-radius: var(--pr-radius);
+  inline-size: 48px; /* prismata-allow-literal: the board's container (build.js themeIconCell) */
+  block-size: 48px; /* prismata-allow-literal: the board's container */
+  border-radius: 14px; /* prismata-allow-literal: the board's corner */
   /* Not a control: no hit area and no cursor change. */
   pointer-events: none;
 }

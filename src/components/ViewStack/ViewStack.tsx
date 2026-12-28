@@ -160,7 +160,6 @@ export function ViewStack({
       >
         {onPop === undefined || beneath === undefined ? null : (
           <Button
-            variant="quiet"
             className={cx(styles['back'])}
             onPress={onPop}
           >

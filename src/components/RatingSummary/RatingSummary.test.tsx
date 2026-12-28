@@ -12,14 +12,14 @@ describe('RatingSummary', () => {
     expect(screen.getByText('4.6 out of 5, from 128 ratings')).toBeInTheDocument();
   });
 
-  /* "Bars are labelled". Each segment is its own meter with its own name, so
+  /* "Bars are labelled". Each bar is a list item with its own words, so
      the proportions do not exist only as pixels. */
   it('labels every bar', () => {
     renderWithPrismata(
       <RatingSummary average={4.6} count={10} distribution={[7, 2, 1, 0, 0]} />,
     );
-    expect(screen.getByRole('meter', { name: /5 stars, 7/ })).toBeInTheDocument();
-    expect(screen.getByRole('meter', { name: /1 star, 0/ })).toBeInTheDocument();
+    expect(screen.getByText(/5 stars, 7/)).toBeInTheDocument();
+    expect(screen.getByText(/1 star, 0/)).toBeInTheDocument();
   });
 
   /* No reviews is the absence of an average. "0 out of 5" would tell a reader

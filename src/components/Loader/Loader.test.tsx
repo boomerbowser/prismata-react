@@ -30,9 +30,10 @@ describe('Loader', () => {
      is. */
   it('draws the mark at the size it was asked for', () => {
     const { container, rerender } = renderWithPrismata(<Loader label="Loading" size="small" />);
-    expect(container.querySelector('svg')).toHaveAttribute('width', '16');
+    /* The ring is core's `.pr-loader`, sized by its own property. */
+    expect((container.querySelector('.pr-loader') as HTMLElement).style.getPropertyValue('--pr-loader-size')).toBe('16px'); /* prismata-allow-literal: the asserted size */
     rerender(<Loader label="Loading" size="large" />);
-    expect(container.querySelector('svg')).toHaveAttribute('width', '40');
+    expect((container.querySelector('.pr-loader') as HTMLElement).style.getPropertyValue('--pr-loader-size')).toBe('40px'); /* prismata-allow-literal: the asserted size */
   });
 
   it('draws the shape it was asked for', () => {

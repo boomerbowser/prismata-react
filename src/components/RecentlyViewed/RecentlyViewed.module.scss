@@ -1,25 +1,21 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/commerce' as commerce;
 
-.strip { display: grid; gap: $pr-spacing-sm; }
+/* RecentlyViewed: Haze cards 136 wide in one Resin frame that scrolls inside itself, so the
+ * last one is always seen to be cut (build.js recentCell). */
 
-.heading { margin: 0; font-size: var(--pr-text-heading-size); font-weight: 750; }
+.strip { display: grid; gap: var(--pr-floor-text-line); min-inline-size: 0; }
+.heading { margin: 0; font-size: var(--pr-text-heading-size); font-weight: 700; }
 
-.scroller { inline-size: 100%; }
+.frame { @include commerce.frame; overflow: hidden; }
+/* The scroller runs to the frame's own edge and gives the room back inside, so a card's
+   shadow and ring are never cut and the next card reaches the rim. */
+.scroller { inline-size: auto; margin: calc(-1 * var(--pr-floor-nest)); padding: var(--pr-floor-nest); }
 
-.row {
-  display: flex;
-  gap: $pr-spacing-md;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+.row { display: flex; gap: var(--pr-floor-beside); inline-size: max-content; margin: 0; padding: 0; list-style: none; }
+.cell { flex: 0 0 var(--pr-recent-card, 136px); inline-size: var(--pr-recent-card, 136px); } /* prismata-allow-literal: the board's card */
 
-/* Each cell holds its width rather than shrinking to fit. Cards that narrowed
-   as more were added would reflow the strip every time somebody looked at
-   another product. */
-.cell { flex: 0 0 $pr-layout-min-cell-width; }
-
-.empty { margin: 0; color: var(--pr-muted); }
+.empty { display: grid; place-items: center; min-block-size: 192px; color: var(--pr-muted); font-size: var(--pr-text-caption-size); text-align: center; } /* prismata-allow-literal: the board's empty strip, as high as a full one */
 
 @media (forced-colors: active) {
   .empty { color: CanvasText; }

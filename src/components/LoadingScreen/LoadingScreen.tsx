@@ -55,7 +55,9 @@ export function LoadingScreen({
     <div {...props} aria-busy className={cx(styles['screen'], className)}>
       {/* One skeleton for the whole view. See the note above: the count of
           live regions is the count of times the wait is announced. */}
-      <Skeleton loading label={label} placeholder={placeholder} />
+      <div className={cx('pr-resin panel', styles['frame'])}>
+        <div className={cx('pr-haze', styles['fill'])}><Skeleton loading label={label} placeholder={placeholder} /></div>
+      </div>
     </div>
   );
 }

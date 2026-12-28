@@ -47,4 +47,16 @@ describe('SplitButton', () => {
     rerenderWithPrismata(<SplitButton menuLabel="More save options" isOpen>Save</SplitButton>);
     expect(screen.getByRole('button', { name: 'More save options' }).getAttribute('aria-expanded')).toBe('true');
   });
+
+  /* 04 Split button: a neutral plane whose disclosure is the round action at its
+     end, dipped while its menu is open. */
+  it('draws the disclosure as the plane\'s round action, dipped while open', () => {
+    const { rerenderWithPrismata } = renderWithPrismata(<SplitButton menuLabel="More">Save</SplitButton>);
+    const more = screen.getByRole('button', { name: 'More' });
+    expect(more.classList.contains('icon-only')).toBe(true);
+    expect(more.classList.contains('primary')).toBe(false);
+    expect(more.dataset['prismataState']).toBeUndefined();
+    rerenderWithPrismata(<SplitButton menuLabel="More" isOpen>Save</SplitButton>);
+    expect(screen.getByRole('button', { name: 'More' }).dataset['prismataState']).toBe('dipped');
+  });
 });

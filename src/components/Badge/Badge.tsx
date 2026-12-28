@@ -92,16 +92,14 @@ export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
       aria-hidden="true"
       className={cx(
         styles['badge'],
-        'pr-frost-haze',
-        'count',
-        dot && styles['dot'],
+        /* A dot is a plain mark. The Frost frame would lie over its colour. */
+        dot ? styles['dot'] : 'pr-frost',
         children ? styles['attached'] : undefined,
         children ? styles[PLACEMENT_CLASS[placement]] : undefined,
         className,
       )}
     >
-      {content}
-      {dot ? null : <ChangeHighlight />}
+      {dot ? content : <span className={cx('pr-haze raised', styles['fill'])}>{content}<ChangeHighlight /></span>}
     </span>
   );
 

@@ -65,4 +65,9 @@ describe('AudioPlayer', () => {
     renderWithPrismata(<AudioPlayer label="Episode 4" />);
     expect(screen.getByRole('button', { name: 'Settings' })).toBeInTheDocument();
   });
+
+  it('draws a cover beside the title when it is given one', () => {
+    renderWithPrismata(<AudioPlayer label="Episode 4" title="Episode 4" cover={<img src="/cover.jpg" alt="Harbour at dusk" />} />);
+    expect(screen.getByRole('img', { name: 'Harbour at dusk' })).toBeInTheDocument();
+  });
 });

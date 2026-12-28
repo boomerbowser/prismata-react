@@ -21,7 +21,7 @@ describe('OfflineScreen', () => {
   it('reports reconnecting as busy and stops a second press', () => {
     renderWithPrismata(<OfflineScreen onRetry={() => {}} isReconnecting data-testid="screen" />);
     expect(screen.getByTestId('screen')).toHaveAttribute('aria-busy', 'true');
-    expect(screen.getByRole('button', { name: 'Reconnecting…' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Reconnecting…' })).toHaveAttribute('aria-busy', 'true');
   });
 
   /* "With what still works" is the half products tend to skip. An offline

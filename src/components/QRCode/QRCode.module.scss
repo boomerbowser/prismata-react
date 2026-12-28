@@ -1,27 +1,50 @@
 @use '../../styles/tokens' as *;
 
-/* QRCode: a Haze quiet zone at a fixed contrast.
+/* QRCode: a code at a fixed contrast, on a raised Haze fill in a Frost frame (build.js
+ * qrCell).
  *
- * A scanner needs a margin of clear space to find the code's edges. A code drawn
- * flush against a coloured surface can look fine and still fail to scan. The
- * quiet zone is a Haze fill rather than a hard white rectangle, so it belongs to
- * the surface it sits on. The code's own two colours do not follow the palette,
- * because a scannable code needs near-maximum contrast.
+ * A scanner needs a margin of clear space to find the code's edges, and it needs that
+ * margin at near-maximum contrast, so the quiet zone is white in both modes. The fill
+ * around it is what belongs to the palette.
  */
 
 .qrCode {
-  /* The quiet zone wears Prismata's `.pr-haze.flush` (2.7.0): the feathered
-     Haze fill to the code's own edge, with Prismata's fallbacks. */
   display: inline-grid;
-  place-items: center;
-  /* Four modules of quiet zone is the specification's minimum. */
-  padding: $pr-spacing-md;
-  border-radius: var(--pr-radius);
+  justify-items: center;
+  gap: var(--pr-floor-corner);
+  inline-size: fit-content;
+  max-inline-size: 100%;
   color: var(--pr-text);
 }
 
+.frame { inline-size: fit-content; max-inline-size: 100%; box-sizing: border-box; padding: var(--pr-floor-nest); }
+
+.fill {
+  padding: var(--pr-floor-corner);
+  border-radius: $pr-overlay-tooltip-radius; /* the frame's radius less the nest floor */
+}
+
+.zone {
+  padding: 8px; /* prismata-allow-literal: the quiet zone, part of the code and not of the layout */
+  border-radius: 8px; /* prismata-allow-literal: the board's quiet zone */
+  background: #fff; /* prismata-allow-literal: scannability, never themed */
+  line-height: 0;
+}
+/* The modules are filled shapes. Core draws every svg in a page as a line icon, and a
+   stroked code is a black square no camera can read, so both are put back. */
+.zone svg { max-inline-size: 100%; stroke: none; stroke-width: 0; }
+.zone path { stroke: none; }
+.zone path:first-child { fill: #fff; } /* prismata-allow-literal: scannability, never themed */
+.zone path:last-child { fill: #000; } /* prismata-allow-literal: scannability, never themed */
+
+/* While it is made, the bone holds the code's own box and the quiet zone's room. */
+.making { display: grid; margin: 8px; } /* prismata-allow-literal: as the quiet zone */
+.making > .bone { inline-size: 100%; max-inline-size: none; block-size: 100%; border-radius: 8px; } /* prismata-allow-literal: as the quiet zone */
+
 .caption {
-  margin-block-start: $pr-spacing-xs;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
   font-size: var(--pr-text-caption-size);
   line-height: var(--pr-text-caption-leading);
   color: var(--pr-muted);
@@ -29,5 +52,4 @@
 
 /* The code dims, because an expired code must not look scannable. The words that
    say so do not. */
-.expired > [role='img'] { opacity: 0.4; }
-
+.expired > .frame { opacity: $pr-action-disabled-opacity; }

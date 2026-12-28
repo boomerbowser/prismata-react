@@ -1,27 +1,14 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/panel';
 
-/* "Resin transport over the media; Haze metadata." The transport is
-   `VideoPlayer`'s Resin pill over the picture; the metadata is Prismata's
-   `.pr-haze`; the queue is `PlaylistBlock`'s Haze rows. */
-.shell {
-  display: grid;
-  gap: var(--pr-block-gap, $pr-spacing-md);
-  min-inline-size: 0;
-}
-
+/* PlayerShell: the player, then what is playing on a Haze fill in a Resin frame, then what
+ * comes next (build.js playerShellCell). Each brings its own frame. */
+.shell { display: grid; gap: var(--pr-block-gap, var(--pr-floor-beside)); min-inline-size: 0; }
 .stage { min-inline-size: 0; }
-
-.metadata {
-  display: grid;
-  gap: $pr-spacing-2xs;
-  padding: var(--pr-space);
-  border-radius: var(--pr-radius);
-}
-
-.title { margin: 0; }
-
-.subtitle { margin: 0; font-weight: 700; color: var(--pr-muted); }
-
-.description { margin: 0; }
-
+.metadata { @include panel.frame; }
+.fill { @include panel.fill; display: grid; gap: 4px; padding-block: 14px; border: 0; } /* prismata-allow-literal: the board's two lines in a fill of 72 */
+.title { margin: 0; font-size: var(--pr-text-body-size); line-height: var(--pr-text-body-leading); letter-spacing: normal; font-weight: 700; }
+.subtitle { margin: 0; color: var(--pr-muted); font-size: var(--pr-text-caption-size); }
+.description { margin: 4px 0 0; } /* prismata-allow-literal: as above */
 .queue { min-inline-size: 0; }
+@media (forced-colors: active) { .fill { border: 1px solid CanvasText; } .subtitle { color: CanvasText; } }

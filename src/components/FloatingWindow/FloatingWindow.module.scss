@@ -1,60 +1,113 @@
 @use '../../styles/tokens' as *;
 
-/* "Resin panel." Prismata's `.pr-resin.panel` (2.2.0) paints the Resin plane
-   (fill, rim, float shadow, backdrop blur and its two optical layers) at the
-   Frost panel's radius. Do not use the local Resin mixin here: it carries the
-   plane without either optical layer. The rules below are what make it a
-   window. */
+/* The window is core's `.pr-resin.panel` (the Resin plane at the Frost panel's
+   radius, with the float shadow). Inside it, build.js floatingCell holds the
+   title and the close control on one line, the content on a Haze pad the nest
+   floor in on three sides, and the resize handle in the corner. */
 .window {
   position: fixed;
   z-index: 3;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  padding: var(--pr-floor-nest);
 }
 
-/* The handle meets the minimum target. Most pointers miss a title bar smaller
-   than 44px, and most fingers cannot hit it at all. */
-.bar {
+/* Lifted while it is dragged: an opaque surface under the float shadow the
+   Resin already has (the board's "Window / lifted"). */
+.window[data-prismata-state='lift']::before { background: var(--pr-surface); }
 
+/* Focus on the frame: core draws the held and the keyboard focus ring for its
+   controls and fields, and a Resin panel is neither, so the frame wears the
+   same ring from core's own variables. */
+.window[data-prismata-state='focus'] {
+  outline: var(--pr-focus-core-width, 2px) solid var(--pr-focus-core, var(--pr-primary)); /* prismata-allow-literal: core's fallback width */
+  outline-offset: var(--pr-focus-core-offset, 3px); /* prismata-allow-literal: core's fallback offset */
+}
+
+/* The dashed outline of where it was, or the size it had. */
+.ghost {
+  position: fixed;
+  z-index: 2;
+  pointer-events: none;
+  border: 1.5px dashed var(--pr-outline); /* prismata-allow-literal: build.js dashedBox draws 1.5 */
+  border-radius: calc(var(--pr-radius) + 6px); /* prismata-allow-literal: frostRadius, 6 over the shape radius */
+}
+
+/* The title row is 36 high; its controls keep the 44 target by reaching into the
+   frame's padding above and below. */
+.header {
   display: flex;
   align-items: center;
+  flex: none;
+  block-size: 36px; /* prismata-allow-literal: build.js floatingCell, the content's Haze starts 52 down */
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-inline-size: 0;
   /* It is a `<button>`, so the user agent's button styling is removed for
-     Prismata's to show. The rim below is the bar's only border. */
+     Prismata's to show. */
   appearance: none;
-  inline-size: 100%;
   border: 0;
   background: none;
   font: inherit;
   text-align: start;
   min-block-size: $pr-action-min-target;
-  padding-inline: $pr-spacing-md;
-  border-block-end: 1px solid var(--pr-rim);
+  margin-block: calc((36px - #{$pr-action-min-target}) / 2); /* prismata-allow-literal: the title row's height */
+  padding-inline: calc(var(--pr-floor-text-edge) - var(--pr-floor-nest));
   color: var(--pr-text);
-  font-weight: 650;
+  font-weight: 700;
   cursor: move;
   touch-action: none;
   user-select: none;
 }
 
-.bar:focus-visible {
-  outline: $pr-focus-core-width solid var(--pr-focus-core);
-  outline-offset: calc(#{$pr-focus-core-offset} * -1);
-  box-shadow: var(--pr-focus-ring);
-}
+/* The ring belongs to the frame (the focus family, on the section), so the bar
+   shows none of its own. */
+.bar:focus-visible { outline: none; box-shadow: none; }
 
 .title { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+.close { flex: none; margin-block: calc((36px - #{$pr-action-min-target}) / 2); } /* prismata-allow-literal: the title row's height */
+
+/* The drawn scroll area holds the Haze pad and takes what the frame leaves. */
+.content { flex: 1 1 auto; min-block-size: 0; margin-block-start: var(--pr-floor-mark); display: flex; flex-direction: column; }
+.content > :global(.pr-scroll-area-viewport) { flex: 1 1 auto; }
+
+/* The pad is concentric with the frame: its radius is the frame's less the nest
+   floor (build.js floatingCell). */
 .body {
-  flex: 1 1 auto;
-  min-block-size: 0;
-  padding: $pr-spacing-md;
-  overflow: auto;
+  /* One line of text fits the pad with no scroll bar, as the board draws it: the
+     small text-line floor above and below, the text-edge floor at the sides. */
+  padding: var(--pr-floor-small-text-line) var(--pr-floor-text-edge);
+  border-radius: calc(var(--pr-radius) + 6px - var(--pr-floor-nest)); /* prismata-allow-literal: frostRadius less the nest */
   overscroll-behavior: contain;
-  scrollbar-gutter: stable;
 }
 
+/* The resize handle: two short bars at 45 degrees in the corner. */
+.grip {
+  position: absolute;
+  inset-inline-end: var(--pr-floor-mark);
+  inset-block-end: var(--pr-floor-mark);
+  inline-size: 28px; /* prismata-allow-literal: a corner target, not a material value */
+  block-size: 28px; /* prismata-allow-literal: a corner target, not a material value */
+  cursor: nwse-resize;
+  touch-action: none;
+}
+.grip::before, .grip::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: 8px; /* prismata-allow-literal: build.js floatingCell places Handle a and b */
+  block-size: 2px; /* prismata-allow-literal: the handle's stroke */
+  background: var(--pr-muted);
+  transform: rotate(-45deg);
+}
+.grip::before { inline-size: 12px; inset-block-end: 12px; } /* prismata-allow-literal: Handle a, 12 long */
+.grip::after { inline-size: 6px; inset-block-end: 9px; inset-inline-end: 5px; } /* prismata-allow-literal: Handle b, 6 long */
 
 @media (forced-colors: active) {
   .window { background: Canvas; border-color: CanvasText; backdrop-filter: none; }
+  .grip::before, .grip::after { background: CanvasText; }
 }

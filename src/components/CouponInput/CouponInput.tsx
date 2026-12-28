@@ -23,15 +23,18 @@
  * the code is gone. `Banner`'s `returnFocusTo` follows the same reasoning, but
  * here the component knows the target and does not have to ask.
  *
- * `applying` disables the action and does not swap it for a spinner. A control
- * that disappears under the reader's cursor mid-press is the defect
- * `MediaControls` avoids with its single play toggle.
+ * While a code is on its way the button stays where it is, keeps its name and its
+ * focus, and shows its ring. A control that disappears under the reader's cursor
+ * mid-press is the defect `MediaControls` avoids with its single play toggle.
  */
 import {
-  forwardRef, useEffect, useId, useRef, type FormEvent, type ReactNode,
+  forwardRef, useEffect, useRef, type FormEvent, type ReactNode,
 } from 'react';
 import { Button } from '../Button/Button.js';
-import { TextInput } from '../TextInput/TextInput.js';
+import { Input, Label, TextField } from 'react-aria-components';
+import { FieldGroupShell } from '../FormField/FieldShell.js';
+import { ErrorMessage } from '../FormField/Message.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { cx } from '../../styles/cx.js';
 import styles from './CouponInput.module.scss';
@@ -54,18 +57,19 @@ export interface CouponInputProps {
   removeLabel?: (code: string) => string;
   /** What is said when a code applies. */
   appliedMessage?: (code: string) => string;
+  /** Shown while the field is empty. */
+  placeholder?: string;
   className?: string;
 }
 
 export const CouponInput = forwardRef<HTMLInputElement, CouponInputProps>(
   function CouponInput({
     label = 'Discount code', value, onValueChange, onApply, applied, onRemove,
-    error, isApplying = false, applyLabel = 'Apply',
+    error, isApplying = false, applyLabel = 'Apply', placeholder = 'Enter a code',
     removeLabel = (code) => `Remove ${code}`,
     appliedMessage = (code) => `${code} applied`,
     className,
   }, forwardedRef) {
-    const id = useId();
     const field = useRef<HTMLInputElement>(null);
 
     /* Focus goes back to the field once the code is gone. This runs in an
@@ -94,50 +98,46 @@ export const CouponInput = forwardRef<HTMLInputElement, CouponInputProps>(
       onApply(code);
     };
 
-    if (applied !== undefined) {
-      return (
-        <div className={cx(styles['coupon'], className)}>
-          <p className={styles['applied']} id={`${id}-applied`}>
-            <span aria-hidden="true" className={styles['tick']}>✓</span>
-            {applied}
-          </p>
-          {onRemove ? (
-            <Button variant="quiet" onPress={onRemove}>
-              {removeLabel(applied)}
-            </Button>
-          ) : null}
-          {/* Polite. The code worked, which the reader can hear when they reach
-              it, with no need to interrupt them. */}
-          <span role="status" className={styles['announcement']}>
-            {appliedMessage(applied)}
-          </span>
-        </div>
-      );
-    }
+    const isApplied = applied !== undefined;
 
     return (
-      /* A form, so Enter in the field applies the code. Enter is the key every
-         reader tries first. */
       <form className={cx(styles['coupon'], className)} onSubmit={apply} noValidate>
-        <div className={styles['row']}>
-          <TextInput
-            ref={mergeRefs(field, forwardedRef)}
-            label={label}
-            value={value}
-            onChange={onValueChange}
-            isInvalid={error !== undefined}
-            {...(error === undefined ? {} : { errorMessage: error })}
-            className={cx(styles['field'])}
-          />
-          {/* Disabled while applying, and not replaced by a spinner. A control
-              that vanishes under the cursor mid-press has to be found again. */}
-          <Button type="submit" isDisabled={isApplying || value.trim() === ''}>
-            {applyLabel}
-          </Button>
-        </div>
-        {/* Assertive. The reader has to act on a refused code before they can
-            finish, which is the narrow case where interrupting is right. */}
-        <span role="alert" className={styles['announcement']}>{error}</span>
+        <TextField
+          value={applied ?? value}
+          onChange={onValueChange}
+          isReadOnly={isApplied || isApplying}
+          isInvalid={error !== undefined && !isApplied}
+          className={cx(styles['field'])}
+        >
+          {({ isInvalid }) => (
+            <>
+              <Label className={cx(styles['label'])}>{label}</Label>
+              {/* One shell holds the well and the button (build.js couponCell). A code that
+                  has been taken stays in the field in the success ink, and the button
+                  then takes it off again. */}
+              <FieldGroupShell isInvalid={isInvalid} signal={isApplied ? 'success' : undefined} className={cx('pr-field-shell block', styles['shell'])}>
+                <Input ref={mergeRefs(field, forwardedRef)} placeholder={placeholder} className={cx(styles['input'])} />
+                {isApplied ? (
+                  onRemove ? <Button aria-label={removeLabel(applied)} onPress={onRemove} className={cx(styles['apply'])}>Remove</Button> : null
+                ) : (
+                  /* The ring alone while the code is sent, at the same width (build.js couponCell). */
+                  <Button type="submit" aria-label={applyLabel} iconOnly={isApplying} isPending={isApplying} isDisabled={!isApplying && value.trim() === ''} className={cx(styles['apply'])}>
+                    {applyLabel}
+                  </Button>
+                )}
+              </FieldGroupShell>
+              <ErrorMessage>{error}</ErrorMessage>
+            </>
+          )}
+        </TextField>
+        {isApplied ? (
+          /* The status below says it, so this is only drawn. */
+          <p aria-hidden="true" className={styles['taken']}><Glyph name="check" size={18} />{appliedMessage(applied)}</p>
+        ) : null}
+        <span role="status" className={styles['announcement']}>{isApplied ? appliedMessage(applied) : ''}</span>
+        {/* Assertive. The reader has to act on a refused code before they can finish,
+            which is the narrow case where interrupting is right. */}
+        {error !== undefined && !isApplied ? <span role="alert" className={styles['announcement']}>{error}</span> : null}
       </form>
     );
   },

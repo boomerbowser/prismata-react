@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { CalendarDate } from '@internationalized/date';
+import { I18nProvider } from 'react-aria-components';
+import { CalendarDate, CalendarDateTime } from '@internationalized/date';
 import { expectNoAxeViolations } from '../../test/axe.js';
 import { renderWithPrismata, screen, userEvent } from '../../test/render.js';
-import { DateInput, DatePicker, DateRangePicker, TimeInput } from './DatePicker.js';
+import { DateInput, DatePicker, DateRangePicker, DateTimePicker, TimeInput } from './DatePicker.js';
 
 describe('DateInput', () => {
   it('has no accessibility violations', async () => {
@@ -73,5 +74,39 @@ describe('DateRangePicker', () => {
     /* Start and end are distinguishable, so a reader editing the start is not
        told they are editing the end. */
     expect(new Set(names).size).toBeGreaterThanOrEqual(6);
+  });
+});
+
+/* Where there is no room for both on one line, the time goes under the date, and nothing
+   else in the line may break. Which side comes first, and what is between, is the locale's. */
+describe('the line a date and a time share', () => {
+  const when = new CalendarDateTime(2026, 12, 12, 9, 30);
+  /* A line for each box of parts. */
+  const lines = (container: HTMLElement): string[] =>
+    [...new Set([...container.querySelectorAll('[data-type]')].map((one) => one.parentElement!))]
+      .map((side) => (side.textContent ?? '').replace(/[\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim());
+
+  it.each([
+    ['en-US', '12/12/2026,', '9:30 AM'],
+    ['de-DE', '12.12.2026,', '9:30'],
+    ['ja-JP', '2026/12/12', '9:30'],
+    ['ko-KR', '2026. 12. 12.', '오전 9:30'],
+  ])('breaks between them in %s', (locale, date, time) => {
+    const { container } = renderWithPrismata(<I18nProvider locale={locale}><DateTimePicker label="Meeting" defaultValue={when} /></I18nProvider>);
+    expect(lines(container)).toEqual([date, time]);
+  });
+
+  it('leaves a date or a time alone in one piece', () => {
+    const { container } = renderWithPrismata(<><DateInput label="Date" /><TimeInput label="Time" /></>);
+    expect(lines(container)).toEqual(['mm/dd/yyyy', expect.stringMatching(/^––:–– (AM|PM)$/)]);
+  });
+
+  it('still steps from the date into the time with the arrow keys', async () => {
+    renderWithPrismata(<DateTimePicker label="Meeting" defaultValue={when} />);
+    screen.getByRole('spinbutton', { name: /year/i }).focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(screen.getByRole('spinbutton', { name: /hour/i })).toHaveFocus();
+    await userEvent.keyboard('{ArrowUp}');
+    expect(screen.getByRole('spinbutton', { name: /hour/i })).toHaveTextContent('10');
   });
 });

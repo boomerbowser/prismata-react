@@ -1,28 +1,12 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/panel';
 
-/* "Haze surface in a Frost frame." The block is Prismata's Frost panel, worn as
-   `.pr-frost`. The writing surface is `RichTextSurface`'s Haze under its Resin
-   toolbar, back to front, as the hierarchy runs. */
-.editor {
-  display: grid;
-  gap: var(--pr-block-gap, $pr-spacing-sm);
-  padding: var(--pr-block-padding, var(--pr-space));
-  border-radius: var(--pr-radius);
-  min-inline-size: 0;
-}
-
+/* EditorBlock: the tools on a Frost panel with where the draft stands at the end of their
+ * row, and the text under them on a raised Haze fill (build.js editorCell). */
+.editor { @include panel.frame; display: grid; gap: var(--pr-block-gap, var(--pr-floor-beside)); min-inline-size: 0; }
 .surface { min-inline-size: 0; }
-
-.bar {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: $pr-spacing-sm;
-  flex-wrap: wrap;
-}
-
-/* The save state, in a word, where the reader's eye goes to save. */
-.state { margin-inline-end: auto; font-weight: 800; }
-
+.bar { display: flex; align-items: center; justify-content: flex-end; gap: var(--pr-floor-beside); flex-wrap: wrap; }
+.bar > :first-child:not(.keys) { margin-inline-end: auto; }
 /* The shortcut, printed: it describes the Save button, so it is read with it. */
-.keys { display: inline-flex; gap: $pr-spacing-2xs; color: var(--pr-muted); }
+.keys { display: inline-flex; gap: var(--pr-floor-corner); color: var(--pr-muted); }
+.save { min-inline-size: 120px; } /* prismata-allow-literal: the board's Save */

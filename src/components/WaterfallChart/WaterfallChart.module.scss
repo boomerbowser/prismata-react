@@ -16,18 +16,12 @@
 
 .step[data-kind='increase'] .fill { fill: var(--pr-success-ink); }
 .step[data-kind='decrease'] .fill { fill: var(--pr-danger-ink); }
-.step[data-kind='total'] .fill { fill: var(--pr-info-ink); }
-
-.step:focus-visible { outline: none; }
+.step[data-kind='total'] .fill { fill: var(--pr-chart-series-1); }
 
 .connector {
   stroke: var(--pr-chart-axis);
   stroke-width: 1px;
-  stroke-dasharray: 3 3;
 }
-
-.chart :global(svg) > g:hover .step:not(:hover) .fill,
-.chart :global(svg) > g:focus-within .step:not([data-active]) .fill { opacity: 0.55; }
 
 @media (prefers-reduced-motion: reduce) {
   .step .fill { transition: none; }
@@ -42,8 +36,5 @@
     stroke: CanvasText;
     stroke-width: 1px;
   }
-  .step[data-active] .fill { fill: Highlight; }
   .connector { stroke: CanvasText; }
-  .chart :global(svg) > g:hover .step:not(:hover) .fill,
-  .chart :global(svg) > g:focus-within .step:not([data-active]) .fill { opacity: 1; }
 }

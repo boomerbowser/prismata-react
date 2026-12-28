@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { fn } from 'storybook/test';
 import { StorefrontBlock, type StorefrontProduct } from './StorefrontBlock.js';
-import { Checkbox, CheckboxGroup } from '../Checkbox/Checkbox.js';
+import { Checkbox } from '../Checkbox/Checkbox.js';
+import { FilterGroup } from '../FilterPanel/FilterPanel.js';
 import { only } from '../../../.storybook/environment.js';
 
 const gbp = (amount: number) => ({ amount, currency: 'GBP' });
@@ -17,10 +18,10 @@ const products: StorefrontProduct[] = [
 ];
 const sort = { options: [{ value: 'popular', label: 'Most popular' }, { value: 'price', label: 'Price, low to high' }], defaultSelectedKey: 'popular' };
 const facets = (
-  <CheckboxGroup label="Availability">
+  <FilterGroup label="Availability">
     <Checkbox value="stock">In stock</Checkbox>
     <Checkbox value="sale">On sale</Checkbox>
-  </CheckboxGroup>
+  </FilterGroup>
 );
 
 const meta = {
@@ -64,7 +65,7 @@ export const FilteringForReal: Story = {
         applied={inStock ? [{ id: 'stock', label: 'In stock' }] : []}
         onRemoveFilter={() => { setInStock(false); }}
         onClearFilters={() => { setInStock(false); }}
-        filters={<Checkbox isSelected={inStock} onChange={setInStock}>In stock</Checkbox>}
+        filters={<FilterGroup label="Availability"><Checkbox isSelected={inStock} onChange={setInStock}>In stock</Checkbox></FilterGroup>}
       />
     );
   },

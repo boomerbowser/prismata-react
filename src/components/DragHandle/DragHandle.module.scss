@@ -1,28 +1,48 @@
 @use '../../styles/tokens' as *;
 
-/* DragHandle: the grip, and the lift.
+/* DragHandle: a row that can be picked up, by the grip at its start.
  *
- * The lift is elevation. A picked-up item rises off the surface it was resting
- * on, so the gesture reads as carrying and not as smearing. It takes Prismata's
- * float shadow, the one a Resin plane uses, because a lifted item is briefly a
- * floating plane.
+ * The lift is elevation. A picked-up item rises off the surface it was resting on, so the
+ * gesture reads as carrying and not as smearing. It is the opaque surface with the float
+ * shadow, because what it passes over is not known (build.js liftPlate).
  */
 
 .draggable {
   position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-block-size: 56px; /* prismata-allow-literal: the board's row */
+  padding-block: 0;
+  padding-inline: 6px var(--pr-floor-text-edge); /* prismata-allow-literal: the grip's 44 target sits 6 in, so the label starts at 56 */
+  border-radius: $pr-overlay-tooltip-radius; /* the frame's radius less the nest floor */
+  color: var(--pr-text);
+  font-weight: 600;
   touch-action: none;
 }
 
-/* The handle is Prismata's `.pr-bare .pr-drag-handle`: no coat, the 44px target,
-   a grip in the handle's own ink, the grab cursor, and a lift while it is held.
-   This file styles only the item, below. The handle shows that it can be
-   grabbed, and the item being carried is what rises. */
-
-.dragging {
-  box-shadow: var(--pr-shadow-float);
-  border-radius: var(--pr-radius);
-  opacity: 0.9;
+.handle {
+  display: grid;
+  place-content: center;
+  flex: none;
+  inline-size: 44px; /* prismata-allow-literal: the component model's control.minTarget */
+  block-size: 44px; /* prismata-allow-literal: as above */
+  margin-inline-end: 6px; /* prismata-allow-literal: as above */
+  padding: var(--pr-floor-small-edge);
+  border-radius: 50%;
+  background-image: none; /* the recipe's dot grid, which the icon replaces */
 }
+
+.draggable.dragging {
+  border-radius: $pr-overlay-tooltip-radius;
+  background: var(--pr-surface);
+  box-shadow: var(--pr-shadow-float);
+}
+.dragging::before { display: none; }
+
+/* The row is what rises, so the grip in it keeps still. */
+.dragging > .handle { background-color: transparent; }
+.dragging > .handle:not(:focus-visible) { box-shadow: none; }
 
 @media (forced-colors: active) {
   .dragging { outline: 2px solid Highlight; }

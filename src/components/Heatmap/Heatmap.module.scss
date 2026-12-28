@@ -40,14 +40,6 @@
   font-family: var(--pr-font);
 }
 
-.cell:focus-visible { outline: none; }
-
-.cell:hover .fill,
-.cell[data-active] .fill {
-  stroke: var(--pr-text);
-  stroke-width: var(--pr-chart-stroke);
-}
-
 /* Forced colours replaces the ramp with one colour, which would make every
    cell the same. The number in the cell is not enough on its own, because a
    matrix with small cells has no room for it.
@@ -66,7 +58,6 @@
   }
   .cell[data-empty] .fill { fill: none; scale: 1; }
   .cell[data-missing] .fill { stroke-dasharray: 3 3; }
-  .cell[data-active] .fill { fill: Highlight; }
   .value { fill: Canvas; }
   .axisLabel { fill: CanvasText; }
 }

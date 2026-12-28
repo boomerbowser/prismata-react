@@ -79,7 +79,8 @@ export function SortSelect({
 
   return (
     <>
-      <Select {...props} label={label} options={options} onSelectionChange={change} />
+      {/* The field says what it does itself, so it needs no label over it (build.js sortCell). */}
+      <Select hideLabel prefix="Sort:" {...props} label={label} options={options} onSelectionChange={change} />
       <VisuallyHidden role="status">{said}</VisuallyHidden>
     </>
   );

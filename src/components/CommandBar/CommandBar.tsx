@@ -55,7 +55,7 @@ export function CommandBar({
   children, renderOverflow, variant = 'resin', className, gap, ...props
 }: CommandBarProps): React.JSX.Element {
   return (
-    <Toolbar {...props} variant={variant} className={cx(styles['bar'], className)}>
+    <Toolbar {...props} variant="inherit" className={cx(variant === 'resin' ? cx('pr-resin panel', styles['plane']) : undefined, styles['bar'], className)}>
       <OverflowList
         renderOverflow={renderOverflow}
         className={cx(styles['row'])}

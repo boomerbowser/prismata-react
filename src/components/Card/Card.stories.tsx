@@ -56,3 +56,13 @@ export const InsideResin: Story = {
     </div>
   ),
 };
+
+/** Pressed, chosen or followed. The frame is Resin and the fill is the control. */
+export const Interactive: Story = {
+  args: { onPress: () => {}, children: <><strong>Quarterly report</strong><br />Revenue grew across every region.</> },
+};
+
+/** A choice between cards. The chosen one dips under the selected tint. */
+export const Selected: Story = {
+  args: { isSelected: true, children: <><strong>Quarterly report</strong><br />Revenue grew across every region.</> },
+};

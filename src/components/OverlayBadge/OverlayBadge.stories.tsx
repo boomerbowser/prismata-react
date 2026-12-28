@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { only } from '../../../.storybook/environment.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { Avatar } from '../Avatar/Avatar.js';
 import { OverlayBadge } from './OverlayBadge.js';
 
@@ -21,7 +22,7 @@ const meta = {
     },
   },
   args: {
-    badge: '✓',
+    badge: <Glyph name="check" />,
     label: 'Verified',
     placement: 'top-end',
     children: <Avatar name="Ada Lovelace" size="xl" />,
@@ -33,7 +34,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/** All four corners. The badge overhangs by 35% of its own size, and the
+/** All four corners. The badge overhangs the corner, and the
  *  wrapper does not clip: "never clipped by its host". */
 export const Placements: Story = {
   render: (args) => (

@@ -33,6 +33,7 @@ import {
   type CSSProperties, type HTMLAttributes, type ReactNode,
 } from 'react';
 import { SegmentedControl } from '../SegmentedControl/SegmentedControl.js';
+import { SkeletonBox } from '../Skeleton/Skeleton.js';
 import { cx } from '../../styles/cx.js';
 import { ListPresence, PresenceItem } from '../../motion/ListPresence.js';
 import styles from './DataView.module.scss';
@@ -115,17 +116,21 @@ export const DataView = forwardRef<HTMLElement, DataViewProps>(function DataView
       )}
 
       {items.length === 0 && !loading ? (
-        <p className={styles['empty']}>{empty}</p>
+        <div className={cx('pr-resin panel', styles['frame'])}><p className={cx('pr-haze', styles['item'], styles['empty'])}>{empty}</p></div>
       ) : (
-        <ul className={styles['items']}>
+        <ul className={cx('pr-resin panel', styles['frame'], styles['items'])}>
           {loading ? (
-            <li aria-hidden="true" className={cx('pr-haze flush', styles['item'], styles['placeholder'])} />
+            [0, 1, 2, 3].map((at) => (
+              <li key={at} aria-hidden="true" className={cx('pr-haze', styles['item'])}>
+                <span className={cx('pr-skeleton', styles['bones'])}><SkeletonBox className="pr-skeleton-item" width="62%" /><SkeletonBox className="pr-skeleton-item" width="50%" /></span>
+              </li>
+            ))
           ) : (
             /* An item added after the view first rendered arrives with `list-in`.
                One removed leaves with `list-out`. */
             <ListPresence>
               {items.map((item) => (
-                <PresenceItem key={item.id} className={cx('pr-haze flush', styles['item'])}>{item.content}</PresenceItem>
+                <PresenceItem key={item.id} className={cx('pr-haze', styles['item'])}>{item.content}</PresenceItem>
               ))}
             </ListPresence>
           )}

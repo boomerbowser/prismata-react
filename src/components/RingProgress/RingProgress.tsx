@@ -21,7 +21,7 @@
 import {
   forwardRef, useEffect, useId, useRef, type HTMLAttributes, type ReactNode,
 } from 'react';
-import { ActivityArc } from '../../feedback/ActivityArc.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { cx } from '../../styles/cx.js';
@@ -58,6 +58,7 @@ export const RingProgress = forwardRef<HTMLDivElement, RingProgressProps>(functi
   const at = determinate ? clamp(value, min, max) : min;
   const fraction = max > min ? (at - min) / (max - min) : 0;
   const said = valueLabel ?? (determinate ? `${Math.round(fraction * 100)}%` : busyLabel);
+  const signal = state === 'error' ? 'danger' : determinate && at >= max ? 'success' : undefined;
 
   const previous = useRef<number | undefined>(undefined);
   useEffect(() => {
@@ -78,22 +79,21 @@ export const RingProgress = forwardRef<HTMLDivElement, RingProgressProps>(functi
       data-state={state}
       data-determinate={determinate ? '' : undefined}
     >
+      {/* Core's `.pr-progress-ring` draws the track and the arc from
+          `--pr-progress-value`, and the loading ring's comet with no value. A
+          failed ring is the danger signal and a finished one the success signal,
+          each with its glyph in the centre (R-30). */}
       <div
         role="progressbar"
         aria-labelledby={`${id}-label`}
         {...(determinate
           ? { 'aria-valuenow': at, 'aria-valuemin': min, 'aria-valuemax': max, 'aria-valuetext': said }
           : { 'aria-valuetext': said })}
-        className={styles['plot']}
-        style={{ inlineSize: `${size}px`, blockSize: `${size}px` }}
+        className="pr-progress-ring"
+        {...(signal ? { 'data-prismata-signal': signal } : {})}
+        style={{ '--pr-progress-value': `${(state === 'error' ? Math.min(fraction, 0.45) : fraction) * 100}%`, '--pr-progress-ring-size': `${size}px` } as React.CSSProperties}
       >
-        <ActivityArc
-          className={styles['canvas']}
-          size={size}
-          state={state}
-          {...(determinate ? { fraction } : {})}
-        />
-        {centre ? <span className={styles['centre']}>{centre}</span> : null}
+        {signal === 'success' ? <Glyph name="check" size={20} /> : signal === 'danger' ? <Glyph name="close" size={20} /> : centre ? <span className={styles['centre']}>{centre}</span> : null}
       </div>
       <span
         className={cx(styles['label'], hideLabel && styles['hidden'])}

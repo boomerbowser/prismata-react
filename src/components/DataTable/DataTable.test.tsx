@@ -99,9 +99,10 @@ describe('DataTable', () => {
        is no `aria-checked="mixed"` to look for on one. */
     const all = screen.getByRole('checkbox', { name: 'Select all rows' }) as HTMLInputElement;
     expect(all.indeterminate).toBe(true);
-    /* The glyph follows the state and does not stay a check. */
-    const paths = [...container.querySelectorAll('label path')].map((p) => p.getAttribute('d'));
-    expect(paths).toContain('M6 12h12');
+    /* The box follows the state too: core's choice recipe reads `aria-checked`,
+       and a partial box is "mixed", not a check. */
+    const boxes = [...container.querySelectorAll('label .pr-choice')].map((b) => b.getAttribute('aria-checked'));
+    expect(boxes).toContain('mixed');
   });
 
   it('shows the empty state instead of an empty body', () => {

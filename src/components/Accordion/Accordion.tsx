@@ -103,7 +103,7 @@ function Row({ item, headingLevel }: { item: AccordionItem; headingLevel: 2 | 3 
     <Disclosure
       id={item.id}
       {...(item.isDisabled === undefined ? {} : { isDisabled: item.isDisabled })}
-      className={cx('pr-haze flat', styles['row'])}
+      className={({ isExpanded }) => cx('pr-haze', isExpanded ? 'dipped' : undefined, styles['row'])}
     >
       {({ isExpanded }) => (
         <>
@@ -140,7 +140,7 @@ function Row({ item, headingLevel }: { item: AccordionItem; headingLevel: 2 | 3 
 
 export function Accordion({ items, headingLevel = 3, className, ...props }: AccordionProps): ReactNode {
   return (
-    <DisclosureGroup {...props} className={cx(styles['accordion'], className)}>
+    <DisclosureGroup {...props} className={cx('pr-resin panel', styles['accordion'], className)}>
       {items.map((item) => <Row key={item.id} item={item} headingLevel={headingLevel} />)}
     </DisclosureGroup>
   );

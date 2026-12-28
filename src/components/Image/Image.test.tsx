@@ -10,7 +10,7 @@ describe('Image', () => {
     const { container } = renderWithPrismata(
       <Image src="/harbour.jpg" alt="A harbour" ratio={16 / 9} />,
     );
-    const box = container.querySelector('span');
+    const box = container.querySelector('img')?.parentElement;
     expect(box?.getAttribute('style')).toMatch(/aspect-ratio/);
   });
 
@@ -43,7 +43,7 @@ describe('Image', () => {
   /* Movement somebody started: the picture arriving is the thing that happened. */
   it('plays nothing until the picture arrives', () => {
     const { container } = renderWithPrismata(<Image src="/harbour.jpg" alt="A harbour" />);
-    const box = container.querySelector('span') as HTMLElement;
+    const box = container.querySelector('img')!.parentElement!;
     expect(box.dataset['prMotionName'] ?? box.dataset['prMotionState']).toBeUndefined();
     fireEvent.load(container.querySelector('img') as HTMLImageElement);
     expect(box.dataset['prMotionName'] ?? box.dataset['prMotionState']).toBeDefined();

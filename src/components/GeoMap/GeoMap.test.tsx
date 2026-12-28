@@ -30,6 +30,22 @@ describe('GeoMap', () => {
     expect(missed.hasAttribute('data-empty')).toBe(true);
   });
 
+  /* The Charts board: a region is the first series at 0.15 plus 0.8 of its share,
+     and two values close together are still two strengths. */
+  it('paints a region as strongly as its value, with no steps', () => {
+    renderWithPrismata(<GeoMap label="Sales" features={features} values={{ north: 100, south: 98 }} />);
+    const strength = (name: string): number => Number(screen.getByLabelText(name).style.getPropertyValue('--region-strength'));
+    expect(strength('North, 100')).toBeCloseTo(0.95);
+    expect(strength('South, 98')).toBeCloseTo(0.934);
+  });
+
+  it('tells a measured nought from a region with no value', () => {
+    renderWithPrismata(<GeoMap label="Sales" features={features} values={{ north: 0 }} />);
+    expect(screen.getByLabelText('North, 0')).toHaveAttribute('data-empty');
+    expect(screen.getByLabelText('North, 0')).not.toHaveAttribute('data-missing');
+    expect(screen.getByLabelText('South, no value')).toHaveAttribute('data-missing');
+  });
+
   it('lists every region in the table, joined or not', () => {
     renderWithPrismata(<GeoMap label="Sales" features={features} values={{ north: 42 }} />);
     expect(screen.getByRole('rowheader', { name: 'North' })).toBeInTheDocument();

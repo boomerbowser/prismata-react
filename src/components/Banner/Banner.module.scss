@@ -1,61 +1,30 @@
 @use '../../styles/tokens' as *;
 @use '../../styles/status';
+@use '../../styles/feedback';
 
-/* Full-bleed: the region's width and the region's corners. A radius here would
-   make it look like a card floating inside its container, and a card is not
-   pinned. */
+/* The board's banner (build.js bannerCell): a Frost frame holding a round Haze
+   fill, the symbol well, one line of message, and the dismiss on the frame. It
+   is the region's to size: the frame takes the region's width and the content
+   keeps its floors, so it reads the same pinned or floating. */
 .banner {
-  /* The element wears Prismata's `.pr-haze.inset` (2.7.0): the Haze fill inset by `--pr-haze-inset`, with Prismata's fallbacks. */
-  display: flex;
+  @include feedback.panel(true);
   align-items: center;
-  gap: $pr-spacing-sm;
   inline-size: 100%;
-  padding: $pr-spacing-sm $pr-spacing-md;
-  color: var(--pr-text);
-  /* A banner spans the page, so it is square. */
-  border-radius: 0;
+  padding-block: calc(var(--pr-floor-nest) + var(--pr-floor-mark) * 3);
+
+  &[data-dismissible] { @include feedback.with-control; }
 }
 
 @include status.status-pairs('.banner');
 
-/* "Haze fill with a status accent." The accent is an edge on the leading side,
-   which is the one place a status colour can be drawn on the panel itself
-   without turning the message into decoration on a coloured ground. */
-.banner::after {
-  content: '';
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  inline-size: $pr-spacing-2xs;
-  background: var(--status-ink);
-}
-
-.well { @include status.status-well($pr-icon-size); }
+.well { @include status.status-well(calc(var(--pr-floor-edge) * 2)); }
 
 .message { margin: 0; flex: 1; min-inline-size: 0; }
 
 .action { flex: none; }
 
-.dismiss {
-
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  inline-size: $pr-action-min-target;
-  block-size: $pr-action-min-target;
-  margin-block: calc(-1 * #{$pr-spacing-xs});
-  border: 0;
-  border-radius: $pr-action-radius;
-  background: transparent;
-  color: var(--pr-muted);
-  cursor: pointer;
-}
-
-.dismiss:hover { color: var(--pr-text); background: var(--pr-surface-alt); }
-.dismiss svg { inline-size: $pr-icon-size; block-size: $pr-icon-size; }
+.dismiss { @include feedback.control(true); }
 
 @media (forced-colors: active) {
-  .banner { border: 0; border-block-end: 1px solid CanvasText; }
-  .banner::after { background: CanvasText; }
-  .dismiss { color: ButtonText; }
+  .banner { border: 1px solid CanvasText; background: Canvas; }
 }

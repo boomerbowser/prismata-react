@@ -40,6 +40,7 @@ export function ProductGallery({ media, label, ...props }: ProductGalleryProps):
   return (
     <Gallery
       {...props}
+      stage
       label={label}
       items={media.map((one) => ({
         id: one.id,

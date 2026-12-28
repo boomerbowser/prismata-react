@@ -15,27 +15,47 @@
   outline: none;
 }
 
+/* Drawn 8 in from the rows' sides, with a dot where it starts (build.js
+   dropIndicatorCell). */
 .dropIndicator::before {
   content: '';
   position: absolute;
-  inset-inline: 0;
-  inset-block-start: calc(-1 * $pr-spacing-2xs / 2);
+  inset-inline: var(--pr-floor-corner);
+  inset-block-start: calc(-1 * #{$pr-indicator-line-width} / 2);
   block-size: $pr-indicator-line-width;
   border-radius: $pr-indicator-line-width;
   background: var(--pr-primary);
   opacity: 0;
 }
 
-.dropIndicator[data-drop-target]::before { opacity: 1; }
+.dropIndicator::after {
+  $dot: 8px; /* prismata-allow-literal: the board's drop end */
+
+  content: '';
+  position: absolute;
+  inset-inline-start: calc(var(--pr-floor-corner) / 2);
+  inset-block-start: calc(-1 * #{$dot} / 2);
+  inline-size: $dot;
+  block-size: $dot;
+  border-radius: 50%;
+  background: var(--pr-primary);
+  opacity: 0;
+}
+
+.dropIndicator[data-drop-target]::before,
+.dropIndicator[data-drop-target]::after { opacity: 1; }
 
 /* An invalid target is shown, not hidden. Otherwise a reader who cannot see the
    indicator appear has no way to tell "not here" from "not yet". */
-.invalid::before {
+.invalid::before,
+.invalid::after {
   background: var(--pr-danger-ink);
   opacity: 1;
 }
 
 @media (forced-colors: active) {
-  .dropIndicator[data-drop-target]::before { background: Highlight; }
-  .invalid::before { background: CanvasText; }
+  .dropIndicator[data-drop-target]::before,
+  .dropIndicator[data-drop-target]::after { background: Highlight; }
+  .invalid::before,
+  .invalid::after { background: CanvasText; }
 }

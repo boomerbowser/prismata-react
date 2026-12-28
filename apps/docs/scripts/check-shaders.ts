@@ -67,7 +67,8 @@ const probe = (withoutParallel: boolean): void => {
 
 const failures: string[] = [];
 const expect = (ok: boolean, message: string): void => { if (!ok) failures.push(message); };
-/* Presses the surfaces together and returns those that never painted.
+/* Presses the controls together and returns the surfaces that never painted. A
+   surface is its own control unless `painted` names another.
 
    The page's clock is stopped for the press and then moved on a step at a time.
    An effect lasts 1.6 s of the page's time, and SwiftShader can spend longer
@@ -76,10 +77,10 @@ const expect = (ok: boolean, message: string): void => { if (!ok) failures.push(
    a stopped one it gets the same frames on any machine. */
 const STEP = 50;
 const LONGEST = 5000; /* no effect plays for longer (`play`) */
-const pressTogether = async (page: Page, selectors: string[]): Promise<string[]> => {
+const pressTogether = async (page: Page, selectors: string[], painted = selectors): Promise<string[]> => {
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   for (const selector of selectors) await page.locator(selector).first().click();
-  let waiting = selectors;
+  let waiting = painted;
   for (let played = 0; waiting.length && played < LONGEST; played += STEP) {
     await page.clock.runFor(STEP);
     waiting = await page.evaluate((list) => list.filter((selector) => {
@@ -115,13 +116,13 @@ try {
     await page.context().close();
   }
 
-  /* [page, the surfaces to press together, how many programs the page builds] */
-  const surfaces: [string, string[], number, string][] = [
-    ['/', ['.stack-resin'], 2, 'the home page’s Resin control'],
+  /* [page, what to press together, how many programs the page builds, its name, and what paints where that is not what was pressed] */
+  const surfaces: [string, string[], number, string, string[]?][] = [
+    ['/', ['.launch-theme [role=radio]:nth-of-type(2)'], 1, 'the home page’s palettes', ['.launch-screen .pr-frost']],
     ['/guides/motion/', ['.shader-surface.pr-frost', '.shader-surface.pr-haze'], 4, 'the motion guide’s Frost and Mirage tiles'],
   ];
   for (const withoutParallel of [false, true]) {
-    for (const [path, selectors, programs, name] of surfaces) {
+    for (const [path, selectors, programs, name, painted] of surfaces) {
       const where = `${path}${withoutParallel ? ' (no KHR_parallel_shader_compile)' : ''}`;
       const page = await open(path, withoutParallel);
       if (!(await page.evaluate(() => 'WebGL2RenderingContext' in window && !!document.createElement('canvas').getContext('webgl2')))) {
@@ -135,7 +136,7 @@ try {
       expect(built, `${where}: the page did not build its ${programs} shader programs within 20 s of loading`);
       expect(await page.evaluate(() => window.__shaders.contexts) === 1, `${where}: building the shaders made ${await page.evaluate(() => window.__shaders.contexts)} WebGL contexts; the page shares one`);
       await page.locator(selectors[0] ?? '').first().scrollIntoViewIfNeeded();
-      for (const selector of await pressTogether(page, selectors)) expect(false, `${where}: the first press of ${selector} painted nothing`);
+      for (const selector of await pressTogether(page, selectors, painted)) expect(false, `${where}: the first press of ${selector} painted nothing`);
       for (let press = 0; press < 2; press += 1) {
         for (const selector of selectors) await page.locator(selector).first().click();
         await page.waitForTimeout(400);

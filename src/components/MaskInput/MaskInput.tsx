@@ -20,8 +20,10 @@
  */
 import { forwardRef, useId, useState, type ReactNode } from 'react';
 import { IMaskInput } from 'react-imask';
+import type { PrismataStateFamily } from '../../theme/state.js';
 import { cx } from '../../styles/cx.js';
 import { useFieldMotion } from '../FormField/useInvalidMotion.js';
+import { ErrorText } from '../FormField/Message.js';
 import styles from '../TextInput/TextInput.module.scss';
 import { useDistributedErrors } from '../FormField/useDistributedErrors.js';
 
@@ -42,6 +44,8 @@ export interface MaskInputProps {
   isInvalid?: boolean;
   name?: string;
   className?: string;
+  /** Draws a state family on purpose, where no DOM state says it (R4-2). */
+  state?: PrismataStateFamily;
   id?: string;
 }
 
@@ -107,7 +111,7 @@ export const MaskInput = forwardRef<HTMLInputElement, MaskInputProps>(function M
         <span id={descriptionId} className={cx(styles['description'])}>{description}</span>
       ) : null}
       {validation.message ? (
-        <span id={errorId} role="alert" className={cx(styles['error'])}>{validation.message}</span>
+        <ErrorText id={errorId} role="alert">{validation.message}</ErrorText>
       ) : null}
     </div>
   );

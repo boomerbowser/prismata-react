@@ -112,19 +112,27 @@ function Dial({
              unit, which for an angle or a gain is not enough to act on. */
           aria-valuetext={text}
           aria-disabled={isDisabled || undefined}
-          className={cx('pr-resin flat', styles['dial'])}
+          className={cx('pr-resin', styles['dial'])}
         >
-          <span
-            className={cx(styles['arc'])}
-            style={{ '--pr-arc': `${angle}deg` } as CSSProperties}
-          />
-          {/* Only the angle comes from here. The rim radius is a token, so the
-              placement stays in CSS instead of becoming a magic number. */}
-          <span
-            className={cx(styles['orbit'])}
-            style={{ '--pr-angle': `${angle}deg` } as CSSProperties}
-          >
-            <span className={cx(styles['thumb'])} />
+          {/* The board's dial (build.js dialCell): the Resin body, a dipped well 16
+              inside it, and the thumb, or for a knob the value arc and a raised
+              body with its pointer, inside the well. Only the angle comes from
+              here; the rest of the geometry is CSS. */}
+          <span className={cx(styles['well'])}>
+            {wraps ? (
+              <span className={cx(styles['orbit'])} style={{ '--pr-angle': `${angle}deg` } as CSSProperties}>
+                <span className={cx(styles['thumb'])} />
+              </span>
+            ) : (
+              <>
+                <span className={cx(styles['arc'])} style={{ '--pr-sweep': `${fraction * 270}deg` } as CSSProperties} />
+                <span className={cx('pr-resin flat', styles['body'])}>
+                  <span className={cx(styles['orbit'])} style={{ '--pr-angle': `${-135 + fraction * 270}deg` } as CSSProperties}>
+                    <span className={cx(styles['pointer'])} />
+                  </span>
+                </span>
+              </>
+            )}
           </span>
         </div>
         {/* The value as visible text, for everybody. */}

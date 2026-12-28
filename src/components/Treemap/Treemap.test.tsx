@@ -45,4 +45,9 @@ describe('Treemap', () => {
     const { container } = renderWithPrismata(<Treemap label="Spend by team" root={root} />);
     await expectNoAxeViolations(container);
   });
+
+  it('has no trail when there is only one level', () => {
+    renderWithPrismata(<Treemap label="Storage" root={{ name: 'Storage', children: [{ name: 'Video', value: 55 }, { name: 'Photos', value: 25 }] }} />);
+    expect(screen.queryByRole('navigation', { name: 'Treemap level' })).toBeNull();
+  });
 });

@@ -1,4 +1,11 @@
-/* "Inherits." Focus mode paints nothing. It decides what is rendered, and
-   makes the task fill the space the chrome was using. */
-.wrap { display: grid; min-block-size: 0; }
-.task { min-block-size: 0; }
+@use '../../styles/tokens' as *;
+@use '../../styles/panel';
+
+/* FocusMode: the task on a raised Haze fill in a Frost frame, which takes the room the
+ * chrome gives up (build.js focusModeCell). */
+.wrap { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--pr-floor-corner); min-block-size: 0; }
+.wrap[data-pr-state='on'] { grid-template-rows: minmax(0, 1fr); }
+.task { min-block-size: 0; min-inline-size: 0; }
+.canvas { @include panel.frame; box-sizing: border-box; display: grid; }
+.document { @include panel.fill; min-inline-size: 0; border: 0; }
+@media (forced-colors: active) { .document { border: 1px solid CanvasText; } }

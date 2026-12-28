@@ -7,13 +7,17 @@ import '@prismata/core/css';
 import '@prismata/core/fidelity';
 import '@prismata/react/styles.css';
 import './site.css';
+import './frame.css';
+import './page.css';
+import './home.css';
+import './sections.css';
 import { SiteFrame } from './_site/SiteFrame';
-import { counts, navModel, searchIndex } from '../lib/site';
 import reactPackage from '@prismata/react/package.json';
 
 export const metadata: Metadata = {
   title: { default: 'Prismata React', template: '%s · Prismata React' },
   description: 'The Prismata Design System for React: components, blocks, surfaces and the code that runs.',
+  icons: { icon: { url: '/icon.svg', type: 'image/svg+xml' } },
 };
 
 /* Before first paint: if the reader saved an environment, hide the page until
@@ -31,7 +35,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: PRE_PAINT }} />
       </head>
       <body>
-        <SiteFrame nav={navModel} search={searchIndex()} version={(reactPackage as { version: string }).version} componentPages={counts.componentPages}>
+        <SiteFrame version={(reactPackage as { version: string }).version}>
           {children}
         </SiteFrame>
       </body>

@@ -50,6 +50,7 @@ import { Portal } from '../Portal/Portal.js';
 import { FocusTrap } from '../FocusTrap/FocusTrap.js';
 import { Button } from '../Button/Button.js';
 import { cx } from '../../styles/cx.js';
+import { useWindowFloor } from '../../overlays/useWindowFloor.js';
 import styles from './Tour.module.scss';
 
 export interface TourStep {
@@ -78,22 +79,35 @@ export interface TourProps {
   nextLabel?: string;
   finishLabel?: string;
   closeLabel?: string;
+  /**
+   * Where the tour is drawn. Defaults to the theme's overlay container. A
+   * specimen or a region that confines its own overlays names its own.
+   */
+  container?: Element | (() => Element | null) | null;
 }
 
-interface Box { top: number; left: number; width: number; height: number; radius: number }
+interface Box { top: number; left: number; width: number; height: number; radius: number; room: number; besideTop: number; belowTop: number; belowLeft: number }
 
 /* How much room the cut-out leaves around the target, so the highlight reads as
    a margin instead of a tight crop. Prismata's smallest spacing step. */
 const HALO = 8;
+/* Between the lit target and a panel under or over it. */
+const UNDER = 12; // prismata-allow-literal: spacing.sm, read here because the panel is placed by arithmetic
+/* The width a panel needs beside its target before it sits there. Narrower, it
+   goes under the target instead, as the board's scene would otherwise clip it. */
+const BESIDE_ROOM = 170;
 
 export function Tour({
   steps, isOpen, step = 0, onStepChange, onClose,
   formatPosition = (at, total) => `Step ${at + 1} of ${total}`,
-  backLabel = 'Back', nextLabel = 'Next', finishLabel = 'Done', closeLabel = 'End tour',
+  backLabel = 'Back', nextLabel = 'Next', finishLabel = 'Done', closeLabel = 'End tour', container,
 }: TourProps): ReactNode {
   const id = useId();
   const panel = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<Box | null>(null);
+  /* The tour's own element, so a target is measured from where the tour starts: the viewport
+     for a page, the container's corner when the tour is held inside a region. */
+  const [tourEl, setTourEl] = useState<HTMLDivElement | null>(null);
 
   /* Whatever had focus when the tour opened. Written during render, on the
      first pass where it is open, because a ref callback focuses the panel
@@ -119,13 +133,35 @@ export function Tour({
   const current = steps[step];
   const last = step >= steps.length - 1;
 
+  /* The least the panel keeps from the window's edge, or the tour's own (S-14). */
+  const floor = useWindowFloor();
+
   const measure = useCallback(() => {
     const node = current?.target?.current;
     if (!node) { setBox(null); return; }
     const rect = node.getBoundingClientRect();
+    const origin = tourEl?.getBoundingClientRect();
+    const ox = origin?.left ?? 0;
+    const oy = origin?.top ?? 0;
+    const span = origin?.width ?? window.innerWidth;
+    const tall = origin?.height ?? window.innerHeight;
+    /* Beside the target, top-aligned with it, pulled up where the panel would
+       run past the tour's lower edge, and never past the upper one. */
+    const own = panel.current?.offsetHeight ?? 0;
+    const besideTop = Math.max(floor, Math.min(rect.top - oy - HALO, tall - own - floor));
+    /* Under the target, over it where only that side has the room, and pulled in from
+       the ends. */
+    const under = rect.bottom - oy + HALO + UNDER;
+    const over = rect.top - oy - HALO - UNDER - own;
+    const belowTop = Math.max(floor, under + own > tall - floor && over >= floor ? over : Math.min(under, tall - own - floor));
+    const belowLeft = Math.max(floor, Math.min(rect.left - ox - HALO, span - (panel.current?.offsetWidth ?? 0) - floor));
     setBox({
-      top: rect.top - HALO,
-      left: rect.left - HALO,
+      besideTop,
+      belowTop,
+      belowLeft,
+      top: rect.top - oy - HALO,
+      left: rect.left - ox - HALO,
+      room: span - (rect.right - ox + HALO),
       width: rect.width + HALO * 2,
       height: rect.height + HALO * 2,
       /* The target's own radius, so a pill is cut as a pill. Prismata's action
@@ -137,14 +173,18 @@ export function Tour({
         (rect.height + HALO * 2) / 2,
       ),
     });
-  }, [current]);
+  }, [current, tourEl, floor]);
 
   useLayoutEffect(() => {
     if (!isOpen) return undefined;
     measure();
+    /* Once more after the first frame, when fonts and the page around a held
+       tour have settled. */
+    const frame = requestAnimationFrame(measure);
     window.addEventListener('resize', measure);
     window.addEventListener('scroll', measure, true);
     return () => {
+      cancelAnimationFrame(frame);
       window.removeEventListener('resize', measure);
       window.removeEventListener('scroll', measure, true);
     };
@@ -163,11 +203,13 @@ export function Tour({
      with focus outside it, where Escape does nothing. */
   const attach = useCallback((node: HTMLDivElement | null) => {
     panel.current = node;
-    node?.focus();
+    /* Never scrolls: the panel is placed against the tour's own box, and focus
+       scrolling a held tour's region would move everything it measured. */
+    node?.focus({ preventScroll: true });
   }, []);
 
   useEffect(() => {
-    if (isOpen) panel.current?.focus();
+    if (isOpen) panel.current?.focus({ preventScroll: true });
   }, [isOpen, step]);
 
   /* `AnimatePresence` holds the tour while its panel plays `popover-out`. The
@@ -175,9 +217,11 @@ export function Tour({
   return (
     <AnimatePresence>
       {isOpen && current ? (
-        <Portal key="tour">
+        <Portal key="tour" {...(container === undefined ? {} : { container })}>
           <div
+            ref={setTourEl}
             className={styles['tour']}
+            data-contained={container ? '' : undefined}
             onKeyDown={(event) => {
               if (event.key !== 'Escape') return;
               event.stopPropagation();
@@ -202,7 +246,7 @@ export function Tour({
                  previous sibling. */
               data-pr-tour="scrim"
               data-cut={box ? '' : undefined}
-              style={box ? { clipPath: spotlight(box) } as React.CSSProperties : undefined}
+              style={box ? { '--pr-tour-cut': spotlight(box), '--pr-tour-hole': hole(box) } as React.CSSProperties : undefined}
             />
             <PresentFocusTrap>
             <TourPanel
@@ -213,10 +257,12 @@ export function Tour({
               aria-labelledby={`${id}-title`}
               aria-describedby={`${id}-body`}
               className={cx('pr-frost pane flat', styles['panel'])}
-              data-anchored={box ? '' : undefined}
+              data-anchored={box ? (box.room >= BESIDE_ROOM ? 'beside' : 'below') : undefined}
               style={box ? {
-                '--panel-top': `${box.top + box.height}px`,
-                '--panel-left': `${box.left}px`,
+                '--panel-top': `${box.belowTop}px`,
+                '--panel-left': `${box.belowLeft}px`,
+                '--panel-beside-top': `${box.besideTop}px`,
+                '--panel-beside-left': `${box.left + box.width}px`,
               } as React.CSSProperties : undefined}
             >
               <p className={styles['position']} id={`${id}-position`}>
@@ -240,7 +286,7 @@ export function Tour({
                 {step > 0 ? (
                   <Button variant="quiet" onPress={() => onStepChange?.(step - 1)}>{backLabel}</Button>
       ) : null}
-                <Button onPress={() => (last ? close('finished') : onStepChange?.(step + 1))}>
+                <Button variant="primary" onPress={() => (last ? close('finished') : onStepChange?.(step + 1))}>
                   {last ? finishLabel : nextLabel}
                 </Button>
               </div>
@@ -286,6 +332,14 @@ function spotlight({ top, left, width, height, radius }: Box): string {
       + `H${left + r}A${r},${r} 0 0 1 ${left},${bottom - r}`
       + `V${top + r}A${r},${r} 0 0 1 ${left + r},${top}Z`;
   return `path(evenodd, "M0,0H100000V100000H0Z ${hole}")`;
+}
+
+/* The same hole as a mask, a rounded rectangle at the target. Chromium cuts a layer's
+   paint with `clip-path` and leaves its backdrop filter whole, so the target stayed
+   blurred. A mask cuts both. */
+function hole({ top, left, width, height, radius }: Box): string {
+  const shape = `<svg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}'><rect width='${width}' height='${height}' rx='${Math.max(0, radius)}'/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(shape)}") ${left}px ${top}px / ${width}px ${height}px no-repeat`;
 }
 
 /* The trap, for as long as the tour is present. `AnimatePresence` renders a

@@ -18,16 +18,19 @@
  * caller knows.
  */
 import { type ReactNode } from 'react';
-import { PieChart, type PieChartProps } from '../PieChart/PieChart.js';
 import { chartGeometry } from '../../theme/chartGeometry.js';
+import { PieChart, type PieChartProps } from '../PieChart/PieChart.js';
+
+/** What the ring leaves of the radius. */
+const HOLE = 1 - chartGeometry.ringThickness;
 
 export interface DonutChartProps extends Omit<PieChartProps, 'hole'> {
-  /** As a proportion of the radius. Prismata's declared thickness by default. */
+  /** As a proportion of the radius: what Prismata's ring leaves, six tenths, by default. */
   hole?: number;
 }
 
 export function DonutChart({
-  hole = 1 - chartGeometry.ringThickness, ...props
+  hole = HOLE, ...props
 }: DonutChartProps): ReactNode {
   return <PieChart {...props} hole={hole} />;
 }

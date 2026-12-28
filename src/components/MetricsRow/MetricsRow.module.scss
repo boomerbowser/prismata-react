@@ -1,16 +1,25 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/panel';
 
-/* "Reflows by container width." A metrics row inside a split view or a
-   workspace pane is narrower than the window, and a media query would give it
-   four columns in a 300px pane. */
+/* MetricsRow: the figures on Haze tiles in one Resin frame, 16 apart (build.js
+ * metricsRowCell). It reflows by the width it is given, not the window's: in a split view a
+ * media query would put four columns in a 300px pane.
+ */
+.frame { @include panel.frame; container-type: inline-size; min-inline-size: 0; }
+
 .row {
   display: grid;
-  gap: var(--pr-block-gap, $pr-spacing-md);
-  container-type: inline-size;
-  grid-template-columns: repeat(auto-fit, minmax($pr-layout-min-cell-width, 1fr));
+  gap: var(--pr-block-gap, var(--pr-floor-beside));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 124px), 1fr)); /* prismata-allow-literal: the board's tile */
   margin: 0;
   padding: var(--pr-block-padding, 0);
   list-style: none;
 }
 
-.cell { min-inline-size: 0; }
+.cell { @include panel.fill; box-sizing: border-box; min-inline-size: 0; border: 0; }
+/* A target met brings its tile up, as it does on its own. */
+.cell:has([data-state='on-target'])::before { box-shadow: var(--pr-shadow-raised); }
+.nothing { font-weight: 700; text-align: center; }
+.note { margin: 12px 0 0; color: var(--pr-muted); font-size: var(--pr-text-caption-size); } /* prismata-allow-literal: the board's, from the frame to the note */
+
+@media (forced-colors: active) { .cell { border: 1px solid CanvasText; } .note { color: CanvasText; } }

@@ -23,4 +23,8 @@
   fill: none;
   stroke: none;
   stroke-width: var(--pr-chart-stroke);
+  /* Round caps on a wide stroke are half its width: a flow 90 across grew a circle 90
+     across at each end. */
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
 }

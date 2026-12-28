@@ -33,12 +33,14 @@ export interface CaptionProps extends HTMLAttributes<HTMLElement> {
   caption: ReactNode;
   /** Place the caption over the media rather than below it. */
   overlaid?: boolean;
+  /** Stand the media in its Frost frame, with the caption inside it, as the board draws it. Turn it off for media that brings its own. */
+  framed?: boolean;
   /** Keep the caption in the document but out of the visual composition. */
   captionHidden?: boolean;
 }
 
 export const Caption = forwardRef<HTMLElement, CaptionProps>(function Caption(
-  { children, caption, overlaid = false, captionHidden = false, className, ...props },
+  { children, caption, overlaid = false, captionHidden = false, framed = true, className, ...props },
   ref,
 ) {
   const [scope, play] = useMotion({ once: true });
@@ -52,8 +54,8 @@ export const Caption = forwardRef<HTMLElement, CaptionProps>(function Caption(
   }, [overlaid, captionHidden, play]);
 
   return (
-    <figure {...props} ref={ref} className={cx(styles['figure'], className)}>
-      {children}
+    <figure {...props} ref={ref} className={cx(framed ? 'pr-frost' : undefined, styles['figure'], framed ? styles['framed'] : undefined, className)}>
+      {framed ? <div className={styles['media']}>{children}</div> : children}
       {captionHidden ? (
         /* The clipping recipe belongs to React Aria, in one place. `VisuallyHidden`
            exists so no second copy of it drifts here. */

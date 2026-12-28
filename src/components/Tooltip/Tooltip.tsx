@@ -22,6 +22,8 @@ import { cx } from '../../styles/cx.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { Arrival } from '../../motion/Arrival.js';
 import { Departure } from '../../motion/Departure.js';
+import { Follow } from '../../overlays/Follow.js';
+import { useWindowFloor } from '../../overlays/useWindowFloor.js';
 import { OverlayArrow } from '../OverlayArrow/OverlayArrow.js';
 import styles from './Tooltip.module.scss';
 
@@ -32,14 +34,16 @@ export interface TooltipProps extends Omit<AriaTooltipProps, 'className' | 'chil
 }
 
 export function Tooltip({
-  hasArrow = true, children, className, ...props
+  hasArrow = true, children, className, containerPadding, ...props
 }: TooltipProps): React.JSX.Element {
   /* `tooltip-in` on the mount that is the opening; `tooltip-out` as it closes,
      held on screen by React Aria until it has played (see `Departure`). */
   const [scope, play] = useMotion();
+  const room = useWindowFloor(containerPadding);
   return (
     <AriaTooltip
       {...props}
+      containerPadding={room}
       ref={scope as never}
       /* Always Frost, because a transient overlay is Frost (Prismata R15e). A
          tooltip does not step down inside a dialog, because it does not compete
@@ -52,7 +56,8 @@ export function Tooltip({
         <>
           <Arrival play={play} recipe="tooltip-in" />
           <Departure isExiting={isExiting} play={play} recipe="tooltip-out" scope={scope} />
-          {hasArrow ? <OverlayArrow /> : null}
+          <Follow part={scope as never} />
+          {hasArrow ? <OverlayArrow material="frost" /> : null}
           {children}
         </>
       )}

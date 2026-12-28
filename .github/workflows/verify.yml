@@ -184,6 +184,11 @@ jobs:
           # densities, each core surface against its floor.
           pnpm run verify:spacing
 
+          # How near the window's edge a floating part comes (S-14): each opened from a
+          # corner of a small window at both densities. The planted run must catch every kind.
+          WINDOW_EDGE_PLANT=1 pnpm run verify:window-edge
+          pnpm run verify:window-edge
+
           # Every assertion in this one is a relationship, never a colour: the
           # focused control differs from itself at rest, the selected row is
           # heavier than its neighbour, and the disabled control differs from
@@ -195,11 +200,22 @@ jobs:
           # field in this library and defined by nothing, no control painted a
           # focus ring and every test passed.
           pnpm run verify:appearance
+          # Again in the dark: a state drawn for one mode alone passes the other.
+          STORYBOOK_GLOBALS='palette:prism;mode:dark' pnpm run verify:appearance
+
+          # Every module declaration that beats core's on core's own class, over
+          # every story. The list of those that stay only gets shorter.
+          pnpm run verify:overrides
 
           # Material parity: each specimen beside a twin that wears only core's
           # classes, on the same page. Core paints the twin, so a difference is
-          # one of this library's rules overriding core's.
+          # one of this library's rules overriding core's. All eight palettes, light
+          # and dark, as verify:theme is.
           pnpm run verify:materials
+
+          # The baseline's own numbers (B-7): the button's values and depth in every
+          # palette, the loading motion and the overlays, against what the boards draw.
+          pnpm run verify:conformance
         env:
           STORYBOOK_ORIGIN: http://127.0.0.1:6006
           VERIFY_WEBKIT: '1'
@@ -214,7 +230,7 @@ jobs:
           if-no-files-found: ignore
 
   # Whether text can be read (WCAG 1.4.3): every story in the eight palettes,
-  # light and dark. Every other gate renders Prism light. It takes sixteen
+  # light and dark. It takes sixteen
   # pictures of each story, so it runs beside the other gates, shared out.
   contrast:
     name: Readable text (${{ matrix.part }} of 3)
@@ -247,3 +263,31 @@ jobs:
         env:
           STORYBOOK_ORIGIN: http://127.0.0.1:6006
           CONTRAST_SHARD: ${{ matrix.part }}/3
+
+  # What the documentation site's design rules out, looked for in every page of the
+  # built site: Haze straight on Plastic, text against an edge, a page wider than
+  # its window, and text that can't be read in one of the eight palettes.
+  site:
+    name: Built site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run tokens
+      - run: npx playwright install --with-deps chromium
+      - run: pnpm run build
+      - run: pnpm --filter @prismata/docs build
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+      # First that it can fail: four faults, planted in one page.
+      - run: pnpm --filter @prismata/docs run check:site
+        env:
+          CHECK_SITE_PLANT: '1'
+      - run: pnpm --filter @prismata/docs run check:site

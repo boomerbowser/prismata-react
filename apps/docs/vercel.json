@@ -3,6 +3,7 @@
   "framework": null,
   "installCommand": "npx --yes pnpm@11 install --frozen-lockfile",
   "buildCommand": "npx --yes pnpm@11 --dir ../.. run build && npx --yes pnpm@11 build",
+  "ignoreCommand": "[ \"$VERCEL_ENV\" != production ] && git diff --quiet \"${VERCEL_GIT_PREVIOUS_SHA:-$(git rev-list --max-parents=0 HEAD | tail -1)}\" HEAD -- . || exit 1",
   "outputDirectory": "out",
   "trailingSlash": true,
   "redirects": [

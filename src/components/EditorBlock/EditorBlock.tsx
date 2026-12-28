@@ -38,6 +38,7 @@ import { RichTextSurface, type FormatAction } from '../RichTextSurface/RichTextS
 import { Button } from '../Button/Button.js';
 import { Kbd } from '../Kbd/Kbd.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
+import { StatusLine } from '../../feedback/StatusLine.js';
 import { cx } from '../../styles/cx.js';
 import styles from './EditorBlock.module.scss';
 
@@ -113,6 +114,11 @@ export function EditorBlock({
     if (state === 'dirty') onSave?.();
   };
 
+  /* At the end of the tools' row, where the board has it. */
+  const status = words === '' ? null : (
+    <StatusLine aria-hidden="true" isPending={state === 'saving'} status={state === 'saved' ? 'success' : 'attention'}>{words}</StatusLine>
+  );
+
   return (
     <div
       ref={frame}
@@ -122,26 +128,28 @@ export function EditorBlock({
       className={cx(styles['editor'], 'pr-frost', className)}
     >
       {editor === undefined ? (
-        <RichTextSurface label={label} actions={actions} className={cx(styles['surface'])}>
+        <RichTextSurface framed={false} label={label} actions={actions} toolbarEnd={status} className={cx(styles['surface'])}>
           {children}
         </RichTextSurface>
       ) : (
         <div className={cx(styles['surface'])}>{editor}</div>
       )}
-      <div className={cx(styles['bar'])}>
-        <span className={cx(styles['state'])}>{words}</span>
-        {onSave ? (
-          <>
-            <span id={keysId} className={cx(styles['keys'])}>
-              {mac ? <Kbd name="Command">⌘</Kbd> : <Kbd>Ctrl</Kbd>}
-              <Kbd>S</Kbd>
-            </span>
-            <Button variant="primary" isDisabled={state !== 'dirty'} aria-describedby={keysId} onPress={onSave}>
-              Save
-            </Button>
-          </>
-        ) : null}
-      </div>
+      {onSave || editor !== undefined ? (
+        <div className={cx(styles['bar'])}>
+          {editor === undefined ? null : status}
+          {onSave ? (
+            <>
+              <span id={keysId} className={cx(styles['keys'])}>
+                {mac ? <Kbd name="Command">⌘</Kbd> : <Kbd>Ctrl</Kbd>}
+                <Kbd>S</Kbd>
+              </span>
+              <Button variant="primary" isPending={state === 'saving'} isDisabled={state === 'at-rest' || state === 'saved'} aria-describedby={keysId} onPress={onSave} className={cx(styles['save'])}>
+                Save
+              </Button>
+            </>
+          ) : null}
+        </div>
+      ) : null}
       <VisuallyHidden role="status">{said}</VisuallyHidden>
     </div>
   );

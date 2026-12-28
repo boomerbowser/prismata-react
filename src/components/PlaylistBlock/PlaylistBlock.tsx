@@ -32,6 +32,7 @@ import {
 import { useMotion } from '../../motion/useMotion.js';
 import { usePlayOnChange } from '../../motion/useChangeMotion.js';
 import { dropIndicatorClassName } from '../DropIndicator/DropIndicator.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { cx } from '../../styles/cx.js';
 import styles from './PlaylistBlock.module.scss';
 
@@ -144,16 +145,19 @@ export function PlaylistBlock({
   });
 
   return (
+    <div className={cx('pr-resin panel', styles['frame'], className)}>
+    {/* The list's own name says this. */}
+    <p aria-hidden="true" className={cx(styles['heading'])}>{label}</p>
     <GridList
       aria-label={label}
       items={shown}
       disabledKeys={leavingKeys}
       dragAndDropHooks={dragAndDropHooks}
       {...(onPlay ? { onAction: (key: Key) => { onPlay(String(key)); } } : {})}
-      className={cx(styles['playlist'], className)}
+      className={cx(styles['playlist'])}
     >
       {(track: PlaylistTrack) => (
-        <GridListItem id={track.id} textValue={track.titleText} className={cx(styles['row'], 'pr-haze')}>
+        <GridListItem id={track.id} textValue={track.titleText} {...(track.id === nowPlaying ? { 'data-current': '' } : {})} className={cx(styles['row'], 'pr-haze')}>
           {({ isDragging }) => (
             <Track
               track={track}
@@ -168,6 +172,7 @@ export function PlaylistBlock({
         </GridListItem>
       )}
     </GridList>
+    </div>
   );
 }
 
@@ -206,14 +211,14 @@ function Track({ track, isCurrent, isDragging, players, arriving, handleLabel, n
   return (
     <div ref={scope as never} className={cx(styles['track'])} data-current={isCurrent || undefined}>
       <Button slot="drag" aria-label={handleLabel} className={cx(styles['handle'], 'pr-bare', 'pr-drag-handle')}>
-        <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" /></svg>
+        <Glyph name="grip" size={20} />
       </Button>
       <span className={cx(styles['text'])}>
         <span className={cx(styles['title'])}>{track.title}</span>
         {track.artist ? <span className={cx(styles['artist'])}>{track.artist}</span> : null}
       </span>
       {isCurrent ? <span className={cx(styles['now'])}>{nowPlayingLabel}</span> : null}
-      {track.duration ? <span className={cx(styles['duration'])}>{track.duration}</span> : null}
+      {track.duration && !isCurrent ? <span className={cx(styles['duration'])}>{track.duration}</span> : null}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { AnalyticsPanel } from './AnalyticsPanel.js';
 import { Button } from '../Button/Button.js';
+import { LineChart } from '../LineChart/LineChart.js';
 
 const meta = {
   title: 'Blocks/AnalyticsPanel',
@@ -29,7 +30,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const plot = (
-  <div style={{ blockSize: 160, display: 'grid', placeItems: 'center' }}>A chart surface</div>
+  <LineChart label="Thousands of pounds" height={220} ticks={3} categories={['Jan', 'Feb', 'Mar', 'Apr', 'May']} series={[{ name: 'Revenue', values: [31, 36, 33, 41, 44] }]} />
 );
 
 export const Default: Story = { args: { children: plot } };

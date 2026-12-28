@@ -397,8 +397,9 @@ without a theme unnoticed.
 ## Materials
 
 Plastic → Frost → Resin, back to front, plus Haze (content fill), Stone (label
-backing) and Mirage (modal scrim). Resin is the floating control plane. A dialog is
-Haze over Mirage.
+backing) and the overlays (between a dialog and the page). Resin is the floating
+control plane. Haze and Stone never sit straight on Plastic: they take a Frost or
+Resin frame. A dialog is a Resin frame with Haze inside, over an overlay.
 
 ## Surfaces
 

@@ -18,7 +18,7 @@
  * rendering "0 out of 5" would tell a reader the product was rated badly.
  */
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
-import { MeterGroup } from '../MeterGroup/MeterGroup.js';
+import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import { cx } from '../../styles/cx.js';
 import styles from './RatingSummary.module.scss';
 
@@ -38,6 +38,8 @@ export interface RatingSummaryProps extends Omit<HTMLAttributes<HTMLElement>, 'c
   stars?: ReactNode;
   /** Said when nothing has been rated. */
   empty?: ReactNode;
+  /** How many there are, under the average. */
+  countLabel?: (count: number) => string;
   /** How the whole thing reads. Default English. */
   summarise?: (average: number, max: number, count: number) => string;
   /** How one bar reads. Default English. */
@@ -48,14 +50,14 @@ export interface RatingSummaryProps extends Omit<HTMLAttributes<HTMLElement>, 'c
 export const RatingSummary = forwardRef<HTMLElement, RatingSummaryProps>(
   function RatingSummary({
     average, count, max = 5, distribution, stars,
-    empty = 'No ratings yet', summarise, describeBar,
+    empty = 'No ratings yet', countLabel = (votes) => `${votes} ${votes === 1 ? 'review' : 'reviews'}`, summarise, describeBar,
     label = 'Ratings', className, ...props
   }, ref) {
     /* No reviews is the absence of an average, not an average of zero. */
     if (average === undefined || count === 0) {
       return (
-        <section {...props} ref={ref} aria-label={label} className={cx('pr-haze inset', styles['summary'], className)}>
-          <p className={styles['empty']}>{empty}</p>
+        <section {...props} ref={ref} aria-label={label} className={cx('pr-frost', styles['summary'], className)}>
+          <div className={cx('pr-haze raised', styles['fill'], styles['empty'])}>{empty}</div>
         </section>
       );
     }
@@ -68,23 +70,31 @@ export const RatingSummary = forwardRef<HTMLElement, RatingSummaryProps>(
     const bar = describeBar ?? ((rating, votes) => `${rating} star${rating === 1 ? '' : 's'}, ${votes}`);
 
     return (
-      <section {...props} ref={ref} aria-label={label} className={cx('pr-haze inset', styles['summary'], className)}>
-        {/* The average and the count, in one sentence, as text. */}
-        <p className={styles['headline']}>{said}</p>
-        {stars ? <div aria-hidden="true" className={styles['stars']}>{stars}</div> : null}
-
-        {distribution ? (
-          <MeterGroup
-            label="How the ratings fell"
-            segments={distribution.map((votes, index) => ({
-              /* Highest first, so index 0 is the top of the scale. */
-              name: bar(max - index, votes),
-              value: votes,
-            }))}
-            total={count}
-            className={cx(styles['bars'])}
-          />
-        ) : null}
+      <section {...props} ref={ref} aria-label={label} className={cx('pr-frost', styles['summary'], className)}>
+        <div className={cx('pr-haze raised', styles['fill'])}>
+          {/* The figure is the picture of it; the sentence is what is read out. */}
+          <VisuallyHidden as="p">{said}</VisuallyHidden>
+          <div aria-hidden="true" className={styles['mean']}>
+            <span className={styles['average']}>{average}</span>
+            <span className={styles['count']}>{countLabel(count)}</span>
+            {stars}
+          </div>
+          {distribution ? (
+            <ul aria-label="How the ratings fell" className={styles['bars']}>
+              {distribution.map((votes, index) => {
+                const share = count === 0 ? 0 : votes / count;
+                return (
+                  <li key={max - index} className={styles['bar']}>
+                    <VisuallyHidden>{bar(max - index, votes)}</VisuallyHidden>
+                    <span aria-hidden="true" className={styles['stars']}>{max - index}</span>
+                    <span aria-hidden="true" className={styles['track']}><span className={styles['value']} style={{ inlineSize: `${share * 100}%` }} /></span>
+                    <span aria-hidden="true" className={styles['share']}>{`${Math.round(share * 100)}%`}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
+        </div>
       </section>
     );
   },

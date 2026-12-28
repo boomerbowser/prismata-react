@@ -9,6 +9,9 @@
   z-index: 1200;
   display: grid;
   place-items: stretch;
+  /* Held to the window. Left to its content, a tall picture stretches the row and pushes
+     the caption off the foot. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   /* The overlay holds layout only; its `OverlayWash` layer wears Prismata's `.pr-overlay`, with its opaque, reduced-transparency
      and no-backdrop routes. */
 }
@@ -28,7 +31,8 @@
    dialog and its rows would have no job. */
 .keys {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-auto-rows: auto;
   gap: $pr-spacing-sm;
   block-size: 100%;
   padding: $pr-spacing-md;
@@ -38,9 +42,9 @@
 
 .label { margin: 0; flex: 1; min-inline-size: 0; color: var(--pr-text); font-weight: 750; }
 
-.position { margin-inline-start: $pr-spacing-xs; color: var(--pr-muted); font-weight: 500; }
+.position { margin: 0; text-align: center; color: var(--pr-text); font-size: var(--pr-text-caption-size); font-weight: 700; }
 
-.actions { display: flex; align-items: center; gap: $pr-spacing-2xs; }
+.actions { display: flex; align-items: center; gap: var(--pr-floor-beside); }
 
 /* The pan. `overflow: auto` is the whole mechanism: the engine's own scrolling,
    its own scrollbars, its own arrow-key behaviour.
@@ -54,6 +58,7 @@
 .frame {
   overflow: auto;
   display: grid;
+  grid-template: 100% / 100%; /* the frame itself, so a tall picture is fitted to it and not the row to the picture */
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
 }
@@ -80,6 +85,7 @@
   inline-size: calc(100% * var(--lightbox-zoom, 1));
   block-size: calc(100% * var(--lightbox-zoom, 1));
   display: grid;
+  grid-template: 100% / 100%; /* as the frame */
   place-items: center;
   transition:
     inline-size calc(var(--pr-motion-enabled) * #{$pr-motion-duration-state} / var(--pr-motion-speed))
@@ -89,7 +95,7 @@
 }
 
 .item :global(img),
-.item :global(video) { max-inline-size: 100%; max-block-size: 100%; display: block; }
+.item :global(video) { max-inline-size: 100%; max-block-size: 100%; display: block; border-radius: var(--pr-lightbox-corner, #{$pr-overlay-tooltip-radius}); }
 
 .caption { margin: 0; text-align: center; color: var(--pr-muted); font-size: var(--pr-text-caption-size); }
 

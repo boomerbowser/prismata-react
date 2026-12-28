@@ -1,29 +1,21 @@
 @use '../../styles/tokens' as *;
 @use '../../charts/svg' as chart;
 
-/* "Entries are pills and reach 44px." Both are Prismata's action geometry, so
- * both come from Prismata's action tokens and not from numbers chosen here.
+/* ChartLegend: a Haze pill for each series, 44 high, with its mark 16 in and its name 16
+ * after (build.js legendCell). Standing alone they lie in a Resin frame; above a plot the
+ * chart's own frame holds them.
  *
- * "Haze entry fills." This is the content fill every other reading surface
- * gets, so a legend entry is a pad with a label on it and its contrast does not
- * depend on what the chart sits on.
- *
- * Selection is weight. A shown series is heavier than a hidden one. Nothing is
- * drawn beside the label to mark it, and the swatch says which series this is,
- * not whether it is showing.
+ * A series turned off keeps its place: its mark is hollow, and its name is struck through
+ * in the quiet ink.
  */
 
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: $pr-spacing-xs;
-}
+.legend { display: flex; flex-wrap: wrap; align-items: center; }
+.alone { box-sizing: border-box; inline-size: fit-content; max-inline-size: 100%; padding: var(--pr-floor-nest); }
 
 .list {
   display: flex;
   flex-wrap: wrap;
-  gap: $pr-spacing-2xs;
+  gap: var(--pr-floor-beside);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -31,59 +23,49 @@
 
 .item { display: flex; }
 
-.toggle,
+.toggle {
+  display: inline-flex;
+  min-block-size: $pr-action-min-target;
+  padding: 0;
+  border-radius: $pr-action-radius;
+  font: inherit;
+  cursor: pointer;
+}
+.toggle:focus-visible {
+  outline: $pr-focus-core-width solid var(--pr-focus-core);
+  outline-offset: $pr-focus-core-offset;
+  box-shadow: var(--pr-focus-ring);
+}
+.toggle:hover > .entry::before { box-shadow: var(--pr-shadow-raised); }
+
 .entry {
   display: inline-flex;
   align-items: center;
-  gap: $pr-spacing-2xs;
-  min-block-size: $pr-action-min-target;
-  padding-inline: $pr-spacing-sm;
+  gap: 12px; /* prismata-allow-literal: the board's name 40 in, after a 16 swatch that starts 12 in and draws its mark in the middle */
+  box-sizing: border-box;
+  min-block-size: 44px; /* prismata-allow-literal: the board's entry, the component model's control.minTarget */
+  padding-inline: 12px var(--pr-floor-text-edge); /* prismata-allow-literal: as above */
   border: 0;
   border-radius: $pr-action-radius;
-  background: transparent;
   color: var(--pr-text);
-  font: inherit;
-  font-size: var(--pr-text-caption-size);
-  /* The element wears Prismata's `.pr-haze.inset` (2.7.0): the Haze fill inset by `--pr-haze-inset`, with Prismata's fallbacks. */
+  font-weight: 600;
 }
 
-.toggle {
-
-  cursor: pointer;
-  /* Off is the lighter weight. Both weights are set here, so the pair is
-     decided in one place. */
-  font-weight: 450;
-  &[data-shown] { font-weight: 700; }
-  &:focus-visible {
-    outline: $pr-focus-core-width solid var(--pr-primary);
-    outline-offset: $pr-focus-core-offset;
-  }
-}
-
-.entry { font-weight: 450; }
-
-/* A hidden series keeps its swatch at full strength. The swatch says which
-   series the entry is for, and a faded one would leave the reader unable to
-   tell a pale series from a hidden one. */
 .swatch {
   @include chart.chart-canvas;
   flex: none;
-  inline-size: $pr-icon-size;
-  block-size: $pr-icon-size;
+  inline-size: 16px; /* prismata-allow-literal: the swatch's own 16 grid */
+  block-size: 16px; /* prismata-allow-literal: as above */
 }
-
 .swatchFill { fill: var(--series-colour); }
+.swatchLine { stroke: var(--series-colour); stroke-width: var(--pr-chart-stroke); stroke-linecap: round; }
 
-.swatchLine {
-  stroke: var(--series-colour);
-  stroke-width: var(--pr-chart-stroke);
-  stroke-linecap: round;
-}
+.toggle:not([data-shown]) .entry { color: var(--pr-muted); }
+.toggle:not([data-shown]) .name { text-decoration: line-through; text-decoration-thickness: 1.5px; } /* prismata-allow-literal: the board's strike */
+.toggle:not([data-shown]) .swatchFill { fill: none; stroke: var(--series-colour); stroke-width: 1.5px; } /* prismata-allow-literal: the board's hollow mark */
 
 .name { white-space: nowrap; }
 
-/* The announcement is for a reader who cannot see the chart change. It is never
-   shown, and it is never removed from the tree. */
 .announcement {
   position: absolute;
   inline-size: 1px;
@@ -97,8 +79,7 @@
 }
 
 @media (forced-colors: active) {
-  .toggle { border: 1px solid CanvasText; }
-  .toggle[data-shown] { border-color: Highlight; }
+  .toggle[data-shown] > .entry { border: 1px solid Highlight; }
   .swatchFill { fill: CanvasText; }
   .swatchLine { stroke: CanvasText; }
 }

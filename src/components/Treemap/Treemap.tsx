@@ -96,10 +96,11 @@ export function Treemap({
     <ChartSurface
       {...surface}
       height={height}
-      insets={{ top: 8, right: 8, bottom: 8, left: 8 }}
+      insets={{ top: 12, right: 16, bottom: 12, left: 16 }}
       table={table ?? treemapTable(root, format, formatShare, whole)}
       empty={surface.empty ?? children.length === 0}
-      legend={(
+      /* A map with one level has nowhere to go, so it has no trail. */
+      legend={!root.children?.some((child) => child.children?.length) ? undefined : (
         <nav aria-label="Treemap level" className={styles['breadcrumb']}>
           <ol className={styles['crumbs']}>
             {[rootLabel, ...path].map((name, index) => (
@@ -147,12 +148,13 @@ export function Treemap({
                     + `${formatShare(whole === 0 ? 0 : value / whole)} of the whole`
                     + (branch ? ', has children' : '')}
                   className={styles['cell']}
-                  data-active={marks.active === index ? '' : undefined}
                   data-branch={branch ? '' : undefined}
                   style={{ '--series-colour': seriesColour(index) } as CSSProperties}
                   onClick={() => { marks.setActive(index); descend(cell.data.name); }}
                 >
                   <rect
+                    data-datum="2 8"
+                    rx={6}
                     className={styles['fill']}
                     x={inner.x + cell.x0}
                     y={inner.y + cell.y0}
@@ -162,11 +164,11 @@ export function Treemap({
                   {/* Dropped instead of truncated. A label is drawn only where it
                       is readable. The name is on the mark and in the table
                       regardless. */}
-                  {width > cell.data.name.length * 8 && box > 24 ? (
+                  {width > cell.data.name.length * 8 + 24 && box > 36 ? (
                     <text
                       className={styles['label']}
-                      x={inner.x + cell.x0 + 8}
-                      y={inner.y + cell.y0 + 18}
+                      x={inner.x + cell.x0 + 12}
+                      y={inner.y + cell.y0 + 24}
                     >
                       {cell.data.name}
                     </text>

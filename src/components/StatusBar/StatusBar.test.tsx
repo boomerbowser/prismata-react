@@ -12,7 +12,7 @@ describe('StatusBar', () => {
 
   it('reports busy on the bar itself', () => {
     renderWithPrismata(<StatusBar status="Saving…" state="busy" data-testid="bar" />);
-    expect(screen.getByTestId('bar')).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByTestId('bar').firstElementChild).toHaveAttribute('aria-busy', 'true');
   });
 
   /* "Errors escalate to assertive." Swapping the role on one element does

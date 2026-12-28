@@ -16,12 +16,13 @@
  * would join every box into a band.
  */
 
-$chart-connector: 1px;
+$chart-connector: 1.5px; /* prismata-allow-literal: the board's connector */
 
 .chart {
   display: flex;
   flex-direction: column;
-  gap: $pr-spacing-2xs;
+  gap: var(--pr-floor-beside);
+  padding: var(--pr-floor-nest);
   outline: none;
 }
 
@@ -45,8 +46,8 @@ $chart-connector: 1px;
 .row::before {
   content: '';
   position: absolute;
-  inset-block: 0;
-  inset-inline-start: calc(var(--pr-tree-level, 0) * #{$pr-tree-indent-step} - #{$pr-tree-indent-step} / 2);
+  inset-block: calc(-1 * var(--pr-floor-beside)) 50%; /* from the row above to its own elbow */
+  inset-inline-start: calc((var(--pr-tree-level, 0) - 1) * #{$pr-tree-indent-step} + #{$pr-action-min-target} / 2);
   inline-size: $chart-connector;
   background: var(--pr-rim);
   pointer-events: none;
@@ -56,8 +57,9 @@ $chart-connector: 1px;
   content: '';
   position: absolute;
   inset-block-start: 50%;
-  inset-inline-start: calc(var(--pr-tree-level, 0) * #{$pr-tree-indent-step} - #{$pr-tree-indent-step} / 2);
-  inline-size: calc(#{$pr-tree-indent-step} / 2);
+  inset-inline-start: calc((var(--pr-tree-level, 0) - 1) * #{$pr-tree-indent-step} + #{$pr-action-min-target} / 2);
+  /* As far as the node, or its chevron where it has one. */
+  inline-size: calc(#{$pr-tree-indent-step} + #{$pr-action-min-target} / 2);
   block-size: $chart-connector;
   background: var(--pr-rim);
   pointer-events: none;
@@ -86,18 +88,20 @@ $chart-connector: 1px;
 /* The end state, in CSS, correct at rest whether or not anything animated. */
 .item[data-expanded] .chevron svg { rotate: 90deg; }
 
-.chevronEmpty { cursor: default; }
+/* As wide as a chevron's own target, so a node without one steps in as far. */
+.chevronEmpty { inline-size: $pr-action-min-target; cursor: default; }
+.row:not(:has(.chevronEmpty))::after { inline-size: calc(#{$pr-tree-indent-step} / 2); }
 
 .node {
-  /* The element wears Prismata's `.pr-haze.flush` (2.7.0): the Haze fill to its own edge, with Prismata's opaque, reduced-transparency and forced-colours routes. */
   display: flex;
   align-items: center;
-  gap: $pr-spacing-xs;
+  gap: var(--pr-floor-gap);
   flex: 1 1 auto;
   min-inline-size: 0;
+  min-block-size: 56px; /* prismata-allow-literal: the board's node (build.js orgChartCell nh) */
   box-sizing: border-box;
-  padding: $pr-spacing-xs $pr-spacing-sm;
-  border-radius: var(--pr-radius);
+  padding: $pr-spacing-xs var(--pr-floor-text-edge);
+  border-radius: $pr-overlay-tooltip-radius; /* the frame's radius less the nest floor */
   color: var(--pr-text);
 }
 
@@ -115,13 +119,15 @@ $chart-connector: 1px;
 
 /* Selection is label weight, here as everywhere. */
 .item[data-selected] .name { font-weight: 800; }
-.item[data-selected] .node { background: var(--pr-primary-soft); color: var(--pr-on-primary-soft); }
+/* The chosen node dips under the selected tint, on the fill core paints. */
+.item[data-selected] .node { color: var(--pr-on-primary-soft); }
+.item[data-selected] .node::before { box-shadow: inset 0 0 0 99px var(--pr-selected-tint), var(--pr-shadow-dipped); } /* prismata-allow-literal: core's selected tint over the dip */
 .item[data-selected] .role { color: inherit; }
-
-.item[data-hovered] .node { background: var(--pr-label-fill); }
+.item[data-hovered]:not([data-selected]) .node::before { box-shadow: var(--pr-shadow-raised); }
 
 @media (forced-colors: active) {
   .row::before, .row::after { background: CanvasText; }
   /* Selection is a Highlight ring, never a fill. */
-  .item[data-selected] .node { background: Canvas; color: CanvasText; outline: 2px solid Highlight; }
+  .item[data-selected] .node { color: CanvasText; outline: 2px solid Highlight; }
+  .item[data-selected] .node::before { box-shadow: none; }
 }

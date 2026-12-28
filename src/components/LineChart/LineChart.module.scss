@@ -10,11 +10,6 @@
   transition: opacity var(--pr-state) var(--pr-ease-settle);
 }
 
-.chart :global(svg) > g:hover .series:not(:hover),
-.chart :global(svg) > g:focus-within .series:not(:focus-within) {
-  opacity: 0.45;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .series { transition: none; }
 }
@@ -23,6 +18,4 @@
    tell them apart; dimming would take away the only remaining difference between
    a faint solid line and a faint dashed one. */
 @media (forced-colors: active) {
-  .chart :global(svg) > g:hover .series:not(:hover),
-  .chart :global(svg) > g:focus-within .series:not(:focus-within) { opacity: 1; }
 }

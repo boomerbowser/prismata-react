@@ -21,12 +21,13 @@
   display: none;
   min-inline-size: max-content;
   max-inline-size: $pr-overlay-tooltip-max-width;
-  padding: $pr-spacing-xs $pr-spacing-sm;
+  box-sizing: border-box;
+  padding: var(--pr-floor-text-line) var(--pr-floor-text-edge);
   /* "Frost panel". The tooltip wears Prismata's `.pr-frost`, as the catalogue
      specifies. Do not paint it by hand, or give it Resin's float
      shadow or an edge. Its own `position: absolute` still
      wins over Frost's `relative`. */
-  border-radius: var(--pr-radius);
+  border-radius: 24px; /* prismata-allow-literal: the board's (build.js chartTooltipCell) */
   color: var(--pr-text);
   font-size: var(--pr-text-caption-size);
   line-height: var(--pr-text-caption-leading);
@@ -40,7 +41,8 @@
 
 .title {
   margin: 0 0 $pr-spacing-2xs;
-  font-weight: 700;
+  color: var(--pr-muted);
+  font-weight: 600;
 }
 
 .rows { margin: 0; }
@@ -48,7 +50,7 @@
 .row {
   display: flex;
   align-items: baseline;
-  gap: $pr-spacing-2xs;
+  gap: var(--pr-floor-corner);
 }
 
 .swatch {
@@ -67,7 +69,8 @@
 .value {
   margin-inline-start: auto;
   padding-inline-start: $pr-spacing-sm;
-  font-weight: 700;
+  font-size: var(--pr-text-body-size);
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 

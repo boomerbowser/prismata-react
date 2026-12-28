@@ -9,13 +9,15 @@
 
 .field { @include field.field; }
 .label { @include field.label; }
-.row { display: flex; align-items: center; gap: var(--pr-space); }
+.row { display: flex; flex-direction: column; align-items: center; gap: var(--pr-floor-corner); inline-size: max-content; }
+
+/* The dial is 124 across (build.js dialCell D), the well 16 inside it. */
+$dial: 124px; /* prismata-allow-literal: the board's dial (build.js dialCell D) */
 
 .dial {
-  /* The dial wears Prismata's `.pr-resin.flat` (2.7.0): the Resin plane, its rim,
-     blur and float shadow, without the sheen, with Prismata's fallbacks. */
-  inline-size: calc(#{$pr-action-min-target} * 2);
-  block-size: calc(#{$pr-action-min-target} * 2);
+  position: relative;
+  inline-size: $dial;
+  block-size: $dial;
   border-radius: 50%;
   touch-action: none;
   cursor: grab;
@@ -23,48 +25,71 @@
 
 .dial:active { cursor: grabbing; }
 
-.arc {
+/* The dipped Haze well, as the choice box draws its own. */
+.well {
   position: absolute;
-  inset: 0;
+  inset: var(--pr-floor-nest);
   border-radius: 50%;
-  /* A conic gradient is the arc: one paint rather than an SVG path recalculated
-     on every frame. */
-  background: conic-gradient(
-    from var(--pr-arc-from, 0deg),
-    var(--pr-primary) var(--pr-arc, 0deg),
-    transparent var(--pr-arc, 0deg)
-  );
-  /* The mask turns the filled circle into a ring. `#000` here is coverage. Only
-     a mask's alpha is used, and none of it is visible. */
-  mask: radial-gradient(farthest-side, transparent calc(100% - #{$pr-slider-track-height}), #000 0);  /* prismata-allow-literal: mask coverage, not a colour */
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - #{$pr-slider-track-height}), #000 0);  /* prismata-allow-literal: mask coverage, not a colour */
+  background: var(--pr-haze-fill);
+  box-shadow: var(--pr-shadow-dipped);
 }
 
-/* The thumb rides the rim. Its hit area is the whole dial, which is why the dial
-   carries the pointer handling rather than the thumb.
- *
- * It is placed by rotating an orbit, not by a sine and a cosine in JavaScript.
- * The arithmetic needs the rim radius as a number, and that radius is a token, so
- * it would become a magic number in a template literal that drifts when the dial
- * or the thumb changes size. Only the angle comes from JavaScript. The geometry
- * stays in CSS. */
+/* The thumb or the pointer rides an orbit that the angle rotates, so the
+   geometry stays in CSS and only the angle comes from script. */
 .orbit {
   position: absolute;
   inset: 0;
   rotate: var(--pr-angle, 0deg);
 }
 
+/* The thumb, 22 across, its centre 19 from the well's centre. */
 .thumb {
   position: absolute;
-  inset-block-start: calc(#{$pr-slider-track-height} / 2);
+  inset-block-start: calc(50% - 19px - 11px); /* prismata-allow-literal: the board's thumb ring (build.js dialCell rr) */
   inset-inline-start: 50%;
-  inline-size: $pr-slider-thumb-size;
-  block-size: $pr-slider-thumb-size;
-  translate: -50% -25%;
+  inline-size: 22px; /* prismata-allow-literal: the board's dial thumb */
+  block-size: 22px; /* prismata-allow-literal: the board's dial thumb */
+  translate: -50% 0;
   border-radius: 50%;
   border: 1px solid var(--pr-rim);
   background: var(--pr-surface);
   box-shadow: var(--pr-shadow-content);
+}
+
+/* The knob's value arc: 5 wide, 9 inside the well, 270 degrees from the lower left. */
+.arc {
+  position: absolute;
+  inset: 9px; /* prismata-allow-literal: the board's arc, 4pt inside the well plus its stroke (build.js dialCell) */
+  border-radius: 50%;
+  background: conic-gradient(
+    from -135deg,
+    var(--pr-primary) var(--pr-sweep, 0deg),
+    var(--pr-primary-soft) var(--pr-sweep, 0deg) 270deg,
+    transparent 270deg
+  );
+  mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 0); /* prismata-allow-literal: mask coverage; the board's 5pt stroke */
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 0); /* prismata-allow-literal: mask coverage; the board's 5pt stroke */
+}
+
+/* The knob's body, 46 across at the well's centre, with the pointer on it. */
+.body {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 46px; /* prismata-allow-literal: the board's knob body (build.js dialCell b) */
+  block-size: 46px; /* prismata-allow-literal: the board's knob body (build.js dialCell b) */
+  translate: -50% -50%;
+  border-radius: 50%;
+}
+.pointer {
+  position: absolute;
+  inset-block-start: 6px; /* prismata-allow-literal: the board's pointer (build.js dialCell) */
+  inset-inline-start: 50%;
+  inline-size: 2px; /* prismata-allow-literal: the board's pointer */
+  block-size: 12px; /* prismata-allow-literal: the board's pointer */
+  translate: -50% 0;
+  border-radius: 1px; /* prismata-allow-literal: the board's pointer */
+  background: var(--pr-text);
 }
 
 .dial[data-focus-visible] {
@@ -73,7 +98,7 @@
   box-shadow: var(--pr-focus-ring);
 }
 
-.value { font-variant-numeric: tabular-nums; font-weight: 700; font-size: var(--pr-text-heading-size); }
+.value { font-variant-numeric: tabular-nums; font-weight: 700; font-size: var(--pr-text-caption-size); }
 .unit { color: var(--pr-muted); font-size: var(--pr-text-caption-size); }
 
 .field[data-disabled] { opacity: $pr-action-disabled-opacity; }
@@ -82,6 +107,7 @@
 @media (forced-colors: active) {
   .dial { border-color: ButtonText; }
   .arc { background: Highlight; }
+  .well { border: 1px solid ButtonText; }
   .thumb { background: ButtonFace; border-color: ButtonText; }
   .dial[data-focus-visible] { outline-color: Highlight; }
 }

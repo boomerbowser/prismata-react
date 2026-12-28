@@ -1,5 +1,7 @@
 @use '../../styles/tokens' as *;
 
+$marker: 28px; /* prismata-allow-literal: the board's marker, its 24 grown for the glyph's well (R-67) */
+
 /* Timeline: "Resin markers on a Haze connector", 2px.
  *
  * The connector is drawn behind the markers instead of between them, so it stays
@@ -22,7 +24,7 @@
   position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: $pr-spacing-sm;
+  gap: var(--pr-floor-gap);
   align-items: start;
 }
 
@@ -32,9 +34,9 @@
 .event:not(:last-child)::before {
   content: '';
   position: absolute;
-  inset-block-start: $pr-indicator-field-size;
+  inset-block-start: $marker;
   inset-block-end: calc(#{$pr-spacing-lg} * -1);
-  inset-inline-start: calc(#{$pr-indicator-field-size} / 2);
+  inset-inline-start: calc(#{$marker} / 2);
   inline-size: 2px;
   translate: -1px 0;
   background: var(--pr-haze-fill);
@@ -47,27 +49,38 @@
   display: inline-grid;
   place-items: center;
   box-sizing: border-box;
-  inline-size: $pr-indicator-field-size;
-  block-size: $pr-indicator-field-size;
+  inline-size: $marker;
+  block-size: $marker;
   border-radius: 50%;
   color: var(--pr-text);
   font-size: var(--pr-text-caption-size);
   font-weight: 800;
 }
 
-.event[data-status='complete'] .marker { background: var(--pr-success-surface); color: var(--pr-success-ink); }
+/* The marker stays Resin in every status, and the mark on it carries the signal's ink.
+   Only the current event's dips, under the selected tint. */
+.event[data-status='complete'] .marker { color: var(--pr-success-ink); }
+.event[data-status='error'] .marker { color: var(--pr-danger-ink); }
 .event[data-status='current'] .marker {
-  background: linear-gradient(var(--pr-selected-tint), var(--pr-selected-tint));
-  box-shadow: var(--pr-shadow-dipped);
+  box-shadow: inset 0 0 0 99px var(--pr-selected-tint), var(--pr-shadow-dipped); /* prismata-allow-literal: core's selected tint over the dip */
   color: var(--pr-on-primary-soft);
 }
-.event[data-status='error'] .marker { background: var(--pr-danger-surface); color: var(--pr-danger-ink); }
+
+.dot, .open {
+  inline-size: 8px; /* prismata-allow-literal: the board's mark */
+  block-size: 8px; /* prismata-allow-literal: the board's mark */
+  border-radius: 50%;
+}
+.dot { background: var(--pr-primary); }
+.open { box-sizing: border-box; border: 1.5px solid var(--pr-outline); } /* prismata-allow-literal: the board's ring */
 
 .body { display: flex; flex-direction: column; gap: $pr-spacing-2xs; }
 
 /* The current event is marked by a heavier weight, the same rule that carries
    selection everywhere else in Prismata. */
-.title { color: var(--pr-text); font-weight: 650; }
+.title { color: var(--pr-text); font-weight: 600; }
+.event[data-status='upcoming'] .title { color: var(--pr-muted); }
+.event[data-status='error'] :is(.status, .meta) { color: var(--pr-danger-ink); }
 .event[data-status='current'] .title { font-weight: 800; }
 
 .status, .meta {

@@ -65,8 +65,7 @@ describe('TreeView', () => {
     renderWithPrismata(<TreeView label="Files" items={items} defaultExpandedKeys={expanded} />);
     const depthOf = (name: RegExp) => {
       const item = screen.getByRole('row', { name });
-      const row = item.querySelector<HTMLElement>('[style*="--pr-tree-level"]');
-      return Number(row?.style.getPropertyValue('--pr-tree-level'));
+      return Number(item.style.getPropertyValue('--pr-tree-level'));
     };
     expect(depthOf(/^src/)).toBe(0);
     expect(depthOf(/^components/)).toBe(1);
@@ -123,12 +122,18 @@ describe('TreeView', () => {
     expect(readme.getAttribute('aria-checked')).toBeNull();
   });
 
-  it('skips a disabled row', () => {
+  it('reaches a disabled row, says so, and never chooses it', async () => {
+    const onSelectionChange = vi.fn();
     renderWithPrismata(
-      <TreeView label="Files" items={[{ id: 'a', label: 'A', isDisabled: true }, { id: 'b', label: 'B' }]} />,
+      <TreeView label="Files" selectionMode="single" onSelectionChange={onSelectionChange} items={[{ id: 'a', label: 'A', isDisabled: true }, { id: 'b', label: 'B' }]} />,
     );
     expect(screen.getByRole('row', { name: 'A' })).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByRole('row', { name: 'B' }).getAttribute('aria-disabled')).toBeNull();
+    await userEvent.tab();
+    await userEvent.keyboard('{Home}');
+    expect(screen.getByRole('row', { name: 'A' })).toHaveFocus();
+    await userEvent.keyboard('{Enter} ');
+    expect(onSelectionChange).not.toHaveBeenCalled();
   });
 
   /* Nothing in Prismata moves at rest, so a row that was there when the tree
@@ -155,5 +160,12 @@ describe('TreeView', () => {
     await user.click(screen.getByRole('row', { name: /README/ }));
     expect(onSelectionChange).toHaveBeenCalledOnce();
     expect([...onSelectionChange.mock.calls[0]![0] as Set<string>]).toEqual(['readme']);
+  });
+
+  it('says a loading row is busy, and turns the ring in it', () => {
+    renderWithPrismata(<TreeView label="Files" items={[{ id: 'a', label: 'Loading…', isLoading: true }, { id: 'b', label: 'Ready' }]} />);
+    const busy = screen.getByRole('row', { name: /Loading/ }).querySelector('[aria-busy="true"]');
+    expect(busy?.querySelector(':scope > .pr-loading-ring')).not.toBeNull();
+    expect(screen.getByRole('row', { name: /Ready/ }).querySelector('[aria-busy]')).toBeNull();
   });
 });

@@ -66,9 +66,11 @@ function findInterface(name: string, hint: string | undefined): { file: string; 
 const clean = (doc: string): string => doc
   .replace(/^\/\*\*?|\*\/$/g, '')
   .split('\n').map((l: string) => l.replace(/^\s*\*\s?/, '')).join(' ')
-  .replace(/\s+/g, ' ').trim();
+  .replace(/\s+/g, ' ')
+  /* The rulings a comment cites are this repository's own. */
+  .replace(/\s*\((?:[A-Z]{1,2}\d?-\d+)(?: [A-Z])?\)/g, '').trim();
 
-interface Member { name: string; type: string; required: boolean; doc: string; default: string | null }
+interface Member { name: string; type: string; required: boolean; doc: string; default: string | null; deprecated?: string[] }
 function parseMembers(body: string): Member[] {
   const members: Member[] = [];
   /* One member: optional JSDoc, a name, optional `?`, a type up to the `;` at depth 0. */
@@ -92,7 +94,7 @@ function parseMembers(body: string): Member[] {
       if ('{(<['.includes(c)) depth++;
       else if ('})>]'.includes(c) && !(c === '>' && rest[j - 1] === '=')) depth--;
       else if (c === ';' && depth === 0) break;
-      else if (c === '\n' && depth === 0 && !/[|&]\s*$/.test(rest.slice(m[0].length, j)) && !/^\s*[|&]/.test(rest.slice(j + 1))) break;
+      else if (c === '\n' && depth === 0 && !/(?:[|&]|\*\/)\s*$/.test(rest.slice(m[0].length, j)) && !/^\s*(?:\/\*\*(?:(?!\*\/)[\s\S])*\*\/\s*)?[|&]/.test(rest.slice(j + 1))) break;
     }
     const type = rest.slice(m[0].length, j).replace(/\s+/g, ' ').trim();
     const defaultMatch = doc.match(/[Dd]efaults? (?:to )?`([^`]+)`/);
@@ -157,9 +159,14 @@ for (const [component, names] of Object.entries(DOCUMENTED)) {
     const defaults = defaultsOf(owner);
     const members = parseMembers(found.body).map((m) => {
       const alias = /^[A-Z]\w+$/.test(m.type) ? findAlias(m.type) : null;
+      /* A value marked deprecated still works and is not offered: the table and
+         the live controls leave it out. */
+      const written = alias && /['|]/.test(alias.value) ? alias.value : m.type;
+      const deprecated = [...written.matchAll(/\/\*\*(?:(?!\*\/).)*@deprecated(?:(?!\*\/).)*\*\/\s*\|?\s*'([^']+)'/g)].map((d) => d[1] ?? '');
       return {
         ...m,
-        type: alias && /['|]/.test(alias.value) ? alias.value : m.type,
+        type: written.replace(/\s*\/\*\*(?:(?!\*\/).)*@deprecated(?:(?!\*\/).)*\*\/\s*\|?\s*'[^']+'/g, '').replace(/^\|\s*/, ''),
+        ...(deprecated.length ? { deprecated } : {}),
         doc: m.doc || (alias ? alias.doc.split(/(?<=\.) /).slice(0, 2).join(' ') : ''),
         default: m.default ?? defaults[m.name] ?? null,
       };

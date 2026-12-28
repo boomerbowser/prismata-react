@@ -1,17 +1,16 @@
 @use '../../styles/tokens' as *;
 
-/* "Inherits" its material and sits inline, so there is no surface here. This
-   file holds only the typography that separates a date from the sentence
-   around it. */
-.estimate { color: var(--pr-text); }
+/* DeliveryEstimate: a calendar and the day, in a line of caption text (build.js
+ * deliveryCell). A ring takes the calendar's place while the day is worked out. */
 
-/* No estimate takes the muted ink and no status colour, because nothing is
-   wrong: the answer is not known. */
-.estimate[data-unavailable] { color: var(--pr-muted); }
-
-/* The relative phrase is the secondary reading of the same fact. */
-.relative { color: var(--pr-muted); }
-
-@media (forced-colors: active) {
-  .estimate, .estimate[data-unavailable], .relative { color: CanvasText; }
+.estimate {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pr-floor-corner);
+  color: var(--pr-text);
+  font-size: var(--pr-text-caption-size);
+  font-weight: 600;
 }
+.estimate[aria-busy],
+.estimate[data-unavailable] { color: var(--pr-muted); }
+.estimate[data-unavailable] > svg { opacity: $pr-action-disabled-opacity; }

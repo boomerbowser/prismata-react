@@ -1,3 +1,4 @@
+@use '../../styles/panel';
 @use '../../styles/screen' as screen;
 @use '../../styles/tokens' as *;
 
@@ -10,12 +11,16 @@
   box-sizing: border-box;
   min-block-size: 100%;
   padding-block:
-    max(#{$pr-spacing-lg}, env(safe-area-inset-top))
-    max(#{$pr-spacing-lg}, env(safe-area-inset-bottom));
+    max(var(--pr-floor-edge), env(safe-area-inset-top))
+    max(var(--pr-floor-edge), env(safe-area-inset-bottom));
   padding-inline:
-    max(#{$pr-spacing-lg}, env(safe-area-inset-left))
-    max(#{$pr-spacing-lg}, env(safe-area-inset-right));
+    max(var(--pr-floor-edge), env(safe-area-inset-left))
+    max(var(--pr-floor-edge), env(safe-area-inset-right));
 }
 
 .centred { @include screen.state-screen; }
 .card { @include screen.state-screen-card; }
+
+/* The bones stand on the fill the view will have (build.js loadingScreenCell). */
+.frame { @include panel.frame; box-sizing: border-box; min-block-size: 100%; display: grid; }
+.fill { @include panel.fill; border: 0; }

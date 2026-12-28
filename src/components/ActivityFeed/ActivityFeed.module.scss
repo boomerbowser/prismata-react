@@ -1,47 +1,32 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/panel';
 
-/* "Haze rows." Each event is Prismata's `.pr-haze` reading fill, on whatever
-   material the feed sits on; the feed itself paints nothing. */
-.feed {
-  display: grid;
-  gap: var(--pr-block-gap, $pr-spacing-md);
-  min-inline-size: 0;
-}
+/* ActivityFeed: Haze rows 64 high in one Resin frame, each with who did it, what, and when
+ * (build.js activityCell). While the feed is live, what has just arrived is tinted. */
+.feed { @include panel.frame; display: grid; gap: var(--pr-block-gap, var(--pr-floor-text-line)); min-inline-size: 0; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: var(--pr-floor-gap); min-block-size: 32px; padding-inline-end: calc(var(--pr-floor-text-edge) - var(--pr-floor-nest)); } /* prismata-allow-literal: the status well's own height, held whether or not it is live */
+.heading { @include panel.frame-title; }
 
-.top {
-  display: flex;
-  align-items: baseline;
-  gap: $pr-spacing-xs;
-}
-
-.heading { margin: 0; }
-
-/* Said in a word, not a pulsing dot: a feed that changes by itself says so, and
-   nothing moves at rest. */
-.live {
-  font-size: var(--pr-text-caption-size);
-  font-weight: 800;
-  color: var(--pr-text);
-}
-
-.events {
-  display: grid;
-  gap: $pr-spacing-xs;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
+.events { display: grid; gap: var(--pr-floor-beside); margin: 0; padding: 0; list-style: none; }
 .event {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: $pr-spacing-sm;
-  padding: $pr-spacing-sm $pr-spacing-md;
-  border-radius: var(--pr-radius);
+  gap: 2px var(--pr-floor-gap);
+  box-sizing: border-box;
+  min-block-size: 64px; /* prismata-allow-literal: the board's row */
+  border: 0;
+  border-radius: $pr-overlay-tooltip-radius;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding: var(--pr-floor-edge) var(--pr-floor-text-edge) var(--pr-floor-edge) var(--pr-floor-edge);
 }
-
+.event:not(:has(> .avatar)) { padding-inline-start: var(--pr-floor-text-edge); }
+.event[data-fresh]::before { box-shadow: inset 0 0 0 99px var(--pr-selected-tint), var(--pr-shadow-content); } /* prismata-allow-literal: core's selected tint over the rest */
 .avatar { display: inline-flex; }
-.sentence { margin: 0; grid-column: 2; }
-.actor { font-weight: 800; }
+.sentence { margin: 0; grid-column: 2; font-weight: 600; }
+.event[data-fresh] .sentence { font-weight: 800; color: var(--pr-on-primary-soft); }
+.actor { font-weight: inherit; }
 .time { color: var(--pr-muted); font-size: var(--pr-text-caption-size); white-space: nowrap; }
+.event[data-fresh] .time { color: var(--pr-on-primary-soft); }
+.waiting { @include panel.fill; border: 0; }
+
+@media (forced-colors: active) { .event { border: 1px solid CanvasText; } .time { color: CanvasText; } }

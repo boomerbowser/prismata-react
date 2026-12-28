@@ -15,7 +15,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: var(--pr-text-caption-size);
+  font-size: var(--pr-text-body-size);
 }
 
 .crumb {
@@ -25,6 +25,8 @@
   min-inline-size: 0;
 }
 
+/* A crumb is a link in running text, so it is drawn as one: the primary ink and
+   an underline at rest (05 Navigation, Breadcrumbs). */
 .link {
   display: inline-flex;
   align-items: center;
@@ -32,10 +34,11 @@
      44px-tall crumbs reads as a toolbar, and this is a line of running text. The
      pseudo-element grows the target without growing the line. */
   position: relative;
-  min-block-size: var(--pr-text-caption-size);
-  border-radius: $pr-action-radius;
-  color: var(--pr-muted);
-  text-decoration: none;
+  min-block-size: var(--pr-text-body-size);
+  color: var(--pr-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: $pr-anchor-underline-offset;
   cursor: pointer;
 }
 
@@ -54,76 +57,62 @@
   transform: translate(-50%, -50%);
 }
 
-.link[data-hovered] { color: var(--pr-text); text-decoration: underline; }
-
-.link[data-focus-visible] {
-  outline: $pr-focus-core-width solid var(--pr-focus-core);
-  outline-offset: $pr-focus-core-offset;
-  box-shadow: var(--pr-focus-ring);
-}
+.link[data-hovered] { text-decoration-thickness: 2px; }
 
 /* The current page. React Aria drops the href on the last crumb, so this is
    text. The weight marks it, never colour on its own. */
 .link[data-current] {
   color: var(--pr-text);
   font-weight: 800;
+  text-decoration: none;
   cursor: default;
 }
 
 .link[data-current]::after { content: none; }
-.link[data-current][data-hovered] { text-decoration: none; }
 
 .separator {
   display: inline-flex;
   flex: none;
   color: var(--pr-muted);
-  opacity: 0.7;
 }
 
-/* Sized in `em`, so the chevron scales with the text it separates. A separator
-   that stays 20px while the trail is set at caption size reads as a glyph from
-   another typeface. */
 .separator svg {
-  inline-size: 1em; /* prismata-allow-literal: relative to the text, not a design value */
-  block-size: 1em; /* prismata-allow-literal: relative to the text, not a design value */
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  inline-size: $pr-icon-size;
+  block-size: $pr-icon-size;
+  margin: 0;
 }
 
-/* Shorter than the target floor, because a 44px-tall control in a line of
-   caption text reads as a toolbar button. The hit area meets the floor instead,
-   as it does for the crumbs. The button's box is 44×32 and what a finger lands
-   on is 44×44. */
+[dir='rtl'] .separator svg { scale: -1 1; }
+
+/* The board writes the collapsed crumbs as an ellipsis in the line of text. The
+   target reaches the floor through the pseudo-element, as a crumb's does. */
 .disclosure {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: $pr-action-min-target;
-  block-size: calc(#{$pr-action-min-target} - #{$pr-spacing-sm});
+  min-inline-size: 0;
+  min-block-size: 0;
+  inline-size: $pr-spacing-lg;
+  block-size: $pr-spacing-lg;
   padding: 0;
-  border: 0;
   border-radius: $pr-action-radius;
-  background: transparent;
   color: var(--pr-muted);
   cursor: pointer;
 }
 
+/* `.pr-bare` switches its pseudo-elements off, so the hit area switches this one
+   back on. */
 .disclosure::after {
   content: '';
+  display: block;
+  background: none;
+  pointer-events: auto;
   position: absolute;
-  inset-inline: 0;
   inset-block: 50%;
+  inset-inline-start: 50%;
+  inline-size: $pr-action-min-target;
   block-size: $pr-action-min-target;
-  transform: translateY(-50%);
+  transform: translate(-50%, -50%);
 }
 
-/* The icon size comes from `IconButton`. The fill is set here because the
-   ellipsis is filled, where the chevron is stroked. */
-.disclosure svg { fill: currentColor; stroke: none; }
 .disclosure[data-hovered], .disclosure:hover { color: var(--pr-text); background: var(--pr-surface-alt); }
 
 .disclosure[data-focus-visible], .disclosure:focus-visible {
@@ -134,7 +123,7 @@
 
 @media (forced-colors: active) {
   .link[data-current] { color: CanvasText; }
-  .separator { color: CanvasText; opacity: 1; }
+  .separator { color: CanvasText; }
   .disclosure { color: CanvasText; }
 }
 

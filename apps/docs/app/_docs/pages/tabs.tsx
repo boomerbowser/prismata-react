@@ -13,7 +13,7 @@ const doc: DocModule = {
   },
   examples: [
     { id: 'basic', title: 'Basic', file: 'tabs/Basic.tsx', align: 'start',
-      body: <>Selection is weight and the primary fill, on one pill that travels between tabs. It is never an underline rail.</> },
+      body: <>The selected tab dips under the selected tint and takes weight, on one pill that travels between tabs. Its panel is Frost.</> },
     { id: 'vertical', title: 'Vertical', file: 'tabs/Vertical.tsx', align: 'start',
       body: <>For settings with more sections than fit across. The arrow keys follow the orientation.</> },
     { id: 'disabled-tab', title: 'Disabled tab, visible label', file: 'tabs/Disabled.tsx', align: 'start',

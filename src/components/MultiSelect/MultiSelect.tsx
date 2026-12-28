@@ -34,6 +34,7 @@ import {
   DialogTrigger, Dialog, Button,  ListBox, ListBoxItem,
   SearchField, Input,
 } from 'react-aria-components';
+import { reachable } from '../../utils/reachable.js';
 import { cx } from '../../styles/cx.js';
 import { ListPresence } from '../../motion/ListPresence.js';
 import { PresentChip } from '../Chip/PresentChip.js';
@@ -41,15 +42,13 @@ import { ArrivingPopover } from '../../overlays/ArrivingPopover.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import { useInvalidMotion } from '../FormField/useInvalidMotion.js';
 import type { SelectOption } from '../Select/Select.js';
+import { DrawnScroll } from '../ScrollArea/DrawnScroll.js';
+import { Glyph } from '../../icons/Glyph.js';
+import { OptionContent, optionClass } from '../FormField/OptionRow.js';
+import { ErrorText } from '../FormField/Message.js';
 import styles from './MultiSelect.module.scss';
 import { useDistributedErrors } from '../FormField/useDistributedErrors.js';
 import { FormValue } from '../FormField/FormValue.js';
-
-const ChevronIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M6 9l6 6 6-6" />
-  </svg>
-);
 
 export interface MultiSelectProps {
   label: ReactNode;
@@ -122,12 +121,15 @@ export function MultiSelect({
 
   const atLimit = maxSelected !== undefined && selected.length >= maxSelected;
 
+  /* Disabled, or one too many. It can be reached and not chosen. */
+  const isOff = (option: SelectOption): boolean => Boolean(option.isDisabled) || (atLimit && !selected.includes(option.value));
+
   /* A filter hides options; it must not deselect them. React Aria reports the
      selection of the collection it can see, so the keys currently filtered out
      are carried across by hand. Otherwise narrowing the list would empty the
      field without warning. */
   const receive = (keys: Iterable<unknown>): void => {
-    const shown = new Set(visible.map((option) => option.value));
+    const shown = new Set(visible.filter((option) => !isOff(option)).map((option) => option.value));
     const chosen = new Set([...keys].map(String));
     const next = options
       .map((option) => option.value)
@@ -163,8 +165,9 @@ export function MultiSelect({
             shellRef.current = node;
           }}
           className={cx(styles['shell'], 'pr-field-shell block')}
-          {...(invalid ? { 'data-invalid': true } : {})}
+          {...(invalid ? { 'data-invalid': true, 'data-prismata-signal': 'danger' } : {})}
         >
+          <div className={cx(styles['row'])}>
           <ListPresence>
             {selected.map((id) => (
               <PresentChip
@@ -184,13 +187,15 @@ export function MultiSelect({
             isDisabled={isDisabled}
             aria-labelledby={`${labelId} ${valueId}`}
             {...(messageIds ? { 'aria-describedby': messageIds } : {})}
+            {...(invalid ? { 'data-invalid': true } : {})}
             className={cx(styles['opener'], 'pr-bare')}
           >
             {selected.length === 0
               ? <span className={cx(styles['placeholder'])}>{placeholder}</span>
               : <span className={cx(styles['spacer'])} />}
-            <span className={cx(styles['disclosure'])} aria-hidden="true">{ChevronIcon}</span>
+            <span className={cx(styles['disclosure'])} aria-hidden="true"><Glyph name="chevron" /></span>
           </Button>
+          </div>
         </div>
 
         {/* The state of the field, spoken as part of the trigger's name. The
@@ -225,31 +230,35 @@ export function MultiSelect({
                 {maxSelected} chosen, the most allowed. Remove one to choose another.
               </p>
             ) : null}
-            <ListBox
-              ref={listRef}
-              aria-labelledby={labelId}
-              items={visible}
-              selectionMode="multiple"
-              selectedKeys={new Set(selected)}
-              onSelectionChange={(keys) => receive(keys === 'all' ? visible.map((o) => o.value) : keys)}
-              disabledKeys={visible
-                .filter((option) => option.isDisabled || (atLimit && !selected.includes(option.value)))
-                .map((option) => option.value)}
-              renderEmptyState={() => (
-                <p className={cx(styles['empty'])}>No options match “{query}”.</p>
-              )}
-              className={cx(styles['list'], 'pr-scroll-frost', 'pr-scroll-contain')}
-            >
-              {(option: SelectOption) => (
-                <ListBoxItem
-                  id={option.value}
-                  textValue={textFor(option.value)}
-                  className={cx(styles['option'])}
+            <DrawnScroll maxBlockSize="32vh">
+              {(viewport) => (
+                <ListBox
+                  ref={listRef}
+                  aria-labelledby={labelId}
+                  items={visible}
+                  selectionMode="multiple"
+                  selectedKeys={new Set(selected)}
+                  onSelectionChange={(keys) => receive(keys === 'all' ? visible.map((o) => o.value) : keys)}
+                  renderEmptyState={() => (
+                    <p className={cx(styles['empty'])}>No options match “{query}”.</p>
+                  )}
+                  className={cx(viewport.className, styles['list'])}
                 >
-                  {option.label}
-                </ListBoxItem>
+                  {(option: SelectOption) => (
+                    <ListBoxItem
+                      id={option.value}
+                      textValue={textFor(option.value)}
+                      {...reachable(isOff(option))}
+                      className={(state) => optionClass(styles['option'], state)}
+                    >
+                      {({ isSelected }) => (
+                        <OptionContent isSelected={isSelected} checkClassName={styles['check']}>{option.label}</OptionContent>
+                      )}
+                    </ListBoxItem>
+                  )}
+                </ListBox>
               )}
-            </ListBox>
+            </DrawnScroll>
           </Dialog>
         </ArrivingPopover>
       </DialogTrigger>
@@ -258,7 +267,7 @@ export function MultiSelect({
       ) : null}
       <FormValue name={name} value={selected} />
       {validation.message ? (
-        <span id={errorId} role="alert" className={cx(styles['error'])}>{validation.message}</span>
+        <ErrorText id={errorId} role="alert">{validation.message}</ErrorText>
       ) : null}
     </div>
   );

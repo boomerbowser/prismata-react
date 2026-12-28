@@ -36,6 +36,9 @@ import { cx } from '../../styles/cx.js';
 import { useMarkArrival } from '../../charts/useMarkArrival.js';
 import styles from './LineChart.module.scss';
 
+/** The first and last point stand this far inside the rules (build.js lineCell). */
+const EDGE = 16;
+
 export interface LineChartProps extends Omit<ChartSurfaceProps, 'children' | 'table'> {
   series: readonly ChartSeries[];
   categories: readonly string[];
@@ -85,7 +88,7 @@ export function LineChart({
     >
       {(frame) => {
         const { inner } = frame;
-        const across = scalePoint().domain(categories.map(String)).range([0, inner.width]);
+        const across = scalePoint().domain(categories.map(String)).range([Math.min(EDGE, inner.width / 2), Math.max(inner.width / 2, inner.width - EDGE)]);
         const value = scaleLinear()
           .domain(valueDomain(drawn.map((one) => one.series), { fromZero }))
           .nice(ticks)
@@ -134,7 +137,6 @@ export function LineChart({
                     seriesName={one.name}
                     categories={categories}
                     offset={slot * categories.length}
-                    active={marks.active}
                     markProps={tip.markProps}
                     visible={points}
                   />

@@ -1,5 +1,6 @@
 @use '../../styles/field' as field;
 @use '../../styles/tokens' as *;
+@use '../../styles/panel';
 
 /* "Inherits from its cards and panels." The cards and the filter panel carry
    their materials; the block arranges them and paints nothing. */
@@ -47,7 +48,9 @@
   align-items: center;
   min-block-size: field.$field-height;
   margin: 0;
-  font-weight: 800;
+  color: var(--pr-muted);
+  font-size: var(--pr-text-caption-size);
+  font-weight: 600;
 }
 
 /* "Grid gap from the scale; reflows by container width." Cards take whatever
@@ -55,17 +58,15 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); /* prismata-allow-literal: a product card's narrowest */
-  gap: $pr-spacing-md;
+  gap: var(--pr-floor-beside);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.cell { min-inline-size: 0; display: grid; }
+.card { @include panel.frame; }
+.waiting { @include panel.fill; box-sizing: border-box; min-block-size: 248px; border: 0; } /* prismata-allow-literal: the board's card while it waits */
 
-/* Filtering keeps the results in place at full strength (R-6), so the page does
-   not reflow or fade under a reader still looking at it. Core's loading ring
-   turns beside the count. */
-.count[aria-busy] { gap: $pr-spacing-xs; }
+.cell { min-inline-size: 0; display: grid; }
 
 .pages { justify-self: center; }

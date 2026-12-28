@@ -26,6 +26,7 @@
 import type { ReactNode } from 'react';
 import { cx } from '../../styles/cx.js';
 import { useTravelMotion } from '../../motion/useTravelMotion.js';
+import { prismataStateProps, type PrismataStateFamily } from '../../theme/state.js';
 import styles from './Dock.module.scss';
 
 export interface DockItem {
@@ -34,6 +35,8 @@ export interface DockItem {
   href: string;
   /** Decorative: the label is the name. */
   icon?: ReactNode;
+  /** A state family to draw on this one, as `data-prismata-state` (R4-2). */
+  state?: PrismataStateFamily;
 }
 
 export interface DockProps {
@@ -60,6 +63,7 @@ export function Dock({ items, currentId, className, ...props }: DockProps): Reac
               <a
                 href={item.href}
                 {...(isCurrent ? { 'aria-current': 'page' as const } : {})}
+                {...prismataStateProps(item.state)}
                 className={cx(styles['item'])}
               >
                 {item.icon ? (

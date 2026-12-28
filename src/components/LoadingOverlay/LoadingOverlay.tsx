@@ -57,14 +57,10 @@ export const LoadingOverlay = forwardRef<HTMLDivElement, LoadingOverlayProps>(
         {loading ? (
           <>
             <div className={cx('pr-overlay', styles['scrim'])} />
-            {/* The loader sits on a Resin card, so it stands clear of the
-                wash. The card is the wash's sibling, not its child: a backdrop
-                filter inside another one sees only its parent's empty layer,
-                so a nested Resin would blur nothing and show its fill as grey. */}
+            {/* The board draws the ring and its words centred on the wash itself
+                (build.js loadingOverlayCell), with no card of their own. */}
             <div className={styles['centre']}>
-              <div className={cx('pr-resin-haze', styles['card'])}>
-                <Loader label={label} size={size} hideLabel={hideLabel} />
-              </div>
+              <Loader label={label} size={size} hideLabel={hideLabel} />
             </div>
           </>
         ) : null}

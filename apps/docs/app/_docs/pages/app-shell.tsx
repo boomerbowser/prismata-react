@@ -12,7 +12,7 @@ const doc: DocModule = {
   },
   examples: [
     { id: 'workspace', title: 'Header, sidebar and destinations', file: 'app-shell/Workspace.tsx', frame: true, minHeight: 560, ownsMain: true,
-      body: <>Plastic underneath, Frost for the header and sidebar, Resin for the floating destinations. Collapsing the sidebar removes it from the accessibility tree as well as the screen.</> },
+      body: <>Plastic underneath, Frost for the header and sidebar, Resin for the floating destinations. Collapsed, the sidebar is a strip of icons and each destination keeps its name, so give every <code className="inline">NavLink</code> an icon.</> },
   ],
   props: 'AppShell',
   a11y: {

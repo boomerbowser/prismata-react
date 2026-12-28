@@ -25,6 +25,7 @@
 import { useCallback, useState, type ReactNode } from 'react';
 import { cx } from '../../styles/cx.js';
 import { useTravelMotion } from '../../motion/useTravelMotion.js';
+import { prismataStateProps, type PrismataStateFamily } from '../../theme/state.js';
 import styles from './BottomNavigation.module.scss';
 
 export interface BottomNavigationItem {
@@ -33,6 +34,8 @@ export interface BottomNavigationItem {
   href: string;
   /** Decorative: the label is the name, and it is always shown. */
   icon?: ReactNode;
+  /** A state family to draw on this one, as `data-prismata-state` (R4-2). */
+  state?: PrismataStateFamily;
 }
 
 export interface BottomNavigationProps {
@@ -73,7 +76,8 @@ export function BottomNavigation({
               <a
                 href={item.href}
                 {...(isCurrent ? { 'aria-current': 'page' as const } : {})}
-                className={cx(styles['item'])}
+                {...prismataStateProps(item.state)}
+                className={cx('pr-haze', styles['item'])}
               >
                 {item.icon ? (
                   <span className={cx(styles['icon'])} aria-hidden="true">{item.icon}</span>

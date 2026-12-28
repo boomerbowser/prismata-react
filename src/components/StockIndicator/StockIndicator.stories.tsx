@@ -8,8 +8,8 @@ const meta = {
     docs: {
       description: {
         component:
-          '"Words carry the state; status colour reinforces it". That is `StatusBadge`\'s '
-          + 'contract, so this is a `StatusBadge` with the availability vocabulary in '
+          '"Words carry the state; status colour reinforces it". That is a '
+          + 'status\'s contract, so this is a status line with the availability vocabulary in '
           + 'front of it rather than a second badge drawing the same well slightly differently. '
           + 'Backorder is `info` rather than `attention`, because the item can be bought and '
           + 'arrives later. The attention colour would report a problem where there is an '

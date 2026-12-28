@@ -45,13 +45,18 @@
  * inserted token. The product owns the trigger characters, the data and the
  * insertion, because only the document model knows where a mention goes.
  */
-import { useId, useState, type CSSProperties, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { caretIn } from '../../overlays/caret.js';
+import { mergeRefs } from '../../utils/mergeRefs.js';
 import { cx } from '../../styles/cx.js';
 import { AnimatePresence } from 'motion/react';
 import { usePresenceMotion } from '../../motion/ListPresence.js';
 import { Toolbar } from '../Toolbar/Toolbar.js';
 import { IconButton } from '../IconButton/IconButton.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
+import { DrawnScroll } from '../ScrollArea/DrawnScroll.js';
+import { optionClass } from '../FormField/OptionRow.js';
+import { ErrorText } from '../FormField/Message.js';
 import styles from './RichTextSurface.module.scss';
 import { useDistributedErrors } from '../FormField/useDistributedErrors.js';
 import { useKeyboardInset } from './useKeyboardInset.js';
@@ -69,6 +74,11 @@ export interface FormatAction {
 }
 
 export interface RichTextSurfaceProps {
+  /** Draw the field's Resin shell. Off on a panel that is already a frame: the tools stand
+   *  on the panel and the text on a raised Haze fill under them. */
+  framed?: boolean;
+  /** Rendered at the end of the tools' row, outside the toolbar: a save state. */
+  toolbarEnd?: ReactNode;
   label: ReactNode;
   /** The formatting controls. Each reports whether the selection already has it. */
   actions?: readonly FormatAction[];
@@ -103,7 +113,7 @@ export interface RichTextSurfaceProps {
 
 export function RichTextSurface({
   label, actions = [], description, errorMessage, isReadOnly = false,
-  isInvalid, name, className, toolbar, toolbarPlacement = 'auto', surfaceClassName, children,
+  isInvalid, name, className, toolbar, toolbarPlacement = 'auto', surfaceClassName, framed = true, toolbarEnd, children,
 }: RichTextSurfaceProps): React.JSX.Element {
   const labelId = useId();
   const validation = useDistributedErrors(name, errorMessage, isInvalid);
@@ -123,7 +133,7 @@ export function RichTextSurface({
       <span id={labelId} className={cx(styles['label'])}>{label}</span>
       <div
         ref={scope as never}
-        className={cx(styles['frame'], 'pr-field-shell')}
+        className={cx(styles['frame'], framed ? 'pr-field-shell' : styles['open'])}
         data-toolbar={toolbarPlacement}
         style={{ '--pr-keyboard-inset': `${keyboard}px` } as CSSProperties}
         onFocus={(event) => {
@@ -133,15 +143,15 @@ export function RichTextSurface({
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
         }}
-        {...(invalid ? { 'data-invalid': true } : {})}
+        {...(invalid ? { 'data-invalid': true, 'data-prismata-signal': 'danger' } : {})}
       >
         {hasToolbar ? (
-          <Toolbar aria-label={`Formatting for ${typeof label === 'string' ? label : 'the editor'}`} className={cx('pr-editor-toolbar', { bottom: 'below', top: 'above', auto: undefined }[toolbarPlacement], styles['toolbar'])}>
+          <Toolbar aria-label={`Formatting for ${typeof label === 'string' ? label : 'the editor'}`} className={cx(framed ? 'pr-editor-toolbar' : undefined, { bottom: 'below', top: 'above', auto: undefined }[toolbarPlacement], styles['toolbar'])}>
             {actions.map((action) => (
               /* aria-pressed, not a class. A bold button that looks pressed but
                  announces as an ordinary button leaves a reader unable to tell
                  whether their selection is already bold. */
-              <IconButton
+              <IconButton variant={framed ? 'bare' : 'neutral'}
                 key={action.id}
                 label={action.label}
                 icon={action.icon}
@@ -157,15 +167,23 @@ export function RichTextSurface({
             {toolbar}
           </Toolbar>
         ) : null}
-        <div
-          className={cx('pr-editor', styles['surface'], 'pr-scroll-frost', surfaceClassName)}
-          {...(isReadOnly ? { 'data-readonly': true } : {})}
-        >
-          {children}
-        </div>
+        {toolbarEnd ? <div className={cx(styles['end'])}>{toolbarEnd}</div> : null}
+        {/* The document scrolls in core's drawn scroll area. */}
+        <DrawnScroll maxBlockSize="50vh" className={cx(styles['scroll'], framed ? undefined : cx('pr-haze raised', styles['fill']))}>
+          {(viewport) => (
+            <div
+              className={cx(viewport.className, 'pr-editor', styles['surface'], surfaceClassName)}
+              /* `readonly` is what core's rule reads. `aria-readonly` belongs to the
+                 textbox inside, and is not allowed on an element with no role. */
+              {...(isReadOnly ? { 'data-readonly': true, readOnly: true } : {})}
+            >
+              {children}
+            </div>
+          )}
+        </DrawnScroll>
       </div>
       {description ? <span className={cx(styles['description'])}>{description}</span> : null}
-      {validation.message ? <span role="alert" className={cx(styles['error'])}>{validation.message}</span> : null}
+      {validation.message ? <ErrorText role="alert">{validation.message}</ErrorText> : null}
     </div>
   );
 }
@@ -199,13 +217,14 @@ export function Mentions({
   children, isOpen, options, highlightedValue, onSelect,
   isLoading = false, emptyMessage = 'No matches', label = 'Suggestions', className,
 }: MentionsProps): React.JSX.Element {
+  const root = useRef<HTMLDivElement>(null);
   return (
-    <div className={cx(className)}>
+    <div ref={root} className={cx(styles['mentions'], className)}>
       {children}
       {/* The suggestions arrive with `menu-in` and leave with `menu-out`. */}
       <AnimatePresence initial={false}>
         {isOpen ? (
-          <Suggestions key="suggestions">
+          <Suggestions key="suggestions" root={root}>
             {isLoading ? (
               <div role="status" aria-live="polite" className={cx(styles['state'])}>Searching</div>
             ) : options.length === 0 ? (
@@ -214,14 +233,16 @@ export function Mentions({
               /* The text surface points at this listbox and focus does not move
                  into it, because typing must continue while the list is open.
                  The combobox follows the same rule. */
-              <ul role="listbox" aria-label={label} className={cx(styles['list'])}>
+              <DrawnScroll maxBlockSize="30vh">
+              {(viewport) => (
+              <ul role="listbox" aria-label={label} className={cx(viewport.className, styles['list'])}>
                 {options.map((option) => (
                   <li
                     key={option.value}
                     id={`mention-${option.value}`}
                     role="option"
                     aria-selected={option.value === highlightedValue}
-                    className={cx(styles['option'])}
+                    className={optionClass(styles['option'], { isFocused: option.value === highlightedValue, isHovered: false })}
                     {...(option.value === highlightedValue ? { 'data-focused': true } : {})}
                     onMouseDown={(event) => { event.preventDefault(); onSelect(option); }}
                   >
@@ -229,6 +250,8 @@ export function Mentions({
                   </li>
                 ))}
               </ul>
+              )}
+              </DrawnScroll>
             )}
           </Suggestions>
         ) : null}
@@ -242,7 +265,23 @@ export function Mentions({
   );
 }
 
-function Suggestions({ children }: { children: ReactNode }): React.JSX.Element {
+/* Under the caret, where the name is being typed (d133l1), and over what is below. It keeps
+   the place along the line it opened at, so it doesn't walk with every letter, and follows
+   the caret to another line. With no caret in the text it stands under the whole of it. */
+function Suggestions({ root, children }: { root: RefObject<HTMLElement | null>; children: ReactNode }): React.JSX.Element {
   const presence = usePresenceMotion('menu-in', 'menu-out');
-  return <div ref={presence as never} className={cx(styles['popover'], 'pr-frost reading', 'pr-scroll-frost', 'pr-scroll-contain')}>{children}</div>;
+  const own = useRef<HTMLDivElement | null>(null);
+  const merged = useMemo(() => mergeRefs(own, presence as never), [presence]);
+  const along = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const list = own.current;
+    const caret = root.current ? caretIn(root.current) : null;
+    if (!list || !root.current || !caret) return;
+    const box = root.current.getBoundingClientRect();
+    /* Out of the flow first: in it, the list is as wide as the text. */
+    list.style.position = 'absolute';
+    along.current ??= Math.max(0, Math.min(caret.x - box.left, box.width - list.offsetWidth));
+    Object.assign(list.style, { left: `${along.current}px`, top: `${caret.bottom - box.top}px` });
+  });
+  return <div ref={merged as never} className={cx(styles['popover'], 'pr-frost')}>{children}</div>;
 }

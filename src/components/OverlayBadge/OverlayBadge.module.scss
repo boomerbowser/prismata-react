@@ -7,10 +7,13 @@
  * the glyph. A blurred tick over a photograph looks like a rendering fault.
  * Text, icons, hit areas and focus rings stay crisp throughout Prismata.
  *
- * `overflow: visible` is stated explicitly. The badge overhangs the corner by
- * 35% of its own size, and a wrapper that clips is the failure the catalogue
- * names: "never clipped by its host".
+ * `overflow: visible` is stated explicitly. The badge overhangs the corner, and a wrapper
+ * that clips is the failure the catalogue names: "never clipped by its host".
  */
+
+/* Where the badge's centre stands, in from the host's corner. */
+$in-block: 6px; /* prismata-allow-literal: the board's centre */
+$in-inline: 4px; /* prismata-allow-literal: the board's centre */
 
 .host {
   position: relative;
@@ -33,32 +36,29 @@
   display: inline-grid;
   place-items: center;
   box-sizing: border-box;
-  min-inline-size: $pr-indicator-size;
-  min-block-size: $pr-indicator-size;
-  padding: 0 $pr-spacing-2xs;
+  min-inline-size: 24px; /* prismata-allow-literal: the board's badge, its 20 grown for the glyph (R-67) */
+  min-block-size: 24px; /* prismata-allow-literal: the board's badge */
+  padding: 0 3px; /* prismata-allow-literal: so a glyph alone stays a circle */
   border-radius: $pr-action-radius;
   color: var(--pr-text);
   font-size: var(--pr-text-caption-size);
   line-height: 1;
   font-weight: 800;
-  /* The ring of page surface that keeps the mark legible where it overlaps its
-     host, as Avatar's ring does. */
-  outline: 2px solid var(--pr-surface);
   pointer-events: none;
 }
 
-.badge > :first-child { inline-size: $pr-icon-size; block-size: $pr-icon-size; }
+.badge > svg { color: var(--pr-primary); }
+.badge > :first-child { inline-size: $pr-icon-size; block-size: $pr-icon-size; margin: 0; }
 
-.topEnd { inset-block-start: 0; inset-inline-end: 0; translate: 35% -35%; }
-.topStart { inset-block-start: 0; inset-inline-start: 0; translate: -35% -35%; }
-.bottomEnd { inset-block-end: 0; inset-inline-end: 0; translate: 35% 35%; }
-.bottomStart { inset-block-end: 0; inset-inline-start: 0; translate: -35% 35%; }
+.topEnd { inset-block-start: $in-block; inset-inline-end: $in-inline; translate: 50% -50%; }
+.topStart { inset-block-start: $in-block; inset-inline-start: $in-inline; translate: -50% -50%; }
+.bottomEnd { inset-block-end: $in-block; inset-inline-end: $in-inline; translate: 50% 50%; }
+.bottomStart { inset-block-end: $in-block; inset-inline-start: $in-inline; translate: -50% 50%; }
 
 @media (forced-colors: active) {
   .badge {
     background: Canvas;
     color: CanvasText;
     border: 1px solid CanvasText;
-    outline-color: Canvas;
   }
 }

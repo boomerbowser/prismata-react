@@ -105,7 +105,8 @@ export function ProductDetailBlock({
           />
           <Button
             variant="primary"
-            isDisabled={unavailable || isAdding}
+            isDisabled={unavailable}
+            isPending={isAdding}
             onPress={() => { if (chosen) onAddToCart(chosen.value); }}
             className={cx(styles['add'])}
           >

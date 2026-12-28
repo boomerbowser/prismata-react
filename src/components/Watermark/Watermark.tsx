@@ -10,7 +10,7 @@
  *
  * The opacity has a ceiling. A watermark should be noticed and then ignored.
  * Past a few percent it competes with body text, and the contrast ratio of text
- * read through a pattern is no longer accurate. The default is 6% and the prop
+ * read through a pattern is no longer accurate. The default is the board's 10% and the prop
  * is clamped.
  *
  * The mark is rotated because an axis-aligned repeat reads as a background
@@ -34,7 +34,7 @@ const MAX_OPACITY = 0.12;
 export interface WatermarkProps extends HTMLAttributes<HTMLDivElement> {
   /** The text to repeat. */
   text: string;
-  /** How faint. Defaults to 0.06 and is clamped to 0.12. */
+  /** How faint. Defaults to 0.1 and is clamped to 0.12. */
   opacity?: number;
   /** Size of one tile in px. Larger is sparser. */
   tile?: number;
@@ -44,7 +44,7 @@ export interface WatermarkProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export const Watermark = function Watermark({
-  text, opacity = 0.06, tile = 180, angle = -24, className, style, children, ...props
+  text, opacity = 0.1, tile = 240, angle = -18, className, style, children, ...props
 }: WatermarkProps): React.JSX.Element {
   const image = useMemo(() => {
     /* Built as an SVG data URI instead of a repeated DOM node. One tiled
@@ -55,7 +55,7 @@ export const Watermark = function Watermark({
       + `transform="rotate(${angle} ${tile / 2} ${tile / 2})" `
       /* Solid black in the mask's own document. The mask turns it into coverage,
          and the surface's ink is what paints. */
-      + `font-family="system-ui, sans-serif" font-size="16" fill="#000">`  // prismata-allow-literal: mask coverage, not a colour
+      + `font-family="system-ui, sans-serif" font-size="36" font-weight="800" fill="#000">`  // prismata-allow-literal: mask coverage, not a colour
       + text.replace(/[<>&"]/g, (c) => `&#${c.charCodeAt(0)};`)
       + '</text></svg>';
     return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;

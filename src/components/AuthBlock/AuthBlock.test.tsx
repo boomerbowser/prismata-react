@@ -75,7 +75,7 @@ describe('AuthBlock', () => {
     expect(screen.getByRole('status')).toHaveTextContent('');
     rerender(<AuthBlock mode="sign-in" onSubmit={noop} state="submitting" />);
     expect(screen.getByRole('status')).toHaveTextContent('Signing in');
-    expect(screen.getByRole('button', { name: 'Sign in' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Sign in' })).toHaveAttribute('aria-busy', 'true');
   });
 
   it('moves between modes when the product can', async () => {

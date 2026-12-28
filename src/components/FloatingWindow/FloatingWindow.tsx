@@ -26,6 +26,9 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { cx } from '../../styles/cx.js';
 import { usePresenceMotion } from '../../motion/ListPresence.js';
+import { CloseButton } from '../IconButton/IconButton.js';
+import { DrawnScroll } from '../ScrollArea/DrawnScroll.js';
+import { prismataStateProps, type PrismataStateFamily } from '../../theme/state.js';
 import styles from './FloatingWindow.module.scss';
 
 export interface WindowRect { x: number; y: number; width: number; height: number }
@@ -38,6 +41,12 @@ export interface FloatingWindowProps {
   defaultRect?: WindowRect;
   /** Reported on every move and resize, so a product can remember it. */
   onRectChange?: (rect: WindowRect) => void;
+  /** Shows the close control in the title row and runs when it is pressed. The
+   *  product owns whether the window exists, so without this there is none. */
+  onClose?: () => void;
+  /** A state family to draw (R4-2). Its own movement, focus and drag are drawn
+   *  without it. */
+  state?: PrismataStateFamily;
   /**
    * Announce it as a dialog and trap focus inside it. Off by default, because a
    * window that traps focus without being modal cannot be left with Tab.
@@ -54,7 +63,7 @@ export interface FloatingWindowProps {
 const DEFAULT_RECT: WindowRect = { x: 24, y: 24, width: 360, height: 240 };
 
 export function FloatingWindow({
-  label, children, defaultRect = DEFAULT_RECT, onRectChange,
+  label, children, defaultRect = DEFAULT_RECT, onRectChange, onClose, state,
   isModal = false, step = 16, minWidth = 220, minHeight = 120, className,
 }: FloatingWindowProps): React.JSX.Element {
   const [rect, setRect] = useState<WindowRect>(defaultRect);
@@ -90,11 +99,16 @@ export function FloatingWindow({
      than document listeners, so a fast drag that outruns the element keeps the
      window, and releasing outside the viewport still ends the drag. */
   const dragFrom = useRef<{ pointer: number; x: number; y: number; rect: WindowRect } | null>(null);
+  /* What the board draws while it is moving or being resized: the window lifts
+     and a dashed outline marks where it was, or the size it had. */
+  const [gesture, setGesture] = useState<{ kind: 'drag' | 'resize'; from: WindowRect } | null>(null);
+  const [focusVisible, setFocusVisible] = useState(false);
 
   const onPointerDown = (event: React.PointerEvent<HTMLElement>): void => {
     if (event.button !== 0) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     dragFrom.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY, rect };
+    setGesture({ kind: 'drag', from: rect });
   };
 
   const onPointerMove = (event: React.PointerEvent<HTMLElement>): void => {
@@ -108,7 +122,26 @@ export function FloatingWindow({
   };
 
   const endDrag = (event: React.PointerEvent<HTMLElement>): void => {
-    if (dragFrom.current?.pointer === event.pointerId) dragFrom.current = null;
+    if (dragFrom.current?.pointer === event.pointerId) { dragFrom.current = null; setGesture(null); }
+  };
+
+  /* Resizing from the corner, with the same capture. The keyboard resizes from
+     the title bar (a modifier and the arrows), so the corner is a pointer
+     affordance and is hidden from assistive technology. */
+  const resizeFrom = useRef<{ pointer: number; x: number; y: number; rect: WindowRect } | null>(null);
+  const onResizeDown = (event: React.PointerEvent<HTMLElement>): void => {
+    if (event.button !== 0) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    resizeFrom.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY, rect };
+    setGesture({ kind: 'resize', from: rect });
+  };
+  const onResizeMove = (event: React.PointerEvent<HTMLElement>): void => {
+    const from = resizeFrom.current;
+    if (!from || from.pointer !== event.pointerId) return;
+    move({ ...from.rect, width: from.rect.width + (event.clientX - from.x), height: from.rect.height + (event.clientY - from.y) });
+  };
+  const endResize = (event: React.PointerEvent<HTMLElement>): void => {
+    if (resizeFrom.current?.pointer === event.pointerId) { resizeFrom.current = null; setGesture(null); }
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLElement>): void => {
@@ -149,38 +182,73 @@ export function FloatingWindow({
      window plays nothing. */
   const presence = usePresenceMotion('drawer-in', 'drawer-out');
 
+  const drawn: PrismataStateFamily | undefined = state
+    ?? (focusVisible ? 'focus' : gesture?.kind === 'drag' ? 'lift' : undefined);
+
   return (
-    <section
-      ref={presence as never}
-      {...(isModal ? { role: 'dialog', 'aria-modal': true } : {})}
-      aria-label={label}
-      data-modal={isModal || undefined}
-      className={cx(styles['window'], 'pr-resin', 'panel', className)}
-      style={{
-        insetInlineStart: `${rect.x}px`,
-        insetBlockStart: `${rect.y}px`,
-        inlineSize: `${rect.width}px`,
-        blockSize: `${rect.height}px`,
-      }}
-    >
-      {/* A real control, focusable, named and operable without a pointer. It
-          must be a `<button>` and not a `<header role="button">`: HTML-AAM does
-          not let a sectioning element be overridden into a widget, so axe fails
-          that as `aria-allowed-role`. Such an element still reports `button`,
-          so tests that query by role do not catch it. */}
-      <button
-        type="button"
-        aria-label={`${label} — move or resize with the arrow keys`}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-        onKeyDown={onKeyDown}
-        className={cx(styles['bar'], 'pr-bare')}
+    <>
+      {/* Where it was, or the size it had: the board's dashed outline. */}
+      {gesture ? (
+        <span
+          aria-hidden="true"
+          data-pr-ghost=""
+          className={cx(styles['ghost'])}
+          style={{
+            insetInlineStart: `${gesture.from.x}px`, insetBlockStart: `${gesture.from.y}px`,
+            inlineSize: `${gesture.from.width}px`, blockSize: `${gesture.from.height}px`,
+          }}
+        />
+      ) : null}
+      <section
+        ref={presence as never}
+        {...(isModal ? { role: 'dialog', 'aria-modal': true } : {})}
+        aria-label={label}
+        data-modal={isModal || undefined}
+        {...prismataStateProps(drawn)}
+        className={cx(styles['window'], 'pr-resin', 'panel', className)}
+        style={{
+          insetInlineStart: `${rect.x}px`,
+          insetBlockStart: `${rect.y}px`,
+          inlineSize: `${rect.width}px`,
+          blockSize: `${rect.height}px`,
+        }}
+        /* The ring is the frame's, drawn by core for the focus family, and only
+           for keyboard focus (c14qz). */
+        onFocus={(event) => { setFocusVisible(event.target.matches(':focus-visible')); }}
+        onBlur={() => { setFocusVisible(false); }}
       >
-        <span className={cx(styles['title'])}>{label}</span>
-      </button>
-      <div className={cx(styles['body'])}>{children}</div>
-    </section>
+        <div className={cx(styles['header'])}>
+          {/* A real control, focusable, named and operable without a pointer. It
+              must be a `<button>` and not a `<header role="button">`: HTML-AAM
+              does not let a sectioning element be overridden into a widget, so
+              axe fails that as `aria-allowed-role`. */}
+          <button
+            type="button"
+            aria-label={`${label} — move or resize with the arrow keys`}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
+            onKeyDown={onKeyDown}
+            className={cx(styles['bar'], 'pr-bare')}
+          >
+            <span className={cx(styles['title'])}>{label}</span>
+          </button>
+          {onClose ? <CloseButton variant="bare" closes={label} onPress={onClose} className={cx(styles['close'])} /> : null}
+        </div>
+        {/* The content is a Haze pad, the nest floor inside the frame. */}
+        <DrawnScroll className={cx(styles['content'])}>
+          {(viewport) => <div className={cx(viewport.className, 'pr-haze', styles['body'])}>{children}</div>}
+        </DrawnScroll>
+        <span
+          aria-hidden="true"
+          className={cx(styles['grip'])}
+          onPointerDown={onResizeDown}
+          onPointerMove={onResizeMove}
+          onPointerUp={endResize}
+          onPointerCancel={endResize}
+        />
+      </section>
+    </>
   );
 }

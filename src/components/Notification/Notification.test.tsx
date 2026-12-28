@@ -4,17 +4,18 @@ import { renderWithPrismata, screen } from '../../test/render.js';
 import { Notification } from './Notification.js';
 
 describe('Notification', () => {
-  /* Prismata's selection rule, applied here: nothing is drawn beside the title
-     to mark it. A dot beside the title offsets the title it points at, so the
-     unread item stops lining up with the others. */
-  it('marks unread with label weight and nothing beside the label', () => {
+  /* The board draws the unread title heavier with a 10pt info-ink mark before it
+     (build.js notificationCell), which supersedes the earlier no-mark rule. */
+  it('marks unread with the heavier weight and the info-ink mark the board draws', () => {
     const { container } = renderWithPrismata(
-      <ul><Notification unread title="Build failed" /></ul>,
+      <ul>
+        <Notification unread title="Build failed" />
+        <Notification title="Build passed" />
+      </ul>,
     );
-    const item = container.querySelector('[data-unread]');
-    expect(item).not.toBeNull();
-    /* One well (the status symbol) and one title. No third mark. */
-    expect(item!.querySelectorAll('[aria-hidden="true"]')).toHaveLength(1);
+    const [unread, read] = Array.from(container.querySelectorAll('li'));
+    expect(unread!.querySelector('[class*="_mark_"]')).not.toBeNull();
+    expect(read!.querySelector('[class*="_mark_"]')).toBeNull();
   });
 
   /* A screen reader does not read out weight, so it is said in words too. */

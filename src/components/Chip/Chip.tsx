@@ -32,16 +32,11 @@
 import { forwardRef, type ReactNode } from 'react';
 import { ToggleButton, Button, type ToggleButtonProps } from 'react-aria-components';
 import { useToggleState } from 'react-stately';
+import { Glyph } from '../../icons/Glyph.js';
 import { cx } from '../../styles/cx.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { usePlayOnChange, entered } from '../../motion/useChangeMotion.js';
 import styles from './Chip.module.scss';
-
-const CrossIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M6 6l12 12M18 6L6 18" />
-  </svg>
-);
 
 export interface ChipProps extends Omit<ToggleButtonProps, 'className' | 'style' | 'children'> {
   children?: ReactNode;
@@ -54,14 +49,21 @@ export interface ChipProps extends Omit<ToggleButtonProps, 'className' | 'style'
   onRemove?: () => void;
   /** What removing does, for the control's name, such as "Remove the London filter". */
   removeLabel?: string;
+  /** `pointer` when what holds the chip answers Delete itself: the cross is then drawn for a
+   *  pointer and is no control of its own. */
+  removal?: 'button' | 'pointer';
   className?: string;
 }
 
 export const Chip = forwardRef<HTMLDivElement, ChipProps>(function Chip(
-  { children, isSelectable = false, onRemove, removeLabel, className, ...props },
+  { children, isSelectable = false, onRemove, removeLabel, removal = 'button', className, ...props },
   ref,
 ) {
-  const remove = onRemove ? (
+  const remove = onRemove && removal === 'pointer' ? (
+    <span aria-hidden="true" className={cx(styles['remove'], 'pr-bare')} onClick={(event) => { event.stopPropagation(); onRemove(); }}>
+      <Glyph name="close" size={14} />
+    </span>
+  ) : onRemove ? (
     /* Its own button with its own name. "Remove" and "select" are two actions
        on one object, and a decorated span is reachable by neither keyboard nor
        screen reader. */
@@ -70,7 +72,7 @@ export const Chip = forwardRef<HTMLDivElement, ChipProps>(function Chip(
       onPress={onRemove}
       className={cx(styles['remove'], 'pr-bare')}
     >
-      {CrossIcon}
+      <Glyph name="close" size={14} />
     </Button>
   ) : null;
 

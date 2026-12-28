@@ -1,8 +1,8 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/panel';
 
-/* "Haze sections in a Frost panel." The step is the Frost panel, worn as
-   `.pr-frost`; its fields sit on one Haze section, worn as `.pr-haze`. The
-   summary is `CartSummary`, which carries its own surface. */
+/* CheckoutBlock: the step on a Frost panel under its title, its fields straight on the
+ * Frost (build.js checkoutBlockCell), and the order beside it in a frame of its own. */
 .checkout {
   /* The block is the container the layout below measures, since a container
      query cannot style its own container. */
@@ -25,34 +25,11 @@
   .main { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 }
 
-.step {
-  display: grid;
-  gap: $pr-spacing-md;
-  padding: var(--pr-space);
-}
-
-.heading { margin: 0; }
-
-.fields {
-  display: grid;
-  gap: $pr-spacing-md;
-  padding: var(--pr-space);
-}
-
-.failure {
-  padding: $pr-spacing-sm $pr-spacing-md;
-  border: 1px solid var(--pr-danger-ink);
-  border-radius: var(--pr-radius);
-  background: var(--pr-danger-surface);
-  color: var(--pr-danger-ink);
-  font-weight: 700;
-}
-
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: $pr-spacing-xs;
-  flex-wrap: wrap;
-}
+.step { @include panel.frame; display: grid; gap: var(--pr-floor-text-line); }
+.heading { @include panel.frame-title; }
+/* In line with the title. A choice is made of fills, which stand at the nest floor. */
+.fields { display: grid; gap: var(--pr-floor-beside); padding-inline: calc(var(--pr-floor-text-edge) - var(--pr-floor-nest)); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--pr-floor-beside); }
+.on { min-inline-size: 120px; margin-inline-start: auto; } /* prismata-allow-literal: as wide as every block's last action */
 
 .summary { min-inline-size: 0; }

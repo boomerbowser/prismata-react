@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 import { only } from '../../../.storybook/environment.js';
 import { Watermark } from './Watermark.js';
 import { QRCode } from '../QRCode/QRCode.js';
@@ -6,7 +7,7 @@ import { Masonry } from '../Masonry/Masonry.js';
 import { OverflowList } from '../OverflowList/OverflowList.js';
 import { AnimateOnScroll } from '../AnimateOnScroll/AnimateOnScroll.js';
 import { Card } from '../Card/Card.js';
-import { Stack } from '../Stack/Stack.js';
+import { Stack, Group } from '../Stack/Stack.js';
 import { Button } from '../Button/Button.js';
 import { Menu, MenuItem, MenuTrigger } from '../Menu/Menu.js';
 
@@ -72,6 +73,28 @@ export const Packed: Story = {
       ))}
     </Masonry>
   ),
+};
+
+/** Add a tile at the front or take one away, and the rest slide to their new places. */
+export const ComingAndGoing: Story = {
+  render: function ComingAndGoing() {
+    const [tiles, setTiles] = useState([120, 200, 80, 160, 100, 220, 140]);
+    return (
+      <Stack gap="md">
+        <Group gap="sm">
+          <Button onPress={() => { setTiles((was) => [Math.max(...was) + 20, ...was]); }}>Add a tile</Button>
+          <Button variant="quiet" isDisabled={tiles.length < 2} onPress={() => { setTiles((was) => was.slice(1)); }}>Remove the first</Button>
+        </Group>
+        <Masonry columns={3} gap="md">
+          {tiles.map((height) => (
+            <Card key={height} aria-label={`Tile ${height}`} style={{ minHeight: `${height}px` /* prismata-allow-literal: story heights, so the packing is visible */ }}>
+              {height}px
+            </Card>
+          ))}
+        </Masonry>
+      </Stack>
+    );
+  },
 };
 
 /** Narrow the window until items drop into the menu, then widen it again. */

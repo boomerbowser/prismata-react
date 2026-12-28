@@ -1,9 +1,9 @@
 @use '../../styles/tokens' as *;
 
-/* Prismata's dock, worn as `.pr-dock`: the catalogue's "Pill" and its Resin
-   plane, with the one Haze fill under every label that `.pr-dock` carries. The
-   destinations paint no Haze fill of their own. */
+/* Prismata's dock, worn as `.pr-dock`, holding a Haze tile for each destination
+   (05 Navigation, Bottom navigation). */
 .bar {
+  border-radius: 56px; /* prismata-allow-literal: half the board's 112px plane */
   position: sticky;
   inset-block-end: 0;
   z-index: 1;
@@ -18,6 +18,7 @@
 .list {
   display: flex;
   flex: 1;
+  gap: $pr-spacing-md;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -27,29 +28,36 @@
    whose targets move between pages is hard to aim at. */
 .slot { flex: 1 1 0; min-inline-size: 0; }
 
+/* The tile wears `.pr-haze`. */
 .item {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: $pr-spacing-2xs;
-  min-block-size: $pr-action-min-target;
-  padding: $pr-spacing-xs $pr-spacing-2xs;
-  border-radius: $pr-action-radius;
-  font-weight: 550;
+  gap: 10px; /* prismata-allow-literal: the board's */
+  min-block-size: 80px; /* prismata-allow-literal: the board's tile */
+  padding: $pr-spacing-sm $pr-spacing-xs $pr-spacing-2xs;
+  border: 0;
+  border-radius: 24px; /* prismata-allow-literal: the board's tile */
+  font-size: var(--pr-text-caption-size);
+  font-weight: 600;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
 }
 
-/* The current destination is core's: dipped under the selected tint, with its
-   label in on-primary-soft (`.pr-dock`, and the travelling pill since 5.0.1).
-   The icon inherits the link's ink, so it crosses with the label while the pill
-   travels. */
-.item[aria-current] { font-weight: 800; }
-.item[aria-current] .icon { color: inherit; }
+.item:is(:active, [data-prismata-state='dipped'])::before { box-shadow: var(--pr-shadow-dipped); }
 
-.icon { display: inline-flex; flex: none; color: var(--pr-muted); }
+/* The current destination is core's: dipped under the selected tint, with its
+   label in on-primary-soft (`.pr-dock`, and the travelling pill since 5.0.1). It
+   gives up its tile, so the pill behind it is seen. The icon inherits the link's
+   ink, so it crosses with the label while the pill travels. */
+.item[aria-current] { font-weight: 800; }
+.item[aria-current]::before { content: none; }
+
+.icon { color: inherit; }
+
+.icon { display: inline-flex; flex: none; }
 .icon svg { inline-size: $pr-icon-size; block-size: $pr-icon-size; }
 
 .label {
@@ -60,11 +68,7 @@
   max-inline-size: 100%;
 }
 
-/* Not the current destination: this module is unlayered, so a hover here would
-   paint over the pill under it. */
-.item:hover:not([aria-current]) { background: var(--pr-surface-alt); }
-
-.item:focus-visible {
+.item:is(:focus-visible, [data-prismata-state='focus']) {
   outline: $pr-focus-core-width solid var(--pr-focus-core);
   outline-offset: $pr-focus-core-offset;
   box-shadow: var(--pr-focus-ring);

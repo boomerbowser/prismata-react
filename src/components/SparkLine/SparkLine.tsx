@@ -39,7 +39,7 @@ export interface SparkLineProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'c
 
 export function SparkLine({
   values, summary, summaryFirst = false, curve = 'linear',
-  width = 72, height = 20, domain, className, ...props
+  width = 80, height = 24, domain, className, ...props
 }: SparkLineProps): ReactNode {
   const numbers = values.filter((value): value is number => value !== null);
   const [low, high] = domain ?? (numbers.length
@@ -56,6 +56,7 @@ export function SparkLine({
     datum === null ? null : { x: across(index), y: value(datum), label: '' }
   ));
 
+  const isEmpty = numbers.length === 0;
   const line = (
     <svg
       aria-hidden="true"
@@ -64,7 +65,10 @@ export function SparkLine({
       height={height}
       viewBox={`0 0 ${width} ${height}`}
     >
-      <path className={styles['path']} d={seriesPath(points, curve)} />
+      {/* No trend yet is a quiet rule, not a gap (build.js sparkCell). */}
+      {isEmpty
+        ? <line className={styles['none']} x1={0} x2={width} y1={height / 2} y2={height / 2} />
+        : <path className={styles['path']} d={seriesPath(points, curve)} />}
     </svg>
   );
 

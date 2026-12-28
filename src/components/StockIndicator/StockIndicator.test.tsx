@@ -10,18 +10,20 @@ describe('StockIndicator', () => {
     expect(screen.getByTestId('s')).toHaveTextContent('Low stock');
   });
 
-  /* Backorder can be bought and arrives later, so it is `info` rather than a
-     warning about an ordinary outcome. */
-  it('reports backorder as information, not as a warning', () => {
+  /* A longer wait is something to notice before buying: core marks low and backorder with
+     the attention pair. */
+  it('asks for attention on backorder', () => {
     renderWithPrismata(<StockIndicator availability="backorder" data-testid="s" />);
-    expect(screen.getByTestId('s')).toHaveAttribute('data-status', 'info');
+    expect(screen.getByTestId('s')).toHaveAttribute('data-status', 'attention');
   });
 
   it('maps each state to its status', () => {
     const { rerender } = renderWithPrismata(<StockIndicator availability="in-stock" data-testid="s" />);
     expect(screen.getByTestId('s')).toHaveAttribute('data-status', 'success');
     rerender(<StockIndicator availability="out-of-stock" data-testid="s" />);
-    expect(screen.getByTestId('s')).toHaveAttribute('data-status', 'danger');
+    /* Nothing to buy is the absence of a signal, said in the quiet ink. */
+    expect(screen.getByTestId('s')).not.toHaveAttribute('data-status');
+    expect(screen.getByTestId('s')).toHaveTextContent('Out of stock');
   });
 
   /* The wording is the product's: "Only 2 left" is a merchandising decision. */

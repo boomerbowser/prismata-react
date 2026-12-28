@@ -30,6 +30,7 @@
  *   node scripts/build-tokens.ts
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -99,6 +100,19 @@ const scssValue = (value: unknown): string => {
 
 const entries = Object.entries(tokenMap).filter(([, value]) => value === null || typeof value !== 'object');
 
+const model = createRequire(import.meta.url);
+
+/* The field rim and the beside floor at compact density. A long pin input takes both at
+   comfortable density too, once its row stops fitting (the model's `pin-box` exception, core 5.12.0), and a
+   stylesheet can only read those of the density in force. */
+const { floors } = model('@prismata/core/flat') as { floors: { fieldRim?: { compact?: number }; compact?: { beside?: number; window?: number }; comfortable?: { window?: number } } };
+if (floors.fieldRim?.compact === undefined || floors.compact?.beside === undefined) throw new Error('Core gives no compact field rim or beside floor, which PinInput reads.');
+
+/* How near the window's edge a floating part may come (S-14, core 5.14.0). A stylesheet reads
+   `--pr-floor-window`; React Aria places a menu or a tooltip by arithmetic and needs the number. */
+const windowFloors = { comfortable: floors.comfortable?.window, compact: floors.compact?.window };
+if (windowFloors.comfortable === undefined || windowFloors.compact === undefined) throw new Error('Core gives no window floor (S-14), which every floating part reads (core 5.14.0).');
+
 const scss = [
   "// Generated from Prismata's design tokens. Do not edit, and do not commit.",
   `// Source: ${SOURCE}`,
@@ -107,8 +121,31 @@ const scss = [
   '// mode or density is a custom property instead and is not listed here.',
   '',
   ...entries.map(([name, value]) => `$pr-${kebab(name)}: ${scssValue(value)};`),
+  `$pr-field-rim-compact: ${floors.fieldRim.compact}px;`,
+  `$pr-floor-beside-compact: ${floors.compact.beside}px;`,
   '',
 ].join('\n');
+
+/* How long a confirmation that leaves by itself stays, once its opening recipe has settled
+   (CONTRACT §12, `hold`). It is in the component model and not among the flat tokens, and
+   the model is far too large to import for one number. */
+const holds: Record<string, Record<string, number>> = {};
+for (const category of ['actions', 'typography']) {
+  const { components } = model(`@prismata/core/components/${category}.json`) as { components: { id: string; grows?: { state: string; hold?: number }[] }[] };
+  for (const one of components) for (const growth of one.grows ?? []) if (growth.hold !== undefined) (holds[one.id] ??= {})[growth.state] = growth.hold;
+}
+for (const state of ['copied', 'error']) {
+  if (holds['copy-button']?.[state] === undefined) throw new Error(`The component model gives the copy button's \`${state}\` growth no \`hold\`, which CopyButton reads (core 5.14.0).`);
+}
+
+/* How far an input is followed before the change it drives is complete (CONTRACT §16,
+   `follows`): the app bar's 16 points of scroll. */
+const follows: Record<string, number> = {};
+{
+  const { components } = model('@prismata/core/components/layout.json') as { components: { id: string; follows?: { distance: number } }[] };
+  for (const one of components) if (one.follows) follows[one.id] = one.follows.distance;
+}
+if (follows['app-bar'] === undefined) throw new Error("The component model gives the app bar no `follows`, which AppBar reads (core 5.11.0).");
 
 const ts = [
   "/* Generated from Prismata's design tokens. Do not edit, and do not commit. */",
@@ -118,6 +155,15 @@ const ts = [
   '} as const;',
   '',
   'export type PrismataTokenName = keyof typeof prismataTokens;',
+  '',
+  '/** Milliseconds a confirmation stays after its opening recipe settles, by component and state. */',
+  `export const prismataHolds = ${JSON.stringify(holds)} as const;`,
+  '',
+  "/** The least a floating part keeps from the window's edge, by density (S-14). */",
+  `export const prismataWindowFloor = ${JSON.stringify(windowFloors)} as const;`,
+  '',
+  '/** Points of input a component follows from one state to the next. */',
+  `export const prismataFollows = ${JSON.stringify(follows)} as const;`,
   '',
 ].join('\n');
 

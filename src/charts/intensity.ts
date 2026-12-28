@@ -1,8 +1,10 @@
 /* Which bucket a value falls in, on Prismata's intensity ramp.
  *
- * The ramp is five steps, each shipped with the ink that reads on it, and the
- * contrast floor is met at every one (`docs/colors.md` sets out the
- * construction). What is decided here is only which step a number lands on.
+ * The ramp is five tints of the first series, each shipped with the ink that
+ * reads on it, and the contrast floor is met at every one (`docs/colors.md` sets
+ * out the construction). What is decided here is only which step a number lands
+ * on. A map region prints no number, so it needs no ink and takes its own
+ * strength from `regionStrength`, unstepped, as the Charts board draws it.
  *
  * Equal-width buckets over the range, not quantiles. Quantiles put the same
  * number of cells in each bucket, which makes a pretty picture of any data at
@@ -14,6 +16,11 @@
 import { chartGeometry } from '../theme/chartGeometry.js';
 
 export const INTENSITY_STEPS = chartGeometry.intensitySteps;
+
+/** Where a value sits in `[low, high]`, 0 to 1. */
+export function intensityShare(value: number, low: number, high: number): number {
+  return high <= low ? 1 : Math.min(1, Math.max(0, (value - low) / (high - low)));
+}
 
 /**
  * The step, 1 to `INTENSITY_STEPS`, for `value` in `[low, high]`.
@@ -30,9 +37,7 @@ export const INTENSITY_STEPS = chartGeometry.intensitySteps;
  */
 export function intensityStep(value: number, low: number, high: number): number {
   if (value <= 0) return 0;
-  if (high <= low) return INTENSITY_STEPS;
-  const t = (value - low) / (high - low);
-  return Math.min(INTENSITY_STEPS, Math.max(1, Math.ceil(t * INTENSITY_STEPS)));
+  return Math.max(1, Math.ceil(intensityShare(value, low, high) * INTENSITY_STEPS));
 }
 
 /** The custom property carrying that step's paint. Step 0 is the plot's ground. */
@@ -43,4 +48,9 @@ export function intensityFill(step: number): string {
 /** And the ink that reads on it. */
 export function intensityInk(step: number): string {
   return step === 0 ? 'var(--pr-muted)' : `var(--pr-chart-on-heat-${step})`;
+}
+
+/** How strong a map region's tint is, for its share of the range. */
+export function regionStrength(share: number): number {
+  return chartGeometry.regionFloor + chartGeometry.intensitySpan * share;
 }

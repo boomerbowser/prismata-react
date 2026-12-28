@@ -29,6 +29,7 @@
 import { useEffect, useMemo, useRef, type HTMLAttributes, type ReactNode } from 'react';
 import { useMediaQuery } from '../../theme/useMediaQuery.js';
 import { prismataTokens } from '../../theme/tokens.generated.js';
+import { FramePlace } from '../../surfaces/framePlace.js';
 import { cx } from '../../styles/cx.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { useChangeMotion } from '../../motion/useChangeMotion.js';
@@ -93,7 +94,9 @@ export function MasterDetail({
       {/* Stacked, one pane is displayed at a time: a stack showing both would be
           the list and the detail in sequence, which is a page. */}
       {stacked && !nothingChosen ? null : (
-        <section aria-label={listLabel} className={cx('pr-frost pane flat', styles['list'])}>{list}</section>
+        <section aria-label={listLabel} className={cx('pr-frost', styles['list'])}>
+          <FramePlace.Provider value="frost">{list}</FramePlace.Provider>
+        </section>
       )}
       {stacked && nothingChosen ? null : (
         <section
@@ -103,9 +106,11 @@ export function MasterDetail({
              stop, because a keyboard stop on this region would announce
              nothing. */
           tabIndex={-1}
-          className={cx('pr-haze inset', styles['detail'])}
+          className={cx('pr-resin panel', styles['detail'])}
         >
-          {nothingChosen ? emptySelection : children}
+          <div className={cx('pr-haze', styles['fill'])}>
+            <FramePlace.Provider value="fill">{nothingChosen ? emptySelection : children}</FramePlace.Provider>
+          </div>
         </section>
       )}
     </div>

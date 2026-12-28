@@ -33,6 +33,7 @@ import {
   Dialog as AriaDialog, Modal, ModalOverlay, type ModalOverlayProps,
 } from 'react-aria-components';
 import { IconButton, CloseButton } from '../IconButton/IconButton.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { cx } from '../../styles/cx.js';
 import { useChangeMotion } from '../../motion/useChangeMotion.js';
 import styles from './Lightbox.module.scss';
@@ -69,18 +70,6 @@ export interface LightboxProps
   zoomInLabel?: string;
   zoomOutLabel?: string;
 }
-
-const PlusIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M12 5v14M5 12h14" />
-  </svg>
-);
-
-const MinusIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M5 12h14" />
-  </svg>
-);
 
 export function Lightbox({
   isOpen, label, children, caption, position, actions, onKeyShortcut,
@@ -159,7 +148,7 @@ export function Lightbox({
       <OverlayWash />
       <Modal className={cx(styles['modal'])}>
         <AriaDialog
-          aria-labelledby={`${id}-label`}
+          aria-labelledby={position ? `${id}-label ${id}-position` : `${id}-label`}
           className={cx(styles['viewer'], className)}
         >
           {/* The handler is on a wrapper rather than on the dialog: React Aria's
@@ -170,22 +159,19 @@ export function Lightbox({
           <div className={styles['header']}>
             <p className={styles['label']} id={`${id}-label`}>
               {label}
-              {/* The position is part of the name. A reader who cannot see the
-                  strip has no other way to know where in the set they are. */}
-              {position ? <span className={styles['position']}>{position}</span> : null}
             </p>
             <div className={styles['actions']}>
               {actions}
               <IconButton
                 label={zoomOutLabel}
-                icon={MinusIcon}
+                icon={<Glyph name="minus" />}
                 variant="neutral"
                 isDisabled={zoom <= MIN_ZOOM}
                 onPress={() => change(-STEP)}
               />
               <IconButton
                 label={zoomInLabel}
-                icon={PlusIcon}
+                icon={<Glyph name="plus" />}
                 variant="neutral"
                 isDisabled={zoom >= MAX_ZOOM}
                 onPress={() => change(STEP)}
@@ -215,6 +201,10 @@ export function Lightbox({
           </div>
 
           {caption ? <p ref={captionArrival as never} className={styles['caption']}>{caption}</p> : null}
+
+          {/* Under the picture, and part of the dialog's name: a reader who cannot see
+              the strip has no other way to know where in the set they are. */}
+          {position ? <p className={styles['position']} id={`${id}-position`}>{position}</p> : null}
 
           {/* The zoom and the item, said. Neither changes anything a screen
               reader would otherwise notice: the picture stays the same picture

@@ -63,7 +63,7 @@ export function OfflineScreen({
         actions={(
           <>
             {onRetry === undefined ? null : (
-              <Button onPress={onRetry} isDisabled={isReconnecting}>
+              <Button onPress={onRetry} isPending={isReconnecting}>
                 {isReconnecting ? 'Reconnecting…' : retryLabel}
               </Button>
             )}

@@ -31,7 +31,7 @@ export interface DividerProps extends HTMLAttributes<HTMLElement> {
 }
 
 export const Divider = forwardRef<HTMLElement, DividerProps>(function Divider(
-  { label, labelPosition = 'start', orientation = 'horizontal', className, ...props },
+  { label, labelPosition = 'center', orientation = 'horizontal', className, ...props },
   ref,
 ) {
   const labelId = useId();

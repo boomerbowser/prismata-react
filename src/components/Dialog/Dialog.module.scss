@@ -17,7 +17,8 @@
   inset: 0;
   display: grid;
   place-items: center;
-  padding: var(--pr-space);
+  /* Never nearer the window's edge than S-14 lets a dialog come. */
+  padding: max(var(--pr-space), var(--pr-floor-window));
 }
 
 /* React Aria's Modal sits between the scrim and the surface. As a grid item it
@@ -57,8 +58,11 @@
   --dialog-reading-pad: 20px;  /* prismata-allow-literal: core's .pr-dialog-reading padding */
   min-height: 0;
   margin-inline: calc(var(--dialog-reading-pad) * -1);
-  padding-inline: var(--dialog-reading-pad);
   margin-block-end: calc(var(--dialog-reading-pad) * -1);
+}
+
+.bodyInner {
+  padding-inline: var(--dialog-reading-pad);
   padding-block-end: var(--dialog-reading-pad);
 }
 
@@ -67,15 +71,19 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: $pr-spacing-sm;
+  /* The board sets the two actions at the start, 16 apart (build.js dialogCell:
+     Cancel, then Publish at `beside`). */
+  justify-content: flex-start;
+  gap: var(--pr-floor-beside);
   flex: none;
 }
 
 .title {
-  margin: 0 0 var(--pr-space);
-  font-size: var(--pr-text-heading-size);
-  line-height: var(--pr-text-heading-leading);
-  letter-spacing: var(--pr-text-heading-tracking);
-  font-weight: 750;
+  /* The board's dialog title is a label: body size, weight 700 (build.js
+     dialogCell), and the body caption follows it closely. */
+  margin: 0 0 var(--pr-floor-mark);
+  font-size: var(--pr-text-body-size);
+  line-height: var(--pr-text-body-leading);
+  letter-spacing: var(--pr-text-body-tracking);
+  font-weight: 700;
 }

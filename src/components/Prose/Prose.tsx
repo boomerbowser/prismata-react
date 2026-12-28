@@ -59,8 +59,10 @@ export const Blockquote = forwardRef<HTMLQuoteElement, BlockquoteProps>(function
       {...(sourceUrl ? { cite: sourceUrl } : {})}
       /* Not `.prose`: that stylesheet's quotation rule is a descendant selector,
          and this component is the quotation rather than something inside one. */
-      className={cx(styles['blockquote'], className)}
+      className={cx('pr-frost', styles['blockquote'], className)}
     >
+      <div className={cx('pr-haze raised', styles['quoteFill'])}>
+      <div className={cx(styles['quote'])}>
       {children}
       {attribution || source ? (
         <cite>
@@ -69,6 +71,8 @@ export const Blockquote = forwardRef<HTMLQuoteElement, BlockquoteProps>(function
           {source}
         </cite>
       ) : null}
+      </div>
+      </div>
     </blockquote>
   );
 });
@@ -86,7 +90,7 @@ export const Abbr = forwardRef<HTMLElement, AbbrProps>(function Abbr(
   return (
     /* A tab stop, because the expansion is otherwise only reachable with a
        pointer. The catalogue names this as the requirement. */
-    <abbr {...props} ref={ref} title={expansion} tabIndex={0} className={className}>
+    <abbr {...props} ref={ref} title={expansion} tabIndex={0} className={cx(styles['abbr'], className)}>
       {children}
     </abbr>
   );

@@ -72,6 +72,8 @@ export interface TravelMotion {
   /** Attach to the plane that holds the segments: `.pr-dock`, `.pr-dock-inner`
    *  or `.pr-group`. The hook puts the pill in it and measures inside it. */
   readonly planeRef: RefCallback<HTMLElement>;
+  /** The plane itself, once it is on the page. */
+  readonly plane: HTMLElement | null;
 }
 
 /**
@@ -131,7 +133,8 @@ export function useTravelMotion(recipe: 'selection-travel', selected: string): T
 
     const box = plane.getBoundingClientRect();
     const at = (rect: DOMRect) => ({
-      x: rect.left - box.left - plane.clientLeft,
+      /* Where it is in the strip, which can be scrolled. */
+      x: rect.left - box.left - plane.clientLeft + plane.scrollLeft,
       y: rect.top - box.top - plane.clientTop,
       width: rect.width,
       height: rect.height,
@@ -285,5 +288,5 @@ export function useTravelMotion(recipe: 'selection-travel', selected: string): T
     return () => observer.disconnect();
   }, [plane, place]);
 
-  return { planeRef };
+  return { planeRef, plane };
 }

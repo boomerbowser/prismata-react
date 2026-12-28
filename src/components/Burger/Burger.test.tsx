@@ -56,4 +56,12 @@ describe('Burger', () => {
     renderWithPrismata(<Controlled label="Sections" />);
     expect(screen.getByRole('button', { name: 'Sections' })).toBeTruthy();
   });
+
+  it('dips while what it discloses is open', async () => {
+    renderWithPrismata(<Controlled />);
+    const button = screen.getByRole('button', { name: 'Navigation' });
+    expect(button).not.toHaveAttribute('data-prismata-state');
+    await userEvent.click(button);
+    expect(button).toHaveAttribute('data-prismata-state', 'dipped');
+  });
 });

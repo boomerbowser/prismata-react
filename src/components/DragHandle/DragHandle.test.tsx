@@ -36,4 +36,10 @@ describe('DragHandle', () => {
     expect(screen.getByTestId('d').dataset['prState']).toBe('at-rest');
     expect(screen.getByRole('button', { name: 'Move Alpha' })).toBeDisabled();
   });
+
+  it('raises the row something can be dropped on', () => {
+    renderWithPrismata(<DragHandle getItems={items} data-testid="d" isDropTarget>Alpha</DragHandle>);
+    expect(screen.getByTestId('d')).toHaveClass('raised');
+    expect(screen.getByTestId('d').dataset['prState']).toBe('drop-target');
+  });
 });

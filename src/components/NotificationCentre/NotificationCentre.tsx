@@ -29,6 +29,7 @@ import { EmptyState } from '../EmptyState/EmptyState.js';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import { ListPresence } from '../../motion/ListPresence.js';
 import { SurfaceProvider } from '../../overlays/surface.js';
+import { FramePlace } from '../../surfaces/framePlace.js';
 import { cx } from '../../styles/cx.js';
 import styles from './NotificationCentre.module.scss';
 
@@ -96,7 +97,7 @@ export function NotificationCentre({
 
       {marked ? (
         /* The undo stays until it is used, replaced or dismissed. */
-        <div className={cx(styles['undo'], 'pr-haze')}>
+        <div className={cx(styles['undo'], 'pr-haze raised')}>
           <span>{markedLabel(marked.length)}</span>
           <Button variant="quiet" onPress={() => { onMarkUnread(marked); setMarked(null); }}>Undo</Button>
           <Button variant="quiet" onPress={() => { setMarked(null); }}>Dismiss</Button>
@@ -104,7 +105,7 @@ export function NotificationCentre({
       ) : null}
 
       {notifications.length === 0 ? (
-        <EmptyState state="empty" title={emptyLabel} />
+        <FramePlace.Provider value="frost"><EmptyState state="empty" title={emptyLabel} /></FramePlace.Provider>
       ) : (
         <SurfaceProvider surface="frost">
           {groups.map((group) => {

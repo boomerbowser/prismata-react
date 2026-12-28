@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { expectNoAxeViolations } from '../../test/axe.js';
-import { renderWithPrismata, screen } from '../../test/render.js';
+import { renderWithPrismata, screen, within } from '../../test/render.js';
 import { AppShell } from './AppShell.js';
+import { NavLink } from '../NavLink/NavLink.js';
+import { NavRail } from '../NavRail/NavRail.js';
 import { AppBar } from '../AppBar/AppBar.js';
 
 describe('AppShell', () => {
@@ -24,15 +26,29 @@ describe('AppShell', () => {
     await expectNoAxeViolations(container);
   });
 
-  /* Collapsed means gone from the accessibility tree too. A sidebar that is
-     visually collapsed but still focusable sends a keyboard user into links they
-     cannot see. */
-  it('takes the sidebar out of reach when it is collapsed', () => {
+  /* The board collapses the sidebar to its icons. The words leave the layout and
+     stay in each link's name, so nothing a reader can focus is unnamed. */
+  it('collapses to icons and keeps every destination named', () => {
     renderWithPrismata(
-      <AppShell sidebar={<a href="#x">Overview</a>} isCollapsed><p>Content</p></AppShell>,
+      <AppShell
+        isCollapsed
+        sidebar={<NavLink href="#x" icon={<svg />} isCurrent>Overview</NavLink>}
+      >
+        <p>Content</p>
+      </AppShell>,
     );
-    expect(screen.queryByRole('navigation', { name: 'Sections' })).toBeNull();
+    const sidebar = screen.getByRole('navigation', { name: 'Sections' });
+    expect(within(sidebar).getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page');
   });
+
+  it('leaves the Frost to the sidebar when a rail stands in it', () => {
+    renderWithPrismata(
+      <AppShell sidebar={<NavRail items={[{ id: 'a', label: 'Overview', href: '#a' }]} aria-label="Rail" />}><p>Content</p></AppShell>,
+    );
+    expect(screen.getByRole('navigation', { name: 'Sections' })).toHaveClass('pr-frost');
+    expect(screen.getByRole('navigation', { name: 'Rail' })).not.toHaveClass('pr-frost');
+  });
+
   /* The `footer` slot renders the `contentinfo` landmark, where a reader jumping
      by landmark finds what is true of the view, such as saved, syncing or
      offline. */

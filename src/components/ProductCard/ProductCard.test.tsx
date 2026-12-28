@@ -71,7 +71,7 @@ describe('ProductCard', () => {
     );
     expect(screen.getByRole('link', { name: 'Harbour print' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Add to basket' })).toBeNull();
-    expect(screen.getByText('Out of stock')).toBeInTheDocument();
+    expect(screen.getByText('Sold out')).toBeInTheDocument();
   });
 
   it('has no axe violations', async () => {

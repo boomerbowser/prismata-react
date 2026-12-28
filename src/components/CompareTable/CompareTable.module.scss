@@ -1,36 +1,42 @@
 @use '../../styles/tokens' as *;
 
-/* "Sticky first column and header." Both, because at the twelfth row the
-   product names would otherwise have scrolled away, leaving four columns of
-   unlabelled numbers.
+/* CompareTable: core's table with its first column held in place. A row where the products
+ * differ is bold, with a dot at its end (build.js compareCell).
+ */
 
-   The column head is already sticky: `Table` gives every `thead th` its
-   `position` and offset, and Prismata's own `.pr-table` does the same. Repeating
-   them here would make two copies of one rule at equal specificity, settled by
-   source order, which breaks if an import is reordered. This component adds
-   only the stacking: where the two sticky axes cross, the column head is in
-   front. */
 .compare :global(thead th) { z-index: 2; }
-
 .compare :global(th[scope='row']) {
   position: sticky;
   inset-inline-start: 0;
   z-index: 1;
   background: var(--pr-surface);
+  font-weight: 700;
 }
 
-/* The corner cell sits at both intersections and has to outrank both. */
-.compare :global(thead th:first-child) { z-index: 3; }
+/* The held column lies over the row's line, so it draws its own length of it. */
+.compare :global(tbody tr:not(:first-child) th[scope='row'])::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 16px 0; /* prismata-allow-literal: where core's line starts */
+  block-size: 1px;
+  background: var(--pr-edge);
+}
+.compare :global(tbody td) { color: var(--pr-text); }
 
-/* "Differences are marked, not only coloured." The word is in the row header's
-   text. This colour is the second signal, never the first or the only one. */
-.note { color: var(--pr-muted); font-weight: 500; font-size: var(--pr-text-caption-size); }
-
-/* The tint is found through the mark, so the two cannot disagree. One place
-   decides that a row differs, and both the word and the colour come from it. */
-.compare :global(tbody tr):has(.differs) { background: var(--pr-surface-alt); }
+.differs { font-weight: 800; }
+.differs[data-last] { display: flex; align-items: center; justify-content: space-between; gap: var(--pr-floor-gap); }
+.differs[data-last]::after {
+  content: '';
+  flex: none;
+  inline-size: 8px; /* prismata-allow-literal: the board's mark */
+  block-size: 8px; /* prismata-allow-literal: as above */
+  margin-inline-end: var(--pr-floor-corner);
+  border-radius: 50%;
+  background: var(--pr-primary);
+}
 
 @media (forced-colors: active) {
-  .note { color: CanvasText; }
   .compare :global(th[scope='row']) { background: Canvas; }
+  .differs[data-last]::after { background: CanvasText; }
 }

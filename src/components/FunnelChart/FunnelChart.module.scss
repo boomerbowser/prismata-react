@@ -1,5 +1,4 @@
 @use '../../styles/tokens' as *;
-@use '../../charts/label' as chart;
 
 /* Bands that meet, and a label that reads on whichever of them it lands on.
  *
@@ -9,22 +8,19 @@
 
 .fill {
   fill: var(--series-colour);
-  transition: opacity var(--pr-state) var(--pr-ease-settle);
+  fill-opacity: 0.85; /* prismata-allow-literal: the board's (build.js funnelCell) */
 }
 
-.label { @include chart.chart-label; }
+.label {
+  fill: var(--pr-text);
+  font-size: var(--pr-text-caption-size);
+  font-family: var(--pr-font);
+  font-weight: 600;
+}
+.figure { fill: var(--pr-muted); }
 
 /* Outside the band it is on the plot rather than on paint, so it takes the
    ordinary ink and no backing. */
-.label[data-outside] {
-  fill: var(--pr-text);
-  stroke: none;
-}
-
-.stage:focus-visible { outline: none; }
-
-.chart :global(svg) > g:hover .stage:not(:hover) .fill,
-.chart :global(svg) > g:focus-within .stage:not([data-active]) .fill { opacity: 0.55; }
 
 @media (prefers-reduced-motion: reduce) {
   .fill { transition: none; }
@@ -32,9 +28,6 @@
 
 @media (forced-colors: active) {
   .fill { fill: Canvas; stroke: CanvasText; stroke-width: 1px; }
-  .stage[data-active] .fill { fill: Highlight; }
   .label,
-  .label[data-outside] { fill: CanvasText; stroke: Canvas; }
-  .chart :global(svg) > g:hover .stage:not(:hover) .fill,
-  .chart :global(svg) > g:focus-within .stage:not([data-active]) .fill { opacity: 1; }
+  .figure { fill: CanvasText; }
 }

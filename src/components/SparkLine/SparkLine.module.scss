@@ -13,7 +13,7 @@
 .spark {
   display: inline-flex;
   align-items: center;
-  gap: $pr-spacing-2xs;
+  gap: var(--pr-floor-corner);
   vertical-align: middle;
 }
 
@@ -31,6 +31,8 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+.none { stroke: var(--pr-outline); stroke-width: 1.5px; } /* prismata-allow-literal: the board's rule */
 
 .summary {
   font-variant-numeric: tabular-nums;

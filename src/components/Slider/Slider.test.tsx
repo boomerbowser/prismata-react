@@ -42,6 +42,14 @@ describe('Slider', () => {
     await userEvent.keyboard('{ArrowRight}');
     expect(onChange).toHaveBeenCalledWith(41);
   });
+
+  it('draws what is loaded past the value, and only past it', () => {
+    const { container, rerender } = renderWithPrismata(<Slider label="Seek" value={20} maxValue={100} bufferedValue={60} />);
+    const sizes = (): string[] => [...container.querySelectorAll<HTMLElement>('[style*="--pr-fill-size"]')].map((fill) => fill.style.getPropertyValue('--pr-fill-size'));
+    expect(sizes()).toEqual(['60%', '20%']);
+    rerender(<Slider label="Seek" value={70} maxValue={100} bufferedValue={60} />);
+    expect(sizes()).toEqual(['70%']);
+  });
 });
 
 describe('RangeSlider', () => {

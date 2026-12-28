@@ -28,6 +28,7 @@ import {
 } from 'react';
 import { IconButton } from '../IconButton/IconButton.js';
 import { Lightbox } from '../Lightbox/Lightbox.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { cx } from '../../styles/cx.js';
 import { useChangeMotion, entered } from '../../motion/useChangeMotion.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
@@ -51,25 +52,31 @@ export interface GalleryProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chil
   label: string;
   /** How the position reads. Given the numbers, in the reader's language. */
   formatPosition?: (at: number, total: number) => string;
+  /** Show the current picture large above the thumbnails, which then choose it. Pressing
+   *  the large one opens the viewer. */
+  stage?: boolean;
+  /** What the large picture does, given what it shows. */
+  enlargeLabel?: (label: string) => string;
   previousLabel?: string;
   nextLabel?: string;
 }
 
-const BackIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M15 6l-6 6 6 6" />
-  </svg>
-);
-
-const ForwardIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M9 6l6 6-6 6" />
-  </svg>
-);
+/* The picture above or below, in however many columns the width allows: the nearest one
+   across in the next row that way. The one it started from, where there is no such row. */
+function rowNeighbour(thumbs: ReadonlyMap<number, HTMLElement>, from: number, way: 1 | -1): number {
+  const start = thumbs.get(from);
+  if (!start) return from;
+  const middle = (one: HTMLElement): number => one.offsetLeft + one.offsetWidth / 2;
+  const past = [...thumbs].filter(([, one]) => (one.offsetTop - start.offsetTop) * way > start.offsetHeight / 2);
+  const row = Math.min(...past.map(([, one]) => one.offsetTop * way));
+  return past.filter(([, one]) => one.offsetTop * way === row)
+    .sort(([, a], [, b]) => Math.abs(middle(a) - middle(start)) - Math.abs(middle(b) - middle(start)))[0]?.[0] ?? from;
+}
 
 export const Gallery = forwardRef<HTMLDivElement, GalleryProps>(function Gallery({
   items, label, formatPosition = (at, total) => `${at + 1} of ${total}`,
-  previousLabel = 'Previous', nextLabel = 'Next', className, ...props
+  previousLabel = 'Previous', nextLabel = 'Next', stage = false,
+  enlargeLabel = (one) => `Enlarge ${one}`, className, ...props
 }, ref): ReactNode {
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
@@ -116,6 +123,8 @@ export const Gallery = forwardRef<HTMLDivElement, GalleryProps>(function Gallery
     switch (event.key) {
       case 'ArrowRight': event.preventDefault(); move(active + 1); break;
       case 'ArrowLeft': event.preventDefault(); move(active - 1); break;
+      case 'ArrowDown':
+      case 'ArrowUp': event.preventDefault(); move(rowNeighbour(thumbs.current, active, event.key === 'ArrowDown' ? 1 : -1)); break;
       case 'Home': event.preventDefault(); move(0); break;
       case 'End': event.preventDefault(); move(items.length - 1); break;
       case 'Enter':
@@ -137,7 +146,10 @@ export const Gallery = forwardRef<HTMLDivElement, GalleryProps>(function Gallery
   const position = items.length > 1 ? formatPosition(active, items.length) : undefined;
 
   return (
-    <div {...props} ref={ref} className={cx(styles['gallery'], className)}>
+    <div {...props} ref={ref} className={cx(stage ? 'pr-resin panel' : undefined, styles['gallery'], stage ? styles['staged'] : undefined, className)}>
+      {stage && current ? (
+        <Stage id={current.id} label={enlargeLabel(current.label)} onPress={() => setOpen(true)}>{current.full ?? current.thumbnail}</Stage>
+      ) : null}
       {/* One tab stop. Twelve photographs are not twelve stops between the
           control before this and the control after it. */}
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a listbox is interactive; the lint rule does not know the role */}
@@ -145,8 +157,9 @@ export const Gallery = forwardRef<HTMLDivElement, GalleryProps>(function Gallery
         role="listbox"
         aria-label={label}
         aria-orientation="horizontal"
-        className={styles['strip']}
+        className={cx(stage ? undefined : 'pr-resin panel', styles['strip'], stage ? styles['under'] : undefined)}
         onKeyDown={onStripKeyDown}
+        style={{ '--pr-gallery-count': items.length } as React.CSSProperties}
       >
         {items.map((item, index) => (
           <Thumb
@@ -160,9 +173,9 @@ export const Gallery = forwardRef<HTMLDivElement, GalleryProps>(function Gallery
             aria-selected={index === active}
             aria-label={item.label}
             tabIndex={index === Math.min(active, items.length - 1) ? 0 : -1}
-            className={cx('pr-haze flush', styles['thumb'])}
+            className={cx('pr-haze', styles['thumb'])}
             onFocus={() => setActive(index)}
-            onClick={() => { setActive(index); setOpen(true); }}
+            onClick={() => { setActive(index); if (!stage) setOpen(true); }}
           >
             {item.thumbnail}
           </Thumb>
@@ -174,6 +187,7 @@ export const Gallery = forwardRef<HTMLDivElement, GalleryProps>(function Gallery
           isOpen={open}
           onOpenChange={setOpen}
           isDismissable
+          className={styles['viewer'] ?? ''}
           label={current.label}
           {...(position === undefined ? {} : { position })}
           {...(current.caption === undefined ? {} : { caption: current.caption })}
@@ -182,14 +196,14 @@ export const Gallery = forwardRef<HTMLDivElement, GalleryProps>(function Gallery
             <>
               <IconButton
                 label={previousLabel}
-                icon={BackIcon}
+                icon={<Glyph name="chevron-left" />}
                 variant="neutral"
                 isDisabled={active === 0}
                 onPress={() => move(active - 1)}
               />
               <IconButton
                 label={nextLabel}
-                icon={ForwardIcon}
+                icon={<Glyph name="chevron-right" />}
                 variant="neutral"
                 isDisabled={active === items.length - 1}
                 onPress={() => move(active + 1)}
@@ -213,4 +227,14 @@ function Thumb({ isSelected, register, ...props }: React.HTMLAttributes<HTMLDivE
 }): React.JSX.Element {
   const scope = useChangeMotion(isSelected, entered('selection'));
   return <div ref={mergeRefs<HTMLDivElement>(register, scope as never)} {...props} />;
+}
+
+/* The picture on show. Another one arrives with `media-in`; the first was already there. */
+function Stage({ id, label, onPress, children }: { id: string; label: string; onPress: () => void; children: ReactNode }): React.JSX.Element {
+  const scope = useChangeMotion(id, () => 'media-in');
+  return (
+    <button type="button" aria-label={label} onClick={onPress} className={cx('pr-bare', styles['stage'])}>
+      <span ref={scope as never} aria-hidden="true">{children}</span>
+    </button>
+  );
 }

@@ -6,29 +6,26 @@
    Frost. */
 .header {
   display: grid;
-  gap: $pr-spacing-xs;
+  align-content: center;
+  gap: var(--pr-floor-corner);
   box-sizing: border-box;
-  padding-block: $pr-spacing-lg;
-  padding-inline: $pr-spacing-lg;
+  /* 88 high with a 44 action in it, and 76 condensed (build.js pageHeaderCell). */
+  padding-block: 21px; /* prismata-allow-literal: as above, less the rim */
+  padding-inline: var(--pr-floor-text-edge) var(--pr-floor-edge);
   transition: padding-block $pr-motion-duration-state #{$pr-motion-easing-settle};
-}
-
-.banded {
-  /* Prismata's `.pr-frost.flat` (2.7.0): a band of Frost without grain, square,
-     because it spans the page. */
-  border-radius: 0;
 }
 
 .top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: $pr-spacing-md;
+  gap: var(--pr-floor-corner) var(--pr-floor-gap);
   flex-wrap: wrap;
+  min-block-size: 44px; /* prismata-allow-literal: the component model's control.minTarget */
 }
 
-.title { margin: 0; }
-.description { margin: 0; color: var(--pr-muted); }
+.title { margin: 0; font-size: var(--pr-text-heading-size); line-height: var(--pr-text-heading-leading); letter-spacing: var(--pr-text-heading-tracking); font-weight: 700; }
+.description { margin: 2px 0 0; color: var(--pr-muted); font-size: var(--pr-text-caption-size); }
 
 /* "Actions are pills". That is Prismata's action geometry, so the actions get it
    by being actions and this rule does not set it. This rule keeps them together
@@ -36,14 +33,15 @@
 .actions {
   display: flex;
   align-items: center;
-  gap: $pr-spacing-xs;
-  flex: none;
+  flex-wrap: wrap;
+  gap: var(--pr-floor-beside);
 }
 
 /* Condensed: the band tightens and the description goes. The title, the
    breadcrumbs and the actions all stay. Condensing saves room and does not take
    controls away from the reader. */
-.condensed { padding-block: $pr-spacing-xs; }
+.condensed { padding-block: calc(var(--pr-floor-edge) - 1px); } /* prismata-allow-literal: the rim */
+.condensed .title { font-size: var(--pr-text-body-size); line-height: var(--pr-text-body-leading); letter-spacing: normal; }
 .condensed .description { display: none; }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Workspace } from './Workspace.js';
+import { Card } from '../Card/Card.js';
+import { List, ListItem } from '../List/List.js';
 
 const panes = [
-  { id: 'files', label: 'Files', children: <div style={{ padding: 16 }}>Files</div> },
-  { id: 'editor', label: 'Editor', children: <div style={{ padding: 16 }}>Editor</div> },
-  { id: 'preview', label: 'Preview', children: <div style={{ padding: 16 }}>Preview</div> },
+  { id: 'files', label: 'Files', children: <List framed={false} separated={false}><ListItem>Harbour plan</ListItem><ListItem>Board notes</ListItem></List> },
+  { id: 'editor', label: 'Editor', children: <Card><strong>Harbour plan</strong><p>The first night on the water.</p></Card> },
+  { id: 'preview', label: 'Preview', children: <Card>Preview</Card> },
 ];
 
 const meta = {

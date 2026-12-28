@@ -4,12 +4,10 @@ import { renderWithPrismata, screen } from '../../test/render.js';
 import { Badge, formatCount } from './Badge.js';
 
 describe('Badge', () => {
-  /* 6A (16 December 2026): a badge is static, so its Haze is framed in Frost. */
-  it('is a Frost-framed count', () => {
+  /* A badge is static, so its frame is Frost (d18ay), and the Haze in it is raised (d149jj). */
+  it('is a raised fill in a Frost frame', () => {
     const { container } = renderWithPrismata(<Badge count={3} />);
-    const badge = container.querySelector('.count');
-    expect(badge).toHaveClass('pr-frost-haze');
-    expect(badge).not.toHaveClass('pr-resin-haze');
+    expect(container.querySelector('.pr-frost > .pr-haze.raised')).toHaveTextContent('3');
   });
 
   it('formats a count against its ceiling', () => {

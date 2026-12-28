@@ -37,6 +37,7 @@ import {
   useEffect, useMemo, useRef, useState, type HTMLAttributes, type ReactNode,
 } from 'react';
 import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
+import { FramePlace } from '../../surfaces/framePlace.js';
 import { cx } from '../../styles/cx.js';
 import { AnimatePresence } from 'motion/react';
 import { mergeRefs } from '../../utils/mergeRefs.js';
@@ -44,6 +45,8 @@ import { usePresenceMotion } from '../../motion/ListPresence.js';
 import styles from './FocusMode.module.scss';
 
 export interface FocusModeProps extends HTMLAttributes<HTMLDivElement> {
+  /** Draw the task on a raised fill in a Frost frame. Off when it brings its own. */
+  framed?: boolean;
   /** Whether the chrome is hidden. */
   isOn?: boolean;
   /** Everything that goes when focus mode is on. */
@@ -58,7 +61,7 @@ export interface FocusModeProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export function FocusMode({
-  isOn = false, chrome, children, announce, className, ...props
+  framed = true, isOn = false, chrome, children, announce, className, ...props
 }: FocusModeProps): React.JSX.Element {
   const task = useRef<HTMLDivElement>(null);
   const chromeRegion = useRef<HTMLDivElement>(null);
@@ -101,7 +104,11 @@ export function FocusMode({
         {isOn ? null : <Chrome key="chrome" region={chromeRegion}>{chrome}</Chrome>}
       </AnimatePresence>
       {/* Focusable only as the target of the move above, never a tab stop. */}
-      <div ref={task} tabIndex={-1} className={cx(styles['task'])}>{children}</div>
+      <div ref={task} tabIndex={-1} className={cx(framed ? 'pr-frost' : undefined, framed ? styles['canvas'] : undefined, styles['task'])}>
+        {framed ? (
+          <div className={cx('pr-haze raised', styles['document'])}><FramePlace.Provider value="fill">{children}</FramePlace.Provider></div>
+        ) : children}
+      </div>
     </div>
   );
 }

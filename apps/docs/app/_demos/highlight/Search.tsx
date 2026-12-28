@@ -8,7 +8,9 @@ export default function Search() {
   return (
     <Stack gap="sm">
       <TextInput label="Highlight" value={q} onChange={setQ} />
-      <Highlight query={q}>Frost sits between Plastic and Resin; a Frost panel holds Haze wells.</Highlight>
+      <div className="pr-resin panel" style={{ padding: 24 }}>
+        <Highlight query={q}>Frost sits between Plastic and Resin; a Frost panel holds Haze wells.</Highlight>
+      </div>
     </Stack>
   );
 }

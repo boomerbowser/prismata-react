@@ -62,7 +62,7 @@ export function PermissionScreen({
         actions={(
           <>
             {onRequest === undefined ? null : (
-              <Button onPress={onRequest} isDisabled={isRequesting}>
+              <Button onPress={onRequest} isPending={isRequesting}>
                 {isRequesting ? 'Requesting…' : requestLabel}
               </Button>
             )}

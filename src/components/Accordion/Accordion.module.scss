@@ -1,33 +1,32 @@
 @use '../../styles/tokens' as *;
 
-/* Accordion: Haze rows, with the expanded content on the row's own surface.
+/* Accordion: Haze items in a Resin frame, the nest floor inside it (build.js
+ * accordionCell).
  *
  * "Expanded content shares the row surface": the panel is not a second card under
- * the header, it is the same piece of material grown taller. So the radius and
- * the fill belong to the row and the header paints nothing of its own.
+ * the header, it is the same piece of material grown taller and dipped. So the fill
+ * belongs to the item and the header paints nothing of its own.
  *
- * The header reaches 44px through its padding rather than through a grown hit
- * area. A grown target is for a small control with room around it; a disclosure
- * header is the full width of the row and has nothing to overlap, so making the
- * box itself big is simpler, and the box is exactly where the press lands.
+ * The header is 56 high and the full width of its item, so the box itself is the
+ * target and nothing needs growing.
  */
 
 .accordion {
   display: flex;
   flex-direction: column;
-  gap: $pr-spacing-2xs;
+  gap: var(--pr-floor-beside);
+  padding: var(--pr-floor-nest);
 }
 
 .row {
-  /* Prismata's `.pr-haze.flat` (2.7.0): the fill on the row itself, with the
-     surface in opaque mode and under reduced transparency, and system colours
-     in forced colours. */
-  border-radius: var(--pr-radius);
+  border-radius: $pr-overlay-tooltip-radius; /* the frame's radius less the nest floor */
   color: var(--pr-text);
-  overflow: hidden;
 }
 
-.heading { margin: 0; font: inherit; }
+/* Pointed at, a closed item rises. Its own raised shadow, on the fill core paints. */
+.row:not([data-expanded]):has(.trigger[data-hovered])::before { box-shadow: var(--pr-shadow-raised); }
+
+.heading { margin: 0; font: inherit; border-radius: inherit; }
 
 .trigger {
 
@@ -37,13 +36,14 @@
   gap: $pr-spacing-sm;
   inline-size: 100%;
   box-sizing: border-box;
-  min-block-size: $pr-action-min-target;
-  padding: $pr-spacing-sm var(--pr-space);
+  min-block-size: 54px; /* prismata-allow-literal: the board's 56, less the item's border */
+  padding: 0 calc(var(--pr-floor-edge) - 1px) 0 calc(var(--pr-floor-text-edge) - 1px);
+  border-radius: inherit;
   border: 0;
   background: transparent;
   color: inherit;
   font: inherit;
-  font-weight: 650;
+  font-weight: 700;
   text-align: start;
   cursor: pointer;
 }
@@ -62,17 +62,21 @@
   flex: none;
   inline-size: $pr-icon-action;
   block-size: $pr-icon-action;
+  color: var(--pr-muted);
+  rotate: -90deg; /* to the side while closed, down once open */
 }
 
 /* The end state, in CSS. Correct at rest whether or not the recipe ran. A
    reduced-motion reader, a re-render mid-animation and a server-rendered
    expanded row all need that. */
-.row[data-expanded] .chevron { rotate: 180deg; }
+.row[data-expanded] .chevron { rotate: 0deg; }
 
-.panel { padding: 0; }
+.panel { padding: 0; overflow: clip; }
 
 .content {
-  padding: 0 var(--pr-space) var(--pr-space);
-  color: var(--pr-text);
+  padding: 0 calc(var(--pr-floor-text-edge) - 1px) var(--pr-floor-edge);
+  color: var(--pr-muted);
+  font-size: var(--pr-text-caption-size);
+  line-height: var(--pr-text-caption-leading);
 }
 

@@ -30,6 +30,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { useAnimate } from 'motion/react';
 import { getRecipe, releaseRestingStyles, reorientRecipe, toMotionKeyframes, transitionFor } from '../motion/useMotion.js';
+import { playMaterialTracks } from '../motion/materialTracks.js';
 import { usePrismataTheme } from '../theme/PrismataProvider.js';
 
 export function useMarkArrival(): ReturnType<typeof useAnimate>[0] {
@@ -57,6 +58,7 @@ export function useMarkArrival(): ReturnType<typeof useAnimate>[0] {
       const { values, times, frameCount } = mark.dataset['markIn'] === 'down' ? down : up;
       void animate(mark, values, transitionFor(recipe, duration, delay, frameCount, times))
         .then(() => { releaseRestingStyles(mark, values as Record<string, unknown>); });
+      if (mark instanceof HTMLElement) playMaterialTracks(mark, recipe, { duration, delay });
     });
   });
 

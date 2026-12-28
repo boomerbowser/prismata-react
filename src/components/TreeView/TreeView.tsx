@@ -54,15 +54,11 @@ import {
   type TreeProps as AriaTreeProps,
   type Key,
 } from 'react-aria-components';
+import { LoadingRing } from '../../feedback/LoadingRing.js';
 import { cx } from '../../styles/cx.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { useMotion } from '../../motion/useMotion.js';
 import styles from './TreeView.module.scss';
-
-const ChevronIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-    <path d="M9 6l6 6-6 6" />
-  </svg>
-);
 
 /* A ref instead of state: nothing re-renders when it flips, and a row reads it
    during its own mount effect. State would be a render behind. */
@@ -76,6 +72,8 @@ export interface TreeNode {
   icon?: ReactNode;
   children?: readonly TreeNode[];
   isDisabled?: boolean;
+  /** Held while its content is on the way: the ring turns before the label. */
+  isLoading?: boolean;
 }
 
 export interface TreeViewProps
@@ -102,13 +100,20 @@ export function TreeView({
         {...props}
         aria-label={label}
         items={items}
+        /* A disabled row can be reached, opened and closed, and not chosen (d133l1). */
+        disabledBehavior="selection"
         onExpandedChange={handleExpandedChange}
-        className={cx(styles['tree'], className)}
+        className={cx('pr-resin flat', styles['tree'], className)}
       >
         {(node: TreeNode) => <Row node={node} />}
       </Tree>
     </TreeLive.Provider>
   );
+}
+
+/* React Aria doesn't say that a row it lets through is disabled, and passes no ARIA on. */
+function sayDisabled(row: HTMLDivElement | null): void {
+  row?.setAttribute('aria-disabled', 'true');
 }
 
 function Row({ node }: { node: TreeNode }): React.JSX.Element {
@@ -117,11 +122,14 @@ function Row({ node }: { node: TreeNode }): React.JSX.Element {
       id={node.id}
       textValue={typeof node.label === 'string' ? node.label : (node.textValue ?? node.id)}
       className={cx(styles['item'])}
-      {...(node.isDisabled === undefined ? {} : { isDisabled: node.isDisabled })}
+      /* The depth as a number, so one rule indents every level and one gradient
+         draws every guide. CSS cannot read `aria-level` as a number. */
+      style={({ level }) => ({ '--pr-tree-level': level - 1 }) as React.CSSProperties}
+      {...(node.isDisabled ? { isDisabled: true, 'data-disabled': true, ref: sayDisabled } : {})}
     >
       <TreeItemContent>
-        {({ level, hasChildItems }) => (
-          <RowContent node={node} level={level} hasChildItems={hasChildItems} />
+        {({ hasChildItems }) => (
+          <RowContent node={node} hasChildItems={hasChildItems} />
         )}
       </TreeItemContent>
       {/* Children are a nested collection, which is what lets React Aria compute
@@ -132,8 +140,8 @@ function Row({ node }: { node: TreeNode }): React.JSX.Element {
 }
 
 function RowContent({
-  node, level, hasChildItems,
-}: { node: TreeNode; level: number; hasChildItems: boolean }): React.JSX.Element {
+  node, hasChildItems,
+}: { node: TreeNode; hasChildItems: boolean }): React.JSX.Element {
   const live = useContext(TreeLive);
   const [scope, play] = useMotion();
   useEffect(() => {
@@ -143,21 +151,15 @@ function RowContent({
   return (
     <div
       ref={scope as never}
-      className={cx(styles['row'])}
-      /* The depth as a number, so one rule indents every level and one gradient
-         draws every guide. CSS cannot read `aria-level` as a number. */
-      style={{ '--pr-tree-level': level - 1 } as React.CSSProperties}
+      className={cx('pr-haze', styles['row'])}
+      {...(node.isLoading ? { 'aria-busy': true } : {})}
     >
       {hasChildItems ? (
         <Button slot="chevron" className={cx(styles['chevron'], 'pr-bare')}>
-          {ChevronIcon}
+          <Glyph name="chevron-right" />
         </Button>
-      ) : (
-        /* The chevron's room, held open on a leaf. Without it every leaf label
-           sits one chevron to the left of its siblings' labels, and the
-           indentation no longer shows the depth correctly. */
-        <span className={cx(styles['chevron'], styles['chevronEmpty'])} aria-hidden="true" />
-      )}
+      ) : null}
+      <LoadingRing busy={node.isLoading ?? false} />
       {node.icon ? <span className={cx(styles['icon'])} aria-hidden="true">{node.icon}</span> : null}
       <span className={cx(styles['label'])}>{node.label}</span>
     </div>

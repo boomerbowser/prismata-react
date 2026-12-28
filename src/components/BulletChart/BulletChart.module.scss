@@ -13,14 +13,17 @@
   gap: $pr-spacing-2xs;
 }
 
-.label { font-weight: 650; }
+.heading { display: flex; align-items: baseline; justify-content: space-between; gap: var(--pr-floor-gap); }
+.label { font-weight: 700; }
+.targetLabel { color: var(--pr-muted); font-size: var(--pr-text-caption-size); }
+.range:first-child { border-start-start-radius: inherit; border-end-start-radius: inherit; }
 
 .track {
   position: relative;
-  block-size: $pr-slider-track-height * 3;
-  border-radius: $pr-action-radius;
-  background: var(--pr-content-fill);
-  overflow: hidden;
+  block-size: 24px; /* prismata-allow-literal: the board's row (build.js bulletCell) */
+  margin-block: 4px; /* prismata-allow-literal: the target stands 4 out of the row at each end */
+  border-radius: 6px; /* prismata-allow-literal: as above */
+  background: color-mix(in srgb, var(--pr-haze-fill) 50%, transparent);
 }
 
 .range {
@@ -28,19 +31,19 @@
   inset-block: 0;
   inset-inline-start: var(--range-from);
   inline-size: calc(var(--range-to) - var(--range-from));
-  background: var(--range-fill);
+  background: color-mix(in srgb, var(--pr-haze-fill) var(--range-strength), transparent);
 }
 
 /* Through the middle, at a third of the row's height. A measure as tall as its
    bands would hide them, and the measure is read against the bands. */
 .measure {
   position: absolute;
-  inset-block: 33%;
+  inset-block: 8px; /* prismata-allow-literal: the board's bar, 8 of the row's 24 */
   inset-inline-start: 0;
   inline-size: var(--measure-to);
-  border-start-end-radius: $pr-action-radius;
-  border-end-end-radius: $pr-action-radius;
-  background: var(--pr-text);
+  border-start-end-radius: 4px; /* prismata-allow-literal: as above */
+  border-end-end-radius: 4px; /* prismata-allow-literal: as above */
+  background: var(--pr-primary);
 }
 
 /* "The target is a crisp marker, not a bar": full height, no material, no
@@ -48,11 +51,11 @@
    softening. */
 .target {
   position: absolute;
-  inset-block: 0;
+  inset-block: -4px; /* prismata-allow-literal: 32 high over the row */
   inset-inline-start: var(--target-at);
   inline-size: $pr-indicator-line-width;
   translate: calc($pr-indicator-line-width / -2);
-  background: var(--pr-primary);
+  background: var(--pr-text);
 }
 
 .reading {

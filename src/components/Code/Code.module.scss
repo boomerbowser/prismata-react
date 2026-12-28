@@ -25,7 +25,7 @@ $code-inline-radius: 14px; /* prismata-allow-literal: the catalogue's stated inl
 
 .inline {
   display: inline;
-  padding-inline: $pr-spacing-2xs;
+  padding: 4px 12px; /* prismata-allow-literal: the board's 28 high, 12 either side (build.js codeCell) */
   border-radius: $code-inline-radius;
   font-size: var(--pr-text-caption-size);
   /* Inline code must not change the line's rhythm, so the box grows sideways
@@ -36,10 +36,10 @@ $code-inline-radius: 14px; /* prismata-allow-literal: the catalogue's stated inl
 .block {
   display: block;
   margin: 0;
-  padding: var(--pr-space);
+  padding: 19px 23px; /* prismata-allow-literal: the board's 20 and 24, less the edge */
   border-radius: var(--pr-radius);
-  font-size: var(--pr-text-body-size);
-  line-height: var(--pr-text-body-leading);
+  font-size: var(--pr-text-caption-size);
+  line-height: 24px; /* prismata-allow-literal: the board's line */
   overflow: auto;
   /* A block in the page's flow never holds the page: `contain` is honoured on
      an axis with nothing to scroll, so a swipe over a short block would not
@@ -56,14 +56,16 @@ $code-inline-radius: 14px; /* prismata-allow-literal: the catalogue's stated inl
 }
 
 .withCopy { position: relative; }
+/* The control's 44, and 12 between it and the code. */
+.withCopy > .block { padding-inline-end: 72px; } /* prismata-allow-literal: the board's reserve, 16 + 44 + 12 */
 
 /* Over the block instead of above it, so the sample keeps its full width. It is
    inset by the same step the block is padded by, so it lines up with the
    content. */
 .copy {
   position: absolute;
-  inset-block-start: var(--pr-space);
-  inset-inline-end: var(--pr-space);
+  inset-block-start: var(--pr-floor-edge);
+  inset-inline-end: var(--pr-floor-edge);
 }
 
 @media (forced-colors: active) {

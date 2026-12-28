@@ -22,20 +22,25 @@ import {
   SubmenuTrigger as AriaSubmenuTrigger, MenuSection, Header, Separator,
   Popover, Keyboard,
   type MenuProps as AriaMenuProps, type MenuTriggerProps as AriaMenuTriggerProps,
+  type PopoverProps as AriaPopoverProps,
 } from 'react-aria-components';
+import { reachable } from '../../utils/reachable.js';
 import { cx } from '../../styles/cx.js';
+import { Glyph } from '../../icons/Glyph.js';
+import { prismataStateProps, type PrismataStateFamily } from '../../theme/state.js';
+import { DrawnScroll } from '../ScrollArea/DrawnScroll.js';
 import { useMotion } from '../../motion/useMotion.js';
 import { Arrival } from '../../motion/Arrival.js';
 import { Departure } from '../../motion/Departure.js';
+import { Follow } from '../../overlays/Follow.js';
+import { useWindowFloor } from '../../overlays/useWindowFloor.js';
 import { SurfaceProvider, useOverlayMaterial, overlayMaterialProps, overlayMaterialClass } from '../../overlays/surface.js';
 import styles from './Menu.module.scss';
 
-const CheckIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M5 13l4 4L19 7" /></svg>
-);
-const ChevronIcon = (
-  <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
-);
+/* A menu's check and chevron, 18 in a place of 27 (build.js menuRows). */
+const MARK = 18;
+const CheckIcon = <Glyph name="check" size={MARK} room />;
+const ChevronIcon = <Glyph name="chevron-right" size={MARK} room />;
 
 export interface MenuProps<T extends object> extends Omit<AriaMenuProps<T>, 'className'> {
   /** The menu's accessible name, when the trigger's own name is not enough. */
@@ -46,12 +51,16 @@ export interface MenuProps<T extends object> extends Omit<AriaMenuProps<T>, 'cla
    * there.
    */
   triggerRef?: RefObject<HTMLElement | null>;
+  /** Which side of the trigger it opens on. It flips when there is no room. */
+  placement?: AriaPopoverProps['placement'];
+  /** How far from the trigger, in px. */
+  offset?: number;
   className?: string;
 }
 
 /** The surface and the list. Put it inside a `MenuTrigger` with its trigger. */
 export function Menu<T extends object>({
-  label, triggerRef, className, ...props
+  label, triggerRef, placement, offset, className, ...props
 }: MenuProps<T>): React.JSX.Element {
   const material = useOverlayMaterial();
   /* The catalogue's `menu-in` plays on the surface when it mounts to open, and
@@ -59,25 +68,37 @@ export function Menu<T extends object>({
      but holds an exiting overlay for its running animations, and `Departure`
      starts the recipe where React Aria will find it. */
   const [scope, play] = useMotion();
+  const room = useWindowFloor();
 
   return (
     <Popover
       {...(triggerRef ? { triggerRef } : {})}
+      containerPadding={room}
+      {...(placement ? { placement } : {})}
+      {...(offset === undefined ? {} : { offset })}
       ref={scope as never}
-      className={cx(styles['popover'], overlayMaterialClass(material), material === 'frost' && 'reading')}
+      /* A menu is Frost at the content radius (`pane`); recessed into a pane it
+         is the Haze overlay. Its rows lie on it directly, and the highlighted
+         one is a raised Haze capsule. */
+      className={cx(styles['popover'], overlayMaterialClass(material), material === 'frost' && 'pane')}
       {...overlayMaterialProps(material)}
     >
       {({ isExiting }) => (
         <>
           <Arrival play={play} recipe="menu-in" />
           <Departure isExiting={isExiting} play={play} recipe="menu-out" scope={scope} />
+          <Follow part={scope as never} trigger={triggerRef} />
           {/* A submenu opened from here is opening on top of this surface. */}
           <SurfaceProvider surface={material}>
-            <AriaMenu
-              {...props}
-              {...(label ? { 'aria-label': label } : {})}
-              className={cx(styles['menu'], 'pr-scroll-resin', 'pr-scroll-contain', className)}
-            />
+            <DrawnScroll maxBlockSize="60vh">
+              {(viewport) => (
+                <AriaMenu
+                  {...props}
+                  {...(label ? { 'aria-label': label } : {})}
+                  className={cx(viewport.className, styles['menu'], 'pr-scroll-contain', className)}
+                />
+              )}
+            </DrawnScroll>
           </SurfaceProvider>
         </>
       )}
@@ -109,11 +130,15 @@ export interface MenuItemProps {
   /** What the item is called, when its children are not plain text. */
   textValue?: string;
   className?: string;
+  /** A state family to draw (R4-2): `convex` is the highlighted row, `focus`
+   *  its keyboard ring. A row draws both from the pointer and the keyboard on
+   *  its own; this is for a page or a specimen that names one. */
+  state?: PrismataStateFamily;
 }
 
 export function MenuItem({
   children, shortcut, isChecked, isDisabled = false, isDestructive = false,
-  onAction, href, target, textValue, id, className,
+  onAction, href, target, textValue, id, className, state,
 }: MenuItemProps): React.JSX.Element {
   const checkable = isChecked !== undefined;
 
@@ -121,14 +146,17 @@ export function MenuItem({
     <AriaMenuItem
       {...(id !== undefined ? { id } : {})}
       {...(textValue ? { textValue } : {})}
-      isDisabled={isDisabled}
-      {...(onAction ? { onAction } : {})}
-      {...(href !== undefined ? { href } : {})}
-      {...(target !== undefined ? { target } : {})}
-      /* React Aria turns this into role="menuitemcheckbox" and aria-checked. */
-      {...(checkable ? { selectionMode: 'multiple' as const } : {})}
+      /* A check is the item's own and not the menu's selection, so the item says it. */
+      {...reachable(isDisabled, checkable ? { role: 'menuitemcheckbox', 'aria-checked': isChecked } : undefined)}
+      {...(onAction && !isDisabled ? { onAction } : {})}
+      /* A link that goes nowhere is only a name, so a disabled one has no address. */
+      {...(href !== undefined && !isDisabled ? { href } : {})}
+      {...(target !== undefined && !isDisabled ? { target } : {})}
+      /* Several are often changed in one visit (d133l1). */
+      {...(checkable ? { shouldCloseOnSelect: false } : {})}
       {...(isDestructive ? { 'data-destructive': true } : {})}
-      className={cx(styles['item'], className)}
+      {...prismataStateProps(state)}
+      className={({ isFocused, isHovered }) => cx(styles['item'], (isFocused || isHovered || state === 'convex') && 'pr-haze raised', className)}
     >
       {checkable ? (
         <span
@@ -200,6 +228,8 @@ export interface SubmenuProps {
   children: ReactElement;
   isDisabled?: boolean;
   textValue?: string;
+  /** A state family to draw on the row that opens it (R4-2). */
+  state?: PrismataStateFamily;
 }
 
 /**
@@ -207,13 +237,14 @@ export interface SubmenuProps {
  * the diagonal the pointer may travel without closing it, right-arrow to enter
  * and left-arrow to leave.
  */
-export function Submenu({ label, children, isDisabled = false, textValue }: SubmenuProps): React.JSX.Element {
+export function Submenu({ label, children, isDisabled = false, textValue, state }: SubmenuProps): React.JSX.Element {
   return (
     <AriaSubmenuTrigger>
       <AriaMenuItem
         isDisabled={isDisabled}
         {...(textValue ? { textValue } : {})}
-        className={cx(styles['item'])}
+        {...prismataStateProps(state)}
+        className={({ isFocused, isHovered, isOpen }) => cx(styles['item'], (isFocused || isHovered || isOpen || state === 'convex') && 'pr-haze raised')}
       >
         <span className={cx(styles['label'])}>{label}</span>
         <span className={cx(styles['chevron'])} aria-hidden="true">{ChevronIcon}</span>

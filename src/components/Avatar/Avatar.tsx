@@ -63,7 +63,7 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
 
   /* Named, or hidden. An avatar with no name beside a label that already carries
      it is decoration, and announcing "image" adds nothing. */
-  const semantics = name === undefined
+  const semantics = !name
     ? { 'aria-hidden': true as const }
     : { role: 'img' as const, 'aria-label': name };
 

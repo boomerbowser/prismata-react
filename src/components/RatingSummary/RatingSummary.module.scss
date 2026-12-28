@@ -1,23 +1,29 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/commerce' as commerce;
 
-.summary {
-  /* The element wears Prismata's `.pr-haze.inset` (2.7.0): the Haze fill inset by `--pr-haze-inset`, with Prismata's fallbacks. */
-  display: grid;
-  gap: var(--pr-block-gap, $pr-spacing-sm);
-  border-radius: $pr-shape-content-radius;
-  padding: calc(var(--pr-haze-inset) + var(--pr-block-padding, $pr-spacing-md));
-  color: var(--pr-text);
-}
+/* RatingSummary: the average in display figures beside how the ratings fell, on a raised Haze
+ * fill in a Frost frame (build.js ratingSummaryCell). */
 
-/* The sentence, at reading size. The average and the count are stated together
-   at the same weight, because both halves are the claim. */
-.headline { margin: 0; font-weight: 750; font-size: var(--pr-text-subheading-size); }
+.summary { @include commerce.frame; container-type: inline-size; }
+.fill { @include commerce.fill; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--pr-floor-gap); }
 
-.stars { display: flex; }
-.bars { inline-size: 100%; }
-.empty { margin: 0; color: var(--pr-muted); }
+.mean { display: grid; align-content: start; justify-items: start; gap: 2px; min-inline-size: 84px; } /* prismata-allow-literal: the board's column of 100, less the gap */
+.average { font-size: var(--pr-text-display-size); line-height: 1.05; font-weight: 800; font-variant-numeric: tabular-nums; }
+.count { color: var(--pr-muted); font-size: var(--pr-text-caption-size); }
+
+.bars { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; } /* prismata-allow-literal: the board's step of 26, less a row of 20 */
+.bar { display: grid; grid-template-columns: 12px minmax(0, 1fr) 36px; align-items: center; gap: var(--pr-floor-corner); color: var(--pr-muted); font-size: var(--pr-text-caption-size); line-height: 20px; font-variant-numeric: tabular-nums; } /* prismata-allow-literal: the board's row (as above) */
+.track { block-size: 8px; overflow: hidden; border-radius: 4px; background: var(--pr-primary-soft); box-shadow: var(--pr-shadow-dipped); } /* prismata-allow-literal: the board's bar */
+.value { display: block; min-inline-size: 8px; block-size: 100%; border-radius: inherit; background: var(--pr-primary); } /* prismata-allow-literal: as above */
+.share { text-align: end; }
+
+.empty { display: block; font-weight: 700; }
+.empty > :not(:first-child) { margin-block-start: 6px; color: var(--pr-muted); font-size: var(--pr-text-caption-size); font-weight: 500; } /* prismata-allow-literal: the board's second line */
+
+@container (max-width: 260px) { .fill { grid-template-columns: minmax(0, 1fr); } } /* prismata-allow-literal: too narrow for both */
 
 @media (forced-colors: active) {
-  .summary { border: 1px solid CanvasText; }
-  .empty { color: CanvasText; }
+  .count, .bar { color: CanvasText; }
+  .track { border: 1px solid CanvasText; }
+  .value { background: Highlight; }
 }

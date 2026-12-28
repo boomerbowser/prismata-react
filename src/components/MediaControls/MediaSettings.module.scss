@@ -1,5 +1,7 @@
 @use '../../styles/tokens' as *;
 
+.control { min-block-size: 44px; } /* prismata-allow-literal: the component model's control.minTarget */
+
 /* A settings row: the choice on the start side and its current value on the
    end side, muted, so the row reads "Speed ... Normal" before the submenu
    opens. */

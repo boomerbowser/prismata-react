@@ -39,7 +39,7 @@ describe('MeterGroup', () => {
   it('fills the track when no total is given', () => {
     const { container } = renderWithPrismata(<MeterGroup label="Storage" segments={segments} />);
     const widths = [...container.querySelectorAll('[role="meter"]')]
-      .map((meter) => Number.parseFloat((meter as HTMLElement).style.inlineSize));
+      .map((meter) => Number.parseFloat((meter as HTMLElement).style.getPropertyValue('--pr-meter-value')));
     expect(widths.reduce((sum, one) => sum + one, 0)).toBeCloseTo(100, 5);
   });
 

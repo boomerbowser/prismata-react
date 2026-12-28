@@ -27,7 +27,10 @@ const FLOOR: Record<string, number> = {
    specimen per material for `verify-materials` to measure, so there is no
    component to point docgen at. Exemptions are a named list, because a pattern
    would also excuse the next file that forgets its component. */
-const NOT_A_COMPONENT = new Set(['styles/parity/Parity.stories.tsx']);
+/* The category boards lay many components out in the board's order, so none is the subject. */
+const NOT_A_COMPONENT = new Set(['styles/parity/Parity.stories.tsx', 'styles/parity/Conformance.stories.tsx', 'components/Dialog/Board.stories.tsx',
+  'components/Alert/Board.stories.tsx', 'components/FormField/InputsBoard.stories.tsx', 'components/Card/DataBoard.stories.tsx',
+  'components/ChartSurface/ChartsBoard.stories.tsx', 'components/ProductCard/CommerceBoard.stories.tsx', 'components/MetricsRow/BlocksBoard.stories.tsx', 'components/Screen/ScreensBoard.stories.tsx', 'components/VideoPlayer/MediaBoard.stories.tsx', 'components/Toolbar/UtilityBoard.stories.tsx', 'motion/Growth.stories.tsx']);
 
 function storyFiles(directory: string): string[] {
   const found: string[] = [];
@@ -95,11 +98,13 @@ const counts = {
  * floor would let this get worse one story at a time.
  */
 const RENDER_ONLY_BY_DESIGN = new Map([
+  ['components/Toolbar/UtilityBoard.stories.tsx::EveryState', 'the whole category in the board\'s order; the toolbar is one part of it'],
   ['components/Menu/Overlays.stories.tsx::OnRightClick', 'the subject is the right-click gesture on a target, not the menu\'s own props'],
   ['components/Stack/Stack.stories.tsx::TheScale', 'seven gaps at once; the subject is the scale, and the single Stack is the frame around it'],
   ['components/VisuallyHidden/Utilities.stories.tsx::Hidden', 'its only prop is children, and the subject is the sentence it sits inside'],
   ['components/NavRail/Shells.stories.tsx::TheSameDestinationsInThreeShells', 'a three-way comparison; driving one shell would make it disagree with the other two'],
   ['components/Tabs/Navigation.stories.tsx::TheSameStripWithDifferentSemantics', 'the pair is the point — identical material, different semantics'],
+  ['components/Tabs/Navigation.stories.tsx::TooLittleRoom', 'the subject is the width around a strip and a segmented control, and what each does when it is short'],
   ['components/TreeView/Hierarchies.stories.tsx::ExpandingIsMotion', 'the subject is what plays on expand, and a play function drives it'],
   ['components/SparkLine/SparkLine.stories.tsx::Comparable', 'three spark lines sharing one fixed domain; the subject is what the shared range does to three different series, and driving one of them would break the comparison'],
   ['components/Tour/Tour.stories.tsx::AGuidedSequence', 'a tour is only itself when something is being pointed at, so the story is the page it runs over rather than the panel on its own'],

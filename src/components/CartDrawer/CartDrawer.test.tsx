@@ -41,7 +41,7 @@ describe('CartDrawer', () => {
 
   it('holds checkout while the figures are being recalculated', () => {
     const { rerenderWithPrismata } = renderWithPrismata(<CartDrawer {...props} isUpdating />);
-    expect(screen.getByRole('button', { name: 'Checkout' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Checkout' })).toHaveAttribute('aria-busy', 'true');
     rerenderWithPrismata(<CartDrawer {...props} />);
     expect(screen.getByRole('button', { name: 'Checkout' })).toBeEnabled();
   });

@@ -39,7 +39,9 @@
 import { forwardRef, useRef, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
 import { cx } from '../../styles/cx.js';
 import { useScrollTabStop } from '../ScrollArea/useScrollTabStop.js';
+import { DrawnScroll } from '../ScrollArea/DrawnScroll.js';
 import { ShellScrollContext } from './scrollContext.js';
+import { ShellSidebarContext } from './sidebarContext.js';
 import styles from './AppShell.module.scss';
 
 export interface AppShellProps extends HTMLAttributes<HTMLDivElement> {
@@ -49,7 +51,11 @@ export interface AppShellProps extends HTMLAttributes<HTMLDivElement> {
   sidebar?: ReactNode;
   /** Accessible name for the sidebar. Two navigations on a page need telling apart. */
   sidebarLabel?: string;
-  /** Whether the sidebar is collapsed. The product owns whether that persists. */
+  /**
+   * Whether the sidebar is collapsed to a strip of icons. A `NavLink` or `NavRail`
+   * in it drops its words from sight and keeps them in its name, so give each one an
+   * `icon`. The product owns whether that persists.
+   */
   isCollapsed?: boolean;
   /** Width of the sidebar. A CSS length. */
   sidebarWidth?: string;
@@ -59,13 +65,20 @@ export interface AppShellProps extends HTMLAttributes<HTMLDivElement> {
    * what is true of the view, which a reader jumping by landmark looks for.
    */
   footer?: ReactNode;
-  /** The floating Resin destination group, above the content instead of beside it. */
+  /**
+   * The floating Resin destination group, above the content instead of beside it:
+   * links, with `aria-current="page"` on the one that is showing. The shell draws the
+   * dock and its Stone backing.
+   */
   destinations?: ReactNode;
   /** Accessible name for the destination group. */
   destinationsLabel?: string;
   /** The view. Rendered as the one `main`. */
   children?: ReactNode;
 }
+
+const COLLAPSED = { isCollapsed: true } as const;
+const EXPANDED = { isCollapsed: false } as const;
 
 export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppShell(
   {
@@ -89,32 +102,41 @@ export const AppShell = forwardRef<HTMLDivElement, AppShellProps>(function AppSh
       {...props}
       ref={ref}
       data-pr-state={isCollapsed ? 'collapsed' : 'expanded'}
+      data-sidebar={sidebar ? '' : undefined}
       className={cx(styles['appShell'], 'pr-plastic', isCollapsed ? styles['collapsed'] : undefined, className)}
       style={layout}
     >
       {header ? <div className={cx(styles['header'])}>{header}</div> : null}
       {sidebar ? (
-        <nav aria-label={sidebarLabel} className={cx('pr-frost docked flat', styles['sidebar'], 'pr-scroll-frost')} hidden={isCollapsed}>
-          {sidebar}
+        <nav aria-label={sidebarLabel} className={cx('pr-frost', styles['sidebar'])}>
+          <ShellSidebarContext.Provider value={isCollapsed ? COLLAPSED : EXPANDED}>
+            <DrawnScroll className={cx(styles['scroll'])}>
+              {(viewport) => <div className={cx(viewport.className, styles['sidebarContent'])}>{sidebar}</div>}
+            </DrawnScroll>
+          </ShellSidebarContext.Provider>
         </nav>
       ) : null}
       {/* `tabIndex` when the content scrolls and holds nothing focusable, so a
           keyboard can scroll it. A `<main>` is a landmark, so it cannot be a
           `ScrollArea`, which renders a div. It uses the same hook as
           `ScrollArea` to apply the same reachability rule. */}
-      <main
-        ref={main}
-        className={cx(styles['main'], 'pr-scroll-frost')}
-        {...(mainNeedsTabStop ? { tabIndex: 0 } : {})}
-      >
-        {children}
-      </main>
+      <DrawnScroll className={cx(styles['scroll'], styles['content'])}>
+        {(viewport) => (
+          <main
+            ref={main}
+            className={cx(viewport.className, styles['main'])}
+            {...(mainNeedsTabStop ? { tabIndex: 0 } : {})}
+          >
+            {children}
+          </main>
+        )}
+      </DrawnScroll>
       {footer ? <footer className={cx(styles['footer'])}>{footer}</footer> : null}
       {destinations ? (
         /* Resin, and floating: the one surface in the shell that is above the
            content instead of beside it. */
         <nav aria-label={destinationsLabel} className={cx(styles['destinations'], 'pr-dock')}>
-          {destinations}
+          <div className="pr-dock-inner">{destinations}</div>
         </nav>
       ) : null}
     </div>

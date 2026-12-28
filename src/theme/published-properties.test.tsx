@@ -37,12 +37,12 @@ const PUBLISHED = (() => {
    named here and not pattern-matched, so that adding one takes an edit to this
    list and a property nobody defined cannot pass this gate unnoticed. */
 const LOCAL = new Set([
-  '--pr-angle', '--pr-arc', '--pr-arc-from', '--pr-aspect', '--pr-progress', '--pr-fraction', '--pr-strength',
+  '--pr-angle', '--pr-sweep', '--pr-tour-cut', '--pr-tour-hole', '--pr-arc', '--pr-arc-from', '--pr-aspect', '--pr-progress', '--pr-fraction', '--pr-strength',
   '--pr-strength-colour', '--pr-clamp-lines', '--pr-fill-start', '--pr-fill-size',
   '--pr-cell-min', '--pr-cell-span', '--pr-cell-span-sm', '--pr-cell-span-md',
   '--pr-grid-columns', '--pr-grid-gap', '--pr-masonry-columns',
-  '--pr-masonry-columns-md', '--pr-masonry-gap', '--pr-container-max',
-  '--pr-shell-sidebar', '--pr-stack-gap', '--pr-toolbar-gap', '--pr-overflow-gap',
+  '--pr-masonry-columns-md', '--pr-masonry-gap', '--pr-recent-card', '--pr-container-max',
+  '--pr-shell-sidebar', '--pr-app-bar-size', '--pr-app-bar-condensed', '--pr-stack-gap', '--pr-toolbar-gap', '--pr-overflow-gap',
   '--pr-text-size', '--pr-text-leading', '--pr-text-tracking',
   '--pr-title-size', '--pr-title-leading', '--pr-title-tracking',
   '--pr-watermark-image', '--pr-watermark-opacity', '--pr-watermark-size',
@@ -53,6 +53,7 @@ const LOCAL = new Set([
   /* Depth, written per row as a number so one CSS rule indents every level and
      one gradient draws every guide. It cannot be a Prismata token, because it
      records which row this is. */
+  '--pr-gallery-count', '--pr-gallery-thumb', '--pr-lightbox-corner', '--pr-player-bar', '--pr-slider-track',
   '--pr-tree-level', '--pr-toc-level',
   /* The on-screen keyboard's height, measured from the visual viewport and set
      inline by the rich text surface while it has focus. */

@@ -63,7 +63,7 @@ describe('Cascader', () => {
     renderWithPrismata(
       <Cascader label="Location" options={tree} defaultValue={['uk', 'scotland', 'edinburgh']} />,
     );
-    expect(screen.getByRole('button', { name: /Location/ }).textContent)
+    expect(screen.getByRole('combobox', { name: /Location/ }).textContent)
       .toContain('United Kingdom / Scotland / Edinburgh');
   });
 
@@ -71,7 +71,7 @@ describe('Cascader', () => {
      identical without a marker. */
   it('says which options are branches, in the name rather than as a picture', async () => {
     renderWithPrismata(<Cascader label="Location" options={tree} />);
-    await userEvent.click(screen.getByRole('button', { name: /Location/ }));
+    await userEvent.click(screen.getByRole('combobox', { name: /Location/ }));
     expect(screen.getByRole('option', { name: /United Kingdom, opens a further list/ })).toBeInTheDocument();
     /* A leaf has nothing extra in its name, because choosing it finishes. */
     expect(screen.getByRole('option', { name: 'France' })).toBeInTheDocument();

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
 import { expectNoAxeViolations } from '../../test/axe.js';
 import { renderWithPrismata, screen } from '../../test/render.js';
 import { Heatmap } from './Heatmap.js';
@@ -52,10 +53,33 @@ describe('Heatmap', () => {
     expect(missing.hasAttribute('data-missing')).toBe(true);
   });
 
+  /* A cell is narrower than a long name, and names drawn over each other cannot be read.
+     Every column is still named by its cells and by the table. */
+  it('leaves out the column names that would run into each other', () => {
+    const { container } = renderWithPrismata(
+      <Heatmap label="Sign-ins" rows={['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map(() => [1, 2, 3, 4])} rowLabels={['Mon', 'Tue', 'Wed', 'Thu', 'Fri']} columnLabels={['Morning', 'Midday', 'Afternoon', 'Evening']} />,
+    );
+    const drawn = Array.from(container.querySelectorAll('svg text')).map((text) => text.textContent);
+    expect(drawn).toContain('Morning');
+    expect(drawn).not.toContain('Midday');
+    expect(screen.getByLabelText('Mon, Midday, 2')).toBeInTheDocument();
+  });
+
   it('has no accessibility violations', async () => {
     const { container } = renderWithPrismata(
       <Heatmap label="Incidents by day" rows={rows} rowLabels={rowLabels} columnLabels={columnLabels} />,
     );
     await expectNoAxeViolations(container);
+  });
+
+  /* Rows and columns, so each arrow is one of them (d133l1). */
+  it('moves by row and by column, and stops at an edge', async () => {
+    const user = userEvent.setup();
+    renderWithPrismata(<Heatmap label="Hours" rowLabels={['Mon', 'Tue']} columnLabels={['9', '10', '11']} rows={[[1, 2, 3], [4, 5, 6]]} />);
+    screen.getByLabelText(/^Mon, 9,/).focus();
+    await user.keyboard('{ArrowRight}{ArrowDown}');
+    expect(screen.getByLabelText(/^Tue, 10,/)).toHaveFocus();
+    await user.keyboard('{ArrowDown}{ArrowLeft}{ArrowLeft}');
+    expect(screen.getByLabelText(/^Tue, 9,/)).toHaveFocus();
   });
 });

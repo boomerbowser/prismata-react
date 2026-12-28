@@ -12,7 +12,12 @@
  * `prefers-reduced-motion` query is the platform's own setting and does not
  * depend on Prismata's being set.
  */
-.marquee {
+/* The strip, and the control that holds it (build.js marqueeCell). */
+.marquee { display: flex; align-items: center; gap: var(--pr-floor-corner); }
+
+.strip {
+  flex: 1 1 auto;
+  min-inline-size: 0;
   position: relative;
   overflow: hidden;
   mask-image: linear-gradient(
@@ -24,7 +29,7 @@
   );
 }
 
-.marquee:focus-visible {
+.strip:focus-visible {
   outline: $pr-focus-core-width solid var(--pr-focus-core);
   outline-offset: $pr-focus-core-offset;
   box-shadow: var(--pr-focus-ring);
@@ -50,8 +55,9 @@
 
 /* "Pausable on hover and focus." Focus-within, because the tab stop may be on
    something inside the strip instead of the strip itself. */
-.marquee:hover .moving,
-.marquee:focus-within .moving { animation-play-state: paused; }
+.moving[data-paused],
+.strip:hover .moving,
+.strip:focus-within .moving { animation-play-state: paused; }
 
 @keyframes marquee {
   from { translate: 0 0; }
@@ -65,5 +71,5 @@
 }
 
 @media (forced-colors: active) {
-  .marquee { mask-image: none; }
+  .strip { mask-image: none; }
 }

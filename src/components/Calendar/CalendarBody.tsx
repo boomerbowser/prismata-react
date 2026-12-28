@@ -20,15 +20,21 @@ import {
   CalendarStateContext, RangeCalendarStateContext, Button, Heading,
 } from 'react-aria-components';
 import type { CalendarDate } from '@internationalized/date';
+import { Glyph } from '../../icons/Glyph.js';
 import { cx } from '../../styles/cx.js';
 import { useChangeMotion, entered } from '../../motion/useChangeMotion.js';
 import styles from './Calendar.module.scss';
 
-const Chevron = ({ back }: { back: boolean }): ReactNode => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-    <path d={back ? 'm14 8-4 4 4 4' : 'm10 8 4 4-4 4'} strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
+const Chevron = ({ back }: { back: boolean }): ReactNode => <Glyph name={back ? 'chevron-left' : 'chevron-right'} />;
+
+/* A calendar on a page turns its months with core's quiet round button (build.js
+   calendarCell). In a picker the panel is small and they are bare. */
+function Turn({ slot, standing }: { slot: 'previous' | 'next'; standing: boolean }): ReactNode {
+  const chevron = <Chevron back={slot === 'previous'} />;
+  return standing
+    ? <Button slot={slot} className={cx('pr-button icon-only quiet', styles['turn'])}><span className="pr-button-face">{chevron}</span></Button>
+    : <Button slot={slot} className={cx(styles['navButton'], 'pr-bare')}>{chevron}</Button>;
+}
 
 /**
  * The header and the grid, without a surface of its own.
@@ -37,7 +43,10 @@ const Chevron = ({ back }: { back: boolean }): ReactNode => (
  * carries the material. A Frost panel inside a Frost popover would be two panes
  * of the same glass, and neither would read as the panel.
  */
-export function CalendarBody(): ReactNode {
+export function CalendarBody({ standing = false }: {
+  /** On a page of its own: one reading fill under every day, where a picker's days each have theirs. */
+  standing?: boolean;
+} = {}): ReactNode {
   return (
     <>
       {/* A `div`, not a `header`. A bare `header` is a `banner` landmark, and a
@@ -48,18 +57,20 @@ export function CalendarBody(): ReactNode {
       <div className={cx(styles['header'])}>
         {/* Named by React Aria from the calendar itself, so a range calendar
             showing two months does not have two buttons called "Previous". */}
-        <Button slot="previous" className={cx(styles['navButton'], 'pr-bare')}><Chevron back /></Button>
+        <Turn slot="previous" standing={standing} />
         <Heading className={cx(styles['heading'])} />
-        <Button slot="next" className={cx(styles['navButton'], 'pr-bare')}><Chevron back={false} /></Button>
+        <Turn slot="next" standing={standing} />
       </div>
+      <div className={standing ? cx('pr-haze', styles['fill']) : undefined}>
       <MonthGrid>
         <CalendarGridHeader>
           {(day) => <CalendarHeaderCell className={cx(styles['weekday'])}>{day}</CalendarHeaderCell>}
         </CalendarGridHeader>
         <CalendarGridBody>
-          {(date) => <Day date={date} />}
+          {(date) => <Day date={date} standing={standing} />}
         </CalendarGridBody>
       </MonthGrid>
+      </div>
     </>
   );
 }
@@ -82,9 +93,9 @@ function MonthGrid({ children }: { children: React.ReactElement[] }): React.JSX.
   return <CalendarGrid ref={scope as never} className={cx(styles['grid'], isRange && styles['range'])}>{children}</CalendarGrid>;
 }
 
-function Day({ date }: { date: CalendarDate }): React.JSX.Element {
+function Day({ date, standing }: { date: CalendarDate; standing: boolean }): React.JSX.Element {
   const state = useCalendarState();
   const scope = useChangeMotion(state?.isSelected(date) ?? false, entered('selection'));
-  return <CalendarCell ref={scope as never} date={date} className={cx(styles['cell'])} />;
+  return <CalendarCell ref={scope as never} date={date} className={cx(standing ? undefined : 'pr-haze', styles['cell'])} />;
 }
 

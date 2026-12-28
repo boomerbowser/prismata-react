@@ -44,10 +44,11 @@
  * here.
  */
 import {
-  forwardRef, useCallback, useEffect, useState,
+  forwardRef, useCallback, useEffect, useRef, useState,
   type HTMLAttributes, type ReactNode,
 } from 'react';
 import { mergeProps, useObjectRef } from 'react-aria';
+import scrollArea from '@prismata/core/core/scroll-area';
 import { cx } from '../../styles/cx.js';
 import { useScrollTabStop } from './useScrollTabStop.js';
 import styles from './ScrollArea.module.scss';
@@ -63,7 +64,8 @@ type ScrollEdges = 'start' | 'end' | 'both' | undefined;
 
 export interface ScrollAreaProps extends HTMLAttributes<HTMLDivElement> {
   /**
-   * Which scrollbar. Defaults to `frost`: most scroll areas are panels or
+   * Which scrollbar, for an area that scrolls sideways. One that scrolls down
+   * carries core's drawn bar, which is the same on every material. Defaults to `frost`: most scroll areas are panels or
    * reading surfaces, and a control-plane scrollbar on one reads as louder than
    * the thing it is scrolling.
    */
@@ -76,11 +78,16 @@ export interface ScrollAreaProps extends HTMLAttributes<HTMLDivElement> {
    * crossed gradients darken the corners.
    */
   fade?: boolean;
+  /**
+   * For the element that scrolls. `className` and `style` go on the area itself,
+   * which holds the scroller and its bar: size it there, and pad the content here.
+   */
+  viewportClassName?: string;
   children?: ReactNode;
 }
 
 export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function ScrollArea(
-  { variant = 'frost', axis = 'y', fade = true, className, children, ...props },
+  { variant = 'frost', axis = 'y', fade = true, className, viewportClassName, style, children, ...props },
   ref,
 ) {
   const inner = useObjectRef(ref);
@@ -134,9 +141,15 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function S
     };
   }, [measure]);
 
+  /* Core draws the bar as real elements beside the scroller, down the block axis
+     only (`.pr-scroll-area`). An area that scrolls sideways keeps the native one. */
+  const drawn = axis === 'y';
+  const region = useRef<HTMLDivElement>(null);
+  useEffect(() => (drawn && region.current ? scrollArea.attach(region.current) : undefined), [drawn]);
+
   const named = Boolean(props['aria-label'] ?? props['aria-labelledby']);
 
-  return (
+  const scroller = (
     <div
       {...mergeProps(props, { onScroll: measure })}
       ref={inner}
@@ -144,14 +157,24 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function S
         styles['area'],
         styles[axis === 'x' ? 'axisX' : axis === 'both' ? 'axisBoth' : 'axisY'],
         variant === 'resin' ? 'pr-scroll-resin' : 'pr-scroll-frost',
-        className,
+        drawn ? 'pr-scroll-area-viewport' : className,
+        viewportClassName,
       )}
+      {...(drawn || style === undefined ? {} : { style })}
       {...(fade && axis !== 'both'
         ? { 'data-pr-scroll': edges, 'data-pr-scroll-axis': axis }
         : {})}
       {...(needsTabStop ? { tabIndex: 0, ...(named ? { role: 'region' } : {}) } : {})}
     >
       {children}
+    </div>
+  );
+  if (!drawn) return scroller;
+
+  return (
+    <div ref={region} className={cx('pr-scroll-area', styles['region'], className)} {...(style === undefined ? {} : { style })}>
+      {scroller}
+      <div className="pr-scroll-area-track" aria-hidden="true"><div className="pr-scroll-area-thumb" /></div>
     </div>
   );
 });

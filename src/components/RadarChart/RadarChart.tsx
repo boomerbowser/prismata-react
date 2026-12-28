@@ -44,7 +44,7 @@ export interface RadarChartProps extends Omit<ChartSurfaceProps, 'children' | 't
 }
 
 export function RadarChart({
-  series, axes, domain, rings = 4, format = (value) => String(value),
+  series, axes, domain, rings = 3, format = (value) => String(value),
   table, legend, className, height = 320, ...surface
 }: RadarChartProps): ReactNode {
   const drawn = drawnSeries(series);
@@ -60,7 +60,7 @@ export function RadarChart({
       {...surface}
       height={height}
       /* Room outside the ring for the axis labels. */
-      insets={{ top: 28, right: 72, bottom: 28, left: 72 }}
+      insets={{ top: 44, right: 96, bottom: 44, left: 96 }}
       table={table ?? seriesTable(drawn.map((one) => one.series), axes, format)}
       empty={surface.empty ?? axes.length === 0}
       legend={legend === undefined && series.length > 1
@@ -171,7 +171,6 @@ export function RadarChart({
                           role="graphics-symbol"
                           aria-label={`${axis}, ${one.name}, ${format(datum)}`}
                           className={styles['point']}
-                          data-active={marks.active === mark ? '' : undefined}
                           transform={`translate(${x},${y})`}
                         >
                           <rect
@@ -181,7 +180,7 @@ export function RadarChart({
                             width={MARK_TARGET}
                             height={MARK_TARGET}
                           />
-                          <circle className={styles['dot']} r={chartGeometry.pointMin / 2} />
+                          <circle data-datum="round" className={styles['dot']} r={chartGeometry.pointMin / 2} />
                         </g>
                       );
                     })}

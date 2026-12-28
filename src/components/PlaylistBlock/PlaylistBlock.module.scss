@@ -1,50 +1,37 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/panel';
 
-/* "Haze rows." Each track is Prismata's `.pr-haze` reading fill; the queue paints
-   nothing of its own. */
-.playlist {
-  display: grid;
-  gap: var(--pr-block-gap, $pr-spacing-xs);
-  min-inline-size: 0;
-  outline: none;
-}
+/* PlaylistBlock: Haze rows 64 high in one Resin frame (build.js playlistCell). The one that
+ * is playing is dipped under the selected tint and says so where its length was; the one
+ * being carried is lifted off the list.
+ */
+.frame { @include panel.frame; display: grid; gap: var(--pr-floor-text-line); min-inline-size: 0; }
+.heading { @include panel.frame-title; }
+.playlist { display: grid; gap: var(--pr-block-gap, var(--pr-floor-beside)); min-inline-size: 0; outline: none; }
 
-.row {
-  border-radius: var(--pr-radius);
-  outline: none;
-  cursor: default;
-}
-
+.row { box-sizing: border-box; min-block-size: 64px; border: 0; border-radius: $pr-overlay-tooltip-radius; outline: none; cursor: default; } /* prismata-allow-literal: the board's row */
+.row[data-hovered]:not([data-current])::before { box-shadow: var(--pr-shadow-raised); }
+.row[data-current]::before { box-shadow: inset 0 0 0 99px var(--pr-selected-tint), var(--pr-shadow-dipped); } /* prismata-allow-literal: core's selected tint over the dip */
+.row[data-dragging]::before { background: var(--pr-surface); box-shadow: var(--pr-shadow-float); }
 .row[data-focus-visible] {
   outline: $pr-focus-core-width solid var(--pr-focus-core);
   outline-offset: $pr-focus-core-offset;
   box-shadow: var(--pr-focus-ring);
 }
 
-/* Lifted out of the list while it is carried. */
-.row[data-dragging] { opacity: $pr-action-disabled-opacity; }
-
-.track {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: $pr-spacing-sm;
-  min-block-size: $pr-action-min-target;
-  padding-inline-end: $pr-spacing-md;
-}
-
-.handle { display: inline-flex; }
-
+.track { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px var(--pr-floor-corner); min-block-size: 64px; padding-inline: var(--pr-floor-corner) var(--pr-floor-text-edge); } /* prismata-allow-literal: the board's row */
+.handle { display: inline-grid; place-items: center; inline-size: 44px; block-size: 44px; } /* prismata-allow-literal: the component model's control.minTarget */
 .text { display: grid; min-inline-size: 0; }
-.title { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.artist { color: var(--pr-muted); font-size: var(--pr-text-caption-size); }
-
-/* Now playing is weight and words, never a mark beside the title. */
+.title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.artist, .now, .duration { color: var(--pr-muted); font-size: var(--pr-text-caption-size); }
+.duration { font-variant-numeric: tabular-nums; }
+.track[data-current] { color: var(--pr-on-primary-soft); }
 .track[data-current] .title { font-weight: 800; }
-.now { font-size: var(--pr-text-caption-size); font-weight: 800; }
+.track[data-current] :is(.artist, .now) { color: var(--pr-on-primary-soft); }
+.row[data-dragging] .title { font-weight: 700; }
 
-.duration {
-  color: var(--pr-muted);
-  font-size: var(--pr-text-caption-size);
-  font-variant-numeric: tabular-nums;
+@media (forced-colors: active) {
+  .row { border: 1px solid CanvasText; }
+  .row[data-current] { border: 2px solid Highlight; }
+  .artist, .now, .duration { color: CanvasText; }
 }

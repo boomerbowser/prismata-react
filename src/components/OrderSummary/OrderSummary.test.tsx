@@ -11,21 +11,24 @@ describe('OrderSummary', () => {
   });
 
   /* Waiting is the ordinary outcome of placing an order, not a warning about
-     it, so pending is information. */
-  it('reports a pending order as information, not as a warning', () => {
+     it, so pending carries a ring and no signal. */
+  it('shows a pending order as waiting, not as a warning', () => {
     const { container } = renderWithPrismata(
       <OrderSummary reference="Order 4821" referenceText="Order 4821" state="pending" />,
     );
-    expect(container.querySelector('[data-status]')).toHaveAttribute('data-status', 'info');
+    expect(screen.getByText('Pending').closest('[aria-busy]')).not.toBeNull();
+    expect(container.querySelector('[data-status]')).toBeNull();
   });
 
-  it('maps every state to a status', () => {
+  /* A cancelled order is over. It goes quiet and raises no alarm. */
+  it('gives a delivered order its signal and a cancelled one none', () => {
     const { container, rerenderWithPrismata } = renderWithPrismata(
       <OrderSummary reference="o" referenceText="o" state="delivered" />,
     );
     expect(container.querySelector('[data-status]')).toHaveAttribute('data-status', 'success');
     rerenderWithPrismata(<OrderSummary reference="o" referenceText="o" state="cancelled" />);
-    expect(container.querySelector('[data-status]')).toHaveAttribute('data-status', 'danger');
+    expect(container.querySelector('[data-status]')).toBeNull();
+    expect(screen.getByText('Cancelled')).toBeInTheDocument();
   });
 
   /* An order model with six states, or another language, passes its own. */

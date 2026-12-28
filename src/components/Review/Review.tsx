@@ -21,6 +21,7 @@
  * They are a `<footer>` with the date in a `<time>`.
  */
 import { forwardRef, useMemo, type HTMLAttributes, type ReactNode } from 'react';
+import { RatingPlace } from '../Rating/place.js';
 import { Spoiler } from '../Spoiler/Spoiler.js';
 import { cx } from '../../styles/cx.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
@@ -50,7 +51,7 @@ export interface ReviewProps extends Omit<HTMLAttributes<HTMLElement>, 'children
 
 export const Review = forwardRef<HTMLElement, ReviewProps>(function Review({
   rating, title, children, author, date, dateTime, badge,
-  collapsible = false, showLabel = 'Read the whole review', hideLabel = 'Show less',
+  collapsible = false, showLabel = 'Read more', hideLabel = 'Show less',
   className, ...props
 }, ref): ReactNode {
   const body = <div className={styles['body']}>{children}</div>;
@@ -61,8 +62,9 @@ export const Review = forwardRef<HTMLElement, ReviewProps>(function Review({
   const scope = useListItemMotion();
   const merged = useMemo(() => mergeRefs(ref, scope as never), [ref, scope]);
   return (
-    <article {...props} ref={merged as never} className={cx('pr-haze inset', styles['review'], className)}>
-      {rating ? <div className={styles['rating']}>{rating}</div> : null}
+    <article {...props} ref={merged as never} className={cx('pr-frost', styles['review'], className)}>
+      <div className={cx('pr-haze raised', styles['fill'])}>
+      {rating ? <RatingPlace.Provider value="line"><div className={styles['rating']}>{rating}</div></RatingPlace.Provider> : null}
       {title ? <h3 className={styles['title']}>{title}</h3> : null}
 
       {collapsible
@@ -78,6 +80,7 @@ export const Review = forwardRef<HTMLElement, ReviewProps>(function Review({
           </time>
         ) : null}
       </footer>
+      </div>
     </article>
   );
 });

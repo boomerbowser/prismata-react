@@ -1,0 +1,11 @@
+@use '../../styles/tokens' as *;
+
+/* The board's layout: a name and a note on the left, the states in a row. */
+.board { display: grid; gap: var(--pr-floor-nest); }
+.row { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: var(--pr-floor-nest); align-items: start; } /* prismata-allow-literal: the board's row header */
+.rowHead h3 { margin: 0; font-size: var(--pr-text-body-size); font-weight: 650; }
+.rowHead p { margin: 0; color: var(--pr-muted); font-size: var(--pr-text-caption-size); }
+.cells { display: flex; flex-wrap: wrap; gap: var(--pr-floor-nest) var(--pr-floor-nest); align-items: start; }
+.cell { margin: 0; min-inline-size: 220px; } /* prismata-allow-literal: the board's cell */
+.cell figcaption { margin-block-end: var(--pr-floor-corner); color: var(--pr-muted); font-size: var(--pr-text-caption-size); }
+.open { max-inline-size: 360px; min-block-size: 360px; } /* prismata-allow-literal: room for the open list */

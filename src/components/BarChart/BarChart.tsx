@@ -84,7 +84,7 @@ export function BarChart({
     >
       {(frame) => {
         const { inner } = frame;
-        const band = scaleBand().domain(categories.map(String)).range([0, inner.width]).padding(0.2);
+        const band = scaleBand().domain(categories.map(String)).range([0, inner.width]).padding(stacked || drawn.length === 1 ? 0.46 : 0.24);
         const visible = drawn.map((one) => one.series);
         const domain = stacked
           ? stackedDomain(visible, categories.length)
@@ -153,7 +153,6 @@ export function BarChart({
                         role="graphics-symbol"
                         aria-label={`${category}, ${one.name}, ${format(datum)}`}
                         className={styles['bar']}
-                        data-active={marks.active === index ? '' : undefined}
                         /* The colour arrives as a custom property and not as
                            `fill`, so that the forced-colours rules in the
                            stylesheet can win. An inline `fill` outranks every
@@ -169,7 +168,7 @@ export function BarChart({
                           transformOrigin: `0px ${baseline}px`,
                         } as CSSProperties}
                       >
-                        <path className={styles['fill']}
+                        <path data-datum="" className={styles['fill']}
                           d={barPath(x, inner.y + top, width, Math.max(0, bottom - top), datum >= 0)}
                         />
                       </g>

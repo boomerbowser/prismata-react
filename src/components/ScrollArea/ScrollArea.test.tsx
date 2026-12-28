@@ -192,7 +192,8 @@ describe('ScrollArea', () => {
     );
     const el = screen.getByTestId('a');
     expect(ref.current).toBe(el);
-    expect(el.className).toMatch(/mine/);
+    /* The caller sizes the area; what scrolls is inside it. */
+    expect(el.parentElement).toHaveClass('mine', 'pr-scroll-area');
     expect(el.className).toMatch(/\bpr-scroll-frost\b/);
     scrollTo(el, 10);
     expect(seen).toHaveLength(1);

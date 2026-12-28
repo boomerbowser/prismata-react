@@ -16,7 +16,9 @@
  * the person inside the `cite` is a common error, and it tells a screen reader
  * the person is a publication.
  */
-import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, type HTMLAttributes, type LiHTMLAttributes, type ReactNode } from 'react';
+import { ChoiceBox } from '../Checkbox/ChoiceBox.js';
+import { VisuallyHidden } from '../VisuallyHidden/VisuallyHidden.js';
 import { cx } from '../../styles/cx.js';
 import styles from './ProseList.module.scss';
 
@@ -44,6 +46,32 @@ export const ProseList = forwardRef<HTMLElement, ProseListProps>(function ProseL
   );
 });
 
+export interface ProseListItemProps extends LiHTMLAttributes<HTMLLIElement> {
+  /** Whether the item is done. Given, the item shows a box in place of its bullet. */
+  checked?: boolean;
+  /** What a screen reader hears after a done item. */
+  doneLabel?: string;
+  /** What it hears after one still to do. */
+  toDoLabel?: string;
+  children?: ReactNode;
+}
+
+/** An item of a checklist somebody reads. The box is a picture of a state, not an
+ *  input; a list a reader ticks is a `CheckboxGroup`. */
+export const ProseListItem = forwardRef<HTMLLIElement, ProseListItemProps>(function ProseListItem(
+  { checked, doneLabel = 'done', toDoLabel = 'to do', className, children, ...props },
+  ref,
+) {
+  if (checked === undefined) return <li {...props} ref={ref} className={className}>{children}</li>;
+  return (
+    <li {...props} ref={ref} className={cx(styles['check'], className)}>
+      <ChoiceBox kind="checkbox" isSelected={checked} className={styles['box']} />
+      {children}
+      <VisuallyHidden as="span">{`, ${checked ? doneLabel : toDoLabel}`}</VisuallyHidden>
+    </li>
+  );
+});
+
 export interface CiteProps extends HTMLAttributes<HTMLElement> {
   children?: ReactNode;
 }
@@ -53,5 +81,5 @@ export const Cite = forwardRef<HTMLElement, CiteProps>(function Cite(
   { className, children, ...props },
   ref,
 ) {
-  return <cite {...props} ref={ref} className={className}>{children}</cite>;
+  return <cite {...props} ref={ref} className={cx(styles['cite'], className)}>{children}</cite>;
 });

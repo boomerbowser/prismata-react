@@ -23,7 +23,9 @@
  */
 import { forwardRef, useContext, useEffect, useMemo, useRef, type HTMLAttributes, type ReactNode } from 'react';
 import { AnimatePresence, PresenceContext, usePresence } from 'motion/react';
-import { useMotion } from './useMotion.js';
+import { usePrismataTheme } from '../theme/PrismataProvider.js';
+import { openRoom } from './openRoom.js';
+import { getRecipe, useMotion } from './useMotion.js';
 import { mergeRefs } from '../utils/mergeRefs.js';
 
 /** The collection. Its direct children must be keyed, and each should call
@@ -36,11 +38,13 @@ export interface ListItemMotionOptions {
   /** Play `list-out` before the item goes. Off where the catalogue assigns only
    *  the arrival, such as a timeline, whose events are added and never removed. */
   leaves?: boolean;
+  /** Open the room the item stands in, and close it after (growth patterns D and E). */
+  room?: boolean;
 }
 
 /** One item of a `ListPresence`: the scope to put on the item's element. */
-export function useListItemMotion({ leaves = true }: ListItemMotionOptions = {}): ReturnType<typeof useMotion>[0] {
-  return usePresenceMotion('list-in', leaves ? 'list-out' : null);
+export function useListItemMotion({ leaves = true, room = false }: ListItemMotionOptions = {}): ReturnType<typeof useMotion>[0] {
+  return usePresenceMotion('list-in', leaves ? 'list-out' : null, { room });
 }
 
 /**
@@ -52,8 +56,14 @@ export function useListItemMotion({ leaves = true }: ListItemMotionOptions = {})
  * renders directly does not sweep in, and one it shows and hides inside
  * `AnimatePresence` does.
  */
-export function usePresenceMotion(enter: string, exit: string | null): ReturnType<typeof useMotion>[0] {
+export function usePresenceMotion(enter: string, exit: string | null, { room = false }: { room?: boolean } = {}): ReturnType<typeof useMotion>[0] {
   const [scope, play] = useMotion();
+  const { reduceMotion, resolveDuration } = usePrismataTheme();
+  const spaced = useRef<(way: 'open' | 'close', recipe: string) => void>(() => {});
+  spaced.current = (way, recipe) => {
+    const element = scope.current as HTMLElement | null;
+    if (room && element && !reduceMotion) openRoom(element, way, { duration: resolveDuration(getRecipe(recipe)?.duration ?? 0) });
+  };
   const presence = useContext(PresenceContext);
   const [isPresent, safeToRemove] = usePresence();
   /* Decided once, on mount: in a presence, and not one of its first-render
@@ -63,6 +73,7 @@ export function usePresenceMotion(enter: string, exit: string | null): ReturnTyp
   useEffect(() => {
     if (!arriving.current) return;
     arriving.current = false;
+    spaced.current('open', enter);
     void play(enter);
   }, [play, enter]);
 
@@ -72,6 +83,7 @@ export function usePresenceMotion(enter: string, exit: string | null): ReturnTyp
     /* The element stays only so its exit can be seen. It is inert meanwhile, so
        it is already gone for anyone reading or tabbing. */
     (scope.current as HTMLElement | null)?.setAttribute('inert', '');
+    spaced.current('close', exit);
     void play(exit).finally(() => safeToRemove?.());
   }, [presence, isPresent, play, safeToRemove, scope, exit]);
 
@@ -83,8 +95,9 @@ export function usePresenceMotion(enter: string, exit: string | null): ReturnTyp
 export const PresenceItem = forwardRef<HTMLElement, HTMLAttributes<HTMLElement> & {
   as?: 'li' | 'div' | 'tr';
   leaves?: boolean;
-}>(function PresenceItem({ as: Element = 'li', leaves = true, ...props }, ref) {
-  const scope = useListItemMotion({ leaves });
+  room?: boolean;
+}>(function PresenceItem({ as: Element = 'li', leaves = true, room = false, ...props }, ref) {
+  const scope = useListItemMotion({ leaves, room });
   const merged = useMemo(() => mergeRefs(ref, scope as never), [ref, scope]);
   return <Element ref={merged as never} {...props} />;
 });

@@ -1,34 +1,19 @@
 @use '../../styles/tokens' as *;
+@use '../../styles/commerce' as commerce;
 
-.review {
-  /* The element wears Prismata's `.pr-haze.inset` (2.7.0): the Haze fill inset by `--pr-haze-inset`, with Prismata's fallbacks. */
-  display: grid;
-  gap: var(--pr-block-gap, $pr-spacing-xs);
-  border-radius: $pr-shape-content-radius;
-  padding: calc(var(--pr-haze-inset) + var(--pr-block-padding, $pr-spacing-md));
-  color: var(--pr-text);
-}
+/* Review: a raised Haze fill in a Frost frame, because a review only shows (build.js
+ * reviewCell). The stars, what it says and who said it, eight apart. */
+
+.review { @include commerce.frame; }
+.fill { @include commerce.fill; display: grid; gap: var(--pr-floor-corner); }
 
 .rating { display: flex; }
-.title { margin: 0; font-size: var(--pr-text-subheading-size); font-weight: 750; }
+.title { margin: 0; font-size: var(--pr-text-body-size); line-height: var(--pr-text-body-leading); font-weight: 700; }
 .body { line-height: var(--pr-text-body-leading); }
-
-.who {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: $pr-spacing-xs;
-  color: var(--pr-muted);
-  font-size: var(--pr-text-caption-size);
-}
-
-/* The author is who is speaking, so it is set apart from the metadata in the
-   rest of the footer. */
-.author { color: var(--pr-text); font-weight: 700; }
-
+.who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--pr-floor-corner); color: var(--pr-muted); font-size: var(--pr-text-caption-size); }
+.who > :not(:first-child)::before { content: '·'; margin-inline-end: var(--pr-floor-corner); color: var(--pr-muted); font-weight: 500; }
 .badge { font-weight: 700; color: var(--pr-success-ink); }
 
 @media (forced-colors: active) {
-  .review { border: 1px solid CanvasText; }
   .who, .badge { color: CanvasText; }
 }

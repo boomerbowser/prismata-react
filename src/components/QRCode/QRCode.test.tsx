@@ -31,4 +31,10 @@ describe('QRCode', () => {
     expect(svg?.getAttribute('fill')?.toLowerCase() ?? '').toMatch(/#ffffff|^$/);  // prismata-allow-literal: asserting the fixed contrast
     expect(container.innerHTML).toContain('#000000');  // prismata-allow-literal: asserting the fixed contrast
   });
+
+  it('holds the code\'s place while it is made, and says so', () => {
+    const { container } = renderWithPrismata(<QRCode value="abc" size={136} isLoading />);
+    expect(screen.getByRole('img', { name: 'Loading the code' })).toHaveAttribute('aria-busy', 'true');
+    expect(container.querySelector('svg')).toBeNull();
+  });
 });

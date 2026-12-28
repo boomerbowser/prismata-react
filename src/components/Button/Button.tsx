@@ -12,7 +12,7 @@
  * user gets the same feedback a pointer user gets. Binding to `onClick` would
  * exclude them.
  */
-import { forwardRef, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { forwardRef, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Button as AriaButton, type ButtonProps as AriaButtonProps } from 'react-aria-components';
 import { useMotion } from '../../motion/useMotion.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
@@ -87,6 +87,9 @@ export interface ButtonProps extends Omit<AriaButtonProps, 'className' | 'style'
   iconOnly?: boolean;
   /** A state family to draw, as `data-prismata-state` (P-40 A). */
   state?: PrismataStateFamily;
+  /** What a transient outcome means (R-30): the pad and the label take that
+   *  status's pair, as a copy button does when it has copied. */
+  signal?: 'success' | 'attention' | 'danger' | 'info';
   className?: string;
   style?: React.CSSProperties;
 }
@@ -114,7 +117,7 @@ const VARIANT_CLASS: Record<ButtonVariant, string | undefined> = {
   resin: undefined,
 };
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { children, variant = 'neutral', shape = 'pill', isSelected, isPending, iconOnly, state, className, style, ...props },
+  { children, variant = 'neutral', shape = 'pill', isSelected, isPending, iconOnly, state, signal, className, style, ...props },
   forwardedRef,
 ) {
   /* `once` coalesces a repeat of the same recipe while it is still running, so a
@@ -127,12 +130,40 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
      held recipe deliberately leaves alone (a held button never reads as disabled),
      so the attribute is set here. */
   const own = useRef<HTMLButtonElement | null>(null);
+  /* The ring's slot opens and closes on core's own transition, which needs the
+     button to have stood once with the slot closed. A button first told it can load
+     as it starts to (`undefined` to `true`) is given its ring closed and then opened,
+     and one that stops being told keeps the ring, so the slot can close on it. */
+  const hadRing = useRef(false);
+  const mounted = useRef(false);
+  const hasRing = isPending !== undefined || hadRing.current;
   useLayoutEffect(() => {
     const node = own.current;
     if (!node) return;
+    if (hasRing && !hadRing.current && mounted.current) void node.offsetWidth;
+    hadRing.current = hasRing;
+    mounted.current = true;
     if (isPending) node.setAttribute('aria-busy', 'true');
     else node.removeAttribute('aria-busy');
-  }, [isPending]);
+  }, [isPending, hasRing]);
+
+  /* A control that opens something (a menu, a popover, a select's list) is
+     dipped while its overlay is open, as the board draws every trigger. React
+     Aria's trigger sets `aria-expanded` on the element and passes this
+     component no prop to read, so it is watched on the element. A page's own
+     `state` or `signal` is left to say what it says. */
+  useEffect(() => {
+    const node = own.current;
+    if (!node || state || signal) return undefined;
+    const sync = (): void => {
+      if (node.getAttribute('aria-expanded') === 'true') node.setAttribute('data-prismata-state', 'dipped');
+      else if (node.getAttribute('data-prismata-state') === 'dipped') node.removeAttribute('data-prismata-state');
+    };
+    sync();
+    const watch = new MutationObserver(sync);
+    watch.observe(node, { attributes: true, attributeFilter: ['aria-expanded'] });
+    return () => { watch.disconnect(); };
+  }, [state, signal]);
 
   /* `pr-button` makes Prismata the painter: core keys the Resin material on the
      `button` element and the geometry on this class, so wearing the class is all
@@ -155,6 +186,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={mergeRefs<HTMLButtonElement>(scope as never, own, forwardedRef)}
       {...(isSelected === undefined ? {} : { 'aria-pressed': isSelected })}
       {...prismataStateProps(state)}
+      {...(signal ? { 'data-prismata-state': 'signal', 'data-prismata-signal': signal } : {})}
       className={classes}
       {...(style ? { style } : {})}
       onPressStart={(event) => {
@@ -168,7 +200,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     >
       {/* The ring sits first, in the slot core's stylesheet opens before the label;
           the label sits in the face, the bulge hover shows (P-39 A). */}
-      {isPending !== undefined && <span className="pr-loading-ring" aria-hidden="true" />}
+      {hasRing && <span className="pr-loading-ring" aria-hidden="true" />}
       <span className="pr-button-face">{children}</span>
     </AriaButton>
   );

@@ -19,12 +19,15 @@
  * soon as its rule disappears.
  *
  *   node scripts/verify-appearance.ts
+ *   STORYBOOK_GLOBALS='palette:prism;mode:dark' node scripts/verify-appearance.ts
  */
 import { chromium } from 'playwright';
 
 const ORIGIN = process.env['STORYBOOK_ORIGIN'] ?? 'http://127.0.0.1:6006';
 
-const story = (id: string): string => `${ORIGIN}/iframe.html?id=${id}&viewMode=story`;
+const GLOBALS = process.env['STORYBOOK_GLOBALS'] ?? '';
+
+const story = (id: string): string => `${ORIGIN}/iframe.html?id=${id}&viewMode=story${GLOBALS && `&globals=${GLOBALS}`}`;
 
 const failures: string[] = [];
 const checks = [];
@@ -35,10 +38,11 @@ const record = (what: string, ok: boolean, detail: string): void => {
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+page.setDefaultNavigationTimeout(90_000);
 
 const open = async (id: string, ready: string): Promise<void> => {
   await page.goto(story(id), { waitUntil: 'networkidle' });
-  await page.waitForSelector(ready, { timeout: 10000 });
+  await page.waitForSelector(ready, { timeout: 45_000 });
   await page.waitForTimeout(400);
 };
 
@@ -428,8 +432,9 @@ for (const [id, selector, what] of DISABLED) {
   const seen = await page.evaluate(() => {
     const header = document.querySelector<HTMLElement>('#storybook-root [role="columnheader"]')!;
     const cell = document.querySelector<HTMLElement>('#storybook-root [role="rowheader"], #storybook-root [role="gridcell"]')!;
+    /* Core draws the band on the cell's `::before`, so that the cells share one shape. */
     const read = (node: Element | null | undefined) => node && ({
-      background: getComputedStyle(node).backgroundColor,
+      background: getComputedStyle(node, '::before').backgroundColor,
       colour: getComputedStyle(node).color,
       padding: getComputedStyle(node).padding,
       height: Math.round(node.getBoundingClientRect().height),
@@ -546,7 +551,7 @@ for (const [id, selector, what] of DISABLED) {
  * halo is drawn on top of the glyphs instead, which looks like a bolder label
  * and cannot be read. */
 {
-  await open('charts-pie-chart--default', '#storybook-root text');
+  await open('charts-treemap--default', '#storybook-root text');
   const label = await page.evaluate(() => {
     const text = document.querySelector(
       '#storybook-root svg[role="group"] [role="graphics-symbol"] text',
@@ -653,47 +658,34 @@ for (const [id, selector, what] of DISABLED) {
  * frozen at two fifths of the track reads as forty per cent, a measurement
  * nobody took, so the rule fills the track instead, and this checks that rule. */
 {
-  await open('feedback-ring-progress--indeterminate', '#storybook-root svg path');
-  const escapes = [];
-  for (let sample = 0; sample < 6; sample += 1) {
-    escapes.push(await page.evaluate(() => {
-      const svg = document.querySelector<HTMLElement>('#storybook-root svg')!;
-      const paths = [...svg.querySelectorAll<HTMLElement>('path')];
-      const arc = paths[paths.length - 1]!.getBoundingClientRect();
-      const box = svg.getBoundingClientRect();
-      return Math.max(box.x - arc.x, box.y - arc.y, arc.right - box.right, arc.bottom - box.bottom);
-    }));
-    await page.waitForTimeout(140);
-  }
-  const worst = Math.round(Math.max(...escapes));
-  record(
-    'a turning arc stays inside the ring it is drawn on',
-    worst <= 2,
-    `the arc leaves the canvas by ${worst}px at its worst. An arc that orbits its own ring `
-    + 'is a transform-origin resolved against the SVG viewport instead of the user space the '
-    + 'arc was drawn in',
-  );
-
+  /* The ring and the bar are core's now (`.pr-progress-ring`, `.pr-progress`), and
+     so are the turning arc and the still segment under reduced motion (the
+     baseline holds a 40% segment centred). What this component owns is that it
+     hands an unknown length to core: no value, and core's class on the element. */
   const motion = await browser.newContext({
     viewport: { width: 1280, height: 900 },
     reducedMotion: 'reduce',
   });
   const still = await motion.newPage();
-  await still.goto(story('feedback-progress--indeterminate'), { waitUntil: 'networkidle' });
-  await still.waitForSelector('#storybook-root [role="progressbar"]');
-  const filled = await still.evaluate(() => {
-    const bar = document.querySelector<HTMLElement>('#storybook-root [role="progressbar"]')!;
-    const fill = bar?.firstElementChild;
-    if (!bar || !fill) return null;
-    return fill.getBoundingClientRect().width / bar.getBoundingClientRect().width;
-  });
-  record(
-    'a bar that has stopped moving does not read as a number',
-    filled !== null && filled > 0.95,
-    `the indeterminate fill covers ${Math.round((filled ?? 0) * 100)}% of the track under `
-    + 'prefers-reduced-motion: reduce. A travelling segment frozen part-way along reports a '
-    + 'measurement nobody took',
-  );
+  for (const [what, id, cls] of [
+    ['ring', 'feedback-ring-progress--indeterminate', 'pr-progress-ring'],
+    ['bar', 'feedback-progress--indeterminate', 'pr-progress'],
+  ] as const) {
+    await still.goto(story(id), { waitUntil: 'networkidle' });
+    await still.waitForSelector(`#storybook-root [role="progressbar"].${cls}`);
+    const seen = await still.evaluate(() => {
+      const el = document.querySelector<HTMLElement>('#storybook-root [role="progressbar"]')!;
+      return {
+        value: el.getAttribute('aria-valuenow'),
+        moving: el.getAnimations({ subtree: true }).some((one) => one.playState === 'running'),
+      };
+    });
+    record(
+      `an indeterminate ${what} is core's and holds still under reduced motion`,
+      seen.value === null && !seen.moving,
+      `saw ${JSON.stringify(seen)}; the element carries no value and nothing on it runs`,
+    );
+  }
   await motion.close();
 }
 
@@ -741,16 +733,10 @@ for (const [id, selector, what] of DISABLED) {
 
 /* ------------------------------ a selected swatch still shows its own colour
  *
- * A swatch has no label to weight, so its selection is its pad, and the pad is
- * painted in `--pr-primary`. A product whose brand colour is also one of its
- * variant colours would get a swatch that disappears into its own selected
- * state: pad and colour both `rgb(115, 56, 239)`.
- *
- * The check is on painted pixels rather than on declarations, because the
- * separation is a ring of the surface's own colour, and a rule being present
- * does not mean you can see where the colour ends. It samples across the
- * swatch's radius: the colour at the centre, and the ring a few pixels outside
- * it. If those two are the same, there is no boundary. */
+ * A swatch has no label to weight, so its selection is a ring in `--pr-primary` (build.js
+ * swatchAt). A product whose brand colour is also one of its variant colours would get a
+ * swatch that runs into its own ring, so the ring stands clear of the colour, with the
+ * frame showing between them. */
 {
   await open('commerce-variant-selector--swatches-that-fight-their-pad', '#storybook-root label');
   const worst = await page.evaluate(() => {
@@ -759,26 +745,22 @@ for (const [id, selector, what] of DISABLED) {
     const colour = card.querySelector<HTMLElement>('span[aria-hidden]')!;
     if (!colour) return null;
     const box = colour.getBoundingClientRect();
-    const rings = getComputedStyle(colour).boxShadow;
+    const ring = getComputedStyle(card, '::after');
     return {
-      /* The gap ring is drawn outside the colour's own box, so it exists as a
-         painted band only if a non-inset shadow is there to paint it. */
-      gap: /(?:^|,)\s*rgb[^)]*\)\s+0px 0px 0px [1-9]/.test(rings.replace(/[^,]*inset[^,]*/g, '')),
-      sameAsPad: getComputedStyle(colour).backgroundColor
-        === getComputedStyle(card, '::before').backgroundColor,
+      /* How far out the ring starts, less its own line. */
+      gap: ring.content !== 'none' && -Number.parseFloat(ring.top) - Number.parseFloat(ring.borderTopWidth) >= 1,
+      sameAsPad: getComputedStyle(colour).backgroundColor === ring.borderTopColor,
       size: Math.round(box.width),
-      /* Still a circle. The card's selected rule thickens a rim and takes
-         padding back to compensate, which is right for a card and, applied to a
-         swatch, crushes a 34px circle into a 10 by 18 ellipse. */
+      /* Still as wide as it is high: being chosen takes nothing from the swatch. */
       round: Math.abs(box.width - box.height) < 1.5,
     };
   });
   record(
-    'a selected swatch stays a round swatch, separated from the pad that selects it',
+    'a selected swatch keeps its shape, with a gap between its colour and the ring that selects it',
     worst !== null && worst.size > 16 && worst.gap && worst.round,
-    `the swatch is ${worst?.size}px and ${worst?.round ? 'round' : 'not round'}, its colour `
-    + `${worst?.sameAsPad ? 'matches' : 'differs from'} its pad, and there `
-    + `${worst?.gap ? 'is' : 'is no'} ring between them. A swatch whose colour is the palette `
+    `the swatch is ${worst?.size}px and ${worst?.round ? 'square' : 'not square'}, its colour `
+    + `${worst?.sameAsPad ? 'matches' : 'differs from'} its ring, and there `
+    + `${worst?.gap ? 'is' : 'is no'} gap between them. A swatch whose colour is the palette `
     + 'primary is otherwise selected by being painted the colour it already was',
   );
 }
@@ -862,7 +844,8 @@ for (const [id, selector, what] of DISABLED) {
   const marks = await page.evaluate(() => {
     const [selected, other] = document.querySelectorAll<HTMLElement>('[role="option"]');
     if (!selected || !other) return null;
-    const pad = (el: Element): string => getComputedStyle(el, '::before').backgroundColor;
+    /* The tint is laid over the pad as an inset shadow, as core lays it. */
+    const pad = (el: Element): string => { const s = getComputedStyle(el, '::before'); return s.backgroundColor + s.boxShadow; };
     const ring = (el: Element): string => getComputedStyle(el).outlineStyle;
     return {
       differs: pad(selected) !== pad(other),
@@ -926,6 +909,14 @@ for (const [id, selector, what] of DISABLED) {
     + 'container the picture itself sizes is a cyclic percentage, and resolves to zero',
   );
 
+  /* A tall picture must be fitted to the window, not the window's row to the picture:
+     until 24 December 2026 it pushed the caption off the foot of the screen. */
+  const foot = await page.evaluate(() => {
+    const caption = [...document.querySelectorAll<HTMLElement>('[role="dialog"] p')].at(-1);
+    return caption ? Math.round(innerHeight - caption.getBoundingClientRect().bottom) : null;
+  });
+  record('a lightbox keeps its caption in the window', foot !== null && foot >= 0, `the caption ends ${foot}px from the foot of the window`);
+
   const zoomIn = page.getByRole('button', { name: 'Zoom in' });
   await zoomIn.click();
   await zoomIn.click();
@@ -941,6 +932,25 @@ for (const [id, selector, what] of DISABLED) {
     `at zoom there is ${zoomed?.pannable?.join('x')} to scroll and the picture starts `
     + `${zoomed?.fromOrigin?.join(',')} from the frame's origin. A negative offset is a `
     + 'region no scrollbar, no arrow key and no screen reader can reach',
+  );
+}
+
+/* ------------------------------------------------------ a code that can be scanned
+ *
+ * Core draws every `svg` in a page as a 20px line icon in the text colour. A QR code left
+ * to that is a small dark square, in the palette's ink, and no camera reads it. It has to
+ * be the size it was asked for, with black filled modules, no stroke, on white. */
+{
+  await open('utility-marks-and-lists--code', '[role="img"] svg');
+  const code = await page.evaluate(() => {
+    const svg = document.querySelector<SVGSVGElement>('[role="img"] svg')!;
+    const [ground, modules] = [...svg.querySelectorAll('path')].map((path) => getComputedStyle(path));
+    return { asked: Number(svg.getAttribute('width')), drawn: Math.round(svg.getBoundingClientRect().width), ground: ground?.fill, modules: modules?.fill, stroke: modules?.stroke };
+  });
+  record(
+    'a QR code is drawn so that a camera can read it',
+    code.drawn === code.asked && code.ground === 'rgb(255, 255, 255)' && code.modules === 'rgb(0, 0, 0)' && code.stroke === 'none',
+    `drawn at ${code.drawn} of ${code.asked}px, modules ${code.modules} with stroke ${code.stroke} on ${code.ground}`,
   );
 }
 
@@ -975,7 +985,7 @@ for (const [id, selector, what] of DISABLED) {
       rowHeld: Math.abs(before.left - after.left) < 2,
       /* A transparent sticky head lets the rows slide through it, which is
          worse than no head at all. */
-      headOpaque: !getComputedStyle(head).backgroundColor.startsWith('rgba(0, 0, 0, 0'),
+      headOpaque: !getComputedStyle(head, '::before').backgroundColor.startsWith('rgba(0, 0, 0, 0'),
       stacked: Number(getComputedStyle(head).zIndex) > Number(getComputedStyle(rowHead).zIndex),
     };
   });
@@ -988,19 +998,21 @@ for (const [id, selector, what] of DISABLED) {
     + 'a wrapper that stops scrolling unpins the heads without changing a line of this rule',
   );
 
-  /* `:has(.differs)` names a CSS-module class from inside a selector. If the
-     transformer does not hash it there, the rule is valid, matches nothing,
-     and the row that differs looks exactly like the row that does not. */
-  const tint = await page.evaluate(() => {
-    const rows = [...document.querySelectorAll<HTMLElement>('#storybook-root tbody tr')];
-    const grounds = rows.map((r) => getComputedStyle(r).backgroundColor);
-    return { rows: rows.length, distinct: new Set(grounds).size };
-  });
+  /* Bold values and a mark at the row's end (build.js compareCell), and neither where the
+     products agree. Weight and shape, so the difference never rests on a colour. */
+  const marked = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#storybook-root tbody tr')].map((row) => {
+    const cells = [...row.querySelectorAll<HTMLElement>('td')];
+    const inside = cells.flatMap((cell) => [cell, ...cell.querySelectorAll<HTMLElement>('*')]);
+    return {
+      differs: new Set(cells.map((cell) => cell.innerText.trim())).size > 1,
+      bold: inside.some((one) => Number(getComputedStyle(one).fontWeight) >= 800),
+      mark: inside.some((one) => getComputedStyle(one, '::after').width === '8px'),
+    };
+  }));
   record(
-    'a compare table tints the rows whose values differ',
-    tint !== null && tint.rows > 1 && tint.distinct > 1,
-    `${tint?.rows} rows carry ${tint?.distinct} distinct grounds. A module class named `
-    + 'inside :has() is hashed or it is not, and an unhashed one matches nothing at all',
+    'a compare table marks the rows whose values differ, and only those',
+    new Set(marked.map((row) => row.differs)).size === 2 && marked.every((row) => row.bold === row.differs && row.mark === row.differs),
+    JSON.stringify(marked),
   );
 }
 
@@ -1014,6 +1026,8 @@ for (const [id, selector, what] of DISABLED) {
     const el = document.querySelector<HTMLElement>('#storybook-root [data-pr-scroll-axis="x"]')!;
     const doc = document.scrollingElement!;
     if (!el) return null;
+    /* Narrower than its cards, as on a phone. */
+    document.querySelector<HTMLElement>('#storybook-root')!.style.maxInlineSize = '380px';
     return {
       pageHeld: doc.scrollWidth <= doc.clientWidth + 1,
       stripScrolls: el.scrollWidth > el.clientWidth + 1,
@@ -1194,44 +1208,111 @@ for (const [id, selector, what] of DISABLED) {
   );
 }
 
+/* ------------------------------------------ a fill follows the frame it is in
+ *
+ * The board draws every fill at its frame's radius less the distance between them, so the
+ * two curves share a centre. Core's reading fill takes the frame's own radius, which is
+ * rounder than that, so each part that wears it says the board's.
+ */
+{
+  const curves = async (story: string, frame: string, layer: '::after') => {
+    await open(story, frame);
+    await page.waitForTimeout(600);
+    return page.evaluate(([selector, pseudo]) => {
+      const element = document.querySelector<HTMLElement>(selector!)!;
+      const outer = getComputedStyle(element), inner = getComputedStyle(element, pseudo);
+      return { outer: parseFloat(outer.borderTopLeftRadius), inset: parseFloat(inner.top) + parseFloat(outer.borderTopWidth), inner: parseFloat(inner.borderTopLeftRadius), shadow: inner.boxShadow };
+    }, [frame, layer] as const);
+  };
+  for (const [what, story, frame] of [
+    ['an alert', 'feedback-alert--danger', '.pr-frost.reading'],
+    ['a notification', 'feedback-notification--with-actions', '.pr-frost.reading'],
+    ['a popover', 'overlays-board--every-state', '[data-placement].reading'],
+  ] as const) {
+    const seen = await curves(story, frame, '::after');
+    record(`${what}'s fill curves with its frame and stands raised in it`, Math.abs(seen.inner - (seen.outer - 16)) < 2.5 && seen.shadow !== 'none', JSON.stringify(seen));
+  }
+
+  /* A field's chips stand on the Resin and its well is what is left (build.js fieldCell). */
+  await open('inputs-every-state-as-the-board--text-fields', '#storybook-root input');
+  const chips = await page.evaluate(() => {
+    const chip = [...document.querySelectorAll<HTMLElement>('.pr-field-shell *')].find((one) => one.childElementCount === 0 && one.textContent === 'Web')!;
+    const shell = chip.closest('.pr-field-shell')!, entry = shell.querySelector('input')!;
+    return { after: entry.getBoundingClientRect().left - chip.getBoundingClientRect().right, fill: getComputedStyle(shell, '::before').display, dipped: getComputedStyle(entry).boxShadow !== 'none' };
+  });
+  record('a tags field keeps its chips out of the well', chips.after > 16 && chips.fill === 'none' && chips.dipped, JSON.stringify(chips));
+}
+
 /* ------------------------------------------ the switch is Prismata's switch
  *
- * Prismata 2.2.0 styles the native switch (`input[type=checkbox][role=switch]`)
- * by element, and React Aria keeps its input visually hidden, so this library
- * cannot wear the recipe and restates it on its own track and thumb. A
- * restatement is a second copy that can drift. So a native switch in the same
- * state is planted beside the library's, in both states, and the track and
- * thumb must agree on every material property. Prismata's "on" is primary-soft
- * with a 22px primary thumb.
+ * The baseline draws the switch (build.js switchCell) as the choice box at the
+ * track's size and the pill radius, with the well 3px inside and the tint when
+ * on, and a thumb that is the track's height less 8, 4px in from the edge. Core
+ * publishes the box as `.pr-choice`, and React Aria keeps its input visually
+ * hidden, so the library wears that class on its own track. A native switch
+ * (`input[type=checkbox][role=switch]`, 2.2.0) still draws core's older
+ * primary-soft track with a 22px thumb, and where it disagrees with the
+ * baseline the baseline wins (c1y4), so the track is held to a `.pr-choice` at
+ * the track's size and the pill radius, planted beside it in both states, and
+ * the thumb to the baseline's measures.
  */
 {
   await open('inputs-choice-and-range--choices', '#storybook-root [class*="track"]');
   const compare = () => page.evaluate(() => {
     const track = document.querySelector<HTMLElement>('#storybook-root [class*="track"]')!;
     const on = track.closest<HTMLElement>('[data-selected]') !== null;
-    const native = document.createElement('input');
-    native.type = 'checkbox'; native.setAttribute('role', 'switch'); native.checked = on;
-    track.parentElement!.append(native);
+    const own = getComputedStyle(track);
+    const planted = document.createElement('span');
+    planted.className = 'pr-choice';
+    planted.setAttribute('aria-checked', String(on));
+    planted.style.width = own.width;
+    planted.style.height = own.height;
+    planted.style.setProperty('--pr-choice-box-radius', `${parseFloat(own.height) / 2}px`);
+    track.parentElement!.append(planted);
     const thumb = track.querySelector<HTMLElement>('[class*="thumb"]')!;
     const differs = [];
     for (const k of ['backgroundColor', 'backgroundImage', 'borderTopColor', 'borderTopWidth', 'boxShadow', 'backdropFilter', 'borderTopLeftRadius']) {
-      if (getComputedStyle(track)[k as 'color'] !== getComputedStyle(native)[k as 'color']) differs.push(`track ${k}`);
+      if (getComputedStyle(track)[k as 'color'] !== getComputedStyle(planted)[k as 'color']) differs.push(`track ${k}`);
     }
-    for (const k of ['width', 'height', 'backgroundColor', 'boxShadow', 'insetBlockStart', 'insetInlineStart']) {
-      if (getComputedStyle(thumb)[k as 'color'] !== getComputedStyle(native, '::after')[k as 'color']) differs.push(`thumb ${k}`);
+    for (const k of ['::before']) {
+      for (const j of ['backgroundColor', 'boxShadow', 'borderTopLeftRadius']) {
+        if (getComputedStyle(track, k)[j as 'color'] !== getComputedStyle(planted, k)[j as 'color']) differs.push(`track well ${j}`);
+      }
     }
-    native.remove();
+    const t = getComputedStyle(thumb), height = parseFloat(own.height);
+    if (parseFloat(t.width) !== height - 8 || parseFloat(t.height) !== height - 8) differs.push(`thumb size ${t.width} (baseline ${height - 8}px)`);
+    /* Where it is drawn, from the track's outer edge. The stylesheet's own inset starts
+       inside the rim, and read 4px while the thumb stood 5 in and off centre. */
+    const box = track.getBoundingClientRect(), dot = thumb.getBoundingClientRect();
+    const gaps = [dot.top - box.top, box.bottom - dot.bottom, on ? box.right - dot.right : dot.left - box.left];
+    if (gaps.some((gap) => Math.abs(gap - 4) > 0.1)) differs.push(`thumb ${gaps.map((gap) => gap.toFixed(1)).join(', ')} from the track's edges (baseline 4px)`);
+    planted.remove();
     return { on, differs };
   });
   const first = await compare();
+  /* The movement is the thumb's: the board keeps the track and the label still. */
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const watching = page.evaluate(async () => {
+    const track = document.querySelector<HTMLElement>('#storybook-root [class*="track"]')!;
+    const label = track.closest('label')!, words = track.nextElementSibling!, thumb = track.firstElementChild!;
+    const size = (one: Element): string => { const box = one.getBoundingClientRect(); return `${box.width.toFixed(1)}×${box.height.toFixed(1)}`; };
+    const still = new Set<string>(), shapes = new Set<string>();
+    for (const start = performance.now(); performance.now() - start < 1800;) {
+      await new Promise(requestAnimationFrame);
+      still.add([label, track, words].map(size).join(' '));
+      shapes.add(size(thumb));
+    }
+    return { still: [...still], shapes: shapes.size };
+  });
   await page.locator('#storybook-root [class*="track"]').first().click();
-  await page.waitForTimeout(400);
+  const moving = await watching;
+  record('a switch moves its thumb, and its track and label stay still', moving.still.length === 1 && moving.shapes > 4, JSON.stringify(moving).slice(0, 300));
   const second = await compare();
   for (const seen of [first, second]) {
     record(
-      `the switch ${seen.on ? 'on' : 'off'} is Prismata's native switch ${seen.on ? 'on' : 'off'}`,
+      `the switch ${seen.on ? 'on' : 'off'} is the baseline's switch ${seen.on ? 'on' : 'off'}`,
       seen.differs.length === 0,
-      `differs on ${seen.differs.join(', ')}. The track and thumb restate Prismata's native switch because React Aria hides its input; a restatement that drifts is a second design`,
+      `differs on ${seen.differs.join(', ')}. The track wears core's choice box and the thumb is the baseline's; a restatement that drifts is a second design`,
     );
   }
   record('both states of the switch were measured', first.on !== second.on, 'the click did not change the switch, so only one state was compared');
@@ -1260,7 +1341,10 @@ for (const [id, selector, what] of DISABLED) {
   for (const id of FIELD_STORIES) {
     await open(id, '#storybook-root [class*="_field_"]');
     const seen = await page.evaluate(() => {
-      const shells = [...document.querySelectorAll<HTMLElement>('#storybook-root [class*="_shell_"], #storybook-root [class*="_well_"]')]
+      /* A shell is a field's `.pr-field-shell`, or the element a component names
+         a shell or a well, except a well that sits inside a shell (a chip well). */
+      const shells = [...new Set(document.querySelectorAll<HTMLElement>('#storybook-root [class*="_shell_"], #storybook-root [class*="_well_"], #storybook-root .pr-field-shell'))]
+        .filter((el) => !el.parentElement?.classList.contains('pr-field-shell'))
         .filter((el) => el.querySelector<HTMLElement>('input, select, textarea, button') !== null || el.tagName === 'BUTTON')
         .filter((el) => el.closest<HTMLElement>('table, [role=grid]') === null);
       const out = [];
@@ -1268,10 +1352,34 @@ for (const [id, selector, what] of DISABLED) {
         const planted = document.createElement('div');
         planted.className = 'pr-field-shell';
         planted.append(document.createElement('input'));
+        /* Core grows the well around a glyph (50, or 52 for a calendar), keyed on
+           the sprite's `<use href>`, which React's inline glyphs do not carry. */
+        const GROWS = ['search', 'eye', 'eye-off', 'minus', 'plus', 'calendar'];
+        const grows = [...shell.querySelectorAll<SVGElement>('svg[data-pr-glyph]')].map((g) => g.getAttribute('data-pr-glyph')!).find((n) => GROWS.includes(n));
+        if (grows) {
+          const mark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          mark.setAttribute('aria-hidden', 'true');
+          const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+          use.setAttribute('href', `#${grows}`);
+          mark.append(use);
+          planted.append(mark);
+        }
+        /* A pin input past four digits takes the compact rim once its full row does not fit
+           (core's `pin-box` exception), so it is held to core's shell at that rim. The full
+           row is 44 and two rims a box, a beside floor apart. */
+        const room = shell.closest<HTMLElement>('[class*="_long_"]');
+        if (room) {
+          const own = getComputedStyle(room), many = room.querySelectorAll('.pr-field-shell').length;
+          const full = many * (44 + 2 * parseFloat(own.getPropertyValue('--pr-field-rim'))) + (many - 1) * parseFloat(own.getPropertyValue('--pr-floor-beside'));
+          if (room.clientWidth < full) planted.style.setProperty('--pr-field-rim', '4px');
+        }
         shell.parentElement!.append(planted);
         const a = getComputedStyle(shell), b = getComputedStyle(planted);
         const invalid = shell.matches('[data-invalid], [data-invalid] *');
-        const props = ['backgroundColor', 'backdropFilter', 'borderTopWidth', 'borderTopLeftRadius', 'paddingTop', 'paddingLeft'];
+        /* A search field is a pill on the board (build.js fieldCell), so its radius is its own. */
+        const pill = shell.querySelector('input[type=search]') !== null;
+        const props = ['backgroundColor', 'backdropFilter', 'borderTopWidth', 'paddingTop', 'paddingLeft'];
+        if (!pill) props.push('borderTopLeftRadius');
         if (!invalid) props.push('borderTopColor');
         const differs = props.filter((k) => a[k as 'color'] !== b[k as 'color']).map((k) => `${k} ${a[k as 'color']} (Prismata ${b[k as 'color']})`);
         for (const k of ['backgroundColor', 'filter', 'inset']) {
@@ -1297,6 +1405,31 @@ for (const [id, selector, what] of DISABLED) {
   }
 }
 
+/* A filled search field shows one clear control, its own: the browser's is not drawn. */
+{
+  await open('inputs-text-and-choice--text-family', '#storybook-root input[type=search]');
+  const field = page.locator('#storybook-root input[type=search]').first();
+  await field.fill('report');
+  /* A page can't read that part's style, so it is taken away and the field compared with itself. */
+  await field.evaluate((node) => { node.style.caretColor = 'transparent'; });
+  /* Two pictures alike in a row: a busy machine is still settling after any fixed wait. */
+  const settled = async (): Promise<Buffer> => {
+    let last = await field.screenshot();
+    for (let n = 0; n < 20; n += 1) {
+      await page.waitForTimeout(150);
+      const next = await field.screenshot();
+      if (next.equals(last)) return next;
+      last = next;
+    }
+    return last;
+  };
+  const drawn = await settled();
+  await page.addStyleTag({ content: '::-webkit-search-cancel-button { display: none !important; }' });
+  const without = await settled();
+  const own = await field.evaluate((node) => node.closest('.pr-field-shell')!.querySelectorAll('button').length);
+  record('a filled search field has one clear control', drawn.equals(without) && own === 1, `${drawn.equals(without) ? '' : "the browser's is drawn too, and "}the field has ${own} of its own`);
+}
+
 /* ------------------------------------------------ a strip is Prismata's dock
  *
  * Prismata's catalogue names the tab strip, the segmented control, the toolbar,
@@ -1315,10 +1448,13 @@ for (const [id, selector, what] of DISABLED) {
  */
 {
   const DOCKS: [string, string, string, string[]?][] = [
-    ['navigation-tabs-and-breadcrumbs--tab-strip', '[role=tablist]', '[role=tab]'],
-    ['navigation-tabs-and-breadcrumbs--the-same-strip-with-different-semantics', '[role=radiogroup] [class*="_strip_"]', 'label'],
+    /* The board draws a tab strip slimmer than the dock (52px, a 40px face), so its
+       material and ink are the dock's and its measures are its own. */
+    ['navigation-tabs-and-breadcrumbs--tab-strip', '[role=tablist]', '[role=tab]', ['color', 'fontWeight']],
+    /* The segmented control is core's `.pr-group` (the board's segmented plane, not the
+       dock), so it is not compared with a planted dock; `verify:behaviour` holds its
+       pill under the selected segment, in both directions. */
     ['utility-toolbar-and-transition--floating', '[role=toolbar][class*="_resin_"]', 'bare'],
-    ['screens-commandbar--default', '[role=toolbar]', 'bare'],
     ['navigation-rails-and-bars--dock-bar', 'nav[class*="_dock_"]', 'a'],
     /* Bottom navigation lays its destinations out as icon over label, at its
        own weight and padding, so only what selection paints is compared: the
@@ -1338,7 +1474,7 @@ for (const [id, selector, what] of DISABLED) {
         strip.parentElement!.append(planted);
         const differs = [];
         const a = getComputedStyle(strip), b = getComputedStyle(planted);
-        for (const k of ['backgroundColor', 'backdropFilter', 'borderTopColor', 'borderTopWidth', 'boxShadow', 'borderTopLeftRadius']) {
+        for (const k of ['backgroundColor', 'backdropFilter', 'borderTopColor', 'borderTopWidth', 'boxShadow', ...(only ? [] : ['borderTopLeftRadius'])]) {
           if (a[k as 'color'] !== b[k as 'color']) differs.push(`plane ${k} ${a[k as 'color']} (Prismata ${b[k as 'color']})`);
         }
         for (const k of ['content', 'backgroundColor', 'filter', 'inset']) {
@@ -1421,11 +1557,11 @@ for (const [id, selector, what] of DISABLED) {
     // [surface, story, the component's element, the classes Prismata's recipe wears, what to press first]
     ['plastic', 'application-shell--shell', '[class*="_appShell_"]', 'pr-plastic'],
     ['frost', 'charts-chart-tooltip--default', '[class*="_tooltip_"]', 'pr-frost'],
-    ['haze', 'data-display-card--default', '[class*="_card_"]', 'pr-haze'],
-    ['resin', 'data-display-image-compare--default', '[class*="_grip_"]', 'pr-resin'],
+    ['haze', 'data-display-data-view--a-grid', '[class*="_item_"]', 'pr-haze'],
+    ['resin haze', 'data-display-image-compare--default', '[class*="_grip_"]', 'pr-resin-haze'],
     ['resin-panel', 'overlays-floating-surfaces--window', '[class*="_window_"]', 'pr-resin panel'],
     ['control', 'actions-button--neutral', 'button[class*="_button_"]', 'pr-button'],
-    ['frost haze', 'data-display-badge--default', '[class*="_badge_"]', 'pr-frost-haze count'],
+    ['frost haze', 'inputs-choice-and-range--choices', '[class*="_chip_"]:not([class*="_removable_"])', 'pr-frost-haze pr-tag'],
     ['compact', 'inputs-choice-and-range--choices', '[class*="_removable_"]:not([data-selected])', 'pr-resin-haze pr-tag'],
     ['group', 'actions-icon-group-and-floating--groups', '.pr-group', 'pr-group'],
     ['stone', 'data-display-caption--overlaid', '[class*="_caption_"]', 'pr-stone'],
@@ -1440,17 +1576,18 @@ for (const [id, selector, what] of DISABLED) {
     ['native', 'inputs-text-and-choice--choice-family', 'select[class*="_native_"]', ''],
     /* The material variants (core 2.7.0 and 2.8.0, R-28): one component for each,
        wearing the variant in place of the rule it used to write by hand. */
-    ['haze inset', 'feedback-empty-state--truly-empty', '[class*="_empty_"]', 'pr-haze inset'],
-    ['haze flush', 'media-gallery--a-set', '[class*="_thumb_"]:not([aria-selected="true"])', 'pr-haze flush'],
-    ['haze flat', 'data-display-accordion--default', '[class*="_row_"]', 'pr-haze flat'],
-    ['haze flat sunken', 'data-display-image--default', '[class*="_image_"]', 'pr-haze flat sunken'],
-    ['haze raised', 'overlays-command-palette--palette', '[class*="_palette_"]', 'pr-haze raised', 'button'],
-    ['frost pane flat', 'navigation-rails-and-bars--rail', '[class*="_rail_"]', 'pr-frost pane flat'],
-    ['frost docked flat', 'application-shell--shell', '[class*="_appBar_"]', 'pr-frost docked flat'],
+    ['frost outcome', 'feedback-empty-state--truly-empty', '[class*="_empty_"]', 'pr-frost'],
+    ['haze raised, in a frame', 'data-display-image--unavailable', '[class*="_image_"]', 'pr-haze raised'],
+    /* The palette is a Resin frame, as a dialog is. The raised Haze plate is the
+       highlighted row of a menu, held at the convex state on the overlays board. */
+    ['palette frame', 'overlays-command-palette--palette', '[class*="_palette_"]', 'pr-dialog', 'button'],
+    ['haze raised', 'overlays-board--every-state', '[role="menuitem"][data-prismata-state="convex"]', 'pr-haze raised'],
+    ['frost', 'navigation-rails-and-bars--rail', '[class*="_rail_"]', 'pr-frost'],
+    ['frost app bar', 'application-shell--shell', '[class*="_appBar_"]', 'pr-frost'],
     ['frost sheet flat', 'overlays-drawer--modal-focus', '[class*="_panel_"]', 'pr-frost sheet flat', 'button:has-text("Open the end drawer")'],
     ['frost reading', 'feedback-toast--success', '[class*="_toast_"]', 'pr-frost reading'],
-    ['resin flat', 'inputs-choice-and-range--ranges', '[class*="_dial_"]', 'pr-resin flat'],
-    ['resin divider', 'application-shell--resizing', '[class*="_handle_"]', 'pr-resin divider'],
+    ['resin flat', 'inputs-choice-and-range--ranges', '[class*="_body_"]', 'pr-resin flat'],
+    ['resin dial', 'inputs-choice-and-range--ranges', '[class*="_dial_"]', 'pr-resin'],
     /* Prismata 2.0's box, not the outlined platform box (R-36, 22 November 2026). */
     ['choice', 'inputs-choice-and-range--choices', '[class*="_choice_"]:not([data-selected]) [class*="_box_"]', 'pr-choice'],
     ['field block', 'inputs-text-and-choice--text-family', '[class*="_shell_"].block', 'pr-field-shell block'],
@@ -1462,8 +1599,21 @@ for (const [id, selector, what] of DISABLED) {
       borderTopColor: 'a bare control that had `border: 0` keeps it (R-24 §3.2)',
       borderTopWidth: 'as above',
     },
-    'resin divider': {
-      '::after': 'the handle\'s transparent 44px hit target, not a paint layer (R-28)',
+    'drag-handle': {
+      backgroundImage: 'the grip is core\'s icon (IC-1), which took the place of the recipe\'s dot grid',
+    },
+    'frost reading': {
+      '::after inset': 'the board ends the fill before the actions beside it (build.js toastBody)',
+      '::after boxShadow': 'the board raises the reading fill of a message (build.js readingFill), where core\'s lies flat',
+    },
+    'frost haze': {
+      '::after inset': 'the board\'s chip is 32 high with its face 3 inside the rim (build.js chipCell), where core\'s tag is the 48 floor',
+    },
+    compact: {
+      '::before inset': 'the board\'s chip is 32 high with its face 3 inside the rim (build.js chipCell), where core\'s tag is the 48 floor',
+    },
+    status: {
+      '::after inset': 'the board\'s pill has its fill 2 inside the rim (build.js statusBadgeCell), where core\'s frame has 8',
     },
     'haze raised': {
       borderTopColor: 'the palette\'s own `--pr-edge` boundary, outside the Haze recipe (R-28)',
@@ -1475,9 +1625,17 @@ for (const [id, selector, what] of DISABLED) {
     await open(id, '#storybook-root');
     if (press) {
       await page.locator(`#storybook-root ${press}`).first().click();
-      await page.waitForSelector(selector, { timeout: 5000 }).catch(() => {});
+      await page.waitForSelector(selector, { timeout: 20_000 }).catch(() => {});
       await page.waitForTimeout(700);
+    } else {
+      /* A surface that portals out of the root, such as a held menu, arrives a tick after the story. */
+      await page.waitForSelector(selector, { timeout: 3000 }).catch(() => {});
     }
+    /* An arrival moves the material too (c66uh), and a busy machine can still be
+       playing it here. Read the surface once it is at rest. One that never comes
+       to rest is read as it is, and fails below. */
+    await page.waitForFunction(() => document.getAnimations().every((one) =>
+      one.playState !== 'running' || one.effect?.getComputedTiming().endTime === Infinity), undefined, { timeout: 5000 }).catch(() => {});
     const seen = await page.evaluate(([selector, classes, PROPS, LAYER, RED]: [string, string, string[], string[], boolean]) => {
       const mine = document.querySelector<HTMLElement>(selector);
       if (!mine) return null;
@@ -1512,6 +1670,41 @@ for (const [id, selector, what] of DISABLED) {
       record(`the ${surface} surface: the component is Prismata's ${classes || 'element recipe'}`, wrong.length === 0, wrong.join(', '));
     }
   }
+}
+
+/* ------------------------------------------ a glyph sits in the middle of its control
+ *
+ * An icon in an inline box stands on the text baseline, a few pixels high, and
+ * nothing about its size, colour or name changes. */
+for (const id of ['actions-icon-group-and-floating--icons', 'actions-icon-group-and-floating--every-state', 'media-video-player--with-settings', 'overlays-drawer--not-modal']) {
+  await open(id, '#storybook-root button svg');
+  const off = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('button')].flatMap((button) => {
+    const glyph = button.querySelector('svg');
+    if (!glyph || (button.textContent ?? '').trim() !== '') return [];
+    const a = button.getBoundingClientRect(), b = glyph.getBoundingClientRect();
+    if (!a.width || !b.width) return [];
+    const x = (b.left + b.right - a.left - a.right) / 2, y = (b.top + b.bottom - a.top - a.bottom) / 2;
+    return Math.abs(x) > 1 || Math.abs(y) > 1 ? [`${button.getAttribute('aria-label') ?? 'a button'} by ${x.toFixed(1)}, ${y.toFixed(1)}`] : [];
+  }));
+  record(`every glyph is centred in its control (${id})`, off.length === 0, off.join('; '));
+}
+
+/* ------------------------- a locked sign-in card goes quiet, and its way out does not */
+{
+  await open('blocks-authblock--locked', '#storybook-root fieldset');
+  const seen = await page.evaluate(() => {
+    const strength = (selector: string): number => {
+      let by = 1;
+      for (let at = document.querySelector(selector); at; at = at.parentElement) by *= Number(getComputedStyle(at).opacity);
+      return +by.toFixed(2);
+    };
+    const haze = Number(getComputedStyle(document.querySelector('#storybook-root form')!.closest('.pr-haze')!, '::before').opacity);
+    return { haze, title: strength('#storybook-root h1'), field: strength('#storybook-root fieldset input'), submit: strength('#storybook-root button[type=submit]'), show: strength('#storybook-root fieldset button'), link: strength('#storybook-root [class*=alternatives] :is(a, button)'), note: strength('#storybook-root [role=alert]') };
+  });
+  /* The board's own figure, record/seed.json's control.states.disabled.opacity. */
+  const quiet = 0.55;
+  record('a locked sign-in card dims its Haze, title, fields and button alike, as far as the board does, and leaves its note and links at full strength',
+    seen.haze === quiet && seen.title === quiet && seen.field === quiet && seen.submit === quiet && seen.show === quiet && seen.note === 1 && seen.link === 1, JSON.stringify(seen));
 }
 
 await browser.close();

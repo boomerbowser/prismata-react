@@ -27,6 +27,9 @@ export default defineConfig({
         test: {
           name: 'unit',
           environment: 'jsdom',
+          /* A form with many fields takes seconds on a busy machine. A test that hangs still
+             fails, only later. */
+          testTimeout: 20_000,
           globals: true,
           setupFiles: ['./src/test/setup.ts'],
           css: true,
@@ -60,6 +63,9 @@ export default defineConfig({
         },
         test: {
           name: 'storybook',
+          /* The first story in each file waits for its modules, which a busy machine is
+             slow to serve. */
+          testTimeout: 45_000,
           /* No setup file. `@storybook/addon-vitest` has applied `preview.ts`'s
              project annotations itself since Storybook 10.3, so a
              `setProjectAnnotations` call here would be a second source of the

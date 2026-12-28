@@ -35,6 +35,9 @@ export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
   loading: boolean;
   /** The placeholder shapes. */
   placeholder: ReactNode;
+  /** `stack` lays the shapes in a column. `media` puts the first one, a circle
+   *  or a block, beside the rest, as the board's loading row does. */
+  layout?: 'stack' | 'media';
   /** What is loading. Announced once, politely. */
   label?: string;
   /** The real thing. */
@@ -42,7 +45,7 @@ export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(function Skeleton({
-  loading, placeholder, label = 'Loading', children, className, ...props
+  loading, placeholder, label = 'Loading', layout = 'stack', children, className, ...props
 }, ref): ReactNode {
   const [scope, play] = useMotion();
   const waited = useRef(loading);
@@ -90,7 +93,7 @@ export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(function Skele
           {/* One region for the whole placeholder, so twelve lines are not
               announced twelve times. */}
           <span role="status" className={styles['announcement']}>{said}</span>
-          <div aria-hidden="true" ref={shapes} className={cx(styles['shapes'], 'pr-skeleton')}>{placeholder}</div>
+          <div aria-hidden="true" ref={shapes} data-layout={layout} className={cx(styles['shapes'], 'pr-skeleton')}>{placeholder}</div>
         </>
       ) : children}
     </div>

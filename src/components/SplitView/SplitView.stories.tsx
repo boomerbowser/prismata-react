@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { SplitView } from './SplitView.js';
+import { Card } from '../Card/Card.js';
 
 const meta = {
   title: 'Screens/SplitView',
@@ -24,7 +25,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const pane = (what: string) => <div style={{ padding: 16 }}>{what}</div>;
+const pane = (what: string) => <Card style={{ minBlockSize: 160 }}>{what}</Card>;
 
 export const Default: Story = {
   args: { defaultSize: 220, secondary: pane('Detail'), children: pane('List') },

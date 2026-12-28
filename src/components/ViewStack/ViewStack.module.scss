@@ -5,4 +5,4 @@
 .view { min-inline-size: 0; grid-area: 1 / 1; }
 /* The view a push covered, beneath the arrival for as long as it is leaving. */
 .covered { pointer-events: none; }
-.back { justify-self: start; }
+.back { justify-self: start; margin-block-end: var(--pr-floor-beside); }

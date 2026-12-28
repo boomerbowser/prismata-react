@@ -2,17 +2,20 @@
  * phone widths, the demo as code, the block's complete source to copy, the
  * components it is built from (read from that source's imports), and its
  * props. No anatomy, surfaces or motion regions: those belong to the
- * components it is made of. */
+ * components it is made of. No board draws this page: it is the component page's
+ * template. */
 import type { Metadata } from 'next';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
-import { CopyButton, Tabs } from '@prismata/react';
-import { blocks, pageById, propsFor } from '../../../lib/site';
+import { Tabs } from '@prismata/react';
+import { propsFor } from '../../../lib/props';
+import { blocks, pageById } from '../../../lib/site';
 import { demoSource, librarySource } from '../../../lib/demo-source';
-import { Breadcrumb, PropsTable } from '../../../lib/page-parts';
-import { BLOCK_DOCS, builtFrom } from '../../_blocks/content';
+import { Breadcrumb, Pager, PropsTable } from '../../../lib/page-parts';
+import { BLOCK_DOCS, blockDoc, builtFrom } from '../../_blocks/content';
 import { BlockPreview } from '../../_blocks/BlockLive';
 import { Code } from '../../_site/Code';
+import { Command } from '../../_site/Command';
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -28,59 +31,55 @@ export default async function BlockPage({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   const page = pageById.get(id);
   if (!page || page.section !== 'blocks') notFound();
-  const doc = BLOCK_DOCS[id];
-
-  if (!doc) {
-    return (
-      <article className="page wide-page">
-        <Breadcrumb items={[['Blocks', '/blocks'], [page.name]]} />
-        <h1 className="page-title">{page.name}</h1>
-        <p className="lead">{page.anatomy}</p>
-        <div className="planned-note pr-haze">
-          <p className="flush-top">This block’s page is generated from the catalogue. Its preview appears when its demo is added under <code className="inline">apps/docs/app/_demos/blocks/</code>.</p>
-        </div>
-      </article>
-    );
-  }
-
+  const doc = blockDoc(id);
   const source = librarySource(doc.source);
-  const file = doc.source.split('/').pop()!;
   const parts = builtFrom(source).map((p) => pageById.get(p)).filter((p) => !!p);
-  const importLine = `import { ${doc.exportName} } from '@prismata/react/blocks';`;
 
   return (
-    <article className="page wide-page">
+    <article className="page component-page">
       <Breadcrumb items={[['Blocks', '/blocks'], [page.name]]} />
       <h1 className="page-title">{page.name}</h1>
       <p className="lead">{doc.lead}</p>
-      <dl className="facts">
-        <dt>Import</dt>
-        <dd><code className="import-line pr-haze flat sunken">{importLine}</code><CopyButton value={importLine} label="Copy the import" /></dd>
-        <dt>Built from</dt>
-        <dd>{parts.map((p) => <NextLink key={p.id} href={`/${p.section}/${p.id}`} className="chip-link">{p.name}</NextLink>)}</dd>
-        <dt>States</dt>
-        <dd className="state-list">{page.states.join(', ')}</dd>
-      </dl>
-      <BlockPreview id={id} name={doc.exportName} height={doc.height} />
+      <div className="page-actions">
+        <Command line={`import { ${doc.exportName} } from '@prismata/react/blocks';`} copies="Copy the import" />
+      </div>
+      <div className="block-preview"><BlockPreview id={id} name={page.name} height={doc.height} /></div>
       <Tabs
-        className="page-tabs"
+        className="page-tabs bare-tabs"
         label={`${page.name} documentation`}
         items={[
           { id: 'usage', label: 'Usage', content: (
+            <section className="page-section">
+              <h2 id="usage">Use it as it is</h2>
+              <p>This is the file that draws the preview above.</p>
+              <Code source={demoSource(doc.demo)} filename={`${doc.exportName}Demo.tsx`} subject="the usage code" />
+            </section>
+          ) },
+          { id: 'source', label: 'Source', content: (
+            <section className="page-section">
+              <h2 id="source">Make it yours</h2>
+              <p>This is the whole component, from <code className="inline">src/{doc.source}</code>. Copy it with its stylesheet, then change what you like.</p>
+              <Code source={source} filename={doc.source.split('/').pop()} collapsedLines={24} subject="the source" />
+            </section>
+          ) },
+          { id: 'props', label: 'Props', content: (
             <>
-              <p className="section-intro">The preview above, as code. This is the file that renders it.</p>
-              <Code source={demoSource(doc.demo)} filename={`${doc.exportName}Demo.tsx`} />
+              {propsFor(doc.exportName).map((e) => <PropsTable key={e.name} entry={e} />)}
+              <section className="page-section" aria-labelledby="states">
+                <h2 id="states">States</h2>
+                <p>{page.states.join(', ')}</p>
+              </section>
             </>
           ) },
-          { id: 'source', label: 'Fork the source', content: (
-            <>
-              <p className="section-intro">Blocks are meant to be copied into your product and changed. This is the complete component from <code className="inline">src/{doc.source}</code>; copy it with its stylesheet, then edit freely.</p>
-              <Code source={source} filename={file} collapsedLines={24} />
-            </>
-          ) },
-          { id: 'props', label: 'Props', content: <>{propsFor(doc.exportName).map((e) => <PropsTable key={e.name} entry={e} />)}</> },
         ]}
       />
+      <section className="page-section" aria-labelledby="built-from">
+        <h2 id="built-from">Built from</h2>
+        <ul className="related-list pr-frost">
+          {parts.map((p) => <li key={p.id}><NextLink href={`/${p.section}/${p.id}`} className="pr-nav-item">{p.name}</NextLink></li>)}
+        </ul>
+      </section>
+      <Pager pages={blocks} id={id} what="block" />
     </article>
   );
 }

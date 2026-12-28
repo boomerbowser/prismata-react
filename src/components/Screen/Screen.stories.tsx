@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Screen } from './Screen.js';
 import { PageHeader } from '../PageHeader/PageHeader.js';
 import { StatusBar } from '../StatusBar/StatusBar.js';
+import { Card } from '../Card/Card.js';
 import { Button } from '../Button/Button.js';
 
 const meta = {
@@ -34,7 +35,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   args: {
     header: <PageHeader title="Reports" description="Everything you have built." actions={<Button>New report</Button>} />,
-    children: <p style={{ padding: 24 }}>The reports.</p>,
+    children: <Card><strong>Quarterly report</strong><p style={{ marginBlockEnd: 0 }}>Revenue grew across every region.</p></Card>,
     chrome: <StatusBar status="All changes saved" />,
   },
 };

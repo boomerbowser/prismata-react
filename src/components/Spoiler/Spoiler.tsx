@@ -17,7 +17,7 @@ import {
   useId, useLayoutEffect, useRef, useState,
   type HTMLAttributes, type ReactNode, type TransitionEvent,
 } from 'react';
-import { Button } from '../Button/Button.js';
+import { Button } from 'react-aria-components';
 import { cx } from '../../styles/cx.js';
 import { usePrismataTheme } from '../../theme/PrismataProvider.js';
 import { prismataTokens } from '../../theme/tokens.generated.js';
@@ -96,7 +96,7 @@ export function Spoiler({
         {children}
       </div>
       <Button
-        variant="quiet"
+        className={cx('pr-bare', styles['toggle'])}
         aria-expanded={expanded}
         aria-controls={id}
         onPress={() => { setExpanded((open) => !open); }}

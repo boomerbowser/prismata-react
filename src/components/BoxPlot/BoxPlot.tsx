@@ -16,7 +16,8 @@
  * because there are several definitions of them and a chart that picked one
  * would be asserting a statistic nobody chose.
  */
-import { type ReactNode } from 'react';
+import { type CSSProperties, type ReactNode } from 'react';
+import { seriesColour } from '../../charts/channel.js';
 import { ChartSurface, type ChartSurfaceProps } from '../ChartSurface/ChartSurface.js';
 import { Axes, type AxisTick } from '../../charts/Axes.js';
 import { useMarkNavigation } from '../../charts/useMarkNavigation.js';
@@ -65,7 +66,7 @@ export function BoxPlot({
       {(frame) => {
         const { inner } = frame;
         const band = scaleBand().domain(boxes.map((box) => box.name))
-          .range([0, inner.width]).padding(0.4);
+          .range([0, inner.width]).padding(0.55);
         const reach = boxes.flatMap((box) => [box.low, box.high, ...(box.outliers ?? [])]);
         const value = scaleLinear()
           .domain(reach.length ? [Math.min(...reach), Math.max(...reach)] : [0, 1])
@@ -98,7 +99,8 @@ export function BoxPlot({
                       + `${format(box.q1)} to ${format(box.q3)}, range ${format(box.low)} to `
                       + `${format(box.high)}, ${count} ${count === 1 ? 'outlier' : 'outliers'}`}
                     className={styles['box']}
-                    data-active={marks.active === index ? '' : undefined}
+                    data-datum="4 6"
+                    style={{ '--series-colour': seriesColour(index) } as CSSProperties}
                   >
                     <line className={styles['whisker']} x1={centre} x2={centre} y1={at(box.high)} y2={at(box.q3)} />
                     <line className={styles['whisker']} x1={centre} x2={centre} y1={at(box.q1)} y2={at(box.low)} />

@@ -2,7 +2,7 @@
 
 /* ErrorScreen: a view that failed, with a way forward.
  *
- * "role=\"alert\"; states what failed and what to try, never only a code."
+ * "role="alert"; states what failed and what to try, never only a code."
  *
  * The types enforce the last clause: `title` is required and `code` is an extra.
  * A screen showing `0x80070005` and nothing else does not typecheck. A code is

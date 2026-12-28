@@ -7,13 +7,9 @@
 
 .bin .fill {
   fill: var(--series-colour);
-  transition: opacity var(--pr-state) var(--pr-ease-settle);
+  stroke: var(--pr-surface);
+  stroke-width: 0.5px; /* prismata-allow-literal: the board's hairline between bins (build.js histogramCell) */
 }
-
-.bin:focus-visible { outline: none; }
-
-.chart :global(svg) > g:hover .bin:not(:hover) .fill,
-.chart :global(svg) > g:focus-within .bin:not([data-active]) .fill { opacity: 0.55; }
 
 @media (prefers-reduced-motion: reduce) {
   .bin .fill { transition: none; }
@@ -24,7 +20,4 @@
    box over its range. */
 @media (forced-colors: active) {
   .bin .fill { fill: Canvas; stroke: CanvasText; stroke-width: 1px; }
-  .bin[data-active] .fill { fill: Highlight; }
-  .chart :global(svg) > g:hover .bin:not(:hover) .fill,
-  .chart :global(svg) > g:focus-within .bin:not([data-active]) .fill { opacity: 1; }
 }

@@ -19,10 +19,16 @@ $caption-inset: 12px; /* prismata-allow-literal: the catalogue's stated inset fr
   margin: 0;
   /* The figure is the media's own box, so a rounded image and an overlaid caption
      share one perimeter and the caption does not overhang a corner. */
-  border-radius: var(--pr-radius);
   overflow: hidden;
   isolation: isolate;
 }
+.figure:not(.framed) { border-radius: var(--pr-radius); }
+
+/* The board's media frame (build.js captionCell): the picture the nest floor inside the
+   Frost, and the words under it, or on Stone over its foot. */
+.framed { overflow: visible; padding: var(--pr-floor-nest); }
+.media { overflow: hidden; border-radius: $pr-overlay-tooltip-radius; } /* the frame's radius less the nest floor */
+.framed > .caption:not(.overlaid) { margin-block: var(--pr-floor-corner) 0; padding-inline: calc(var(--pr-floor-text-edge) - var(--pr-floor-nest)); }
 
 .caption {
   display: block;
@@ -37,14 +43,22 @@ $caption-inset: 12px; /* prismata-allow-literal: the catalogue's stated inset fr
   inset-block-end: $caption-inset;
   inset-inline: $caption-inset;
   margin-block-start: 0;
-  padding: $pr-spacing-xs;
-  border-radius: var(--pr-radius);
+  display: flex;
+  align-items: center;
+  min-block-size: 56px; /* prismata-allow-literal: the board's backing */
+  box-sizing: border-box;
+  padding: $pr-spacing-xs var(--pr-floor-text-edge);
+  border-radius: 12px; /* prismata-allow-literal: the picture's corner less 6 */
+  font-size: var(--pr-text-body-size);
+  font-weight: 700;
   /* The backing is Prismata's Stone, `.pr-stone` (2.2.0), which an overlaid caption
      wears. It supplies the fill on an isolated, feathered layer beneath crisp
      words, and both fallbacks, which keep the protection as the surface colour
      instead of dropping it, because Stone guards contrast. */
   color: var(--pr-text);
 }
+
+.framed > .overlaid { inset-block-end: calc(var(--pr-floor-nest) + #{$caption-inset}); inset-inline: calc(var(--pr-floor-nest) + #{$caption-inset}); }
 
 @media (forced-colors: active) {
   .overlaid {

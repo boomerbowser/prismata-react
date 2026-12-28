@@ -1,0 +1,15 @@
+@use '../styles/tokens' as *;
+
+/* Core makes room for a glyph's extent at each end, a quarter of a 20px box at
+   1.5x (R-66), so its inset and its gap to a label are measured from where it is
+   drawn. Its rule reaches an svg that uses the sprite; this one holds the same
+   markup inline. Above and below there is no room to make: inside a control a
+   glyph's floors are measured to its box (R-67), and the control stays 48. */
+.glyph {
+  inline-size: $pr-icon-action;
+  block-size: $pr-icon-action;
+  overflow: visible;
+  /* A 24px glyph is taller than a label's line, and must not grow the control. */
+  margin-block: -2px; /* prismata-allow-literal: the glyph's 24px box to the 20px core's own sits in */
+  margin-inline: calc((#{$pr-icon-scale} - 1) / 2 * #{$pr-icon-size});
+}

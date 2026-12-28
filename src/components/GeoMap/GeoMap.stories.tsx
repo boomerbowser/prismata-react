@@ -18,7 +18,7 @@ const square = (id: string, name: string, x: number, y: number) => ({
 const features = [
   square('nw', 'North west', 0, 10), square('ne', 'North east', 10, 10),
   square('sw', 'South west', 0, 0), square('se', 'South east', 10, 0),
-  square('c', 'Central', 5, 5),
+  square('e', 'Far east', 20, 5),
 ];
 
 const meta = {
@@ -37,8 +37,8 @@ const meta = {
           + 'shipped a world outline would ship one political opinion about borders and names to '
           + 'every product that used it. The regions here are fictional squares for that '
           + 'reason.\n\n'
-          + 'The intensity is Prismata\'s ramp, because a choropleth is a heatmap with an '
-          + 'irregular grid. A region the join missed is drawn as the plot showing through, with '
+          + 'A region is the first series as a tint, stronger as its value rises. It has no steps, '
+          + 'because it prints no number that would need an ink of its own. A region the join missed is drawn as the plot showing through, with '
           + 'its border intact.',
       },
     },
@@ -46,7 +46,7 @@ const meta = {
   args: {
     label: 'Sales by region',
     features,
-    values: { nw: 42, ne: 88, sw: 16, c: 61 },
+    values: { nw: 42, ne: 88, sw: 16, e: 61 },
     projection: 'mercator' as const,
     format: (value: number) => `£${value}k`,
   },

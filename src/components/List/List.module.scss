@@ -1,74 +1,98 @@
 @use '../../styles/tokens' as *;
 
-/* List. Haze rows on whatever surrounds them.
+/* List: one Haze fill of rows in a Resin frame, with hairlines between them (build.js
+ * listCell).
  *
- * The row is the Haze surface and the `li` is not, so a trailing action can sit
- * outside the row's press target while still belonging to the row. A button
- * inside a button is invalid and a button inside a link is worse, so the
- * geometry keeps them as siblings.
+ * The row is the press target and the `li` is not, so a trailing action can sit
+ * outside it while still belonging to the row. A button inside a button is invalid
+ * and a button inside a link is worse, so the geometry keeps them as siblings.
  *
- * "Separators are hairlines." One border-width, never a filled bar: a 1px line
- * in the edge colour is a boundary, and anything thicker reads as an object.
+ * A row paints nothing at rest. Its states are a pill 4 inside the row's edges: the
+ * raised face under the pointer, and a dip under the selected tint for the chosen one.
  */
+
+.frame { padding: var(--pr-floor-nest); }
+
+.fill { border-radius: $pr-overlay-tooltip-radius; } /* the frame's radius less the nest floor */
 
 .list {
   display: flex;
   flex-direction: column;
-  gap: $pr-spacing-2xs;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .item {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: $pr-spacing-xs;
 }
 
-.separated { gap: 0; }
+.separated .item + .item::before {
+  content: '';
+  position: absolute;
+  inset: 0 var(--pr-floor-edge) auto;
+  block-size: 1px;
+  background: var(--pr-edge);
+}
+/* Past a leading picture, the line starts where the words do. */
+.separated .item:has(.leading) + .item:has(.leading)::before { inset-inline-start: 64px; } /* prismata-allow-literal: the board's 16, 32 and 16 */
 
-.separated .item + .item { border-block-start: 1px solid var(--pr-edge); }
-
-/* The row wears Prismata's `.pr-haze.flat` (2.7.0): the Haze fill on the
-   element itself, with no feather, because a row is drawn edge to edge
-   against its neighbours. Prismata gives it the surface in opaque mode and
-   under reduced transparency, and system colours in forced colours. */
 .row {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex: 1 1 auto;
   align-items: center;
-  gap: $pr-spacing-xs;
-  min-block-size: $pr-action-min-target;
+  gap: var(--pr-floor-gap);
+  min-inline-size: 0;
+  min-block-size: 64px; /* prismata-allow-literal: the board's row (build.js listCell rh) */
   box-sizing: border-box;
-  padding: $pr-spacing-xs $pr-spacing-sm;
-  border-radius: var(--pr-radius);
+  padding: var(--pr-floor-corner) var(--pr-floor-edge);
+  border: 0;
+  border-radius: 999px; /* prismata-allow-literal: a pill */
+  background: transparent;
   color: var(--pr-text);
   font: inherit;
+  font-weight: 600;
   text-align: start;
   text-decoration: none;
 }
+.row:not(:has(.leading)) { padding-inline: var(--pr-floor-text-edge); }
 
-/* A pressable row is a control and says so. A static one is not, and must not
-   grow a cursor that promises something will happen. */
+.row::before {
+  content: '';
+  display: block; /* core gives a bare button no layers */
+  position: absolute;
+  inset: 4px; /* prismata-allow-literal: the board's state, 4 inside the row */
+  z-index: -1;
+  border-radius: inherit;
+}
+
 a.row, button.row { cursor: pointer; }
+a.row:hover::before, button.row:hover::before { background: var(--pr-haze-fill); box-shadow: var(--pr-shadow-raised); }
 
-a.row:hover, button.row:hover { background: var(--pr-surface-alt); }
-
-a.row:focus-visible, button.row:focus-visible {
+a.row:focus-visible, button.row:focus-visible { outline: none; }
+a.row:focus-visible::before, button.row:focus-visible::before {
   outline: $pr-focus-core-width solid var(--pr-focus-core);
-  outline-offset: $pr-focus-core-offset;
   box-shadow: var(--pr-focus-ring);
 }
 
-/* Selection is label weight. The fill is the second signal, never the only
-   one. There is no leading mark, which would offset the very label it points
-   at and break the column the rows line up in. */
+/* Selection is label weight. The dip under the tint is the second signal, never the
+   only one, and there is no leading mark to push the label out of its column. */
 .row[aria-current='true'],
 .row[aria-pressed='true'],
-.row[data-selected] { font-weight: 800; background: var(--pr-primary-soft); color: var(--pr-on-primary-soft); }
+.row[data-selected] { font-weight: 800; color: var(--pr-on-primary-soft); }
+.row[aria-current='true']::before,
+.row[aria-pressed='true']::before,
+.row[data-selected]::before {
+  background: none;
+  box-shadow: inset 0 0 0 99px var(--pr-selected-tint), var(--pr-shadow-dipped); /* prismata-allow-literal: core's selected tint over the dip */
+}
 
 .leading, .trailing { display: inline-flex; align-items: center; flex: none; }
+.trailing { padding-inline-end: var(--pr-floor-edge); color: var(--pr-muted); }
 
 .body { flex: 1 1 auto; min-inline-size: 0; }
 
