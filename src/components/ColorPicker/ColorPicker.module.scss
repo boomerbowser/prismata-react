@@ -1,5 +1,6 @@
 @use '../../styles/hover' as hover;
 @use '../../styles/field' as field;
+@use '../../styles/options' as options;
 @use '../../styles/tokens' as *;
 
 /* The colour family.
@@ -14,6 +15,15 @@
 .control { @include field.control; font-variant-numeric: tabular-nums; }
 
 .control:focus { outline: none; }
+
+/* The chevron that opens the colours, and their list, as a combobox has them. */
+.withTrigger { @include field.end-room; }
+.trigger { @include field.end-action; }
+.popover { @include options.popover; }
+.dialog { outline: none; }
+.list { @include options.list; @include options.reach; }
+.option { @include options.option; }
+.check { @include options.check; }
 
 /* A swatch over a chequerboard, so a translucent colour reads as translucent
    and not as a paler opaque one. The colour is the top layer

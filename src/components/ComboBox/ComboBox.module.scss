@@ -25,7 +25,7 @@
 .withLeading { padding-inline-start: calc(var(--pr-floor-edge) + 27px + var(--pr-floor-gap)); } /* prismata-allow-literal: the board's glyph box (build.js IBOX) */
 
 .popover { @include options.popover; }
-.list { @include options.list; }
+.list { @include options.list; @include options.reach; }
 .option { @include options.option; }
 .check { @include options.check; }
 .optionText { display: flex; flex-direction: column; justify-content: center; min-inline-size: 0; }

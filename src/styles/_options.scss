@@ -20,6 +20,18 @@
   outline: none;
 }
 
+/* A scroller clips the shadow of the row it highlights. A list alone in its panel reaches out
+   to the panel's edge and pads back in, so the shadow fades over the Frost as the board draws
+   it. Not at the top: a multi select has its filter there, and the shadow falls downwards. The
+   room below is taken by the scroll area, so the list is not made to scroll by its own padding. */
+@mixin reach {
+  margin-inline: calc(-1 * var(--pr-floor-nest));
+  padding-inline: var(--pr-floor-nest);
+  padding-block-end: var(--pr-floor-nest);
+
+  :global(.pr-scroll-area):has(> &) { margin-block-end: calc(-1 * var(--pr-floor-nest)); }
+}
+
 @mixin option {
   position: relative;
   display: flex;

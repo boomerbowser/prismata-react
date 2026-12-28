@@ -20,7 +20,7 @@
  * inside a colour area and the announcements. What Prismata adds is the material
  * and the thumb.
  */
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import {
   ColorPicker as AriaColorPicker,
   ColorArea as AriaColorArea,
@@ -28,13 +28,17 @@ import {
   ColorWheel as AriaColorWheel,
   ColorField, ColorSwatch as AriaColorSwatch,
   ColorSwatchPicker as AriaColorSwatchPicker, ColorSwatchPickerItem,
-  ColorThumb, SliderTrack, SliderOutput, ColorWheelTrack, Label, Input, Text,
+  Button, ColorThumb, Dialog, DialogTrigger, ListBox, ListBoxItem, SliderTrack, SliderOutput, ColorWheelTrack, Label, Input, Text,
   parseColor, type Color,
 } from 'react-aria-components';
 import prismataFlat from '@prismata/core/flat' with { type: 'json' };
 import { cx } from '../../styles/cx.js';
 import { declaredInvalid } from '../FormField/useInvalidMotion.js';
 import { FieldGroupShell } from '../FormField/FieldShell.js';
+import { OptionContent, optionClass } from '../FormField/OptionRow.js';
+import { ArrivingPopover } from '../../overlays/ArrivingPopover.js';
+import { DrawnScroll } from '../ScrollArea/DrawnScroll.js';
+import { Glyph } from '../../icons/Glyph.js';
 import { useChangeMotion, entered } from '../../motion/useChangeMotion.js';
 import { ErrorText } from '../FormField/Message.js';
 import styles from './ColorPicker.module.scss';
@@ -78,8 +82,21 @@ const flat = prismataFlat as unknown as {
 };
 const DEFAULT_COLOUR = flat.palettes[flat.default.palette]!.seed;
 
+export interface ColorInputColor {
+  /** The colour, as the text the field takes when it is picked. */
+  value: string;
+  /** What the list calls it. Without a name the row reads as its hex value. */
+  name?: string;
+}
+
 export interface ColorInputProps {
   label: ReactNode;
+  /**
+   * Colours to pick from. The field takes a chevron that opens them as a list,
+   * and any other colour can still be typed.
+   */
+  colors?: readonly ColorInputColor[];
+  placeholder?: string;
   description?: ReactNode;
   errorMessage?: ReactNode;
   value?: string | Color;
@@ -92,20 +109,29 @@ export interface ColorInputProps {
 /**
  * A text value with a swatch beside it. The text is always editable. A picker
  * that can only be pointed at is unusable without a pointer, and unusable for
- * anybody who knows the hex they want.
+ * anybody who knows the hex they want. Given `colors`, it also opens a list of them.
  */
 export function ColorInput({
-  label, description, errorMessage, value, defaultValue, onChange, isDisabled = false, className,
+  label, colors, placeholder, description, errorMessage, value, defaultValue, onChange, isDisabled = false, className,
 }: ColorInputProps): React.JSX.Element {
   /* A colour field gives its swatch no colour (only a colour picker does), so
      the swatch is handed the field's committed value. */
   const [uncontrolled, setUncontrolled] = useState<Color | null>(() => toColour(defaultValue));
   const shown = value !== undefined ? toColour(value) : uncontrolled;
+  const [isOpen, setOpen] = useState(false);
+  const shellRef = useRef<HTMLDivElement>(null);
+  const hasList = Boolean(colors?.length) && !isDisabled;
+
+  /* Typing and picking both end here, so the field, its swatch and the list's
+     check always agree. */
+  const set = (next: Color | null): void => {
+    if (value === undefined) setUncontrolled(next);
+    onChange?.(next);
+  };
   return (
     <ColorField
-      {...(value !== undefined ? { value } : {})}
-      {...(defaultValue !== undefined ? { defaultValue } : {})}
-      onChange={(next) => { setUncontrolled(next); onChange?.(next); }}
+      value={shown}
+      onChange={set}
       isDisabled={isDisabled}
       {...declaredInvalid(undefined, errorMessage)}
       className={cx(styles['field'], className)}
@@ -113,10 +139,25 @@ export function ColorInput({
       {({ isInvalid }) => (
       <>
       <Label className={cx(styles['label'])}>{label}</Label>
-      <FieldGroupShell isInvalid={isInvalid} className={cx(styles['shell'], 'pr-field-shell block')}>
-        <AriaColorSwatch {...(shown ? { color: shown } : { 'data-empty': '' })} className={cx(styles['swatch'])} style={swatchColour} />
-        <Input className={cx(styles['control'])} />
-      </FieldGroupShell>
+      <DialogTrigger isOpen={isOpen} onOpenChange={setOpen}>
+        <div ref={shellRef}>
+          {/* The shell dips while its list is open. */}
+          <FieldGroupShell isInvalid={isInvalid} {...(isOpen ? { state: 'dipped' } : {})} className={cx(styles['shell'], 'pr-field-shell block')}>
+            <AriaColorSwatch {...(shown ? { color: shown } : { 'data-empty': '' })} className={cx(styles['swatch'])} style={swatchColour} />
+            <Input className={cx(styles['control'], colors?.length ? styles['withTrigger'] : undefined)} {...(placeholder ? { placeholder } : {})} />
+            {colors?.length ? (
+              <Button isDisabled={!hasList} aria-label="Show colours" className={cx(styles['trigger'], 'pr-bare')}><Glyph name="chevron" /></Button>
+            ) : null}
+          </FieldGroupShell>
+        </div>
+        {colors?.length ? (
+          <ArrivingPopover recipe="menu-in" exit="menu-out" triggerRef={shellRef} className={cx(styles['popover'], 'pr-frost')}>
+            <Dialog aria-label="Colours" className={cx(styles['dialog'])}>
+              <ColourList colors={colors} chosen={shown} onPick={(next) => { set(next); setOpen(false); }} />
+            </Dialog>
+          </ArrivingPopover>
+        ) : null}
+      </DialogTrigger>
       {description ? (
         <Text slot="description" className={cx(styles['description'])}>{description}</Text>
       ) : null}
@@ -124,6 +165,49 @@ export function ColorInput({
       </>
       )}
     </ColorField>
+  );
+}
+
+/* The list, as every select's: rows of text, and a check on the field's own colour. The row
+   is text because colour alone is never the representation. */
+function ColourList({ colors, chosen, onPick }: {
+  colors: readonly ColorInputColor[];
+  chosen: Color | null;
+  onPick: (next: Color) => void;
+}): React.JSX.Element {
+  const hex = chosen?.toString('hex');
+  const current = colors.find((colour) => toColour(colour.value)?.toString('hex') === hex);
+  return (
+    <DrawnScroll maxBlockSize="40vh">
+      {(viewport) => (
+        <ListBox
+          aria-label="Colours"
+          autoFocus
+          selectionMode="single"
+          /* Picking the colour already chosen keeps it and closes the list. */
+          disallowEmptySelection
+          selectedKeys={current ? [current.value] : []}
+          onSelectionChange={(keys) => {
+            const next = keys === 'all' ? null : toColour([...keys].map(String)[0]);
+            if (next) onPick(next);
+          }}
+          className={cx(viewport.className, styles['list'])}
+        >
+          {colors.map((colour) => (
+            <ListBoxItem
+              key={colour.value}
+              id={colour.value}
+              textValue={colour.name ?? colour.value}
+              className={(state) => optionClass(styles['option'], state)}
+            >
+              {({ isSelected }) => (
+                <OptionContent isSelected={isSelected} checkClassName={styles['check']}>{colour.name ?? colour.value}</OptionContent>
+              )}
+            </ListBoxItem>
+          ))}
+        </ListBox>
+      )}
+    </DrawnScroll>
   );
 }
 

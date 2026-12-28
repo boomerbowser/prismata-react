@@ -67,7 +67,7 @@
   color: var(--pr-muted);
 }
 
-.list { @include options.list; }
+.list { @include options.list; @include options.reach; }
 .option { @include options.option; }
 .check { @include options.check; }
 
