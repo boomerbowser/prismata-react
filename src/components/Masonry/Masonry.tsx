@@ -6,21 +6,24 @@
  *
  * The catalogue's accessibility note, "a list when the items are a set;
  * otherwise presentational", matters here because the layout order and the
- * reading order differ. A multi-column layout fills each column top to bottom,
- * so item two is below item one, not beside it. In a gallery a reader expects
- * that and there is nothing to announce. For an ordered set, `as="ul"` makes the
- * set explicit, so a screen reader says "list, 12 items" and the positions can
- * be followed although the visual order is columnar.
+ * reading order differ. Each tile goes to the column that is shortest so far
+ * (`usePlacement`), so the next one along is not always beside the last. The tiles
+ * stay in the order they were given in the document, and for an ordered set
+ * `as="ul"` makes the set explicit, so a screen reader says "list, 12 items" and
+ * the positions can be followed.
  *
  * When a tile is added, removed or moved among the others, the rest slide to their new
- * places with core's `reorder` (d154x6). A change of width reflows the columns at once,
- * as everything else on the page does, and so does any change under reduced motion.
+ * places with core's `reorder` (d154x6). They slide too when the number of columns
+ * changes, the one time a tile changes column. Any other change of width or height is
+ * followed at once, as everything else on the page is, and so is any change under
+ * reduced motion.
  */
-import { Component, forwardRef, useCallback, useRef, type CSSProperties, type ElementType, type HTMLAttributes, type ReactNode } from 'react';
+import { Component, forwardRef, useCallback, useLayoutEffect, useRef, type CSSProperties, type ElementType, type HTMLAttributes, type ReactNode } from 'react';
 import { cx } from '../../styles/cx.js';
 import { spacingValue, type PrismataSpacing } from '../../styles/spacing.js';
 import { mergeRefs } from '../../utils/mergeRefs.js';
 import { useSlide } from '../../motion/useSlide.js';
+import { usePlacement } from './usePlacement.js';
 import styles from './Masonry.module.scss';
 
 export interface MasonryProps extends HTMLAttributes<HTMLElement> {
@@ -48,13 +51,38 @@ export const Masonry = forwardRef<HTMLElement, MasonryProps>(function Masonry(
 
   const wall = useRef<HTMLElement | null>(null);
   const slide = useSlide();
+  const { place } = usePlacement();
+  const settled = useRef<Seen>({ wall: null, tiles: new Map() });
+  const watch = useRef<ResizeObserver | null>(null);
+
   const moved = useCallback(({ wall: at, tiles: before }: Seen) => {
-    const { tiles: now } = places(at);
+    if (!at) return;
+    place(at);
+    for (const tile of at.children) watch.current?.observe(tile);
+    const { tiles: now } = settled.current = places(at);
     for (const [tile, from] of before) {
       const to = now.get(tile);
       if (to) slide(tile, from.x - to.x, from.y - to.y);
     }
-  }, [slide]);
+  }, [place, slide]);
+
+  /* The tiles are watched and not the wall. A wall changes height with its tiles, and
+     watching both would tell of each change twice. A new width reaches the tiles. */
+  useLayoutEffect(() => {
+    const at = wall.current;
+    if (!at) return undefined;
+    place(at);
+    settled.current = places(at);
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(() => {
+      const before = settled.current;
+      if (place(at)) moved(before);
+      else settled.current = places(at);
+    });
+    watch.current = observer;
+    for (const tile of at.children) observer.observe(tile);
+    return () => { observer.disconnect(); watch.current = null; };
+  }, [place, moved]);
 
   return (
     <Element {...props} ref={mergeRefs(wall, ref)} className={cx(styles['masonry'], className)} style={layout}>
