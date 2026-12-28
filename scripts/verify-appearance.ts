@@ -1236,6 +1236,8 @@ for (const [id, selector, what] of DISABLED) {
     ['a month', `${board}pickers`, '[class*="_cells_"] label:not([data-selected], [data-disabled])', '::before'],
     ['a drop zone', `${board}files-and-forms`, '[class*="_zone_"]:not([data-disabled])', ''],
     ['a transfer row', `${board}selects`, '[role=option][class*="_item_"]:not([data-disabled])', '::before'],
+    ['a chip', 'inputs-choice-and-range--choices', '.pr-tag[aria-pressed=false]:enabled, .pr-tag:has(> [aria-pressed=false]:enabled)', ''],
+    ['a finished checkout step', 'commerce-checkout-steps--with-a-step-to-go-back-to', 'button[class*="_control_"]', '::before'],
     ['a rail entry', 'navigation-the-board--every-state', '[class*="_rail_"]:not([data-narrow], [data-collapsed]) a:not([aria-current])', '::after'],
     ['a contents entry', 'navigation-the-board--every-state', '[class*="_entry_"]:not([aria-current])', ''],
     ['a bottom destination', 'navigation-the-board--every-state', '[class*="_slot_"] a:not([aria-current])', '::before'],

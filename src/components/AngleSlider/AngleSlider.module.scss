@@ -30,6 +30,8 @@ $dial: 124px; /* prismata-allow-literal: the board's dial (build.js dialCell D) 
 @media (hover: hover) {
   .dial:hover:not(:active, :focus-visible, [aria-disabled='true']) :is(.thumb, .body) { @include hover.convex; }
 }
+/* And dips while it is turned, as a slider's thumb does while it is dragged. */
+.dial:active:not([aria-disabled='true']) :is(.thumb, .body) { box-shadow: var(--pr-shadow-dipped); }
 
 /* The dipped Haze well, as the choice box draws its own. */
 .well {
