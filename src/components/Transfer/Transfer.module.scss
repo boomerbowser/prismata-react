@@ -32,6 +32,12 @@
 
 .panelCount { font-weight: 400; color: var(--pr-muted); }
 
+/* The list scrolls, so it clips. It reaches the frame's own edges, and a row's soft shadow
+   ends inside it and not on a hard line. */
+.scroll { margin: -6px calc(-1 * var(--pr-floor-nest)) calc(-1 * var(--pr-floor-nest)); } /* prismata-allow-literal: room over the first row for its light side */
+.list { padding: 6px var(--pr-floor-nest) var(--pr-floor-nest); } /* prismata-allow-literal: as above */
+.transfer[data-disabled] .panel { opacity: $pr-action-disabled-opacity; }
+
 .list { display: grid; grid-auto-rows: min-content; align-content: start; gap: var(--pr-floor-beside); flex: 1; min-block-size: calc(44px * 3 + var(--pr-floor-beside) * 2); outline: none; } /* prismata-allow-literal: the board's list, three rows of 44 (build.js formCell transfer) */
 
 .item {

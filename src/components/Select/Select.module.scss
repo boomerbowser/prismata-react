@@ -22,8 +22,10 @@
 .trigger:focus,
 .control:focus { outline: none; }
 
-/* Room for the platform's own arrow, which is never covered. */
-.native { appearance: auto; padding-inline-end: $pr-spacing-xl; }
+/* The board's chevron in place of the browser's arrow, which no two draw alike. The list that
+   opens is still the platform's. */
+.native { appearance: none; padding-inline-end: calc(var(--pr-floor-edge) + 27px + var(--pr-floor-gap)); } /* prismata-allow-literal: the chevron's place (icon.glyph) */
+.nativeDisclosure { position: absolute; inset-block: 0; inset-inline-end: calc(var(--pr-field-rim, 12px) - 1px); } /* prismata-allow-literal: core's own fallback for its rim */
 
 /* The value starts at the text edge and the chevron ends 16 from the well's
    edge, as the board's `fieldCell` draws a select. */

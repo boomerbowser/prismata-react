@@ -27,6 +27,15 @@ import styles from './Calendar.module.scss';
 
 const Chevron = ({ back }: { back: boolean }): ReactNode => <Glyph name={back ? 'chevron-left' : 'chevron-right'} />;
 
+/* A calendar on a page turns its months with core's quiet round button (build.js
+   calendarCell). In a picker the panel is small and they are bare. */
+function Turn({ slot, standing }: { slot: 'previous' | 'next'; standing: boolean }): ReactNode {
+  const chevron = <Chevron back={slot === 'previous'} />;
+  return standing
+    ? <Button slot={slot} className={cx('pr-button icon-only quiet', styles['turn'])}><span className="pr-button-face">{chevron}</span></Button>
+    : <Button slot={slot} className={cx(styles['navButton'], 'pr-bare')}>{chevron}</Button>;
+}
+
 /**
  * The header and the grid, without a surface of its own.
  *
@@ -48,9 +57,9 @@ export function CalendarBody({ standing = false }: {
       <div className={cx(styles['header'])}>
         {/* Named by React Aria from the calendar itself, so a range calendar
             showing two months does not have two buttons called "Previous". */}
-        <Button slot="previous" className={cx(styles['navButton'], 'pr-bare')}><Chevron back /></Button>
+        <Turn slot="previous" standing={standing} />
         <Heading className={cx(styles['heading'])} />
-        <Button slot="next" className={cx(styles['navButton'], 'pr-bare')}><Chevron back={false} /></Button>
+        <Turn slot="next" standing={standing} />
       </div>
       <div className={standing ? cx('pr-haze', styles['fill']) : undefined}>
       <MonthGrid>

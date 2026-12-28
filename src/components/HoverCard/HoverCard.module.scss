@@ -12,6 +12,9 @@
   max-inline-size: min(#{overlay.window-room()}, #{$pr-layout-sidebar-width});
 }
 
+/* Raised, at the frame's radius less the nest floor. Core's fill lies flat at the frame's own. */
+.card:global(.reading)::after { border-radius: $pr-overlay-tooltip-radius; box-shadow: var(--pr-shadow-raised); }
+
 /* The avatar sits the edge floor inside the fill, the text a gap after it. */
 .body {
   outline: none;

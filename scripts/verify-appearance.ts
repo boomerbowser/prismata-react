@@ -1208,6 +1208,41 @@ for (const [id, selector, what] of DISABLED) {
   );
 }
 
+/* ------------------------------------------ a fill follows the frame it is in
+ *
+ * The board draws every fill at its frame's radius less the distance between them, so the
+ * two curves share a centre. Core's reading fill takes the frame's own radius, which is
+ * rounder than that, so each part that wears it says the board's.
+ */
+{
+  const curves = async (story: string, frame: string, layer: '::after') => {
+    await open(story, frame);
+    await page.waitForTimeout(600);
+    return page.evaluate(([selector, pseudo]) => {
+      const element = document.querySelector<HTMLElement>(selector!)!;
+      const outer = getComputedStyle(element), inner = getComputedStyle(element, pseudo);
+      return { outer: parseFloat(outer.borderTopLeftRadius), inset: parseFloat(inner.top) + parseFloat(outer.borderTopWidth), inner: parseFloat(inner.borderTopLeftRadius), shadow: inner.boxShadow };
+    }, [frame, layer] as const);
+  };
+  for (const [what, story, frame] of [
+    ['an alert', 'feedback-alert--danger', '.pr-frost.reading'],
+    ['a notification', 'feedback-notification--with-actions', '.pr-frost.reading'],
+    ['a popover', 'overlays-board--every-state', '[data-placement].reading'],
+  ] as const) {
+    const seen = await curves(story, frame, '::after');
+    record(`${what}'s fill curves with its frame and stands raised in it`, Math.abs(seen.inner - (seen.outer - 16)) < 2.5 && seen.shadow !== 'none', JSON.stringify(seen));
+  }
+
+  /* A field's chips stand on the Resin and its well is what is left (build.js fieldCell). */
+  await open('inputs-every-state-as-the-board--text-fields', '#storybook-root input');
+  const chips = await page.evaluate(() => {
+    const chip = [...document.querySelectorAll<HTMLElement>('.pr-field-shell *')].find((one) => one.childElementCount === 0 && one.textContent === 'Web')!;
+    const shell = chip.closest('.pr-field-shell')!, entry = shell.querySelector('input')!;
+    return { after: entry.getBoundingClientRect().left - chip.getBoundingClientRect().right, fill: getComputedStyle(shell, '::before').display, dipped: getComputedStyle(entry).boxShadow !== 'none' };
+  });
+  record('a tags field keeps its chips out of the well', chips.after > 16 && chips.fill === 'none' && chips.dipped, JSON.stringify(chips));
+}
+
 /* ------------------------------------------ the switch is Prismata's switch
  *
  * The baseline draws the switch (build.js switchCell) as the choice box at the
@@ -1246,13 +1281,32 @@ for (const [id, selector, what] of DISABLED) {
     }
     const t = getComputedStyle(thumb), height = parseFloat(own.height);
     if (parseFloat(t.width) !== height - 8 || parseFloat(t.height) !== height - 8) differs.push(`thumb size ${t.width} (baseline ${height - 8}px)`);
-    if (t.insetBlockStart !== '4px' || t.insetInlineStart !== '4px') differs.push('thumb inset (baseline 4px)');
+    /* Where it is drawn, from the track's outer edge. The stylesheet's own inset starts
+       inside the rim, and read 4px while the thumb stood 5 in and off centre. */
+    const box = track.getBoundingClientRect(), dot = thumb.getBoundingClientRect();
+    const gaps = [dot.top - box.top, box.bottom - dot.bottom, on ? box.right - dot.right : dot.left - box.left];
+    if (gaps.some((gap) => Math.abs(gap - 4) > 0.1)) differs.push(`thumb ${gaps.map((gap) => gap.toFixed(1)).join(', ')} from the track's edges (baseline 4px)`);
     planted.remove();
     return { on, differs };
   });
   const first = await compare();
+  /* The movement is the thumb's: the board keeps the track and the label still. */
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const watching = page.evaluate(async () => {
+    const track = document.querySelector<HTMLElement>('#storybook-root [class*="track"]')!;
+    const label = track.closest('label')!, words = track.nextElementSibling!, thumb = track.firstElementChild!;
+    const size = (one: Element): string => { const box = one.getBoundingClientRect(); return `${box.width.toFixed(1)}×${box.height.toFixed(1)}`; };
+    const still = new Set<string>(), shapes = new Set<string>();
+    for (const start = performance.now(); performance.now() - start < 1800;) {
+      await new Promise(requestAnimationFrame);
+      still.add([label, track, words].map(size).join(' '));
+      shapes.add(size(thumb));
+    }
+    return { still: [...still], shapes: shapes.size };
+  });
   await page.locator('#storybook-root [class*="track"]').first().click();
-  await page.waitForTimeout(400);
+  const moving = await watching;
+  record('a switch moves its thumb, and its track and label stay still', moving.still.length === 1 && moving.shapes > 4, JSON.stringify(moving).slice(0, 300));
   const second = await compare();
   for (const seen of [first, second]) {
     record(
@@ -1358,10 +1412,20 @@ for (const [id, selector, what] of DISABLED) {
   await field.fill('report');
   /* A page can't read that part's style, so it is taken away and the field compared with itself. */
   await field.evaluate((node) => { node.style.caretColor = 'transparent'; });
-  await page.waitForTimeout(400);
-  const drawn = await field.screenshot();
+  /* Two pictures alike in a row: a busy machine is still settling after any fixed wait. */
+  const settled = async (): Promise<Buffer> => {
+    let last = await field.screenshot();
+    for (let n = 0; n < 20; n += 1) {
+      await page.waitForTimeout(150);
+      const next = await field.screenshot();
+      if (next.equals(last)) return next;
+      last = next;
+    }
+    return last;
+  };
+  const drawn = await settled();
   await page.addStyleTag({ content: '::-webkit-search-cancel-button { display: none !important; }' });
-  const without = await field.screenshot();
+  const without = await settled();
   const own = await field.evaluate((node) => node.closest('.pr-field-shell')!.querySelectorAll('button').length);
   record('a filled search field has one clear control', drawn.equals(without) && own === 1, `${drawn.equals(without) ? '' : "the browser's is drawn too, and "}the field has ${own} of its own`);
 }

@@ -10,13 +10,11 @@
  * rely on colour alone.
  *
  * The thumb is the other shared concern. The catalogue gives the area, the
- * slider and the wheel a Resin thumb (R-A10): the thumb wears `.pr-resin`, a
- * floating plane over the gradient, and holds the picked colour as a disc
- * inside its rim, so the value stays visible in the thumb that sets it. React
- * Aria paints that colour on the thumb itself, as an inline background, which
- * would cover the Resin fill; it is handed to the disc instead, as
- * `--pr-picked`. Resin's rim, its float shadow and the disc's own edge keep the
- * thumb visible against any colour beneath it.
+ * slider and the wheel a Resin thumb (R-A10), so it wears `.pr-resin`, a floating
+ * plane over the gradient, and the colour beneath shows through it. React Aria
+ * paints the picked colour on the thumb itself, as an inline background, which
+ * would cover the Resin. It is handed on as `--pr-picked`, for forced colours to
+ * draw.
  *
  * React Aria supplies the parsing, the channel arithmetic, the two linked sliders
  * inside a colour area and the announcements. What Prismata adds is the material
@@ -35,6 +33,7 @@ import {
 } from 'react-aria-components';
 import prismataFlat from '@prismata/core/flat' with { type: 'json' };
 import { cx } from '../../styles/cx.js';
+import { declaredInvalid } from '../FormField/useInvalidMotion.js';
 import { FieldGroupShell } from '../FormField/FieldShell.js';
 import { useChangeMotion, entered } from '../../motion/useChangeMotion.js';
 import { ErrorText } from '../FormField/Message.js';
@@ -47,8 +46,8 @@ function toColour(colour: string | Color | undefined): Color | null {
 }
 
 /* The Resin thumb (R-A10). React Aria's default style paints the picked colour
-   as the thumb's background; it moves to `--pr-picked`, which the disc inside
-   reads, and the thumb keeps the Resin fill. */
+   as the thumb's background; it moves to `--pr-picked`, and the thumb keeps the
+   Resin fill. */
 function pickedColour({ defaultStyle }: { defaultStyle: React.CSSProperties }): React.CSSProperties {
   /* React Aria spreads this over its default style, so the background is
      cleared here rather than left out. */
@@ -108,13 +107,14 @@ export function ColorInput({
       {...(defaultValue !== undefined ? { defaultValue } : {})}
       onChange={(next) => { setUncontrolled(next); onChange?.(next); }}
       isDisabled={isDisabled}
+      {...declaredInvalid(undefined, errorMessage)}
       className={cx(styles['field'], className)}
     >
       {({ isInvalid }) => (
       <>
       <Label className={cx(styles['label'])}>{label}</Label>
       <FieldGroupShell isInvalid={isInvalid} className={cx(styles['shell'], 'pr-field-shell block')}>
-        <AriaColorSwatch {...(shown ? { color: shown } : {})} className={cx(styles['swatch'])} style={swatchColour} />
+        <AriaColorSwatch {...(shown ? { color: shown } : { 'data-empty': '' })} className={cx(styles['swatch'])} style={swatchColour} />
         <Input className={cx(styles['control'])} />
       </FieldGroupShell>
       {description ? (

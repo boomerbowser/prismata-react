@@ -56,7 +56,6 @@ const KNOWN = new Map<string, string>([
   ['item[data-current] .row | color | pr-haze', 'the board: a chosen row takes the ink core gives a selected label (build.js navTreeCell)'],
   ['item[data-selected] .node | color | pr-haze', 'the board: a chosen node takes the ink core gives a selected label (build.js orgChartCell)'],
   ['stepper[data-shape="marker"] .step[data-state="current"] .marker | box-shadow | pr-resin', 'the board: the current step dips'],
-  ['thumb | box-shadow | pr-resin', 'on purpose: a colour picker\'s thumb needs a ring that shows on any colour'],
   ['item | border-top-left-radius | pr-haze', 'the board: a bottom navigation tile, which core has no recipe for'],
   ['item | font-weight | pr-haze', 'the board: a bottom navigation tile, which core has no recipe for'],
   ['item | padding-bottom | pr-haze', 'the board: a bottom navigation tile, which core has no recipe for'],

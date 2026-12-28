@@ -12,7 +12,8 @@ import styles from './ChoiceBox.module.scss';
  * true or mixed. What stays here is the mark over the tint, in on-primary-soft:
  * a check, a dash or a dot. The box is decoration, so it is hidden from
  * assistive technology and the input React Aria renders is what is announced;
- * `aria-checked` and `aria-invalid` here are the hooks core's selectors read. */
+ * `aria-checked` here is the hook core's selectors read. Being invalid is the well's, so it
+ * has a name of its own (`ChoiceBox.module.scss`). */
 export interface ChoiceBoxProps {
   kind: 'checkbox' | 'radio';
   isSelected?: boolean;
@@ -33,7 +34,7 @@ export const ChoiceBox = forwardRef<HTMLSpanElement, ChoiceBoxProps>(function Ch
       ref={ref}
       aria-hidden="true"
       aria-checked={checked}
-      {...(isInvalid ? { 'aria-invalid': true } : {})}
+      {...(isInvalid ? { 'data-invalid': true } : {})}
       {...prismataStateProps(state)}
       className={cx('pr-choice', kind === 'radio' ? 'radio' : undefined, styles['box'], className)}
     >

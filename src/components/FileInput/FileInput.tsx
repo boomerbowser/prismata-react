@@ -155,7 +155,7 @@ export function DropZone({
   };
 
   return (
-    <div className={cx(styles['field'], className)}>
+    <div className={cx(styles['field'], className)} {...(isDisabled ? { 'data-disabled': true } : {})}>
       <span className={cx(styles['label'])}>{label}</span>
       <AriaDropZone
         ref={scope as never}

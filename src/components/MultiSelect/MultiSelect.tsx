@@ -167,7 +167,7 @@ export function MultiSelect({
           className={cx(styles['shell'], 'pr-field-shell block')}
           {...(invalid ? { 'data-invalid': true, 'data-prismata-signal': 'danger' } : {})}
         >
-          <div className={cx(styles['well'])} {...(invalid ? { 'data-invalid': true } : {})}>
+          <div className={cx(styles['row'])}>
           <ListPresence>
             {selected.map((id) => (
               <PresentChip
@@ -187,6 +187,7 @@ export function MultiSelect({
             isDisabled={isDisabled}
             aria-labelledby={`${labelId} ${valueId}`}
             {...(messageIds ? { 'aria-describedby': messageIds } : {})}
+            {...(invalid ? { 'data-invalid': true } : {})}
             className={cx(styles['opener'], 'pr-bare')}
           >
             {selected.length === 0

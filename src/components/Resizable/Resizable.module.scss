@@ -17,6 +17,9 @@
 .vertical { flex-direction: column; }
 
 .region { min-width: 0; min-height: 0; overflow: hidden; }
+/* Panes that bring their own surface cast its shadow past the region, so the cut is further
+   out. A browser without the margin cuts at the region, as `hidden` does. */
+.resizable:not(.framed) > .region { overflow: clip; overflow-clip-margin: 48px; } /* prismata-allow-literal: how far core's float shadow reaches */
 
 /* Between two panes that bring their own surface (build.js splitViewCell): a bar 4 by 32
    in the quiet ink, on the page, with room for a pane's edge either side. */

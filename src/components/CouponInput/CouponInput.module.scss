@@ -15,7 +15,8 @@ $button: 96px; /* prismata-allow-literal: the board's Apply */
 .shell:has(> .apply)::before { inset-inline-end: calc(var(--pr-field-rim, 12px) - 1px + #{$button} + var(--pr-floor-beside)); } /* prismata-allow-literal: as above */
 
 .input { @include field.control; }
-.apply { inline-size: $button; min-block-size: 44px; } /* prismata-allow-literal: the component model's control.minTarget */
+/* Holding only its ring it is still this button, and not core's round one. */
+.apply { inline-size: $button; min-block-size: 44px; block-size: 44px; aspect-ratio: auto; } /* prismata-allow-literal: the component model's control.minTarget */
 
 /* Core lays a read-only well flat. The board keeps this one dipped while a code is sent and
    once it is taken, because the field is still the answer to the question above it. */

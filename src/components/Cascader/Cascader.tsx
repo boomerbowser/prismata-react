@@ -170,7 +170,7 @@ export function Cascader({
       : chosen[depth - 1] ?? `Level ${depth + 1}`);
 
   return (
-    <div className={cx(styles['field'], className)}>
+    <div className={cx(styles['field'], className)} {...(isDisabled ? { 'data-disabled': true } : {})}>
       <span id={labelId} className={cx(styles['label'])}>{label}</span>
       <DialogTrigger>
         <div

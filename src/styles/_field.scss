@@ -194,14 +194,29 @@ $field-height: calc(#{$field-control-floor} + 2 * var(--pr-field-rim));
   padding-inline-end: calc(#{$pr-action-min-target} + var(--pr-floor-gap));
 }
 
-/* A well made of chips and an entry or an opener, which core's well rule
- * cannot draw (it reaches native inputs only). The same dipped shape, growing
- * in whole chip rows: the chips are 32 high and sit 6 in, so one row is as tall
- * as the 44 floor. */
-@mixin chip-well {
-  @include trigger;
+/* A field whose value is chips (build.js fieldCell, `tags`): the chips stand on the Resin,
+ * the gap apart, and the well is only what is left for typing or opening. Chips that wrap
+ * keep the same gap between lines.
+ *
+ * The shell's own fill is core's, drawn under everything it holds, so it is put away and the
+ * entry carries it. */
+@mixin chip-row {
+  display: flex;
   flex-wrap: wrap;
-  gap: var(--pr-floor-corner);
-  padding: 6px var(--pr-floor-corner); /* prismata-allow-literal: a 32 chip in the 44 well */
+  align-items: center;
+  flex: 1;
+  gap: var(--pr-floor-gap);
+  min-width: 0;
   cursor: text;
+}
+@mixin chip-shell { &::before { display: none; } }
+@mixin chip-entry {
+  @include trigger;
+  background: var(--pr-haze-fill);
+  cursor: text;
+
+  &[aria-invalid='true'] {
+    box-shadow: var(--pr-shadow-dipped), inset 0 0 0 1.5px var(--pr-danger-ink); /* prismata-allow-literal: core's signal edge (R-30) */
+    color: var(--pr-danger-ink);
+  }
 }

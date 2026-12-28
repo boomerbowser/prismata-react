@@ -37,3 +37,7 @@
 
 .description { @include field.message; }
 .description { color: var(--pr-muted); }
+
+.field[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
+/* The field dims once, with everything in it. */
+.field[data-disabled] .trigger { opacity: 1; }

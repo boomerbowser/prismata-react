@@ -140,7 +140,7 @@ function Field({
         {...(invalid ? { 'data-invalid': true, 'data-prismata-signal': 'danger' } : {})}
         onClick={() => entry.current?.focus()}
       >
-        <div className={cx(styles['well'])} {...(invalid ? { 'data-invalid': true } : {})}>
+        <div className={cx(styles['row'])}>
         <ChipList values={tags} labelledBy={labelId} onRemove={remove} entry={entry} isDisabled={isDisabled} />
         <input
           ref={entry}

@@ -3,10 +3,8 @@
 
 /* The colour family.
  *
- * The thumb needs care. It sits on top of an arbitrary colour, so it must keep
- * an edge against every value it can mark. It is a Resin plane (the catalogue's
- * "Resin thumb"), whose rim and float shadow give it one, holding the picked
- * colour as a disc.
+ * The thumb is a Resin plane (the catalogue's "Resin thumb") on top of an arbitrary colour.
+ * Its rim and its float shadow give it an edge, and the colour shows through it.
  */
 
 .field { @include field.field; }
@@ -41,18 +39,24 @@
    sliderCell): the colour is the well's fill and the thumb rides it. */
 :global(.pr-field-shell) { position: relative; }
 
-/* In a field the swatch sits inside the well, 12 from its start, and the text
-   clears it (build.js fieldCell). */
+/* In a field the swatch is a mark 12 across, 19 into the well, and the text starts 50 in
+   (build.js fieldCell: a leading glyph's place, then the gap). */
 :global(.pr-field-shell) > .swatch {
   position: absolute;
-  inset-inline-start: calc(var(--pr-floor-text-edge) + 12px); /* prismata-allow-literal: the board's inset inside the well (build.js fieldCell) */
+  inset-inline-start: calc(var(--pr-field-rim, 12px) - 1px + 19px); /* prismata-allow-literal: the board's inset inside the well, past core's rim */
   inset-block-start: 50%;
   translate: 0 -50%;
+  inline-size: 12px; /* prismata-allow-literal: the board's swatch in a field */
+  block-size: 12px; /* prismata-allow-literal: as above */
   margin: 0;
+  border: 0;
+  border-radius: 4px; /* prismata-allow-literal: as above */
   z-index: 1;
   pointer-events: none;
 }
-:global(.pr-field-shell) > .swatch + .control { padding-inline-start: calc(12px + 26px + 12px); } /* prismata-allow-literal: inset, swatch, gap (build.js fieldCell) */
+:global(.pr-field-shell) > .swatch[data-empty] { background: var(--pr-edge); }
+:global(.pr-field-shell) > .swatch + .control { padding-inline-start: 50px; } /* prismata-allow-literal: the board's text start (build.js fieldCell) */
+.field[data-disabled] { opacity: $pr-action-disabled-opacity; cursor: not-allowed; }
 
 .standalone {
   margin-inline-start: 0;
@@ -84,27 +88,18 @@
 
 .wheel { flex: none; }
 
-/* The Resin thumb (R-A10): `.pr-resin` worn in the markup supplies the fill, the
-   rim, the float shadow, the diffusion and the sheen. This rule is the
-   geometry, and the edge a thumb on an arbitrary colour cannot do without: a
-   dark hairline outside the Resin and a white ring round the picked colour, so
-   one of the two stands out against any colour beneath (the two-ring thumb the
-   family has always had, now with Resin between the rings). Resin's own rim is
-   too faint for that in dark mode. */
+/* The Resin thumb (R-A10), as the board draws it (build.js thumb): `.pr-resin` worn in the
+   markup supplies the fill, the rim, the float shadow and the diffusion, and the colour
+   beneath shows through it. */
 .thumb {
-  inline-size: $pr-slider-thumb-size;
-  block-size: $pr-slider-thumb-size;
+  inline-size: 22px; /* prismata-allow-literal: the board's thumb on an area and a wheel (build.js dialCell) */
+  block-size: 22px; /* prismata-allow-literal: as above */
   border-radius: 50%;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.7), var(--pr-shadow-float);  /* prismata-allow-literal: the dark ring of a thumb that must keep an edge on any colour */
 }
+.track .thumb { inline-size: $pr-slider-thumb-size; block-size: $pr-slider-thumb-size; }
 
-.picked {
-  position: absolute;
-  inset: $pr-spacing-2xs;
-  border-radius: 50%;
-  border: 2px solid #fff;  /* prismata-allow-literal: the light ring of the same thumb, which must not follow the palette */
-  background: var(--pr-picked);
-}
+/* Only for forced colours, which take the Resin away: a disc of the picked colour. */
+.picked { display: none; }
 
 /* On a colour slider's track, React Aria sets the thumb's `left` and a
    `translate(-50%, -50%)` and leaves its top to the stylesheet, as it does for
@@ -152,5 +147,5 @@
   .swatchOption[data-selected] { outline-color: Highlight; }
   .thumb { border-color: CanvasText; }
   /* The disc is the value, so it keeps its colour, ringed in the system ink. */
-  .picked { forced-color-adjust: none; border-color: CanvasText; }
+  .picked { display: block; position: absolute; inset: $pr-spacing-2xs; border: 2px solid CanvasText; border-radius: 50%; background: var(--pr-picked); forced-color-adjust: none; }
 }

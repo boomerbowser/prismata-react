@@ -14,13 +14,13 @@
  * in this control, and the one the catalogue names.
  *
  * Prismata's `switch-on` and `switch-off` recipes play on the value, not on the
- * click, so a keyboard user sees what a pointer user sees.
+ * click, so a keyboard user sees what a pointer user sees. They play on the thumb,
+ * which slides and stretches as it goes. The track and the label stay still.
  */
 import { forwardRef, useEffect, useRef, type ReactNode } from 'react';
-import { Switch as AriaSwitch, type SwitchProps as AriaSwitchProps } from 'react-aria-components';
+import { Switch as AriaSwitch, useLocale, type SwitchProps as AriaSwitchProps } from 'react-aria-components';
 import { useMotion } from '../../motion/useMotion.js';
 import { cx } from '../../styles/cx.js';
-import { mergeRefs } from '../../utils/mergeRefs.js';
 import styles from './Switch.module.scss';
 
 export interface SwitchProps extends Omit<AriaSwitchProps, 'className' | 'style' | 'children'> {
@@ -33,15 +33,17 @@ export const Switch = forwardRef<HTMLLabelElement, SwitchProps>(function Switch(
   { children, className, ...props },
   ref,
 ) {
-  const [scope, play] = useMotion();
+  const { direction } = useLocale();
+  /* The recipes are drawn left to right. */
+  const [thumb, play] = useMotion({ reorient: { mirrorInline: direction === 'rtl' } });
 
   return (
-    <AriaSwitch {...props} ref={mergeRefs(scope as never, ref)} className={cx(styles['switch'], className)}>
+    <AriaSwitch {...props} ref={ref} className={cx(styles['switch'], className)}>
       {({ isSelected }) => (
         <>
           <SwitchMotion isSelected={isSelected} play={play} />
           <span className={cx('pr-choice', styles['track'])} aria-hidden="true" aria-checked={isSelected}>
-            <span className={cx(styles['thumb'])} />
+            <span ref={thumb as never} className={cx(styles['thumb'])} />
           </span>
           <span>{children}</span>
         </>
